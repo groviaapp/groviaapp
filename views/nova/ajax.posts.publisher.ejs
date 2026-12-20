@@ -3,6 +3,6 @@
   <h6 class="modal__heading min-w-0 flex-1 text-base font-semibold text-base-content"><% if (L.publisher_edit) { %><%- (__("Edit Post")) ?? '' %><% } else { %><%- (__("Create Post")) ?? '' %><% } %></h6>
   <%- _inc("__close_button.tpl", { "extra_class": ("static js_close-publisher-modal"), "no_overlay": (true) }) %>
 </div>
-<div class="modal__body js_publisher-modal-body flex min-h-0 flex-col overflow-visible p-0">
+<div class="modal__body flex min-h-0 flex-col overflow-hidden p-0">
   <%- _inc("_publisher.tpl", { "_quick_mode": (true), "_modal_mode": (true), "_handle": (L.publisher_node?.["handle"]), "_id": (L.publisher_node?.["id"]), "_name": (L.publisher_node?.["name"]), "_avatar": (L.publisher_node?.["avatar"]), "_target": (L.publisher_node?.["target"]), "_post_as_page": (L.publisher_node?.["post_as_page"]), "_page_id": (L.publisher_node?.["page_id"]), "_node_can_monetize_content": (L.publisher_node?.["can_monetize_content"]), "_node_monetization_enabled": (L.publisher_node?.["monetization_enabled"]), "_node_monetization_plans": (L.publisher_node?.["monetization_plans"]), "_privacy": (L.publisher_node?.["privacy"]), "_publisher_mode": (L.publisher_mode) }) %>
 </div>

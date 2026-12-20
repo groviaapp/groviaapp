@@ -495,11 +495,11 @@
                     <% } %>
 
                     <% if (L.user?._data?.["can_go_live"] || L.system?.["photos_enabled"] || L.system?.["ai_images_enabled"] || L.system?.["ai_posts_enabled"] || L.user?._data?.["can_add_rich_text_posts"] || L.user?._data?.["can_add_gif_posts"] || L.system?.["voice_notes_posts_enabled"] || L.user?._data?.["can_add_reels"] || L.user?._data?.["can_upload_audios"] || L.user?._data?.["can_upload_files"] || (L.system?.["blogs_enabled"] && in_array(L._handle, ["me", "page", "group", "event"])) || (L.system?.["market_enabled"] && in_array(L._handle, ["me", "page", "group", "event"])) || (L.system?.["funding_enabled"] && L._handle == "me") || (L.system?.["offers_enabled"] && in_array(L._handle, ["me", "page", "group", "event"])) || (L.system?.["jobs_enabled"] && in_array(L._handle, ["me", "page", "group", "event"])) || (L.system?.["courses_enabled"] && in_array(L._handle, ["me", "page", "group", "event"]))) { %>
-                      <div class="dropdown relative inline-flex shrink-0 [--offset:8] [--placement:top-end] sm:[--placement:top-start] [--strategy:fixed]">
+                      <div class="dropdown js_publisher-more-dropdown relative inline-flex shrink-0 [--offset:8] [--placement:top-end] sm:[--placement:top-start] [--strategy:fixed]">
                         <button type="button" class="dropdown-toggle heroui button button--ghost button--icon-only rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-full size-9 text-base-content/70 shadow-none hover:bg-current/15" aria-haspopup="menu" aria-expanded="false" title='<%- (__("More")) ?? '' %>' aria-label='<%- (__("More")) ?? '' %>'>
                           <span class="icon-[tabler--dots] size-5" aria-hidden="true"></span>
                         </button>
-                        <div class="dropdown-menu dropdown-open:opacity-100 hidden z-[100005] w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden border border-base-content/15 p-0 shadow-lg shadow-black/10 dark:shadow-black/25" role="menu">
+                        <div class="dropdown-menu js_publisher-more-menu dropdown-open:opacity-100 hidden z-30 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden border border-base-content/15 p-0 shadow-lg shadow-black/10 dark:shadow-black/25" role="menu">
                           <div class="border-b border-base-300 px-3 py-2.5">
                             <h2 class="text-sm font-semibold"><%- (__("More")) ?? '' %></h2>
                           </div>

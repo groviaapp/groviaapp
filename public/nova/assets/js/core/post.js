@@ -1305,6 +1305,33 @@ $(function () {
   $('body').on('click', '.js_close-publisher-modal', function (event) {
     close_publisher_modal($(this).closest('.modal'));
   });
+  /* ensure Create Post "More" (⋯) dropdown always opens cleanly on mobile (even if dynamically injected into modal) */
+  $('body').on('click', '.js_publisher-more-dropdown > .dropdown-toggle', function () {
+    var btn = $(this);
+    var wrap = btn.closest('.js_publisher-more-dropdown');
+    var menu = wrap.find('.js_publisher-more-menu');
+    var wasOpen = wrap.hasClass('open') || !menu.hasClass('hidden');
+    setTimeout(function () {
+      var nowOpen = wrap.hasClass('open') || !menu.hasClass('hidden');
+      if (nowOpen === wasOpen) {
+        if (wasOpen) {
+          wrap.removeClass('open');
+          menu.addClass('hidden').removeClass('open');
+          btn.attr('aria-expanded', 'false');
+        } else {
+          wrap.addClass('open');
+          menu.removeClass('hidden').addClass('open');
+          btn.attr('aria-expanded', 'true');
+        }
+      }
+    }, 30);
+  });
+  $('body').on('click', '.js_publisher-more-menu .js_publisher-tab, .js_publisher-more-menu a', function () {
+    var wrap = $(this).closest('.js_publisher-more-dropdown');
+    wrap.removeClass('open');
+    wrap.find('.js_publisher-more-menu').addClass('hidden').removeClass('open');
+    wrap.find('> .dropdown-toggle').attr('aria-expanded', 'false');
+  });
   /* publisher tabs */
   $('body').on('click', '.js_publisher-tab', function () {
     var _this = $(this);
