@@ -8,9 +8,45 @@
 <% } %>
 
 <!-- page content -->
-<div class="group/vega flex min-h-dvh flex-col bg-base-200">
+<style>
+  @media (min-width: 1024px) {
+    .grovia-vega-shell {
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow-y: auto;
+    }
+    .grovia-vega-shell > header {
+      padding-top: 0.875rem;
+      padding-bottom: 0.875rem;
+    }
+    .grovia-vega-shell > main {
+      min-height: 0;
+      padding-top: 0.25rem;
+      padding-bottom: 0.75rem;
+      gap: 3rem;
+    }
+    .grovia-vega-shell .grovia-vega-title {
+      margin-top: 0.625rem;
+      font-size: clamp(2rem, min(3.8vw, 5.4dvh), 3.5rem);
+      line-height: 1.04;
+    }
+    .grovia-vega-shell .grovia-vega-desc {
+      margin-top: 0.75rem;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .grovia-vega-shell .grovia-vega-media {
+      margin-top: 1.25rem;
+      max-height: 34dvh;
+    }
+    .grovia-vega-shell .grovia-vega-card {
+      padding: 1.5rem;
+    }
+  }
+</style>
+<div class="group/vega grovia-vega-shell flex min-h-dvh flex-col bg-base-200">
   <!-- header -->
-  <header class="mx-auto flex w-full items-center px-4 py-5 sm:px-6<% if (!L.system?.["fluid_design"]) { %> max-w-7xl<% } %>">
+  <header class="mx-auto flex w-full shrink-0 items-center px-4 py-5 sm:px-6<% if (!L.system?.["fluid_design"]) { %> max-w-7xl<% } %>">
     <a class="inline-flex min-w-0 items-center gap-2.5 text-lg font-bold tracking-tight text-base-content!" href="<%- (L.system?.["system_url"]) ?? '' %>">
       <% if (L.system?.["system_logo"]) { %>
         <img class="max-h-10 max-w-40 object-contain dark:hidden" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["system_logo"])) %>" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
@@ -27,7 +63,7 @@
     <!-- welcome -->
     <div class="min-w-0">
       <p class="text-sm font-medium text-base-content/60"><%- (__("Welcome to")) ?? '' %> <%- (__(L.system?.["system_title"])) ?? '' %></p>
-      <h1 class="mt-4 text-[clamp(2.25rem,4.6vw,4.25rem)] leading-[1.02] text-balance [overflow-wrap:anywhere] ltr:tracking-[-0.045em]">
+      <h1 class="grovia-vega-title mt-4 text-[clamp(2.25rem,4.6vw,4.25rem)] leading-[1.02] text-balance [overflow-wrap:anywhere] ltr:tracking-[-0.045em]">
         <span class="group-has-[#vega-tab-up:checked]/vega:hidden">
           <span class="block font-bold"><%- (__("Welcome back")) ?? '' %></span>
           <span class="block font-light"><%- (__("Keep the conversation going")) ?? '' %></span>
@@ -37,10 +73,10 @@
           <span class="block font-light"><%- (__("A place for every connection.")) ?? '' %></span>
         </span>
       </h1>
-      <p class="mt-5 max-w-lg text-lg text-base-content/70 max-lg:hidden"><% if (L.system?.["system_description"]) { %><%- (__(L.system?.["system_description"])) ?? '' %><% } else { %><%- (__("Share the moments that matter, follow the people you care about, and make room for new connections.")) ?? '' %><% } %></p>
+      <p class="grovia-vega-desc mt-5 max-w-lg text-lg text-base-content/70 max-lg:hidden"><% if (L.system?.["system_description"]) { %><%- (__(L.system?.["system_description"])) ?? '' %><% } else { %><%- (__("Share the moments that matter, follow the people you care about, and make room for new connections.")) ?? '' %><% } %></p>
 
       <!-- video -->
-      <div class="mt-9 aspect-[2/1] w-full overflow-hidden rounded-[2rem] bg-base-300 corner-squircle supports-[corner-shape:squircle]:rounded-[4rem] max-lg:hidden">
+      <div class="grovia-vega-media mt-9 aspect-[2/1] w-full overflow-hidden rounded-[2rem] bg-base-300 corner-squircle supports-[corner-shape:squircle]:rounded-[4rem] max-lg:hidden">
         <img class="size-full object-cover" src="<%- (L.landing_wallpaper) ?? '' %>" alt="">
       </div>
       <!-- video -->
@@ -49,7 +85,7 @@
 
     <!-- sign form -->
     <div class="mx-auto w-full max-w-[26rem]">
-      <div class="rounded-[1.75rem] border border-base-content/5 bg-base-100 p-6 shadow-[0_1.5rem_4rem_-1.5rem_rgb(0_0_0/0.18)] sm:p-8">
+      <div class="grovia-vega-card rounded-[1.75rem] border border-base-content/5 bg-base-100 p-6 shadow-[0_1.5rem_4rem_-1.5rem_rgb(0_0_0/0.18)] sm:p-8">
         <%- _inc("__sign_form.vega.tpl", { "do": (L.do || "in") }) %>
       </div>
 
