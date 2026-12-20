@@ -33,15 +33,21 @@ const AI_PROVIDER_DEFS = {
         envKey: 'GEMINI_API_KEY',
         presets: {
             text: {
-                'gemini-2.0-flash': 'Gemini 2.0 Flash',
                 'gemini-2.5-flash': 'Gemini 2.5 Flash',
+                'gemini-2.5-flash-lite': 'Gemini 2.5 Flash Lite',
                 'gemini-2.5-pro': 'Gemini 2.5 Pro',
+                'gemini-3.5-flash': 'Gemini 3.5 Flash',
+                'gemini-3.5-flash-lite': 'Gemini 3.5 Flash Lite',
+                'gemini-2.0-flash': 'Gemini 2.0 Flash',
             },
             image: {
+                'gemini-2.5-flash-image': 'Gemini 2.5 Flash Image',
+                'gemini-3.1-flash-image': 'Gemini 3.1 Flash Image',
+                'gemini-3-pro-image': 'Gemini 3 Pro Image',
                 'imagen-3.0-generate-002': 'Imagen 3',
             },
         },
-        defaults: { text: 'gemini-2.0-flash', image: 'imagen-3.0-generate-002' },
+        defaults: { text: 'gemini-2.5-flash', image: 'gemini-2.5-flash-image' },
     },
     anthropic: {
         id: 'anthropic',
@@ -139,6 +145,18 @@ function maskApiKey(key) {
     return `${s.slice(0, 4)}••••••${s.slice(-4)}`;
 }
 
+function normalizeModelId(providerId, rawModel) {
+    let m = String(rawModel || '').trim();
+    if (!m) return '';
+    if (providerId === 'gemini') {
+        m = m.replace(/^models\//i, '');
+        if (/\s/.test(m)) {
+            m = m.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9.\-_]/g, '');
+        }
+    }
+    return m;
+}
+
 function getProviderConfig(sng = {}, providerId) {
     const def = AI_PROVIDER_DEFS[providerId];
     if (!def) return null;
@@ -146,8 +164,8 @@ function getProviderConfig(sng = {}, providerId) {
     const saved = savedMap[providerId] && typeof savedMap[providerId] === 'object' ? savedMap[providerId] : {};
     const legacyKey = providerId === 'openai' ? (sng.openai_api_key || sng.chatgpt_api_key || '') : '';
     const rawKey = String(saved.api_key || legacyKey || process.env[def.envKey] || '').trim();
-    const textModel = def.text ? String(saved.text_model || def.defaults.text || '').trim() : '';
-    const imageModel = def.image ? String(saved.image_model || def.defaults.image || '').trim() : '';
+    const textModel = def.text ? normalizeModelId(providerId, saved.text_model || def.defaults.text || '') : '';
+    const imageModel = def.image ? normalizeModelId(providerId, saved.image_model || def.defaults.image || '') : '';
     return {
         ...def,
         apiKey: rawKey,
@@ -305,7 +323,8 @@ async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isB
         return { generated_text: raw.trim() };
     }
     if (cfg.id === 'gemini') {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.textModel)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+        const modelId = normalizeModelId('gemini', cfg.textModel || 'gemini-2.5-flash');
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
         const sysPrompt = isBlog
             ? 'Respond strictly as JSON with keys "title" and "content". '
             : 'Write an engaging social media post in plain text. ';
@@ -316,7 +335,16 @@ async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isB
                 contents: [{ parts: [{ text: `${sysPrompt}${prompt}` }] }],
             }),
         });
-        if (!resp.ok) throw new Error(`Gemini error (${resp.status})`);
+        if (!resp.ok) {
+            let detail = '';
+            try {
+                const errJson = await resp.json();
+                detail = errJson?.error?.message || '';
+            } catch {
+                detail = (await resp.text().catch(() => '')).slice(0, 160);
+            }
+            throw new Error(`Gemini error (${resp.status})${detail ? ': ' + detail : ''}`);
+        }
         const data = await resp.json();
         const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         if (isBlog) {
@@ -369,7 +397,34 @@ async function generateImageWithProvider({ sng, providerId, prompt, imageSize })
     }
 
     if (cfg.id === 'gemini') {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.imageModel)}:predict?key=${encodeURIComponent(cfg.apiKey)}`;
+        const imgModel = normalizeModelId('gemini', cfg.imageModel || 'gemini-2.5-flash-image');
+        // Native Gemini image models (gemini-*-image*) use generateContent with IMAGE modality
+        if (/^gemini-.*image/i.test(imgModel)) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(imgModel)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+            const resp = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseModalities: ['IMAGE'],
+                        imageConfig: { aspectRatio: aspect },
+                    },
+                }),
+            });
+            if (!resp.ok) {
+                let detail = '';
+                try { detail = (await resp.json())?.error?.message || ''; } catch {}
+                throw new Error(`Gemini image error (${resp.status})${detail ? ': ' + detail : ''}`);
+            }
+            const data = await resp.json();
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            const imgPart = parts.find((p) => p?.inlineData?.data);
+            if (!imgPart) throw new Error('Gemini returned no image bytes.');
+            return imgPart.inlineData.data;
+        }
+        // Imagen models use :predict endpoint
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(imgModel)}:predict?key=${encodeURIComponent(cfg.apiKey)}`;
         const resp = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -378,7 +433,11 @@ async function generateImageWithProvider({ sng, providerId, prompt, imageSize })
                 parameters: { sampleCount: 1, aspectRatio: aspect },
             }),
         });
-        if (!resp.ok) throw new Error(`Gemini Imagen error (${resp.status})`);
+        if (!resp.ok) {
+            let detail = '';
+            try { detail = (await resp.json())?.error?.message || ''; } catch {}
+            throw new Error(`Gemini Imagen error (${resp.status})${detail ? ': ' + detail : ''}`);
+        }
         const data = await resp.json();
         const b64 = data?.predictions?.[0]?.bytesBase64Encoded || '';
         if (!b64) throw new Error('Gemini returned no image bytes.');
@@ -410,6 +469,40 @@ async function generateImageWithProvider({ sng, providerId, prompt, imageSize })
     throw new Error(`Unsupported image provider: ${providerId}`);
 }
 
+async function fetchAiProviderModels(sng, providerId) {
+    const cfg = getProviderConfig(sng, providerId);
+    if (!cfg || !cfg.apiKey) return { error: true, message: `Add an API key for ${cfg?.title || providerId} first.` };
+    try {
+        const textModels = {};
+        const imageModels = {};
+        if (cfg.id === 'gemini') {
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cfg.apiKey)}`);
+            if (!resp.ok) throw new Error(`Gemini HTTP ${resp.status}`);
+            const data = await resp.json();
+            for (const m of (data.models || [])) {
+                const id = String(m.name || '').replace(/^models\//, '');
+                const label = m.displayName ? `${m.displayName} (${id})` : id;
+                if (/imagen|image/i.test(id)) imageModels[id] = label;
+                else if (/gemini/i.test(id) && !/embedding|tts|robotics/i.test(id)) textModels[id] = label;
+            }
+        } else if (cfg.id === 'openai') {
+            const resp = await fetch('https://api.openai.com/v1/models', {
+                headers: { Authorization: `Bearer ${cfg.apiKey}` },
+            });
+            if (!resp.ok) throw new Error(`OpenAI HTTP ${resp.status}`);
+            const data = await resp.json();
+            for (const m of (data.data || [])) {
+                const id = String(m.id || '');
+                if (/gpt-image|dall-e/i.test(id)) imageModels[id] = id;
+                else if (/^(gpt-|o1|o3|o4)/i.test(id)) textModels[id] = id;
+            }
+        }
+        return { success: true, textModels, imageModels, message: `Loaded ${Object.keys(textModels).length} text and ${Object.keys(imageModels).length} image models for ${cfg.title}.` };
+    } catch (err) {
+        return { error: true, message: `Failed to refresh models for ${cfg.title}: ${err.message}` };
+    }
+}
+
 async function testAiProviderConnection(sng, providerId) {
     const cfg = getProviderConfig(sng, providerId);
     if (!cfg) return { error: true, message: 'Unknown AI provider.' };
@@ -424,7 +517,7 @@ async function testAiProviderConnection(sng, providerId) {
             });
             if (!resp.ok) throw new Error(`Replicate returned HTTP ${resp.status}`);
         }
-        return { success: true, message: `${cfg.title} connection succeeded!` };
+        return { success: true, message: `${cfg.title} connection succeeded! (${cfg.textModel || cfg.imageModel})` };
     } catch (err) {
         return { error: true, message: `${cfg.title} test failed: ${err.message}` };
     }
@@ -433,9 +526,11 @@ async function testAiProviderConnection(sng, providerId) {
 module.exports = {
     AI_PROVIDER_DEFS,
     maskApiKey,
+    normalizeModelId,
     getProviderConfig,
     buildAiProvidersTemplateData,
     generateTextWithProvider,
     generateImageWithProvider,
+    fetchAiProviderModels,
     testAiProviderConnection,
 };

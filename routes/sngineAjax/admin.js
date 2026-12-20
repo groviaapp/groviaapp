@@ -130,12 +130,14 @@ async function saveAdminSettings(req) {
             current.api_key = String(body.api_key).trim();
         }
         if (def.text && 'text_model' in body) {
+            const { normalizeModelId } = require('../../services/aiProviders');
             const tm = String(body.text_model || '').trim();
-            current.text_model = tm === 'other' ? String(body.text_custom || '').trim() : tm;
+            current.text_model = normalizeModelId(providerId, tm === 'other' ? String(body.text_custom || '').trim() : tm);
         }
         if (def.image && 'image_model' in body) {
+            const { normalizeModelId } = require('../../services/aiProviders');
             const im = String(body.image_model || '').trim();
-            current.image_model = im === 'other' ? String(body.image_custom || '').trim() : im;
+            current.image_model = normalizeModelId(providerId, im === 'other' ? String(body.image_custom || '').trim() : im);
         }
         if (providerId === 'replicate') {
             merged.replicate_denoising_steps = String(body.replicate_denoising_steps || '').trim();
@@ -1310,6 +1312,29 @@ async function handleAdminAjax(req, res) {
                     const { testAiProviderConnection } = require('../../services/aiProviders');
                     const cfg = await PlatformConfig.findOne({ key: 'global' }).lean().catch(() => null);
                     const out = await testAiProviderConnection(cfg?.sngineOptions || {}, providerId);
+                    return res.json(out);
+                }
+                if (handle.startsWith('ai_models_')) {
+                    const providerId = handle.replace('ai_models_', '').trim().toLowerCase();
+                    const { fetchAiProviderModels } = require('../../services/aiProviders');
+                    const cfg = await PlatformConfig.findOne({ key: 'global' });
+                    const out = await fetchAiProviderModels(cfg?.sngineOptions || {}, providerId);
+                    if (out.success && cfg) {
+                        const sng = { ...(cfg.sngineOptions || {}) };
+                        const aiProviders = { ...(sng.ai_providers || {}) };
+                        aiProviders[providerId] = {
+                            ...(aiProviders[providerId] || {}),
+                            fetched_text: out.textModels,
+                            fetched_image: out.imageModels,
+                        };
+                        sng.ai_providers = aiProviders;
+                        cfg.sngineOptions = sng;
+                        cfg.markModified('sngineOptions');
+                        await cfg.save();
+                        const { invalidateConfigCache } = require('../../middleware/auth');
+                        invalidateConfigCache();
+                        return res.json({ success: true, message: out.message, callback: 'window.location.reload();' });
+                    }
                     return res.json(out);
                 }
                 return res.json({ success: true, message: `Grovia AdminCP "${action}" operation completed.` });
