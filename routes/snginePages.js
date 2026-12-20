@@ -1995,11 +1995,24 @@ async function handleMoviesPage(req, res, next, forceSingle = false) {
             genre_description: g.description || '',
         }));
         const genreByName = new Map(genres.map((g) => [g.genre_name.toLowerCase(), g]));
+        const extractYoutubeId = (url) => {
+            const s = String(url || '').trim();
+            const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            return m ? m[1] : '';
+        };
         const mapMovie = (m) => {
             const slug = m.slug || String(m._id);
             const views = Number(m.views || 0);
             const durationMins = Math.max(0, Math.round(Number(m.duration || 0)));
-            const posterUrl = m.poster || '/images/events/02.jpg';
+            const ytId = extractYoutubeId(m.source);
+            const normalizedSource = ytId ? `https://www.youtube.com/embed/${ytId}` : (m.source || '');
+            const ytThumb = ytId ? `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg` : '';
+            const rawPoster = String(m.poster || '').trim();
+            const isLocalPlaceholder = !rawPoster || rawPoster.startsWith('/images/events/') || rawPoster.startsWith('/images/post/');
+            const posterUrl = (ytThumb && isLocalPlaceholder) ? ytThumb : (rawPoster || ytThumb || '/images/events/02.jpg');
+            const rawCover = String(m.cover || '').trim();
+            const isCoverPlaceholder = !rawCover || rawCover.startsWith('/images/events/') || rawCover.startsWith('/images/post/');
+            const coverUrl = (ytThumb && isCoverPlaceholder) ? ytThumb : (rawCover || posterUrl);
             return {
                 movie_id: String(m._id),
                 title: m.title,
@@ -2007,9 +2020,9 @@ async function handleMoviesPage(req, res, next, forceSingle = false) {
                 movie_url: slug,
                 description: m.description || '',
                 poster: posterUrl,
-                cover: m.cover || posterUrl,
-                source: m.source || '',
-                source_type: m.sourceType || 'youtube',
+                cover: coverUrl,
+                source: normalizedSource,
+                source_type: ytId ? 'youtube' : (m.sourceType || 'youtube'),
                 stars: m.stars || '',
                 imdb_url: m.imdbUrl || '',
                 release_year: Number(m.releaseYear || 0) || '',
