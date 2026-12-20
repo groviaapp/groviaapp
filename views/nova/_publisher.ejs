@@ -10,7 +10,7 @@
     </div>
   <% } else { %>
     <div id="publisher-wapper<% if (L._modal_mode) { %>-modal<% } %>" class="<% if (L._modal_mode) { %>flex min-h-0 flex-1<% } else { %>mb-5<% } %>">
-      <div class="x-form publisher relative flex min-h-0 w-full flex-col overflow-hidden <% if (!L._modal_mode) { %>rounded-box bg-base-100 shadow-surface dark:shadow-none<% } %> [&_.x-uploader]:relative [&_.x-uploader]:cursor-pointer [&_.x-uploader]:overflow-hidden [&_.x-uploader>input[type=file]]:absolute [&_.x-uploader>input[type=file]]:inset-0 [&_.x-uploader>input[type=file]]:z-10 [&_.x-uploader>input[type=file]]:size-full [&_.x-uploader>input[type=file]]:cursor-pointer [&_.x-uploader>input[type=file]]:opacity-0 [&_.x-progress]:h-1.5 [&_.x-progress]:overflow-hidden [&_.x-progress]:rounded-full [&_.x-progress]:bg-base-300 [&_.progress-bar]:h-full [&_.progress-bar]:bg-primary" data-handle="<%- (L._handle) ?? '' %>" <% if (L._id) { %>data-id="<%- (L._id) ?? '' %>" <% } %> <% if (L._modal_mode) { %>data-modal-mode="true"<% } %> id="publisher-box">
+      <div class="x-form publisher relative flex min-h-0 w-full flex-col overflow-visible <% if (!L._modal_mode) { %>rounded-box bg-base-100 shadow-surface dark:shadow-none<% } %> [&_.x-uploader]:relative [&_.x-uploader]:cursor-pointer [&_.x-uploader]:overflow-hidden [&_.x-uploader>input[type=file]]:absolute [&_.x-uploader>input[type=file]]:inset-0 [&_.x-uploader>input[type=file]]:z-10 [&_.x-uploader>input[type=file]]:size-full [&_.x-uploader>input[type=file]]:cursor-pointer [&_.x-uploader>input[type=file]]:opacity-0 [&_.x-progress]:h-1.5 [&_.x-progress]:overflow-hidden [&_.x-progress]:rounded-full [&_.x-progress]:bg-base-300 [&_.progress-bar]:h-full [&_.progress-bar]:bg-primary" data-handle="<%- (L._handle) ?? '' %>" <% if (L._id) { %>data-id="<%- (L._id) ?? '' %>" <% } %> <% if (L._modal_mode) { %>data-modal-mode="true"<% } %> id="publisher-box">
 
         <!-- publisher loader -->
         <div class="publisher-loader absolute inset-0 z-40 hidden bg-base-100/80 backdrop-blur-sm">
@@ -457,7 +457,7 @@
                 <!-- publisher-error -->
 
                 <!-- publisher-buttons -->
-                <div class="publisher-footer-buttons <% if (L._modal_mode) { %>sticky bottom-0<% } %> z-20 flex flex-wrap items-center gap-x-2 gap-y-2.5 border-t border-base-300 bg-base-100 px-3 py-2.5 sm:px-4">
+                <div class="publisher-footer-buttons <% if (L._modal_mode) { %>sticky bottom-0<% } %> z-40 flex flex-wrap items-center gap-x-2 gap-y-2.5 border-t border-base-300 bg-base-100 px-3 py-2.5 sm:px-4">
                   <div class="publisher-tools-tabs flex min-w-0 items-center gap-0.5 max-sm:w-full max-sm:justify-between [&>.publisher-tools-tab.attach]:overflow-hidden [&>.publisher-tools-tab.attach>.x-uploader]:absolute [&>.publisher-tools-tab.attach>.x-uploader]:inset-0 [&_.publisher-tools-tab.active]:bg-current/15 [&_.publisher-tools-tab.activated]:bg-primary/10 [&_.publisher-tools-tab.activated]:text-primary [&_.publisher-tools-tab.disabled]:pointer-events-none [&_.publisher-tools-tab.disabled]:opacity-40">
                     <% if (L.system?.["photos_enabled"]) { %>
                       <div class="publisher-tools-tab attach relative size-9 shrink-0 rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-full text-success transition-colors hover:bg-current/15 js_publisher-tab js_publisher-images-uploader" data-tab="photos">
@@ -499,7 +499,7 @@
                         <button type="button" class="dropdown-toggle heroui button button--ghost button--icon-only rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-full size-9 text-base-content/70 shadow-none hover:bg-current/15" aria-haspopup="menu" aria-expanded="false" title='<%- (__("More")) ?? '' %>' aria-label='<%- (__("More")) ?? '' %>'>
                           <span class="icon-[tabler--dots] size-5" aria-hidden="true"></span>
                         </button>
-                        <div class="dropdown-menu dropdown-open:opacity-100 hidden z-30 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden border border-base-content/15 p-0 shadow-lg shadow-black/10 dark:shadow-black/25" role="menu">
+                        <div class="dropdown-menu dropdown-open:opacity-100 hidden z-[1200] w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden border border-base-content/15 p-0 shadow-lg shadow-black/10 dark:shadow-black/25" role="menu">
                           <div class="border-b border-base-300 px-3 py-2.5">
                             <h2 class="text-sm font-semibold"><%- (__("More")) ?? '' %></h2>
                           </div>
