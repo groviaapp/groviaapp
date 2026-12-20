@@ -1,0 +1,431 @@
+<%
+  const _user = typeof currentUser !== 'undefined' ? currentUser : null;
+  const _unreadCount = typeof navUnreadCount !== 'undefined' ? navUnreadCount : 0;
+  const _contacts = typeof classicContacts !== 'undefined' && Array.isArray(classicContacts) ? classicContacts : [];
+  const _groups = typeof classicGroups !== 'undefined' && Array.isArray(classicGroups) ? classicGroups : [];
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <!-- Plugins CSS -->
+    <link href="/vendor/OverlayScrollbars-master/css/OverlayScrollbars.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/tiny-slider/dist/tiny-slider.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/choices.js/public/assets/styles/choices.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/glightbox-master/dist/css/glightbox.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/dropzone/dist/dropzone.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/flatpickr/dist/flatpickr.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/plyr/plyr.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/zuck.js/dist/zuck.min.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<!-- Responsive navbar toggler -->
+<button aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation"
+        class="close-navbar-toggler navbar-toggler" data-bs-target="#navbarCollapse" data-bs-toggle="collapse"
+        type="button">
+</button>
+<!-- =======================
+Header START -->
+<header class="navbar-light bg-mode fixed-top">
+    <!-- Logo Nav START -->
+    <nav class="navbar navbar-icon navbar-expand-lg">
+        <div class="container-fluid">
+            <!-- SideNav button -->
+            <a class="btn text-secondary py-0 me-sm-3 sidebar-start-toggle" href="#!" title="Toggle sidebar">
+                <i class="bi bi-justify-left fs-3 lh-1"></i>
+            </a>
+            <!-- Logo START -->
+            <a class="navbar-brand" href="/">
+                <img alt="Grovia" class="light-mode-item navbar-brand-item" src="/images/logo.svg"/>
+                <img alt="Grovia" class="dark-mode-item navbar-brand-item" src="/images/logo-dark.svg"/>
+            </a>
+            <!-- Logo END -->
+            <!-- Responsive navbar toggler -->
+            <button aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation"
+                    class="navbar-toggler ms-auto icon-md btn btn-light p-0" data-bs-target="#navbarCollapse"
+                    data-bs-toggle="collapse" type="button">
+                <span class="navbar-toggler-animation">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+            <!-- Main navbar START -->
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <ul class="navbar-nav navbar-nav-scroll mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/"><i class="bi bi-house"></i> <span class="nav-text"><%= t('homeLabel') %></span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/albums"><i class="bi bi-folder"></i> <span class="nav-text"><%= t('albumsLabel') %></span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/groups"><i class="bi bi-people"></i> <span class="nav-text"><%= t('groups') %></span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/messaging">
+                            <div class="badge-notif badge-notif-bottom d-none"></div>
+                            <i class="bi bi-chat-left"></i> <span class="nav-text"><%= t('messaging') %></span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/notifications">
+                            <div class="badge-notif badge-notif-bottom <%= _unreadCount > 0 ? '' : 'd-none' %>" id="navNotifBlink"></div>
+                            <i class="bi bi-bell"></i> <span class="nav-text"><%= t('notifications') %></span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <!-- Main navbar END -->
+            <!-- Nav right START -->
+            <ul class="nav flex-nowrap align-items-center ms-auto list-unstyled navbar-actions-right">
+                <li class="nav-item ms-2 dropdown nav-search">
+                    <a aria-expanded="false" class="nav-link btn icon-md p-0" data-bs-auto-close="outside"
+                       data-bs-display="static" data-bs-toggle="dropdown" href="#" id="searchDropdown" role="button">
+                        <i class="bi bi-search fs-5"></i>
+                    </a>
+                    <div aria-labelledby="searchDropdown" class="dropdown-menu dropdown-animation dropdown-menu-end p-3 small">
+                        <div class="nav flex-nowrap align-items-center">
+                            <div class="nav-item w-100 position-relative">
+                                <form class="rounded position-relative" action="/search" method="GET" id="globalSearchForm">
+                                    <input aria-label="Search" name="q" id="globalSearchInput" class="form-control ps-5 bg-light" placeholder="Search..." type="search" autocomplete="off"/>
+                                    <button class="btn bg-transparent px-2 py-0 position-absolute top-50 start-0 translate-middle-y" type="submit">
+                                        <i class="bi bi-search fs-5"></i>
+                                    </button>
+                                </form>
+                                <div id="globalSearchDropdown" class="dropdown-menu dropdown-menu-size-md p-2 shadow-lg border-0 w-100" style="display:none; position:absolute; top:100%; left:0; z-index:1060;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <% if (_user) { %>
+                <li class="nav-item ms-2 dropdown">
+                    <a aria-expanded="false" class="nav-link btn icon-md p-0" data-bs-auto-close="outside"
+                       data-bs-display="static" data-bs-toggle="dropdown" href="#" id="profileDropdown" role="button">
+                        <img alt="" class="avatar-img rounded-2" src="<%= _user.avatarUrl || '/images/avatar/placeholder.jpg' %>"/>
+                    </a>
+                    <ul aria-labelledby="profileDropdown" class="dropdown-menu dropdown-animation dropdown-menu-end pt-3 small me-md-n3">
+                        <li class="px-3">
+                            <div class="d-flex align-items-center position-relative">
+                                <div class="avatar me-3">
+                                    <img alt="avatar" class="avatar-img rounded-circle" src="<%= _user.avatarUrl || '/images/avatar/placeholder.jpg' %>"/>
+                                </div>
+                                <div>
+                                    <a class="h6 stretched-link" href="/my-profile"><%= _user.fullName %></a>
+                                    <p class="small m-0"><%= _user.headline || _user.designation || ('@' + _user.username) %></p>
+                                </div>
+                            </div>
+                            <a class="dropdown-item btn btn-primary-soft btn-sm my-2 text-center" href="/my-profile">View profile</a>
+                        </li>
+                        <li><a class="dropdown-item" href="/"><i class="bi bi-house fa-fw me-2"></i>Home default</a></li>
+                        <li><a class="dropdown-item" href="/index-post"><i class="bi bi-grid fa-fw me-2"></i>Home post</a></li>
+                        <li><a class="dropdown-item" href="/settings"><i class="bi bi-gear fa-fw me-2"></i>Settings &amp; Privacy</a></li>
+                        <% if (typeof can === 'function' && can('admin:dashboard:view')) { %>
+                        <li><a class="dropdown-item" href="/admin"><i class="bi bi-shield-lock fa-fw me-2 text-primary"></i>Admin Panel</a></li>
+                        <% } %>
+                        <li><a class="dropdown-item" href="/help"><i class="fa-fw bi bi-life-preserver me-2"></i>Support</a></li>
+                        <li class="dropdown-divider"></li>
+                        <li>
+                            <form action="/auth/logout" method="POST" class="m-0">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+                                <button type="submit" class="dropdown-item bg-danger-soft-hover"><i class="bi bi-power fa-fw me-2"></i>Sign Out</button>
+                            </form>
+                        </li>
+                        <li><hr class="dropdown-divider"/></li>
+                        <li>
+                            <div class="modeswitch-item theme-icon-active d-flex justify-content-center gap-3 align-items-center p-2 pb-0">
+                                <span>Mode:</span>
+                                <button class="btn btn-modeswitch nav-link text-primary-hover mb-0" data-bs-placement="top" data-bs-theme-value="light" data-bs-title="Light" data-bs-toggle="tooltip" type="button">
+                                    <svg class="bi bi-sun fa-fw mode-switch" fill="currentColor" height="16" viewBox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8zm10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0zm-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0zm9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707zM4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708z"></path><use href="#"></use></svg>
+                                </button>
+                                <button class="btn btn-modeswitch nav-link text-primary-hover mb-0" data-bs-placement="top" data-bs-theme-value="dark" data-bs-title="Dark" data-bs-toggle="tooltip" type="button">
+                                    <svg class="bi bi-moon-stars fa-fw mode-switch" fill="currentColor" height="16" viewBox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278z"></path><use href="#"></use></svg>
+                                </button>
+                                <button class="btn btn-modeswitch nav-link text-primary-hover mb-0 active" data-bs-placement="top" data-bs-theme-value="auto" data-bs-title="Auto" data-bs-toggle="tooltip" type="button">
+                                    <svg class="bi bi-circle-half fa-fw mode-switch" fill="currentColor" height="16" viewBox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M8 15A7 7 0 1 0 8 1v14zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16z"></path><use href="#"></use></svg>
+                                </button>
+                            </div>
+                        </li>
+                    </ul>
+                </li>
+                <% } else { %>
+                <li class="nav-item ms-2">
+                    <a class="btn btn-sm btn-primary-soft nav-auth-btn" href="/sign-in"><%= t('signIn') %></a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="btn btn-sm btn-primary nav-auth-btn" href="/sign-up"><%= t('signUp') %></a>
+                </li>
+                <% } %>
+            </ul>
+            <!-- Nav right END -->
+        </div>
+    </nav>
+    <!-- Logo Nav END -->
+</header>
+<!-- =======================
+Header END -->
+
+<!-- **************** MAIN CONTENT START **************** -->
+<main>
+    <!-- Container START -->
+    <div class="container-fluid">
+        <div class="row justify-content-between g-0">
+            <!-- Sidenav START -->
+            <div class="col-md-2 col-lg-3 col-xxl-4 mt-n4">
+                <div class="nav-sidenav p-4 bg-mode h-100 custom-scrollbar">
+                    <ul class="nav nav-link-secondary flex-column fw-bold gap-2">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/my-profile"><i class="bi bi-card-checklist nav-icon"></i> <span class="nav-text">Feed</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/my-profile-connections"><i class="bi bi-people nav-icon"></i> <span class="nav-text">Connections</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/blog"><i class="bi bi-newspaper nav-icon"></i> <span class="nav-text">Latest News</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/events"><i class="bi bi-calendar-event-fill nav-icon"></i> <span class="nav-text">Events</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/groups"><i class="bi bi-collection-fill nav-icon"></i> <span class="nav-text">Groups</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/notifications"><i class="bi bi-bell-fill nav-icon"></i> <span class="nav-text">Notifications</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/settings"><i class="bi bi-gear-wide-connected nav-icon"></i> <span class="nav-text">Settings</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/albums"><i class="bi bi-images nav-icon"></i> <span class="nav-text">Photos</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/celebration"><i class="bi bi-bookmark-heart-fill nav-icon"></i> <span class="nav-text">Celebration</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/post-videos"><i class="bi bi-camera-reels nav-icon"></i> <span class="nav-text">Video</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/messaging"><i class="bi bi-chat-left-text nav-icon"></i> <span class="nav-text">Messaging</span></a>
+                        </li>
+                        <% if (typeof can === 'function' && can('admin:dashboard:view')) { %>
+                        <li class="nav-item">
+                            <a class="nav-link text-primary" href="/admin"><i class="bi bi-shield-lock nav-icon"></i> <span class="nav-text">Admin Panel</span></a>
+                        </li>
+                        <% } %>
+                    </ul>
+                </div>
+            </div>
+            <!-- Sidenav END -->
+
+            <!-- Main content START -->
+            <div class="col-md-8 col-lg-6 col-xxl-4 vstack gap-4">
+                <!-- Story START -->
+                <div class="d-flex gap-3 mb-n3">
+                    <div class="position-relative text-center">
+                        <div class="mb-1">
+                            <% if (currentUser) { %>
+                            <a class="stretched-link btn btn-dark rounded-circle icon-xxl" href="#" data-bs-toggle="modal" data-bs-target="#modalCreateStory">
+                                <i class="fa-solid fa-plus fs-6"></i>
+                            </a>
+                            <% } else { %>
+                            <a class="stretched-link btn btn-dark rounded-circle icon-xxl" href="/sign-in?next=/index-classic">
+                                <i class="fa-solid fa-plus fs-6"></i>
+                            </a>
+                            <% } %>
+                        </div>
+                        <% if (currentUser) { %>
+                        <a class="small fw-normal text-secondary" href="#" data-bs-toggle="modal" data-bs-target="#modalCreateStory">Post a story</a>
+                        <% } else { %>
+                        <a class="small fw-normal text-secondary" href="/sign-in?next=/index-classic">Post a story</a>
+                        <% } %>
+                    </div>
+                    <!-- Stories -->
+                    <div class="storiesWrapper stories user-icon carousel scroll-enable" id="stories"></div>
+                </div>
+                <!-- Story END -->
+
+                <%- include('partials/share-feed', { composerUser: _user }) %>
+
+                <!-- Feed List START -->
+
+                <!-- Feed list START -->
+                <div class="vstack gap-4" id="classicFeedList">
+                    <% if (!posts || posts.length === 0) { %>
+                    <div class="card card-body text-center py-5">
+                        <h5>Welcome to Grovia</h5>
+                        <p class="text-secondary small mb-0">No posts in your feed yet. Create a post or follow members to fill your feed.</p>
+                    </div>
+                    <% } else { %>
+                        <% posts.forEach(function(post) { %>
+                            <%- include('partials/post-card', { post }) %>
+                        <% }) %>
+                    <% } %>
+                </div>
+                <!-- Feed list END -->
+
+                <% if (typeof hasMore !== 'undefined' ? hasMore : nextCursor) { %>
+                <div class="d-grid js-infinite-feed"
+                     id="classicInfiniteSentinel"
+                     data-feed-container="#classicFeedList"
+                     data-cursor="<%= nextCursor || '' %>"
+                     data-has-more="1"
+                     data-limit="5">
+                    <button id="loadMoreFeedBtn" class="btn btn-loader btn-primary-soft js-feed-load-btn" type="button">
+                        <span class="load-text">Load more</span>
+                        <div class="load-icon d-none">
+                            <div class="spinner-grow spinner-grow-sm" role="status"><span class="visually-hidden">Loading...</span></div>
+                        </div>
+                    </button>
+                </div>
+                <% } %>
+            </div>
+            <!-- Main content END -->
+
+            <!-- Right sidebar START -->
+            <div class="col-md-2 col-lg-3 col-xxl-4">
+                <div class="sidebar-end p-4 bg-mode custom-scrollbar h-100">
+                    <div class="sidebar-end-alignment d-flex justify-content-center flex-column">
+                        <!-- Right sidebar toggle -->
+                        <div class="d-flex gap-2 align-items-center">
+                            <a class="btn p-0 text-secondary sidebar-end-toggle d-none d-lg-flex" href="#!" title="Toggle contacts">
+                                <i class="bi bi-justify-left fs-3"></i>
+                            </a>
+                            <h5 class="contact-title mb-0">Contacts</h5>
+                        </div>
+                        <!-- Search contact START -->
+                        <form class="contact-search rounded position-relative" onsubmit="return false;">
+                            <input aria-label="Search contacts" id="classicContactSearch" class="form-control bg-light" placeholder="Search..." type="search"/>
+                        </form>
+                        <!-- Search contact END -->
+                        <ul class="list-unstyled" id="classicContactList">
+                            <% if (_contacts.length === 0) { %>
+                                <li class="mt-3 small text-secondary contact-name">No contacts yet.</li>
+                            <% } else { %>
+                                <% _contacts.forEach(function(c) { %>
+                                <li class="mt-3 hstack gap-3 align-items-center position-relative <%= c.convId ? 'js-open-chat-toast' : 'js-classic-start-chat' %>"
+                                    data-conversation-id="<%= c.convId %>"
+                                    data-title="<%= c.fullName %>"
+                                    data-avatar="<%= c.avatarUrl %>"
+                                    data-peer-id="<%= c._id %>"
+                                    data-search-name="<%= c.fullName.toLowerCase() %>"
+                                    style="cursor: pointer;">
+                                    <div class="avatar avatar-xs status-offline js-presence-dot" data-user-id="<%= c._id %>">
+                                        <a href="#!"><img alt="" class="avatar-img rounded-circle" src="<%= c.avatarUrl %>"/></a>
+                                    </div>
+                                    <div class="overflow-hidden contact-name">
+                                        <a class="h6 mb-0" href="#!"><%= c.fullName %></a>
+                                    </div>
+                                    <div class="contact-status small ms-auto text-nowrap">
+                                        <%= c.lastActiveAt ? timeAgo(c.lastActiveAt) : '' %>
+                                    </div>
+                                </li>
+                                <% }) %>
+                            <% } %>
+                        </ul>
+
+                        <!-- Groups START -->
+                        <h5 class="mt-3 contact-title">Groups</h5>
+                        <ul class="list-unstyled pb-5">
+                            <% if (_groups.length === 0) { %>
+                                <li class="mt-3 small text-secondary contact-name">No groups yet.</li>
+                            <% } else { %>
+                                <% _groups.forEach(function(g) { %>
+                                <li class="mt-3 hstack gap-3 align-items-center position-relative">
+                                    <div class="flex-shrink-0 avatar avatar-xs">
+                                        <a href="/groups/<%= g.slug %>"><img alt="group" class="avatar-img rounded-circle" src="<%= g.avatarUrl || '/images/logo/13.svg' %>"/></a>
+                                    </div>
+                                    <div class="overflow-hidden contact-name">
+                                        <a class="h6 mb-0 stretched-link text-truncate d-inline-block" href="/groups/<%= g.slug %>"><%= g.name %></a>
+                                    </div>
+                                    <div class="contact-status small ms-auto text-nowrap"><%= formatCompact(g.membersCount || 1) %></div>
+                                </li>
+                                <% }) %>
+                            <% } %>
+                        </ul>
+                        <!-- Groups END -->
+                        <% if (typeof rightRailAds !== 'undefined' && rightRailAds && rightRailAds.length > 0) { %>
+                        <div class="mt-2 pb-5">
+                            <%- include('partials/sponsored-placement', { placementAds: rightRailAds, placementVariant: 'sidebar' }) %>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            <!-- Right sidebar END -->
+        </div>
+    </div>
+</main>
+<!-- **************** MAIN CONTENT END **************** -->
+
+<%- include('partials/chat-widget') %>
+<%- include('partials/feed-modals') %>
+
+<!-- JS libraries, plugins and custom scripts -->
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/tiny-slider/dist/tiny-slider.js"></script>
+<script src="/vendor/OverlayScrollbars-master/js/OverlayScrollbars.min.js"></script>
+<script src="/vendor/choices.js/public/assets/scripts/choices.min.js"></script>
+<script src="/vendor/glightbox-master/dist/js/glightbox.min.js"></script>
+<script src="/vendor/flatpickr/dist/flatpickr.min.js"></script>
+<script src="/vendor/plyr/plyr.js"></script>
+<script src="/vendor/dropzone/dist/min/dropzone.min.js"></script>
+<script src="/vendor/zuck.js/dist/zuck.min.js"></script>
+<script src="/js/zuck-stories.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+document.getElementById('classicContactSearch')?.addEventListener('input', function() {
+  const q = this.value.trim().toLowerCase();
+  document.querySelectorAll('#classicContactList li[data-search-name]').forEach((li) => {
+    li.style.display = !q || (li.dataset.searchName || '').includes(q) ? '' : 'none';
+  });
+});
+
+document.addEventListener('click', async (e) => {
+  const item = e.target.closest('.js-classic-start-chat');
+  if (!item) return;
+  e.preventDefault();
+  try {
+    const res = await window.SocialApp.apiFetch('/api/conversations/direct', {
+      method: 'POST',
+      body: JSON.stringify({ recipientId: item.dataset.peerId }),
+    });
+    if (res.conversation?._id) {
+      item.dataset.conversationId = res.conversation._id;
+      item.classList.remove('js-classic-start-chat');
+      item.classList.add('js-open-chat-toast');
+      item.click();
+    }
+  } catch (err) {
+    window.SocialApp.showToast(err.message, 'danger');
+  }
+});
+
+document.getElementById('loadMoreFeedBtn')?.addEventListener('click', async function() {
+  const cursor = this.dataset.cursor;
+  if (!cursor) return;
+  this.querySelector('.load-icon')?.classList.remove('d-none');
+  try {
+    const data = await window.SocialApp.apiFetch(`/api/posts?cursor=${encodeURIComponent(cursor)}`);
+    const container = document.getElementById('classicFeedList');
+    (data.posts || []).forEach((p) => {
+      const card = document.createElement('div');
+      card.className = 'card card-body';
+      const authorName = [p.authorId?.firstName, p.authorId?.lastName].filter(Boolean).join(' ') || 'Member';
+      card.innerHTML = `<div class="d-flex justify-content-between mb-2"><strong>${window.SocialApp.escapeHtml(authorName)}</strong><small class="text-secondary">feed</small></div><p>${window.SocialApp.escapeHtml(p.content)}</p><a href="/posts/${p._id}" class="small">Open discussion →</a>`;
+      container?.appendChild(card);
+    });
+    if (data.nextCursor) {
+      this.dataset.cursor = data.nextCursor;
+    } else {
+      this.remove();
+    }
+  } catch (err) {
+    window.SocialApp.showToast(err.message, 'danger');
+  } finally {
+    this.querySelector('.load-icon')?.classList.add('d-none');
+  }
+});
+</script>
+</body>
+</html>

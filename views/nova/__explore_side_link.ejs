@@ -1,0 +1,14 @@
+<li>
+  <% L._side_icon = (""); %>
+  <% if (L.system?.["system_theme_icons"] == "svg" && L._module) { %>
+    <% L._side_icon = (_mod(L._module, "theme_module_icon", "size-9 shrink-0")); %>
+  <% } %>
+  <a class="dropdown-item text-inherit!<% if (L._active) { %> dropdown-active<% } %>" href="<%- (L._url) ?? '' %>" <% if (L._active) { %>aria-current="page" <% } %>>
+    <% if (L._side_icon) { %>
+      <%- (L._side_icon) ?? '' %>
+    <% } else { %>
+      <span class="<%- (L._icon) ?? '' %> size-9 shrink-0 text-base-content/60" aria-hidden="true"></span>
+    <% } %>
+    <%- (L._label) ?? '' %>
+  </a>
+</li>

@@ -1,0 +1,322 @@
+<div class="card border border-base-300 bg-base-100 shadow-none">
+  <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--link]"), "_title": (__("Linked Accounts")), "_text": (__("Facebook, Google, and other logins")) }) %>
+  <div class="card-body gap-6 pt-6">
+    <div class="flex flex-col divide-y divide-base-300 overflow-hidden rounded-xl border border-base-300">
+      <% if (L.system?.["apple_login_enabled"]) { %>
+        <!-- apple -->
+        <div class="flex items-center gap-4 p-4">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-base-200" aria-hidden="true">
+            <span class="icon-[tabler--brand-apple] size-5"></span>
+          </span>
+          <div class="min-w-0 grow">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-medium"><%- (__("Apple")) ?? '' %></span>
+              <% if (L.user?._data?.["apple_connected"]) { %>
+                <span class="icon-[tabler--circle-check-filled] size-4 text-success" aria-hidden="true"></span>
+              <% } %>
+            </div>
+            <p class="mt-0.5 hidden truncate text-sm text-base-content/60 sm:block" title="<% if (L.user?._data?.["apple_connected"]) { %> <%- (__("Your account is connected to")) ?? '' %> <%- (__("Apple")) ?? '' %> <% } else { %> <%- (__("Connect your account to")) ?? '' %> <%- (__("Apple")) ?? '' %> <% } %>">
+              <% if (L.user?._data?.["apple_connected"]) { %>
+                <%- (__("Your account is connected to")) ?? '' %> <%- (__("Apple")) ?? '' %>
+              <% } else { %>
+                <%- (__("Connect your account to")) ?? '' %> <%- (__("Apple")) ?? '' %>
+              <% } %>
+            </p>
+          </div>
+          <% if (L.user?._data?.["apple_connected"]) { %>
+            <a class="heroui button button--danger-soft button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/revoke/apple">
+              <span class="icon-[tabler--plug-connected-x] size-4" aria-hidden="true"></span>
+              <%- (__("Disconnect")) ?? '' %>
+            </a>
+          <% } else { %>
+            <a class="heroui button button--primary button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/connect/apple">
+              <span class="icon-[tabler--plug-connected] size-4" aria-hidden="true"></span>
+              <%- (__("Connect")) ?? '' %>
+            </a>
+          <% } %>
+        </div>
+        <!-- apple -->
+      <% } %>
+      <% if (L.system?.["google_login_enabled"]) { %>
+        <!-- google -->
+        <div class="flex items-center gap-4 p-4">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-base-200" aria-hidden="true">
+            <%- _inc("__svg_icons.tpl", { "icon": ("google"), "width": ("24px"), "height": ("24px") }) %>
+          </span>
+          <div class="min-w-0 grow">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-medium"><%- (__("Google")) ?? '' %></span>
+              <% if (L.user?._data?.["google_connected"]) { %>
+                <span class="icon-[tabler--circle-check-filled] size-4 text-success" aria-hidden="true"></span>
+              <% } %>
+            </div>
+            <p class="mt-0.5 hidden truncate text-sm text-base-content/60 sm:block" title="<% if (L.user?._data?.["google_connected"]) { %> <%- (__("Your account is connected to")) ?? '' %> <%- (__("Google")) ?? '' %> <% } else { %> <%- (__("Connect your account to")) ?? '' %> <%- (__("Google")) ?? '' %> <% } %>">
+              <% if (L.user?._data?.["google_connected"]) { %>
+                <%- (__("Your account is connected to")) ?? '' %> <%- (__("Google")) ?? '' %>
+              <% } else { %>
+                <%- (__("Connect your account to")) ?? '' %> <%- (__("Google")) ?? '' %>
+              <% } %>
+            </p>
+          </div>
+          <% if (L.user?._data?.["google_connected"]) { %>
+            <a class="heroui button button--danger-soft button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/revoke/google">
+              <span class="icon-[tabler--plug-connected-x] size-4" aria-hidden="true"></span>
+              <%- (__("Disconnect")) ?? '' %>
+            </a>
+          <% } else { %>
+            <a class="heroui button button--primary button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/connect/google">
+              <span class="icon-[tabler--plug-connected] size-4" aria-hidden="true"></span>
+              <%- (__("Connect")) ?? '' %>
+            </a>
+          <% } %>
+        </div>
+        <!-- google -->
+      <% } %>
+      <% if (L.system?.["facebook_login_enabled"]) { %>
+        <!-- facebook -->
+        <div class="flex items-center gap-4 p-4">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-base-200" aria-hidden="true">
+            <%- _inc("__svg_icons.tpl", { "icon": ("facebook"), "width": ("24px"), "height": ("24px") }) %>
+          </span>
+          <div class="min-w-0 grow">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-medium"><%- (__("Facebook")) ?? '' %></span>
+              <% if (L.user?._data?.["facebook_connected"]) { %>
+                <span class="icon-[tabler--circle-check-filled] size-4 text-success" aria-hidden="true"></span>
+              <% } %>
+            </div>
+            <p class="mt-0.5 hidden truncate text-sm text-base-content/60 sm:block" title="<% if (L.user?._data?.["facebook_connected"]) { %> <%- (__("Your account is connected to")) ?? '' %> <%- (__("Facebook")) ?? '' %> <% } else { %> <%- (__("Connect your account to")) ?? '' %> <%- (__("Facebook")) ?? '' %> <% } %>">
+              <% if (L.user?._data?.["facebook_connected"]) { %>
+                <%- (__("Your account is connected to")) ?? '' %> <%- (__("Facebook")) ?? '' %>
+              <% } else { %>
+                <%- (__("Connect your account to")) ?? '' %> <%- (__("Facebook")) ?? '' %>
+              <% } %>
+            </p>
+          </div>
+          <% if (L.user?._data?.["facebook_connected"]) { %>
+            <a class="heroui button button--danger-soft button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/revoke/facebook">
+              <span class="icon-[tabler--plug-connected-x] size-4" aria-hidden="true"></span>
+              <%- (__("Disconnect")) ?? '' %>
+            </a>
+          <% } else { %>
+            <a class="heroui button button--primary button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/connect/facebook">
+              <span class="icon-[tabler--plug-connected] size-4" aria-hidden="true"></span>
+              <%- (__("Connect")) ?? '' %>
+            </a>
+          <% } %>
+        </div>
+        <!-- facebook -->
+      <% } %>
+      <% if (L.system?.["twitter_login_enabled"]) { %>
+        <!-- twitter -->
+        <div class="flex items-center gap-4 p-4">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-base-200" aria-hidden="true">
+            <%- _inc("__svg_icons.tpl", { "icon": ("x"), "width": ("24px"), "height": ("24px") }) %>
+          </span>
+          <div class="min-w-0 grow">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-medium"><%- (__("Twitter")) ?? '' %></span>
+              <% if (L.user?._data?.["twitter_connected"]) { %>
+                <span class="icon-[tabler--circle-check-filled] size-4 text-success" aria-hidden="true"></span>
+              <% } %>
+            </div>
+            <p class="mt-0.5 hidden truncate text-sm text-base-content/60 sm:block" title="<% if (L.user?._data?.["twitter_connected"]) { %> <%- (__("Your account is connected to")) ?? '' %> <%- (__("Twitter")) ?? '' %> <% } else { %> <%- (__("Connect your account to")) ?? '' %> <%- (__("Twitter")) ?? '' %> <% } %>">
+              <% if (L.user?._data?.["twitter_connected"]) { %>
+                <%- (__("Your account is connected to")) ?? '' %> <%- (__("Twitter")) ?? '' %>
+              <% } else { %>
+                <%- (__("Connect your account to")) ?? '' %> <%- (__("Twitter")) ?? '' %>
+              <% } %>
+            </p>
+          </div>
+          <% if (L.user?._data?.["twitter_connected"]) { %>
+            <a class="heroui button button--danger-soft button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/revoke/twitter">
+              <span class="icon-[tabler--plug-connected-x] size-4" aria-hidden="true"></span>
+              <%- (__("Disconnect")) ?? '' %>
+            </a>
+          <% } else { %>
+            <a class="heroui button button--primary button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/connect/twitter">
+              <span class="icon-[tabler--plug-connected] size-4" aria-hidden="true"></span>
+              <%- (__("Connect")) ?? '' %>
+            </a>
+          <% } %>
+        </div>
+        <!-- twitter -->
+      <% } %>
+      <% if (L.system?.["discord_login_enabled"]) { %>
+        <!-- discord -->
+        <div class="flex items-center gap-4 p-4">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-base-200" aria-hidden="true">
+            <%- _inc("__svg_icons.tpl", { "icon": ("discord"), "width": ("24px"), "height": ("24px") }) %>
+          </span>
+          <div class="min-w-0 grow">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-medium"><%- (__("Discord")) ?? '' %></span>
+              <% if (L.user?._data?.["discord_connected"]) { %>
+                <span class="icon-[tabler--circle-check-filled] size-4 text-success" aria-hidden="true"></span>
+              <% } %>
+            </div>
+            <p class="mt-0.5 hidden truncate text-sm text-base-content/60 sm:block" title="<% if (L.user?._data?.["discord_connected"]) { %> <%- (__("Your account is connected to")) ?? '' %> <%- (__("Discord")) ?? '' %> <% } else { %> <%- (__("Connect your account to")) ?? '' %> <%- (__("Discord")) ?? '' %> <% } %>">
+              <% if (L.user?._data?.["discord_connected"]) { %>
+                <%- (__("Your account is connected to")) ?? '' %> <%- (__("Discord")) ?? '' %>
+              <% } else { %>
+                <%- (__("Connect your account to")) ?? '' %> <%- (__("Discord")) ?? '' %>
+              <% } %>
+            </p>
+          </div>
+          <% if (L.user?._data?.["discord_connected"]) { %>
+            <a class="heroui button button--danger-soft button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/revoke/discord">
+              <span class="icon-[tabler--plug-connected-x] size-4" aria-hidden="true"></span>
+              <%- (__("Disconnect")) ?? '' %>
+            </a>
+          <% } else { %>
+            <a class="heroui button button--primary button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/connect/discord">
+              <span class="icon-[tabler--plug-connected] size-4" aria-hidden="true"></span>
+              <%- (__("Connect")) ?? '' %>
+            </a>
+          <% } %>
+        </div>
+        <!-- discord -->
+      <% } %>
+      <% if (L.system?.["linkedin_login_enabled"]) { %>
+        <!-- linkedin -->
+        <div class="flex items-center gap-4 p-4">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-base-200" aria-hidden="true">
+            <%- _inc("__svg_icons.tpl", { "icon": ("linkedin"), "width": ("24px"), "height": ("24px") }) %>
+          </span>
+          <div class="min-w-0 grow">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-medium"><%- (__("Linkedin")) ?? '' %></span>
+              <% if (L.user?._data?.["linkedin_connected"]) { %>
+                <span class="icon-[tabler--circle-check-filled] size-4 text-success" aria-hidden="true"></span>
+              <% } %>
+            </div>
+            <p class="mt-0.5 hidden truncate text-sm text-base-content/60 sm:block" title="<% if (L.user?._data?.["linkedin_connected"]) { %> <%- (__("Your account is connected to")) ?? '' %> <%- (__("Linkedin")) ?? '' %> <% } else { %> <%- (__("Connect your account to")) ?? '' %> <%- (__("Linkedin")) ?? '' %> <% } %>">
+              <% if (L.user?._data?.["linkedin_connected"]) { %>
+                <%- (__("Your account is connected to")) ?? '' %> <%- (__("Linkedin")) ?? '' %>
+              <% } else { %>
+                <%- (__("Connect your account to")) ?? '' %> <%- (__("Linkedin")) ?? '' %>
+              <% } %>
+            </p>
+          </div>
+          <% if (L.user?._data?.["linkedin_connected"]) { %>
+            <a class="heroui button button--danger-soft button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/revoke/linkedin">
+              <span class="icon-[tabler--plug-connected-x] size-4" aria-hidden="true"></span>
+              <%- (__("Disconnect")) ?? '' %>
+            </a>
+          <% } else { %>
+            <a class="heroui button button--primary button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/connect/linkedin">
+              <span class="icon-[tabler--plug-connected] size-4" aria-hidden="true"></span>
+              <%- (__("Connect")) ?? '' %>
+            </a>
+          <% } %>
+        </div>
+        <!-- linkedin -->
+      <% } %>
+      <% if (L.system?.["vkontakte_login_enabled"]) { %>
+        <!-- vkontakte -->
+        <div class="flex items-center gap-4 p-4">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-base-200" aria-hidden="true">
+            <%- _inc("__svg_icons.tpl", { "icon": ("vk"), "width": ("24px"), "height": ("24px") }) %>
+          </span>
+          <div class="min-w-0 grow">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-medium"><%- (__("Vkontakte")) ?? '' %></span>
+              <% if (L.user?._data?.["vkontakte_connected"]) { %>
+                <span class="icon-[tabler--circle-check-filled] size-4 text-success" aria-hidden="true"></span>
+              <% } %>
+            </div>
+            <p class="mt-0.5 hidden truncate text-sm text-base-content/60 sm:block" title="<% if (L.user?._data?.["vkontakte_connected"]) { %> <%- (__("Your account is connected to")) ?? '' %> <%- (__("Vkontakte")) ?? '' %> <% } else { %> <%- (__("Connect your account to")) ?? '' %> <%- (__("Vkontakte")) ?? '' %> <% } %>">
+              <% if (L.user?._data?.["vkontakte_connected"]) { %>
+                <%- (__("Your account is connected to")) ?? '' %> <%- (__("Vkontakte")) ?? '' %>
+              <% } else { %>
+                <%- (__("Connect your account to")) ?? '' %> <%- (__("Vkontakte")) ?? '' %>
+              <% } %>
+            </p>
+          </div>
+          <% if (L.user?._data?.["vkontakte_connected"]) { %>
+            <a class="heroui button button--danger-soft button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/revoke/vkontakte">
+              <span class="icon-[tabler--plug-connected-x] size-4" aria-hidden="true"></span>
+              <%- (__("Disconnect")) ?? '' %>
+            </a>
+          <% } else { %>
+            <a class="heroui button button--primary button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/connect/vkontakte">
+              <span class="icon-[tabler--plug-connected] size-4" aria-hidden="true"></span>
+              <%- (__("Connect")) ?? '' %>
+            </a>
+          <% } %>
+        </div>
+        <!-- vkontakte -->
+      <% } %>
+      <% if (L.system?.["wordpress_login_enabled"]) { %>
+        <!-- wordpress -->
+        <div class="flex items-center gap-4 p-4">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-base-200" aria-hidden="true">
+            <%- _inc("__svg_icons.tpl", { "icon": ("wordpress"), "width": ("24px"), "height": ("24px") }) %>
+          </span>
+          <div class="min-w-0 grow">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-medium"><%- (__("Wordpress")) ?? '' %></span>
+              <% if (L.user?._data?.["wordpress_connected"]) { %>
+                <span class="icon-[tabler--circle-check-filled] size-4 text-success" aria-hidden="true"></span>
+              <% } %>
+            </div>
+            <p class="mt-0.5 hidden truncate text-sm text-base-content/60 sm:block" title="<% if (L.user?._data?.["wordpress_connected"]) { %> <%- (__("Your account is connected to")) ?? '' %> <%- (__("Wordpress")) ?? '' %> <% } else { %> <%- (__("Connect your account to")) ?? '' %> <%- (__("Wordpress")) ?? '' %> <% } %>">
+              <% if (L.user?._data?.["wordpress_connected"]) { %>
+                <%- (__("Your account is connected to")) ?? '' %> <%- (__("Wordpress")) ?? '' %>
+              <% } else { %>
+                <%- (__("Connect your account to")) ?? '' %> <%- (__("Wordpress")) ?? '' %>
+              <% } %>
+            </p>
+          </div>
+          <% if (L.user?._data?.["wordpress_connected"]) { %>
+            <a class="heroui button button--danger-soft button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/revoke/wordpress">
+              <span class="icon-[tabler--plug-connected-x] size-4" aria-hidden="true"></span>
+              <%- (__("Disconnect")) ?? '' %>
+            </a>
+          <% } else { %>
+            <a class="heroui button button--primary button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/connect/wordpress">
+              <span class="icon-[tabler--plug-connected] size-4" aria-hidden="true"></span>
+              <%- (__("Connect")) ?? '' %>
+            </a>
+          <% } %>
+        </div>
+        <!-- wordpress -->
+      <% } %>
+      <% if (L.system?.["sngine_login_enabled"]) { %>
+        <!-- grovia -->
+        <div class="flex items-center gap-4 p-4">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-base-200">
+            <img class="size-full object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["sngine_app_icon"])) %>" alt="<%- (__(L.system?.["sngine_app_name"])) ?? '' %>">
+          </span>
+          <div class="min-w-0 grow">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-medium"><%- (__(L.system?.["sngine_app_name"])) ?? '' %></span>
+              <% if (L.user?._data?.["sngine_connected"]) { %>
+                <span class="icon-[tabler--circle-check-filled] size-4 text-success" aria-hidden="true"></span>
+              <% } %>
+            </div>
+            <p class="mt-0.5 hidden truncate text-sm text-base-content/60 sm:block" title="<% if (L.user?._data?.["sngine_connected"]) { %> <%- (__("Your account is connected to")) ?? '' %> <%- (__(L.system?.["sngine_app_name"])) ?? '' %> <% } else { %> <%- (__("Connect your account to")) ?? '' %> <%- (__(L.system?.["sngine_app_name"])) ?? '' %> <% } %>">
+              <% if (L.user?._data?.["sngine_connected"]) { %>
+                <%- (__("Your account is connected to")) ?? '' %> <%- (__(L.system?.["sngine_app_name"])) ?? '' %>
+              <% } else { %>
+                <%- (__("Connect your account to")) ?? '' %> <%- (__(L.system?.["sngine_app_name"])) ?? '' %>
+              <% } %>
+            </p>
+          </div>
+          <% if (L.user?._data?.["sngine_connected"]) { %>
+            <a class="heroui button button--danger-soft button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/revoke/sngine">
+              <span class="icon-[tabler--plug-connected-x] size-4" aria-hidden="true"></span>
+              <%- (__("Disconnect")) ?? '' %>
+            </a>
+          <% } else { %>
+            <a class="heroui button button--primary button--sm shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="https://<%- (L.system?.["sngine_app_domain"]) ?? '' %>/api/oauth?app_id=<%- (L.system?.["sngine_appid"]) ?? '' %>">
+              <span class="icon-[tabler--plug-connected] size-4" aria-hidden="true"></span>
+              <%- (__("Connect")) ?? '' %>
+            </a>
+          <% } %>
+        </div>
+        <!-- grovia -->
+      <% } %>
+    </div>
+  </div>
+</div>

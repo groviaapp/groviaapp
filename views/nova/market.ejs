@@ -1,0 +1,540 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- page content -->
+<div class="pb-8 sm:pb-12">
+
+  <!-- page heading -->
+  <% if (L.view == "category") { %>
+    <%- _inc("__page_header.tpl", { "_title": (__(L.current_category?.["category_name"])), "_text": (__(L.system?.["system_description_marketplace"])), "_image": ("market.svg") }) %>
+  <% } else if (L.view == "cart") { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("Shopping Cart")), "_text": (__(L.system?.["system_description_marketplace"])), "_image": ("market.svg") }) %>
+  <% } else if (L.view == "orders") { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("Orders")), "_text": (__(L.system?.["system_description_marketplace"])), "_image": ("market.svg") }) %>
+  <% } else if (L.view == "sales") { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("Sales")), "_text": (__(L.system?.["system_description_marketplace"])), "_image": ("market.svg") }) %>
+  <% } else { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("Marketplace")), "_text": (__(L.system?.["system_description_marketplace"])), "_image": ("market.svg") }) %>
+  <% } %>
+  <!-- page heading -->
+
+  <!-- tabs -->
+  <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-3 sm:border-b sm:border-base-300">
+    <nav class="tabs tabs-bordered gap-1 border-b border-base-300 sm:flex-wrap sm:gap-x-6 sm:border-b-0" aria-label='<%- (__("Marketplace")) ?? '' %>'>
+      <a class="tab -mb-px h-14 min-w-0 flex-1 flex-col justify-center gap-1 px-0 text-xs font-medium sm:h-11 sm:flex-none sm:shrink-0 sm:flex-row sm:justify-start sm:gap-1.5 sm:text-sm<% if (L.view == "" || L.view == "search" || L.view == "category") { %> tab-active border-primary! text-primary!<% } else { %> border-transparent! text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/market" <% if (L.view == "" || L.view == "search" || L.view == "category") { %>aria-current="page"<% } %>>
+        <span class="icon-[tabler--building-store] size-4 shrink-0" aria-hidden="true"></span>
+        <span class="max-w-full truncate" title="<%- (__("Market")) ?? '' %>"><%- (__("Market")) ?? '' %></span>
+      </a>
+      <% if (L.user?._logged_in) { %>
+        <a class="tab -mb-px h-14 min-w-0 flex-1 flex-col justify-center gap-1 px-0 text-xs font-medium sm:h-11 sm:flex-none sm:shrink-0 sm:flex-row sm:justify-start sm:gap-1.5 sm:text-sm<% if (L.view == "manage") { %> tab-active border-primary! text-primary!<% } else { %> border-transparent! text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/market/manage" <% if (L.view == "manage") { %>aria-current="page"<% } %>>
+          <span class="icon-[tabler--package] size-4 shrink-0" aria-hidden="true"></span>
+          <span class="max-w-full truncate" title="<%- (__("My Products")) ?? '' %>"><%- (__("My Products")) ?? '' %></span>
+        </a>
+      <% } %>
+      <% if (L.system?.["market_shopping_cart_enabled"] && L.user?._logged_in) { %>
+        <a class="tab -mb-px h-14 min-w-0 flex-1 flex-col justify-center gap-1 px-0 text-xs font-medium sm:h-11 sm:flex-none sm:shrink-0 sm:flex-row sm:justify-start sm:gap-1.5 sm:text-sm<% if (L.view == "cart") { %> tab-active border-primary! text-primary!<% } else { %> border-transparent! text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/market/cart" <% if (L.view == "cart") { %>aria-current="page"<% } %>>
+          <span class="icon-[tabler--shopping-cart] size-4 shrink-0" aria-hidden="true"></span>
+          <span class="max-w-full truncate sm:hidden" title="<%- (__("Cart")) ?? '' %>"><%- (__("Cart")) ?? '' %></span>
+          <span class="hidden truncate sm:inline" title="<%- (__("Shopping Cart")) ?? '' %>"><%- (__("Shopping Cart")) ?? '' %></span>
+        </a>
+        <a class="tab -mb-px h-14 min-w-0 flex-1 flex-col justify-center gap-1 px-0 text-xs font-medium sm:h-11 sm:flex-none sm:shrink-0 sm:flex-row sm:justify-start sm:gap-1.5 sm:text-sm<% if (L.view == "orders") { %> tab-active border-primary! text-primary!<% } else { %> border-transparent! text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/market/orders" <% if (L.view == "orders") { %>aria-current="page"<% } %>>
+          <span class="icon-[tabler--receipt] size-4 shrink-0" aria-hidden="true"></span>
+          <span class="max-w-full truncate" title="<%- (__("Orders")) ?? '' %>"><%- (__("Orders")) ?? '' %></span>
+        </a>
+        <% if (L.user?._data?.["can_sell_products"]) { %>
+          <a class="tab -mb-px h-14 min-w-0 flex-1 flex-col justify-center gap-1 px-0 text-xs font-medium sm:h-11 sm:flex-none sm:shrink-0 sm:flex-row sm:justify-start sm:gap-1.5 sm:text-sm<% if (L.view == "sales") { %> tab-active border-primary! text-primary!<% } else { %> border-transparent! text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/market/sales" <% if (L.view == "sales") { %>aria-current="page"<% } %>>
+            <span class="icon-[tabler--chart-line] size-4 shrink-0" aria-hidden="true"></span>
+            <span class="max-w-full truncate" title="<%- (__("Sales")) ?? '' %>"><%- (__("Sales")) ?? '' %></span>
+          </a>
+        <% } %>
+      <% } %>
+    </nav>
+    <% if (L.system?.["market_enabled"]) { %>
+      <button type="button" class="heroui button button--primary button--sm w-full sm:mb-2 sm:w-auto js_modal rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" data-url="posts/product.php?do=create">
+        <span class="icon-[tabler--plus] size-4 shrink-0" aria-hidden="true"></span>
+        <%- (__("Create Product")) ?? '' %>
+      </button>
+    <% } %>
+  </div>
+  <!-- tabs -->
+
+  <% if (in_array(L.view, ["", "search", "category", "manage"])) { %>
+
+    <% L._discovery = ((L.view == "" || L.view == "search" || L.view == "category")); %>
+
+    <!-- toolbar -->
+    <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <form class="js_search-form w-full sm:max-w-sm" data-handle="market" role="search">
+        <label class="input w-full">
+          <span class="icon-[tabler--search] my-auto me-2 size-4 shrink-0 text-base-content/50" aria-hidden="true"></span>
+          <input type="search" class="grow" name="query" placeholder='<%- (__("Search for products")) ?? '' %>' aria-label='<%- (__("Search for products")) ?? '' %>' <% if (L.view == "search") { %>value="<%- (L.query) ?? '' %>"<% } %>>
+        </label>
+      </form>
+      <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
+        <!-- sort -->
+        <div class="dropdown relative z-30 inline-flex w-full sm:w-auto [&.open]:z-[34] [--placement:bottom-start] [--strategy:absolute] sm:[--placement:bottom-end] sm:[--strategy:fixed]">
+          <button id="market-sort-filter" type="button" class="dropdown-toggle heroui button button--tertiary w-full border-base-300 bg-base-100 text-base-content hover:border-primary/30 hover:bg-primary/5 sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" aria-haspopup="menu" aria-expanded="false">
+            <span class="icon-[tabler--arrows-sort] size-4 shrink-0" aria-hidden="true"></span>
+            <span class="min-w-0 grow truncate text-start sm:grow-0"><% if (L.sort == "price-high") { %><%- (__("Price High")) ?? '' %><% } else if (L.sort == "price-low") { %><%- (__("Price Low")) ?? '' %><% } else { %><%- (__("Latest")) ?? '' %><% } %></span>
+            <span class="icon-[tabler--chevron-down] size-4 shrink-0 opacity-60" aria-hidden="true"></span>
+          </button>
+          <ul class="dropdown-menu dropdown-open:opacity-100 hidden w-full min-w-48 p-1 sm:w-auto" role="menu" aria-orientation="vertical" aria-labelledby="market-sort-filter">
+            <li>
+              <a class="dropdown-item<% if (!L.sort || L.sort == "latest") { %> dropdown-active<% } else { %> text-inherit! hover:bg-primary/5 focus-visible:bg-primary/5<% } %>" role="menuitem" href="?<% if (L.selected_country) { %>country=<%- (L.selected_country?.["country_name"]) ?? '' %>&<% } %><% if (L.distance) { %>distance=<%- (L.distance) ?? '' %>&<% } %>sort=latest">
+                <span class="icon-[tabler--clock] size-4" aria-hidden="true"></span>
+                <%- (__("Latest")) ?? '' %>
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item<% if (L.sort == "price-high") { %> dropdown-active<% } else { %> text-inherit! hover:bg-primary/5 focus-visible:bg-primary/5<% } %>" role="menuitem" href="?<% if (L.selected_country) { %>country=<%- (L.selected_country?.["country_name"]) ?? '' %>&<% } %><% if (L.distance) { %>distance=<%- (L.distance) ?? '' %>&<% } %>sort=price-high">
+                <span class="icon-[tabler--sort-descending-numbers] size-4" aria-hidden="true"></span>
+                <%- (__("Price High")) ?? '' %>
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item<% if (L.sort == "price-low") { %> dropdown-active<% } else { %> text-inherit! hover:bg-primary/5 focus-visible:bg-primary/5<% } %>" role="menuitem" href="?<% if (L.selected_country) { %>country=<%- (L.selected_country?.["country_name"]) ?? '' %>&<% } %><% if (L.distance) { %>distance=<%- (L.distance) ?? '' %>&<% } %>sort=price-low">
+                <span class="icon-[tabler--sort-ascending-numbers] size-4" aria-hidden="true"></span>
+                <%- (__("Price Low")) ?? '' %>
+              </a>
+            </li>
+          </ul>
+        </div>
+        <!-- sort -->
+
+        <!-- location filter -->
+        <% if (L.user?._logged_in && L.system?.["location_finder_enabled"]) { %>
+          <div class="dropdown relative z-30 inline-flex w-full sm:w-auto [&.open]:z-[34] [--placement:bottom-start] [--strategy:absolute] sm:[--placement:bottom-end] sm:[--strategy:fixed] [--auto-close:inside]">
+            <button id="market-distance-filter" type="button" class="js_location-finder dropdown-toggle heroui button button--tertiary w-full border-base-300 bg-base-100 text-base-content hover:border-primary/30 hover:bg-primary/5 sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" aria-haspopup="dialog" aria-expanded="false">
+              <span class="icon-[tabler--map-pin] size-4 shrink-0" aria-hidden="true"></span>
+              <span class="min-w-0 grow truncate text-start sm:grow-0"><% if (L.distance) { %><%- (L.distance) ?? '' %> <% if (L.system?.["system_distance"] == "mile") { %><%- (__("ML")) ?? '' %><% } else { %><%- (__("KM")) ?? '' %><% } %><% } else { %><%- (__("Distance")) ?? '' %><% } %></span>
+              <span class="icon-[tabler--chevron-down] size-4 shrink-0 opacity-60" aria-hidden="true"></span>
+            </button>
+            <div class="dropdown-menu dropdown-open:opacity-100 hidden w-full p-4 sm:w-72" role="dialog" aria-labelledby="market-distance-filter">
+              <form class="flex flex-col gap-3" method="get" action="?">
+                <label class="label-text font-medium" for="market-distance-range"><%- (__("Distance")) ?? '' %></label>
+                <% if (L.selected_country) { %>
+                  <input type="hidden" name="country" value="<%- (L.selected_country?.["country_name"]) ?? '' %>">
+                <% } %>
+                <% if (L.sort) { %>
+                  <input type="hidden" name="sort" value="<%- (L.sort) ?? '' %>">
+                <% } %>
+                <input type="range" class="range range-primary range-sm [--color-neutral:var(--color-base-content)]" id="market-distance-range" min="1" max="5000" name="distance" value="<% if (L.distance) { %><%- (L.distance) ?? '' %><% } else { %>5000<% } %>" oninput="this.form.distance_value.value=this.value">
+                <div class="input">
+                  <input disabled type="number" class="grow" min="1" max="5000" name="distance_value" value="<% if (L.distance) { %><%- (L.distance) ?? '' %><% } else { %>5000<% } %>" oninput="this.form.distance.value=this.value" aria-label='<%- (__("Distance")) ?? '' %>'>
+                  <span class="my-auto ms-2 shrink-0 text-sm text-base-content/60"><% if (L.system?.["system_distance"] == "mile") { %><%- (__("ML")) ?? '' %><% } else { %><%- (__("KM")) ?? '' %><% } %></span>
+                </div>
+                <button type="submit" class="heroui button button--primary button--sm w-full sm:w-auto sm:self-start rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Filter")) ?? '' %></button>
+              </form>
+            </div>
+          </div>
+        <% } %>
+        <!-- location filter -->
+
+        <!-- country filter -->
+        <% if (L.system?.["newsfeed_location_filter_enabled"]) { %>
+          <div class="dropdown relative z-30 inline-flex w-full sm:w-auto [&.open]:z-[34] [--placement:bottom-start] [--strategy:absolute] sm:[--placement:bottom-end] sm:[--strategy:fixed]">
+            <button id="market-country-filter" type="button" class="dropdown-toggle heroui button button--tertiary w-full border-base-300 bg-base-100 text-base-content hover:border-primary/30 hover:bg-primary/5 sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" aria-haspopup="menu" aria-expanded="false">
+              <% if (!L.selected_country) { %><span class="icon-[tabler--world] size-4 shrink-0" aria-hidden="true"></span><% } %>
+              <span class="min-w-0 grow truncate text-start sm:max-w-32 sm:grow-0" title="<% if (L.selected_country) { %><%- (L.selected_country?.["country_name_with_flag"]) ?? '' %><% } else { %><%- (__("All Countries")) ?? '' %><% } %>"><% if (L.selected_country) { %><%- (L.selected_country?.["country_name_with_flag"]) ?? '' %><% } else { %><%- (__("All Countries")) ?? '' %><% } %></span>
+              <span class="icon-[tabler--chevron-down] size-4 shrink-0 opacity-60" aria-hidden="true"></span>
+            </button>
+            <div class="dropdown-menu dropdown-open:opacity-100 hidden max-h-80 w-full min-w-56 overflow-y-auto p-1 sm:w-auto" role="menu" aria-labelledby="market-country-filter">
+              <a class="dropdown-item<% if (!L.selected_country) { %> dropdown-active<% } else { %> text-inherit! hover:bg-primary/5 focus-visible:bg-primary/5<% } %>" role="menuitem" href="?<% if (L.distance) { %>distance=<%- (L.distance) ?? '' %><% if (L.sort) { %>&<% } %><% } %><% if (L.sort) { %>sort=<%- (L.sort) ?? '' %><% } %>"><%- (__("All Countries")) ?? '' %></a>
+              <% { const __entries_1 = _each(L.countries); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.country = __v_1;  L.__loop_country = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                <a class="dropdown-item<% if (L.selected_country && L.selected_country?.["country_id"] == L.country?.["country_id"]) { %> dropdown-active<% } else { %> text-inherit! hover:bg-primary/5 focus-visible:bg-primary/5<% } %>" role="menuitem" href="?country=<%- (L.country?.["country_name_native"]) ?? '' %><% if (L.distance) { %>&distance=<%- (L.distance) ?? '' %><% } %><% if (L.sort) { %>&sort=<%- (L.sort) ?? '' %><% } %>"><%- (L.country?.["country_name_with_flag"]) ?? '' %></a>
+              <% } } } %>
+            </div>
+          </div>
+        <% } %>
+        <!-- country filter -->
+      </div>
+    </div>
+    <!-- toolbar -->
+
+    <div class="grid gap-6<% if (L._discovery) { %> mt-3 lg:mt-6 lg:grid-cols-[15rem_minmax(0,1fr)]<% } else { %> mt-6<% } %> lg:items-start">
+
+      <% if (L._discovery) { %>
+      <!-- categories -->
+      <aside class="lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto [scrollbar-width:thin]">
+        <!-- categories dropdown -->
+        <div class="dropdown relative z-20 flex w-full lg:hidden [--placement:bottom-start] [--strategy:absolute]">
+          <button id="market-categories-dropdown" type="button" class="dropdown-toggle heroui button button--tertiary w-full border-base-300 bg-base-100 text-base-content hover:border-primary/30 hover:bg-primary/5 rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" aria-haspopup="menu" aria-expanded="false">
+            <span class="icon-[tabler--category-2] size-4 shrink-0 text-base-content/60" aria-hidden="true"></span>
+            <span class="min-w-0 grow truncate text-start" title="<% if (L.view == "category") { %><%- (__(L.current_category?.["category_name"])) ?? '' %><% } else { %><%- (__("Categories")) ?? '' %><% } %>"><% if (L.view == "category") { %><%- (__(L.current_category?.["category_name"])) ?? '' %><% } else { %><%- (__("Categories")) ?? '' %><% } %></span>
+            <span class="icon-[tabler--chevron-down] size-4 shrink-0 opacity-60" aria-hidden="true"></span>
+          </button>
+          <div class="dropdown-menu dropdown-open:opacity-100 hidden max-h-80 w-full overflow-y-auto p-1" role="menu" aria-labelledby="market-categories-dropdown">
+            <% if (L.view != "category") { %>
+              <a class="dropdown-item dropdown-active" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/market" aria-current="page"><%- (__("All")) ?? '' %></a>
+            <% } else if (L.current_category?.["parent"]) { %>
+              <a class="dropdown-item text-inherit! hover:bg-primary/5 focus-visible:bg-primary/5" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/market/category/<%- (L.current_category?.["parent"]?.["category_id"]) ?? '' %>/<%- (L.current_category?.["parent"]?.["category_url"]) ?? '' %>">
+                <span class="icon-[tabler--arrow-left] size-4 shrink-0 rtl:rotate-180" aria-hidden="true"></span>
+                <span class="truncate" title="<%- (__(L.current_category?.["parent"]?.["category_name"])) ?? '' %>"><%- (__(L.current_category?.["parent"]?.["category_name"])) ?? '' %></span>
+              </a>
+            <% } else { %>
+              <a class="dropdown-item text-inherit! hover:bg-primary/5 focus-visible:bg-primary/5" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/market">
+                <% if (L.current_category?.["sub_categories"]) { %>
+                  <span class="icon-[tabler--arrow-left] size-4 shrink-0 rtl:rotate-180" aria-hidden="true"></span>
+                <% } %>
+                <%- (__("All")) ?? '' %>
+              </a>
+            <% } %>
+            <% { const __entries_2 = _each(L.categories); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.category = __v_2;  L.__loop_category = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+              <a class="dropdown-item<% if (L.view == "category" && L.current_category?.["category_id"] == L.category?.["category_id"]) { %> dropdown-active<% } else { %> text-inherit! hover:bg-primary/5 focus-visible:bg-primary/5<% } %>" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/market/category/<%- (L.category?.["category_id"]) ?? '' %>/<%- (L.category?.["category_url"]) ?? '' %>" <% if (L.view == "category" && L.current_category?.["category_id"] == L.category?.["category_id"]) { %>aria-current="page"<% } %>>
+                <span class="grow truncate" title="<%- (__(L.category?.["category_name"])) ?? '' %>"><%- (__(L.category?.["category_name"])) ?? '' %></span>
+                <% if (L.category?.["sub_categories"]) { %>
+                  <span class="icon-[tabler--chevron-right] size-4 shrink-0 opacity-50 rtl:rotate-180" aria-hidden="true"></span>
+                <% } %>
+              </a>
+            <% } } } %>
+          </div>
+        </div>
+        <!-- categories dropdown -->
+
+        <nav class="card hidden border border-base-300 bg-base-100 shadow-none lg:flex" aria-labelledby="market-categories-title">
+          <div class="flex items-center gap-2 border-b border-base-300 px-4 py-3">
+            <span class="icon-[tabler--category-2] size-4.5 text-base-content/60" aria-hidden="true"></span>
+            <h2 class="text-sm font-semibold" id="market-categories-title"><%- (__("Categories")) ?? '' %></h2>
+          </div>
+          <ul class="menu menu-sm gap-0.5 p-2">
+            <% if (L.view != "category") { %>
+              <li><a class="menu-active" href="<%- (L.system?.["system_url"]) ?? '' %>/market" aria-current="page"><%- (__("All")) ?? '' %></a></li>
+            <% } else { %>
+              <li>
+                <% if (L.current_category?.["parent"]) { %>
+                  <a class="text-base-content!" href="<%- (L.system?.["system_url"]) ?? '' %>/market/category/<%- (L.current_category?.["parent"]?.["category_id"]) ?? '' %>/<%- (L.current_category?.["parent"]?.["category_url"]) ?? '' %>">
+                    <span class="icon-[tabler--arrow-left] size-4 shrink-0 rtl:rotate-180" aria-hidden="true"></span>
+                    <span class="truncate" title="<%- (__(L.current_category?.["parent"]?.["category_name"])) ?? '' %>"><%- (__(L.current_category?.["parent"]?.["category_name"])) ?? '' %></span>
+                  </a>
+                <% } else { %>
+                  <a class="text-base-content!" href="<%- (L.system?.["system_url"]) ?? '' %>/market">
+                    <% if (L.current_category?.["sub_categories"]) { %>
+                      <span class="icon-[tabler--arrow-left] size-4 shrink-0 rtl:rotate-180" aria-hidden="true"></span>
+                    <% } %>
+                    <%- (__("All")) ?? '' %>
+                  </a>
+                <% } %>
+              </li>
+            <% } %>
+            <% { const __entries_3 = _each(L.categories); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.category = __v_3;  L.__loop_category = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+              <li>
+                <a class="<% if (L.view == "category" && L.current_category?.["category_id"] == L.category?.["category_id"]) { %>menu-active<% } else { %>text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/market/category/<%- (L.category?.["category_id"]) ?? '' %>/<%- (L.category?.["category_url"]) ?? '' %>" <% if (L.view == "category" && L.current_category?.["category_id"] == L.category?.["category_id"]) { %>aria-current="page"<% } %>>
+                  <span class="grow truncate" title="<%- (__(L.category?.["category_name"])) ?? '' %>"><%- (__(L.category?.["category_name"])) ?? '' %></span>
+                  <% if (L.category?.["sub_categories"]) { %>
+                    <span class="icon-[tabler--chevron-right] size-4 shrink-0 opacity-50 rtl:rotate-180" aria-hidden="true"></span>
+                  <% } %>
+                </a>
+              </li>
+            <% } } } %>
+          </ul>
+        </nav>
+      </aside>
+      <!-- categories -->
+      <% } %>
+
+      <!-- products -->
+      <div class="flex min-w-0 flex-col gap-6">
+
+        <% if (L.ads) { %>
+          <div class="flex flex-col gap-4">
+            <%- _inc("_ads.tpl", {}) %>
+          </div>
+        <% } %>
+
+        <% if (L.view == "search") { %>
+          <section class="flex min-w-0 flex-col gap-4 rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-[2rem] bg-base-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5" aria-labelledby="market-search-title">
+            <div class="flex min-w-0 items-center gap-3.5">
+              <span class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary" aria-hidden="true">
+                <span class="icon-[tabler--search] size-5"></span>
+              </span>
+              <div class="min-w-0">
+                <h2 class="text-base font-semibold" id="market-search-title"><%- (__("Search Results")) ?? '' %></h2>
+                <p class="mt-1 text-sm leading-relaxed break-words text-base-content/60">
+                  <%- (__("Search for")) ?? '' %> <span class="font-medium text-base-content">&ldquo;<%- (L.query) ?? '' %>&rdquo;</span>
+                </p>
+              </div>
+            </div>
+            <div class="flex shrink-0 items-center gap-2.5 self-start rounded-xl bg-primary/10 px-3.5 py-2 text-primary sm:self-center">
+              <span class="icon-[tabler--building-store] size-4" aria-hidden="true"></span>
+              <span class="text-lg leading-none font-bold tabular-nums"><%- (L.total) ?? '' %></span>
+              <span class="text-xs font-medium"><%- (__("Products")) ?? '' %></span>
+            </div>
+          </section>
+        <% } %>
+
+        <% if (L.view == "" && L.promoted_products) { %>
+          <!-- promoted products -->
+          <section class="flex flex-col gap-4" aria-labelledby="market-promoted-title">
+            <h2 id="market-promoted-title" class="flex items-center gap-2 text-lg font-semibold">
+              <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl bg-warning/15 text-base-content" aria-hidden="true">
+                <span class="icon-[tabler--speakerphone] size-4.5"></span>
+              </span>
+              <%- (__("Promoted Products")) ?? '' %>
+            </h2>
+            <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <% { const __entries_4 = _each(L.promoted_products); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L.post = __v_4;  L.__loop_post = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+                <%- _inc("__feeds_product.tpl", { "_boosted": (true) }) %>
+              <% } } } %>
+            </ul>
+          </section>
+          <!-- promoted products -->
+        <% } %>
+
+        <section class="flex flex-col gap-4" aria-labelledby="market-<% if (L.view == "search") { %>search<% } else { %>products<% } %>-title">
+          <% if (L.view != "search") { %>
+            <h2 id="market-products-title" class="flex items-center gap-2 text-lg font-semibold">
+              <% if (L.view == "category") { %><%- (__(L.current_category?.["category_name"])) ?? '' %><% } else if (L.view == "manage") { %><%- (__("My Products")) ?? '' %><% } else { %><%- (__("Discover")) ?? '' %><% } %>
+              <% if (L.total) { %><span class="badge badge-soft rounded-full"><%- (L.total) ?? '' %></span><% } %>
+            </h2>
+          <% } %>
+
+          <% if (L.rows) { %>
+            <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <% { const __entries_5 = _each(L.rows); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L.post = __v_5;  L.__loop_post = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+                <%- _inc("__feeds_product.tpl", {}) %>
+              <% } } } %>
+            </ul>
+            <% if (L.pager) { %><%- (L.pager) ?? '' %><% } %>
+          <% } else { %>
+            <div class="card border border-base-300 bg-base-100 shadow-none">
+              <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--building-store]") }) %>
+            </div>
+          <% } %>
+        </section>
+      </div>
+      <!-- products -->
+
+    </div>
+
+  <% } else if (L.view == "cart") { %>
+
+    <!-- shopping cart -->
+    <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start">
+      <div class="flex min-w-0 flex-col gap-6">
+
+        <!-- cart items -->
+        <section class="flex flex-col gap-5 rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] border border-base-300 bg-base-100 p-5 sm:p-6" aria-labelledby="market-cart-title">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl bg-primary/10 text-primary" aria-hidden="true">
+              <span class="icon-[tabler--shopping-cart] size-5"></span>
+            </span>
+            <h2 class="grow text-lg font-semibold" id="market-cart-title"><%- (__("Shopping Cart")) ?? '' %></h2>
+            <% if (L.cart?.["items"]) { %>
+              <span class="badge badge-soft badge-primary rounded-full"><%- (count(L.cart?.["items"])) ?? '' %></span>
+            <% } %>
+          </div>
+          <% if (L.cart?.["items"]) { %>
+            <ul class="flex flex-col gap-3">
+              <% { const __entries_6 = _each(L.cart?.["items"]); if (__entries_6.length > 0) { for (let __idx_6 = 0; __idx_6 < __entries_6.length; __idx_6++) { const [__k_6, __v_6] = __entries_6[__idx_6]; L.cart_item = __v_6;  L.__loop_cart_item = { index: __idx_6, iteration: __idx_6 + 1, first: __idx_6 === 0, last: __idx_6 === __entries_6.length - 1, total: __entries_6.length, key: __k_6 }; %>
+                <li class="flex flex-wrap items-center gap-4 rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-[1.75rem] bg-base-200/60 p-3 sm:flex-nowrap">
+                  <a class="shrink-0" href="<%- (L.system?.["system_url"]) ?? '' %>/posts/<%- (L.cart_item?.["post"]?.["post_id"]) ?? '' %>">
+                    <% if (L.cart_item?.["post"]?.["photos_num"] > 0) { %>
+                      <img class="size-20 rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.cart_item?.["post"]?.["photos"]?.[0]?.["source"])) %>" alt="" loading="lazy">
+                    <% } else { %>
+                      <img class="size-20 rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl object-cover" src="<%- (L.system?.["system_url"]) ?? '' %>/content/themes/<%- (L.system?.["theme"]) ?? '' %>/images/blank/blank_product.png" alt="" loading="lazy">
+                    <% } %>
+                  </a>
+                  <div class="min-w-0 grow">
+                    <a class="line-clamp-2 font-semibold text-base-content! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/posts/<%- (L.cart_item?.["post"]?.["post_id"]) ?? '' %>" title="<%- (L.cart_item?.["post"]?.["product"]?.["name"]) ?? '' %>"><%- (L.cart_item?.["post"]?.["product"]?.["name"]) ?? '' %></a>
+                    <div class="mt-1.5 flex flex-wrap gap-1.5">
+                      <% if (L.cart_item?.["post"]?.["product"]?.["is_digital"]) { %>
+                        <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (__("Digital")) ?? '' %></span>
+                      <% } %>
+                      <% if (L.cart_item?.["post"]?.["product"]?.["status"] == "new") { %>
+                        <span class="badge badge-soft badge-info badge-sm rounded-full"><%- (__("New")) ?? '' %></span>
+                      <% } else { %>
+                        <span class="badge badge-soft badge-sm rounded-full"><%- (__("Used")) ?? '' %></span>
+                      <% } %>
+                    </div>
+                    <div class="mt-2 text-lg font-bold text-primary tabular-nums">
+                      <% if (L.cart_item?.["post"]?.["product"]?.["price"] > 0) { %><%- (L.cart_item?.["post"]?.["product"]?.["price_formatted"]) ?? '' %><% } else { %><%- (__("Free")) ?? '' %><% } %>
+                    </div>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-2">
+                    <label class="flex items-center gap-2 text-sm text-base-content/60">
+                      <span><%- (__("Qty:")) ?? '' %></span>
+                      <select class="select select-sm w-20 rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl bg-base-100 js_shopping-update-cart" name="quantity" data-id="<%- (L.cart_item?.["product_post_id"]) ?? '' %>">
+                        <% { const __maxQty = Math.max(1, Math.min(20, Number(L.cart_item?.["post"]?.["product"]?.["quantity"] || 10))); for (L.i = 1; L.i <= __maxQty; L.i++) { %>
+                          <option value="<%- (L.i) ?? '' %>" <% if (L.i == L.cart_item?.["quantity"]) { %>selected<% } %>><%- (L.i) ?? '' %></option>
+                        <% } } %>
+                      </select>
+                    </label>
+                    <button type="button" class="heroui button button--danger-soft button--sm button--icon-only size-7.5 rounded-field corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] js_shopping-remove-from-cart" data-id="<%- (L.cart_item?.["product_post_id"]) ?? '' %>" aria-label='<%- (__("Remove")) ?? '' %>' title='<%- (__("Remove")) ?? '' %>'>
+                      <span class="icon-[tabler--trash] size-4.5" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                </li>
+              <% } } } %>
+            </ul>
+          <% } else { %>
+            <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--shopping-cart]"), "_empty_title": (__("Your cart is empty.")), "_empty_text": (__("Browse the market and add products to your cart")) }) %>
+            <div class="-mt-8 flex justify-center pb-6">
+              <a class="heroui button button--primary button--sm rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/market">
+                <span class="icon-[tabler--building-store] size-4" aria-hidden="true"></span>
+                <%- (__("Market")) ?? '' %>
+              </a>
+            </div>
+          <% } %>
+        </section>
+        <!-- cart items -->
+
+        <!-- addresses -->
+        <section class="flex flex-col gap-5 rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] border border-base-300 bg-base-100 p-5 sm:p-6" aria-labelledby="market-addresses-title">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl bg-info/10 text-info" aria-hidden="true">
+              <span class="icon-[tabler--map-pin] size-5"></span>
+            </span>
+            <h2 class="text-lg font-semibold" id="market-addresses-title"><%- (__("Your Addresses")) ?? '' %></h2>
+          </div>
+          <%- _inc("_addresses.tpl", { "_small": (true) }) %>
+        </section>
+        <!-- addresses -->
+
+      </div>
+
+      <!-- checkout -->
+      <aside class="lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto [scrollbar-width:thin]">
+        <section class="flex flex-col gap-5 rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] border border-base-300 bg-base-100 p-5 sm:p-6" aria-labelledby="market-shipping-title">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl bg-success/10 text-success" aria-hidden="true">
+              <span class="icon-[tabler--truck-delivery] size-5"></span>
+            </span>
+            <h2 class="text-lg font-semibold" id="market-shipping-title"><%- (__("Shipping Address")) ?? '' %></h2>
+          </div>
+
+          <% if (L.addresses) { %>
+            <div class="flex flex-col gap-2">
+              <% { const __entries_7 = _each(L.addresses); if (__entries_7.length > 0) { for (let __idx_7 = 0; __idx_7 < __entries_7.length; __idx_7++) { const [__k_7, __v_7] = __entries_7[__idx_7]; L.address = __v_7;  L.__loop_address = { index: __idx_7, iteration: __idx_7 + 1, first: __idx_7 === 0, last: __idx_7 === __entries_7.length - 1, total: __entries_7.length, key: __k_7 }; %>
+                <label class="flex cursor-pointer items-start gap-3 rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-[1.75rem] border border-base-300 p-3 transition-colors hover:border-primary/30 has-checked:border-primary has-checked:bg-primary/5" for="shipping_address-<%- (L.address?.["address_id"]) ?? '' %>">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl bg-base-200 text-base-content/60" aria-hidden="true">
+                    <span class="icon-[tabler--map-pin] size-4.5"></span>
+                  </span>
+                  <span class="min-w-0 grow">
+                    <span class="block truncate text-sm font-semibold" title="<%- (L.address?.["address_title"]) ?? '' %>"><%- (L.address?.["address_title"]) ?? '' %></span>
+                    <span class="block text-xs text-base-content/60 [overflow-wrap:anywhere]"><%- (L.address?.["address_details"]) ?? '' %>, <%- (L.address?.["address_city"]) ?? '' %> - <%- (L.address?.["address_country"]) ?? '' %></span>
+                  </span>
+                  <input class="radio radio-primary radio-sm mt-2 shrink-0 js_shipping-address" type="radio" name="shipping_address" id="shipping_address-<%- (L.address?.["address_id"]) ?? '' %>" value="<%- (L.address?.["address_id"]) ?? '' %>">
+                </label>
+              <% } } } %>
+            </div>
+            <!-- error -->
+            <div class="hidden" id="addresses-error">
+              <div class="alert alert-soft alert-error text-sm"><%- (__("Select a shipping address")) ?? '' %></div>
+            </div>
+            <!-- error -->
+          <% } else { %>
+            <div class="flex items-start gap-3 rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-[1.75rem] bg-warning/15 p-4 text-sm text-base-content/80" role="note">
+              <span class="icon-[tabler--map-pin-off] mt-0.5 size-5 shrink-0" aria-hidden="true"></span>
+              <span><%- (__("You have no addresses")) ?? '' %></span>
+            </div>
+          <% } %>
+
+          <div class="flex flex-col gap-3 rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-[1.75rem] bg-base-200/60 p-4 text-sm">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-base-content/60"><%- (__("Items")) ?? '' %></span>
+              <span class="font-medium tabular-nums"><% if (L.cart?.["items"]) { %><%- (count(L.cart?.["items"])) ?? '' %><% } else { %>0<% } %></span>
+            </div>
+            <div class="flex items-end justify-between gap-3 border-t border-dashed border-base-content/15 pt-3">
+              <span class="font-semibold"><%- (__("Total Price")) ?? '' %></span>
+              <strong class="text-2xl font-bold tracking-tight tabular-nums"><%- (print_money(L.cart?.["total"])) ?? '' %></strong>
+            </div>
+          </div>
+
+          <button type="button" class="heroui button button--primary button--full-width rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] js_shopping-checkout" <% if (!L.cart?.["items"]) { %>disabled<% } %>>
+            <span class="icon-[tabler--lock] size-4" aria-hidden="true"></span>
+            <%- (__("Checkout")) ?? '' %>
+          </button>
+        </section>
+      </aside>
+      <!-- checkout -->
+    </div>
+    <!-- shopping cart -->
+
+  <% } else if (L.view == "orders" || L.view == "sales") { %>
+
+    <% if (L.view == "sales") { %>
+      <!-- stats -->
+      <div class="mt-6 grid gap-4 sm:grid-cols-3">
+        <div class="relative flex min-w-0 flex-col gap-5 overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] border border-base-300 bg-linear-to-br from-primary/10 via-base-100 to-base-100 p-6">
+          <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl bg-primary/15 text-primary" aria-hidden="true">
+            <span class="icon-[tabler--file-invoice] size-6"></span>
+          </span>
+          <div class="min-w-0">
+            <div class="text-sm text-base-content/60"><%- (__("Total Orders")) ?? '' %></div>
+            <div class="mt-1 truncate text-3xl font-bold tracking-tight tabular-nums" title="<%- (L.orders_count) ?? '' %>"><%- (L.orders_count) ?? '' %></div>
+          </div>
+        </div>
+        <div class="relative flex min-w-0 flex-col gap-5 overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] border border-base-300 bg-linear-to-br from-info/10 via-base-100 to-base-100 p-6">
+          <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl bg-info/15 text-info" aria-hidden="true">
+            <span class="icon-[tabler--calendar-dollar] size-6"></span>
+          </span>
+          <div class="min-w-0">
+            <div class="text-sm text-base-content/60"><%- (__("This Month Earnings")) ?? '' %></div>
+            <div class="mt-1 truncate text-3xl font-bold tracking-tight tabular-nums" title="<%- (print_money(L.monthly_sales)) ?? '' %>"><%- (print_money(L.monthly_sales)) ?? '' %></div>
+          </div>
+        </div>
+        <div class="relative flex min-w-0 flex-col gap-5 overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-primary p-6 text-primary-content dark:[--color-primary:#523ae2]">
+          <span class="icon-[tabler--coins] pointer-events-none absolute -end-4 -bottom-4 size-32 text-primary-content/10" aria-hidden="true"></span>
+          <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl bg-primary-content/15" aria-hidden="true">
+            <span class="icon-[tabler--coins] size-6"></span>
+          </span>
+          <div class="relative min-w-0">
+            <div class="text-sm text-primary-content/70"><%- (__("Total Earnings")) ?? '' %></div>
+            <div class="mt-1 truncate text-3xl font-bold tracking-tight tabular-nums" title="<%- (print_money(L.user?._data?.["user_market_balance"])) ?? '' %>"><%- (print_money(L.user?._data?.["user_market_balance"])) ?? '' %></div>
+          </div>
+        </div>
+      </div>
+      <!-- stats -->
+    <% } %>
+
+    <!-- orders -->
+    <section class="mt-6 flex flex-col gap-4" aria-labelledby="market-orders-title">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="market-orders-title" class="flex flex-wrap items-center gap-2 text-lg font-semibold">
+          <% if (L.view == "sales") { %><%- (__("Sales Orders")) ?? '' %><% } else { %><%- (__("Orders")) ?? '' %><% } %>
+          <% if (!L.query) { %><span class="badge badge-soft rounded-full"><%- (L.orders_count) ?? '' %></span><% } %>
+          <% if (L.query) { %><span class="badge badge-soft badge-primary rounded-full"><%- (__("for")) ?? '' %>: <%- (L.query) ?? '' %></span><% } %>
+        </h2>
+        <form class="w-full sm:max-w-sm" action="<%- (L.system?.["system_url"]) ?? '' %>/market/<%- (L.view) ?? '' %>" method="get" role="search">
+          <label class="input w-full">
+            <span class="icon-[tabler--search] my-auto me-2 size-4 shrink-0 text-base-content/50" aria-hidden="true"></span>
+            <input type="search" class="grow" name="query" value="<%- (L.query) ?? '' %>" placeholder='<%- (__("Search")) ?? '' %>' aria-label='<%- (__("Search")) ?? '' %>'>
+          </label>
+        </form>
+      </div>
+
+      <% if (L.orders) { %>
+        <div>
+          <ul class="flex flex-col gap-4 js_orders-stream">
+            <% { const __entries_8 = _each(L.orders); if (__entries_8.length > 0) { for (let __idx_8 = 0; __idx_8 < __entries_8.length; __idx_8++) { const [__k_8, __v_8] = __entries_8[__idx_8]; L.order = __v_8;  L.__loop_order = { index: __idx_8, iteration: __idx_8 + 1, first: __idx_8 === 0, last: __idx_8 === __entries_8.length - 1, total: __entries_8.length, key: __k_8 }; %>
+              <% if (L.view == "sales") { %>
+                <%- _inc("_order.tpl", { "sales": (true) }) %>
+              <% } else { %>
+                <%- _inc("_order.tpl", {}) %>
+              <% } %>
+            <% } } } %>
+          </ul>
+
+          <!-- see-more -->
+          <% if (count(L.orders) >= L.system?.["max_results"]) { %>
+            <div class="see-more js_see-more mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="<% if (L.view == "sales") { %>sales_orders<% } else { %>orders<% } %>" data-target-stream=".js_orders-stream" <% if (L.query) { %>data-filter="<%- (L.query) ?? '' %>"<% } %>>
+              <span><%- (__("See More")) ?? '' %></span>
+              <div class="loading loading-spinner loading-sm hidden"></div>
+            </div>
+          <% } %>
+          <!-- see-more -->
+        </div>
+      <% } else { %>
+        <div class="card border border-base-300 bg-base-100 shadow-none">
+          <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--receipt]") }) %>
+        </div>
+      <% } %>
+    </section>
+    <!-- orders -->
+
+  <% } %>
+
+</div>
+<!-- page content -->
+
+<%- _inc("_footer.tpl", {}) %>

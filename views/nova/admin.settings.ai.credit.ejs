@@ -1,0 +1,24 @@
+<form class="js_ajax-forms card border border-base-300 bg-base-100 p-6 shadow-none flex flex-col gap-5" data-url="admin/settings.php?edit=ai_credit">
+  <h2 class="text-base font-semibold"><%- (__("AI Credits Monetization")) ?? '' %></h2>
+  <label class="flex items-center justify-between gap-4">
+    <div>
+      <div class="text-sm font-semibold"><%- (__("Enable Paid AI Credits")) ?? '' %></div>
+      <div class="text-xs text-base-content/60"><%- (__("Charge Grovia Wallet credits for premium AI post writing and image generation.")) ?? '' %></div>
+    </div>
+    <input type="hidden" name="ai_credits_enabled" value="off">
+    <input type="checkbox" class="switch switch-primary" name="ai_credits_enabled" value="on" <% if (L.system?.["ai_credits_enabled"]) { %>checked<% } %>>
+  </label>
+  <div class="grid gap-4 md:grid-cols-2">
+    <div>
+      <label class="label-text mb-1.5 block"><%- (__("Free Monthly AI Credits")) ?? '' %></label>
+      <input type="number" min="0" class="input w-full [--border:1px]" name="ai_free_credits" value="<%- L.system?.ai_free_credits ?? 50 %>">
+    </div>
+    <div>
+      <label class="label-text mb-1.5 block"><%- (__("Price Per 100 AI Credits")) ?? '' %> (<%- L.system?.system_currency || 'NGN' %>)</label>
+      <input type="number" min="0" class="input w-full [--border:1px]" name="ai_credits_price" value="<%- L.system?.ai_credits_price ?? 500 %>">
+    </div>
+  </div>
+  <div class="alert alert-soft alert-error alert-danger hidden"></div>
+  <div class="alert alert-soft alert-success hidden"></div>
+  <div class="flex justify-end"><button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button></div>
+</form>

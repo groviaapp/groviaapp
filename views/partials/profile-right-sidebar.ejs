@@ -1,0 +1,274 @@
+<%
+  const _pu = typeof profileUser !== 'undefined' && profileUser ? profileUser : {};
+  const _tab = typeof activeProfileTab !== 'undefined' ? activeProfileTab : 'posts';
+  const _base = (typeof isOwnProfile !== 'undefined' && isOwnProfile) ? '/my-profile' : ('/u/' + (_pu.username || 'member'));
+  const _mediaHref = _base === '/my-profile' ? '/my-profile-media' : _base + '/media';
+  const _connHref = _base === '/my-profile' ? '/my-profile-connections' : _base + '/connections';
+  const _photos = typeof profilePhotos !== 'undefined' && Array.isArray(profilePhotos) ? profilePhotos : [];
+  const _conns = typeof connections !== 'undefined' && Array.isArray(connections) ? connections : [];
+  const _workplaces = Array.isArray(_pu.workplaces) ? _pu.workplaces : [];
+%>
+<!-- Right sidebar START -->
+<div class="col-lg-4">
+    <div class="sidebar-sticky">
+        <div class="row g-4">
+            <% if (_tab !== 'about') { %>
+            <!-- Card About START -->
+            <div class="col-sm-6 col-lg-12">
+                <div class="card">
+                    <div class="card-header border-0 pb-0 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0"><%= t('about') %></h5>
+                        <% if (typeof isOwnProfile !== 'undefined' && isOwnProfile) { %>
+                        <button type="button" class="btn btn-primary-soft btn-xs" data-bs-toggle="modal" data-bs-target="#modalEditProfile" title="<%= t('editProfile') %>">
+                            <i class="bi bi-pencil-fill"></i>
+                        </button>
+                        <% } %>
+                    </div>
+                    <div class="card-body position-relative pt-2">
+                        <p class="mb-0"><%= _pu.bio || t('noBioYet') %></p>
+                        <ul class="list-unstyled mt-3 mb-0">
+                            <% if (_pu.birthday && ((typeof isOwnProfile !== 'undefined' && isOwnProfile) || !_pu.privacyPrefs?.hideBirthday)) { %>
+                            <li class="mb-2">
+                                <i class="bi bi-calendar-date fa-fw pe-1"></i> <%= t('bornLabel') %>: <strong><%= new Date(_pu.birthday).toLocaleDateString((typeof viewerLang !== 'undefined' && viewerLang === 'fr') ? 'fr-FR' : 'en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %></strong>
+                                <% if ((typeof isOwnProfile !== 'undefined' && isOwnProfile) && _pu.privacyPrefs?.hideBirthday) { %>
+                                <span class="badge bg-secondary bg-opacity-10 text-secondary ms-1"><%= t('hiddenBadge') %></span>
+                                <% } %>
+                            </li>
+                            <% } %>
+                            <% if (_pu.relationshipStatus) { %>
+                            <li class="mb-2"><i class="bi bi-heart fa-fw pe-1"></i> <%= t('statusLabel') %>: <strong><%= _pu.relationshipStatus %></strong></li>
+                            <% } %>
+                            <% if (_pu.location) { %>
+                            <li class="mb-2"><i class="bi bi-geo-alt fa-fw pe-1"></i> <%= t('livesInLabel') %>: <strong><%= _pu.location %></strong></li>
+                            <% } %>
+                            <% if (_pu.email && (typeof isOwnProfile !== 'undefined' && isOwnProfile)) { %>
+                            <li><i class="bi bi-envelope fa-fw pe-1"></i> <%= t('emailLabel') %>: <strong><%= _pu.email %></strong></li>
+                            <% } %>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- Card About END -->
+
+            <!-- Card Experience START -->
+            <div class="col-sm-6 col-lg-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between border-0">
+                        <h5 class="card-title mb-0"><%= t('experienceTitle') %></h5>
+                        <% if (typeof isOwnProfile !== 'undefined' && isOwnProfile) { %>
+                        <a class="btn btn-primary-soft btn-sm" href="#!" data-bs-toggle="modal" data-bs-target="#modalAddWorkplace" title="<%= t('addWorkplaceTitle') %>">
+                            <i class="fa-solid fa-plus"></i>
+                        </a>
+                        <% } %>
+                    </div>
+                    <div class="card-body position-relative pt-0">
+                        <% if (_workplaces.length === 0) { %>
+                        <p class="small text-secondary mb-0"><%= t('noExperienceYet') %></p>
+                        <% } else { %>
+                        <% _workplaces.forEach(function(w) { %>
+                        <div class="d-flex mb-3">
+                            <div class="avatar me-3 flex-shrink-0">
+                                <a href="#!"><img class="avatar-img rounded-circle" src="<%= w.logoUrl || '/images/logo/08.svg' %>" alt=""/></a>
+                            </div>
+                            <div class="overflow-hidden flex-grow-1" style="min-width: 0;">
+                                <h6 class="card-title mb-0 text-truncate"><%= w.company %></h6>
+                                <p class="small mb-0 text-break">
+                                    <% if (w.title) { %><%= w.title %> · <% } %><%= w.startDate || '' %><%= (w.startDate || w.endDate) ? ' – ' : '' %><%= w.endDate || t('presentLabel') %>
+                                    <% if (typeof isOwnProfile !== 'undefined' && isOwnProfile) { %>
+                                    <a class="btn btn-primary-soft btn-xs ms-2 js-edit-work-open"
+                                       href="#!"
+                                       data-id="<%= w._id %>"
+                                       data-company="<%= w.company %>"
+                                       data-title="<%= w.title || '' %>"
+                                       data-start="<%= w.startDate || '' %>"
+                                       data-end="<%= w.endDate || 'Present' %>"
+                                       data-current="<%= w.isCurrent ? '1' : '0' %>"><%= t('editLabel') %></a>
+                                    <% } %>
+                                </p>
+                            </div>
+                        </div>
+                        <% }) %>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            <!-- Card Experience END -->
+            <% } %>
+
+            <% if (_tab !== 'media') { %>
+            <!-- Card Photos START -->
+            <div class="col-sm-6 col-lg-12">
+                <div class="card">
+                    <div class="card-header d-sm-flex justify-content-between border-0">
+                        <h5 class="card-title mb-0"><%= t('photos') %></h5>
+                        <a class="btn btn-primary-soft btn-sm" href="<%= _mediaHref %>"><%= t('seeAllPhoto') %></a>
+                    </div>
+                    <div class="card-body position-relative pt-0">
+                        <% if (_photos.length === 0) { %>
+                        <p class="small text-secondary mb-0"><%= t('noPhotosYet') %></p>
+                        <% } else { %>
+                        <div class="row g-2">
+                            <% _photos.slice(0, 2).forEach(function(ph) { %>
+                            <div class="col-6">
+                                <a href="<%= ph.url %>" data-gallery="profile-sidebar-photos" data-glightbox="">
+                                    <img class="rounded img-fluid w-100" style="height: 110px; object-fit: cover;" src="<%= ph.thumbUrl || ph.url %>" alt="<%= ph.caption || 'Photo' %>"/>
+                                </a>
+                            </div>
+                            <% }) %>
+                            <% _photos.slice(2, 5).forEach(function(ph) { %>
+                            <div class="col-4">
+                                <a href="<%= ph.url %>" data-gallery="profile-sidebar-photos" data-glightbox="">
+                                    <img class="rounded img-fluid w-100" style="height: 76px; object-fit: cover;" src="<%= ph.thumbUrl || ph.url %>" alt="<%= ph.caption || 'Photo' %>"/>
+                                </a>
+                            </div>
+                            <% }) %>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            <!-- Card Photos END -->
+            <% } %>
+
+            <% if (_tab !== 'connections') { %>
+            <!-- Card Friends START -->
+            <div class="col-sm-6 col-lg-12">
+                <div class="card">
+                    <div class="card-header d-sm-flex justify-content-between align-items-center border-0">
+                        <h5 class="card-title mb-0"><%= t('friendsTitle') %> <span class="badge bg-danger bg-opacity-10 text-danger"><%= _conns.length %></span></h5>
+                        <a class="btn btn-primary-soft btn-sm" href="<%= _connHref %>"><%= t('seeAllFriends') %></a>
+                    </div>
+                    <div class="card-body position-relative pt-0">
+                        <% if (_conns.length === 0) { %>
+                        <p class="small text-secondary mb-0"><%= t('noFriendsYet') %></p>
+                        <% } else { %>
+                        <div class="row g-3">
+                            <% _conns.slice(0, 4).forEach(function(item) {
+                                 const fn = [item.user.firstName, item.user.lastName].filter(Boolean).join(' ');
+                            %>
+                            <div class="col-6">
+                                <div class="card shadow-none text-center h-100">
+                                    <div class="card-body p-2 pb-0">
+                                        <div class="avatar avatar-xl">
+                                            <a href="/u/<%= item.user.username %>"><img class="avatar-img rounded-circle" src="<%= item.user.avatarUrl || '/images/avatar/02.jpg' %>" alt="<%= fn %>"/></a>
+                                        </div>
+                                        <h6 class="card-title mb-1 mt-2 small text-truncate"><a href="/u/<%= item.user.username %>"><%= fn %><% if (isVerifiedUser(item.user)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %></a></h6>
+                                        <p class="mb-0 small lh-sm text-secondary text-truncate"><%= item.user.designation || item.user.headline || ('@' + item.user.username) %></p>
+                                    </div>
+                                    <div class="card-footer p-2 border-0 d-flex justify-content-center gap-1">
+                                        <% if (typeof currentUser !== 'undefined' && currentUser && String(currentUser._id) !== String(item.user._id)) { %>
+                                        <button type="button" class="btn btn-sm btn-primary js-start-dm" data-user-id="<%= item.user._id %>" data-bs-toggle="tooltip" data-bs-placement="top" title="<%= t('sendMessageTitle') %>"><i class="bi bi-chat-left-text"></i></button>
+                                        <% } %>
+                                        <% if (typeof isOwnProfile !== 'undefined' && isOwnProfile) { %>
+                                        <button type="button" class="btn btn-sm btn-danger js-conn-remove" data-id="<%= item.connectionId %>" data-bs-toggle="tooltip" data-bs-placement="top" title="<%= t('removeFriendTitle') %>"><i class="bi bi-person-x"></i></button>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                            <% }) %>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            <!-- Card Friends END -->
+            <% } %>
+        </div>
+    </div>
+</div>
+<!-- Right sidebar END -->
+
+<% if (typeof isOwnProfile !== 'undefined' && isOwnProfile) { %>
+<!-- Add Workplace Modal -->
+<div class="modal fade" id="modalAddWorkplace" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="addWorkplaceForm">
+            <div class="modal-header"><h5 class="modal-title"><%= t('addWorkplaceTitle') %></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <div class="col-12"><label class="form-label"><%= t('companyLabel') %></label><input name="company" class="form-control" required/></div>
+                <div class="col-12"><label class="form-label"><%= t('titleRoleLabel') %></label><input name="title" class="form-control"/></div>
+                <div class="col-sm-6"><label class="form-label"><%= t('startDateLabel') %></label><input name="startDate" class="form-control" placeholder="May 2022"/></div>
+                <div class="col-sm-6"><label class="form-label"><%= t('endDateLabel') %></label><input name="endDate" class="form-control" value="Present"/></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal"><%= t('cancelBtn') %></button><button type="submit" class="btn btn-primary"><%= t('saveBtn') %></button></div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Workplace Modal -->
+<div class="modal fade" id="modalEditWorkplace" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="editWorkplaceForm">
+            <div class="modal-header"><h5 class="modal-title"><%= t('editWorkplaceTitle') %></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <input type="hidden" id="editWorkId" name="itemId"/>
+                <div class="col-12"><label class="form-label"><%= t('companyLabel') %></label><input id="editWorkCompany" name="company" class="form-control" required/></div>
+                <div class="col-12"><label class="form-label"><%= t('titleRoleLabel') %></label><input id="editWorkTitle" name="title" class="form-control"/></div>
+                <div class="col-sm-6"><label class="form-label"><%= t('startDateLabel') %></label><input id="editWorkStart" name="startDate" class="form-control"/></div>
+                <div class="col-sm-6"><label class="form-label"><%= t('endDateLabel') %></label><input id="editWorkEnd" name="endDate" class="form-control"/></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger-soft me-auto js-del-work-modal"><%= t('deleteLabel') %></button>
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal"><%= t('cancelBtn') %></button>
+                <button type="submit" class="btn btn-primary"><%= t('saveChangesBtn') %></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('addWorkplaceForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    try {
+      await window.SocialApp.apiFetch('/api/profile/workplace', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(this))) });
+      window.SocialApp.showToast('Workplace added!', 'success');
+      setTimeout(() => location.reload(), 300);
+    } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+  });
+
+  document.getElementById('editWorkplaceForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const id = document.getElementById('editWorkId').value;
+    const body = Object.fromEntries(new FormData(this));
+    try {
+      await window.SocialApp.apiFetch('/api/profile/workplace/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify(body) });
+      window.SocialApp.showToast('Experience updated!', 'success');
+      setTimeout(() => location.reload(), 300);
+    } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+  });
+});
+
+document.addEventListener('click', async (e) => {
+  const editWork = e.target.closest('.js-edit-work-open');
+  if (editWork) {
+    e.preventDefault();
+    document.getElementById('editWorkId').value = editWork.dataset.id || '';
+    document.getElementById('editWorkCompany').value = editWork.dataset.company || '';
+    document.getElementById('editWorkTitle').value = editWork.dataset.title || '';
+    document.getElementById('editWorkStart').value = editWork.dataset.start || '';
+    document.getElementById('editWorkEnd').value = editWork.dataset.end || 'Present';
+    new bootstrap.Modal(document.getElementById('modalEditWorkplace')).show();
+    return;
+  }
+  const delFromModal = e.target.closest('.js-del-work-modal');
+  if (delFromModal) {
+    const id = document.getElementById('editWorkId')?.value;
+    if (!id) return;
+    try {
+      await window.SocialApp.apiFetch('/api/profile/workplace/' + encodeURIComponent(id), { method: 'DELETE' });
+      location.reload();
+    } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+    return;
+  }
+  const rm = e.target.closest('.js-conn-remove');
+  if (rm) {
+    e.preventDefault();
+    try {
+      await window.SocialApp.apiFetch('/api/connections/' + encodeURIComponent(rm.dataset.id), { method: 'DELETE' });
+      location.reload();
+    } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+  }
+});
+</script>
+<% } %>

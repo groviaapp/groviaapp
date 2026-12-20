@@ -1,0 +1,110 @@
+<!-- payment requests -->
+<% if (L.system?.["paypal_payouts_enabled"] && L.licence_monetization && L.licence_module_installed) { %>
+  <div class="alert alert-soft alert-info" role="note">
+    <%- (__("PayPal requests are sent with PayPal Payouts, select them and choose Pay with PayPal to send them in one batch.")) ?? '' %> <a class="link link-hover font-medium" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/payouts"><%- (__("View Payouts")) ?? '' %></a>
+  </div>
+<% } else { %>
+  <div class="alert alert-warning" role="status">
+    <div class="min-w-0 flex-1"><%- (__("PayPal support automatic payout APIs so no need to make them manually")) ?? '' %>.</div>
+  </div>
+<% } %>
+
+<% if (L.rows) { %>
+  <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none js_admin-bulk" aria-label="<%- (__("Payment Requests")) ?? '' %>" data-handle="withdrawals_<%- (L._type) ?? '' %>">
+    <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("withdrawals") }) %>
+    <div class="admin-list-table-wrap w-full overflow-x-auto">
+      <table class="table js_dataTable admin-list-table">
+        <thead>
+          <tr>
+            <th data-orderable="false" class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+            <th><%- (__("ID")) ?? '' %></th>
+            <th><%- (__("User")) ?? '' %></th>
+            <th><%- (__("Amount")) ?? '' %></th>
+            <th><%- (__("Method")) ?? '' %></th>
+            <th><%- (__("Transfer To")) ?? '' %></th>
+            <% if (L._referrals) { %>
+              <th><%- (__("Referrals")) ?? '' %></th>
+            <% } %>
+            <th><%- (__("Status")) ?? '' %></th>
+            <th data-orderable="false" class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% { const __entries_1 = _each(L.rows); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.row = __v_1;  L.__loop_row = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+            <tr>
+              <td class="w-12">
+                <% if (L.row?.["status"] == "0") { %>
+                  <input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["payment_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> #<%- (L.row?.["payment_id"]) ?? '' %>">
+                <% } %>
+              </td>
+              <td><span class="admin-list-name text-sm font-semibold">#<%- (L.row?.["payment_id"]) ?? '' %></span></td>
+              <td>
+                <a class="admin-list-identity flex min-w-0 items-center gap-3" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["user_name"]) ?? '' %>">
+                  <img class="admin-list-avatar size-[30px] shrink-0 rounded-full border border-base-300 object-cover" src="<%- (L.row?.["user_picture"]) ?? '' %>" alt="" width="30" height="30" loading="lazy">
+                  <span class="admin-list-name max-w-48 truncate text-sm" title="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %>">
+                    <% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %>
+                  </span>
+                </a>
+              </td>
+              <td><%- (print_money(L.row?.["amount"])) ?? '' %></td>
+              <td>
+                <span class="badge badge-soft badge-sm rounded-full <% if (L.row?.["method_color"] == "danger") { %>badge-error<% } else if (L.row?.["method_color"] == "info") { %>badge-info<% } else if (L.row?.["method_color"] == "warning") { %>badge-warning<% } else { %>badge-primary<% } %>"><%- (_mod(L.row?.["method"], "ucfirst")) ?? '' %></span>
+              </td>
+              <td><span class="text-sm [overflow-wrap:anywhere]"><%- (L.row?.["method_value"]) ?? '' %></span></td>
+              <% if (L._referrals) { %>
+                <td>
+                  <button type="button" class="js_modal btn btn-text btn-sm" data-url="admin/referrals.php?user_id=<%- (L.row?.["user_id"]) ?? '' %>"><%- (__("Show")) ?? '' %></button>
+                </td>
+              <% } %>
+              <td>
+                <% if (L.row?.["payout_state"] == "processing") { %>
+                  <% if (L.row?.["payout_batch_id"]) { %>
+                    <a class="badge badge-soft badge-info badge-sm whitespace-nowrap rounded-full" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/payouts/batch/<%- (L.row?.["payout_batch_id"]) ?? '' %>"><%- (__("Processing")) ?? '' %></a>
+                  <% } else { %>
+                    <span class="badge badge-soft badge-info badge-sm whitespace-nowrap rounded-full"><%- (__("Processing")) ?? '' %></span>
+                  <% } %>
+                <% } else if (L.row?.["payout_state"] == "failed") { %>
+                  <a class="badge badge-soft badge-error badge-sm whitespace-nowrap rounded-full" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/payouts/batch/<%- (L.row?.["payout_batch_id"]) ?? '' %>" title="<%- (L.row?.["payout_error"]) ?? '' %>"><%- (__("Payout Failed")) ?? '' %></a>
+                <% } else { %>
+                  <span class="badge badge-soft badge-warning badge-sm whitespace-nowrap rounded-full"><%- (__("Pending")) ?? '' %></span>
+                <% } %>
+              </td>
+              <td class="admin-list-actions-column w-14 text-end">
+                <% if (L.row?.["status"] == "0") { %>
+                  <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                    <button id="<%- (L._type) ?? '' %>-payment-actions-<%- (L.row?.["payment_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> #<%- (L.row?.["payment_id"]) ?? '' %>">
+                      <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="<%- (L._type) ?? '' %>-payment-actions-<%- (L.row?.["payment_id"]) ?? '' %>">
+                      <li>
+                        <button type="button" class="dropdown-item px-2 js_admin-withdraw" role="menuitem" data-type="<%- (L._type) ?? '' %>" data-handle="approve" data-id="<%- (L.row?.["payment_id"]) ?? '' %>">
+                          <span class="icon-[tabler--check] size-4" aria-hidden="true"></span>
+                          <% if (L.row?.["method_paypal"] && L.system?.["paypal_payouts_enabled"] && L.licence_monetization && L.licence_module_installed) { %><%- (__("Pay with PayPal")) ?? '' %><% } else { %><%- (__("Mark as Paid")) ?? '' %><% } %>
+                        </button>
+                      </li>
+                      <li>
+                        <button type="button" class="dropdown-item px-2 text-error js_admin-withdraw" role="menuitem" data-type="<%- (L._type) ?? '' %>" data-handle="decline" data-id="<%- (L.row?.["payment_id"]) ?? '' %>">
+                          <span class="icon-[tabler--x] size-4" aria-hidden="true"></span>
+                          <%- (__("Decline")) ?? '' %>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                <% } %>
+              </td>
+            </tr>
+          <% } } } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% } else { %>
+  <section class="card admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none" aria-labelledby="admin-<%- (L._type) ?? '' %>-payments-empty-title">
+    <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+      <span class="<%- (L._icon) ?? '' %> size-6" aria-hidden="true"></span>
+    </div>
+    <h2 id="admin-<%- (L._type) ?? '' %>-payments-empty-title"><%- (__("No payment requests")) ?? '' %></h2>
+    <p><%- (__("Pending withdrawal requests will appear here.")) ?? '' %></p>
+  </section>
+<% } %>
+<!-- payment requests -->

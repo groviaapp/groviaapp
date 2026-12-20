@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta', { pageTitle: 'Admin Control Panel - Grovia' }) %>
+    <%- include('partials/head-css') %>
+    <style>
+        .admin-kpi-card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+        .admin-kpi-card:hover { transform: translateY(-2px); }
+        .admin-kpi-icon { width: 46px; height: 46px; display: inline-flex; align-items: center; justify-content: center; border-radius: 0.75rem; font-size: 1.25rem; }
+        .admin-chart-svg { width: 100%; height: 260px; display: block; overflow: visible; }
+        .admin-chart-grid { stroke: var(--bs-border-color); stroke-dasharray: 4 4; stroke-width: 1; }
+        .admin-chart-label { fill: var(--bs-secondary-color); font-size: 11px; }
+        .admin-donut-ring { width: 180px; height: 180px; }
+    </style>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row">
+            <!-- Left RBAC Admin Sidenav (Matches settings.ejs layout 100%) -->
+            <div class="col-lg-3">
+                <div class="d-flex align-items-center mb-4 d-lg-none">
+                    <button aria-controls="offcanvasAdmin" class="border-0 bg-transparent" data-bs-target="#offcanvasAdmin" data-bs-toggle="offcanvas" type="button">
+                        <span class="btn btn-primary"><i class="fa-solid fa-sliders-h"></i></span>
+                        <span class="h6 mb-0 fw-bold d-lg-none ms-2">Admin Panel</span>
+                    </button>
+                </div>
+                <div class="sidebar-sticky">
+                <nav class="navbar navbar-light navbar-expand-lg mx-0">
+                    <div class="offcanvas offcanvas-start" id="offcanvasAdmin" tabindex="-1">
+                        <div class="offcanvas-header">
+                            <button aria-label="Close" class="btn-close text-reset ms-auto" data-bs-dismiss="offcanvas" type="button"></button>
+                        </div>
+                        <div class="offcanvas-body p-0">
+                            <div class="card w-100">
+                                <div class="card-header border-0 pb-0">
+                                    <h6 class="mb-0">Control Plane</h6>
+                                    <span class="badge bg-primary bg-opacity-10 text-primary text-capitalize mt-1">Role: <%= currentUser?.role %></span>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="nav nav-tabs nav-pills nav-pills-soft flex-column fw-bold gap-2 border-0" id="adminSidebarTabs">
+                                        <li class="nav-item"><a class="nav-link d-flex align-items-center mb-0 active" data-bs-toggle="tab" href="#admin-tab-overview"><i class="bi bi-speedometer2 me-2"></i><span>Overview</span></a></li>
+                                        <% if (can('cms:sponsored:manage')) { %>
+                                        <li class="nav-item"><a class="nav-link d-flex align-items-center mb-0" data-bs-toggle="tab" href="#admin-tab-ads"><i class="bi bi-megaphone me-2"></i><span>Sponsored Ads</span> <span class="badge bg-warning bg-opacity-10 text-warning ms-auto js-admin-pending-ads-badge"><%= telemetry.pendingAdsCount || 0 %></span></a></li>
+                                        <% } %>
+                                        <% if (can('report:read')) { %>
+                                        <li class="nav-item"><a class="nav-link d-flex align-items-center mb-0" data-bs-toggle="tab" href="#admin-tab-moderation"><i class="bi bi-flag me-2"></i><span>Moderation</span> <span class="badge bg-danger bg-opacity-10 text-danger ms-auto js-admin-open-reports-badge"><%= telemetry.openReports || 0 %></span></a></li>
+                                        <% } %>
+                                        <% if (can('user:suspend') || can('user:role:assign')) { %>
+                                        <li class="nav-item"><a class="nav-link d-flex align-items-center mb-0" data-bs-toggle="tab" href="#admin-tab-users"><i class="bi bi-people me-2"></i><span>Users &amp; RBAC</span></a></li>
+                                        <% } %>
+                                        <% if (can('admin:rbac:manage')) { %>
+                                        <li class="nav-item"><a class="nav-link d-flex align-items-center mb-0" data-bs-toggle="tab" href="#admin-tab-roles"><i class="bi bi-shield-lock me-2"></i><span>Role Matrix</span></a></li>
+                                        <% } %>
+                                        <% if (can('group:verify') || can('page:verify') || can('admin:config:edit')) { %>
+                                        <li class="nav-item"><a class="nav-link d-flex align-items-center mb-0" data-bs-toggle="tab" href="#admin-tab-communities"><i class="bi bi-building me-2"></i><span>Communities &amp; Categories</span></a></li>
+                                        <% } %>
+                                        <% if (can('admin:config:edit')) { %>
+                                        <li class="nav-item"><a class="nav-link d-flex align-items-center mb-0" data-bs-toggle="tab" href="#admin-tab-payments"><i class="bi bi-credit-card me-2"></i><span>Paystack &amp; Keys</span></a></li>
+                                        <% } %>
+                                        <% if (can('r2:manage')) { %>
+                                        <li class="nav-item"><a class="nav-link d-flex align-items-center mb-0" data-bs-toggle="tab" href="#admin-tab-storage"><i class="bi bi-cloud-check me-2"></i><span>Media Storage</span></a></li>
+                                        <% } %>
+                                        <% if (can('cms:blog:manage') || can('cms:help:manage') || can('cms:sponsored:manage')) { %>
+                                        <li class="nav-item"><a class="nav-link d-flex align-items-center mb-0" data-bs-toggle="tab" href="#admin-tab-cms"><i class="bi bi-journal-richtext me-2"></i><span>Editorial CMS</span></a></li>
+                                        <% } %>
+                                        <% if (can('admin:config:edit') || can('admin:broadcast:send') || can('admin:audit:read')) { %>
+                                        <li class="nav-item"><a class="nav-link d-flex align-items-center mb-0" data-bs-toggle="tab" href="#admin-tab-system"><i class="bi bi-gear me-2"></i><span>System &amp; Audit</span></a></li>
+                                        <% } %>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+                </div>
+            </div>
+
+            <!-- Main Admin Workspace -->
+            <div class="col-lg-9 vstack gap-4">
+                <div class="tab-content py-0 mb-0">
+                    <!-- Tab 1: Overview (DoctorHub Robust Dashboard Pattern + Social Theme) -->
+                    <div class="tab-pane show active fade" id="admin-tab-overview">
+                        <%
+                          const hr = new Date().getHours();
+                          const greetingWord = hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening';
+                        %>
+                        <!-- Greeting & Date Range Filter -->
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                            <div>
+                                <h1 class="h3 mb-0 fw-bold">
+                                    <span class="fw-normal text-secondary"><%= greetingWord %>,</span>
+                                    <span><%= currentUser?.fullName || 'Admin' %></span>
+                                </h1>
+                                <small class="text-secondary">Platform insights, moderation health, and sponsored ads performance.</small>
+                            </div>
+                            <form class="d-flex flex-wrap align-items-center gap-2" id="adminTelemetryFilterForm">
+                                <input type="date" id="adminFilterFrom" name="from" class="form-control form-control-sm" style="width: 140px;" value="<%= filterFrom || '' %>" aria-label="From Date"/>
+                                <input type="date" id="adminFilterTo" name="to" class="form-control form-control-sm" style="width: 140px;" value="<%= filterTo || '' %>" aria-label="To Date"/>
+                                <select id="adminFilterPeriod" name="period" class="form-select form-select-sm w-auto" aria-label="Period">
+                                    <option value="year" <%= filterPeriod === 'year' ? 'selected' : '' %>>Year</option>
+                                    <option value="month" <%= filterPeriod === 'month' ? 'selected' : '' %>>Month</option>
+                                    <option value="week" <%= filterPeriod === 'week' ? 'selected' : '' %>>Week</option>
+                                </select>
+                                <button type="button" id="adminFilterResetBtn" class="btn btn-sm btn-light" title="Reset Filter"><i class="bi bi-arrow-counterclockwise"></i></button>
+                                <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+                            </form>
+                        </div>
+
+                        <!-- Actionable Pending Review Alert Banner (DoctorHub Parity) -->
+                        <% if ((telemetry.openReports || 0) > 0 || (telemetry.pendingAdsCount || 0) > 0) { %>
+                        <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 border-0 shadow-sm">
+                            <div class="d-flex align-items-center gap-2 small">
+                                <i class="bi bi-hourglass-split fs-5 flex-shrink-0"></i>
+                                <span>
+                                    <strong>Pending Review:</strong>
+                                    <span class="js-admin-open-reports-badge fw-semibold"><%= telemetry.openReports || 0 %></span> open moderation report<%= (telemetry.openReports || 0) === 1 ? '' : 's' %>
+                                    &bull;
+                                    <span class="js-admin-pending-ads-badge fw-semibold"><%= telemetry.pendingAdsCount || 0 %></span> paid sponsored ad<%= (telemetry.pendingAdsCount || 0) === 1 ? '' : 's' %> awaiting approval.
+                                </span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <% if ((telemetry.openReports || 0) > 0 && can('report:read')) { %>
+                                <button type="button" class="btn btn-sm btn-warning fw-semibold js-jump-admin-tab" data-target="#admin-tab-moderation">Review Reports</button>
+                                <% } %>
+                                <% if ((telemetry.pendingAdsCount || 0) > 0 && can('cms:sponsored:manage')) { %>
+                                <button type="button" class="btn btn-sm btn-primary fw-semibold js-jump-admin-tab" data-target="#admin-tab-ads">Review Ads</button>
+                                <% } %>
+                            </div>
+                        </div>
+                        <% } %>
+
+                        <!-- 8 KPI Cards Grid -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-6 col-xl-3">
+                                <div class="card admin-kpi-card h-100">
+                                    <div class="card-body d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <small class="text-uppercase text-secondary fw-semibold d-block mb-1" style="font-size: 0.72rem;">Total Users</small>
+                                            <h3 class="mb-0 fw-bold" id="kpiTotalUsers"><%= telemetry.totalUsers || 0 %></h3>
+                                        </div>
+                                        <span class="admin-kpi-icon bg-primary bg-opacity-10 text-primary flex-shrink-0"><i class="bi bi-people-fill"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-xl-3">
+                                <div class="card admin-kpi-card h-100">
+                                    <div class="card-body d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <small class="text-uppercase text-secondary fw-semibold d-block mb-1" style="font-size: 0.72rem;">Active (24h)</small>
+                                            <h3 class="mb-0 fw-bold" id="kpiActiveUsers"><%= telemetry.activeUsers24h || 0 %></h3>
+                                        </div>
+                                        <span class="admin-kpi-icon bg-success bg-opacity-10 text-success flex-shrink-0"><i class="bi bi-activity"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-xl-3">
+                                <div class="card admin-kpi-card h-100">
+                                    <div class="card-body d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <small class="text-uppercase text-secondary fw-semibold d-block mb-1" style="font-size: 0.72rem;">Posts (Period)</small>
+                                            <h3 class="mb-0 fw-bold" id="kpiPostsRange"><%= telemetry.postsInRange ?? telemetry.posts24h ?? 0 %></h3>
+                                        </div>
+                                        <span class="admin-kpi-icon bg-info bg-opacity-10 text-info flex-shrink-0"><i class="bi bi-newspaper"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-xl-3">
+                                <div class="card admin-kpi-card h-100">
+                                    <div class="card-body d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <small class="text-uppercase text-secondary fw-semibold d-block mb-1" style="font-size: 0.72rem;">Open Reports</small>
+                                            <h3 class="mb-0 fw-bold text-danger js-admin-open-reports-badge" id="kpiOpenReports"><%= telemetry.openReports || 0 %></h3>
+                                        </div>
+                                        <span class="admin-kpi-icon bg-danger bg-opacity-10 text-danger flex-shrink-0"><i class="bi bi-flag-fill"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-xl-3">
+                                <div class="card admin-kpi-card h-100">
+                                    <div class="card-body d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <small class="text-uppercase text-secondary fw-semibold d-block mb-1" style="font-size: 0.72rem;">Pending Ads</small>
+                                            <h3 class="mb-0 fw-bold text-warning js-admin-pending-ads-badge" id="kpiPendingAds"><%= telemetry.pendingAdsCount || 0 %></h3>
+                                        </div>
+                                        <span class="admin-kpi-icon bg-warning bg-opacity-10 text-warning flex-shrink-0"><i class="bi bi-megaphone-fill"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-xl-3">
+                                <div class="card admin-kpi-card h-100">
+                                    <div class="card-body d-flex justify-content-between align-items-start gap-2">
+                                        <div class="overflow-hidden">
+                                            <small class="text-uppercase text-secondary fw-semibold d-block mb-1" style="font-size: 0.72rem;">Ad Revenue</small>
+                                            <h3 class="mb-0 fw-bold text-truncate" id="kpiAdRevenue"><%= paystackCfg.currency %> <%= Number(telemetry.totalAdRevenue || 0).toLocaleString() %></h3>
+                                        </div>
+                                        <span class="admin-kpi-icon bg-success bg-opacity-10 text-success flex-shrink-0"><i class="bi bi-wallet2"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-xl-3">
+                                <div class="card admin-kpi-card h-100">
+                                    <div class="card-body d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <small class="text-uppercase text-secondary fw-semibold d-block mb-1" style="font-size: 0.72rem;">Groups &amp; Events</small>
+                                            <h3 class="mb-0 fw-bold"><%= (telemetry.totalGroups || 0) %> / <%= (telemetry.totalEvents || 0) %></h3>
+                                        </div>
+                                        <span class="admin-kpi-icon bg-primary bg-opacity-10 text-primary flex-shrink-0"><i class="bi bi-calendar-event-fill"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-xl-3">
+                                <div class="card admin-kpi-card h-100">
+                                    <div class="card-body d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <small class="text-uppercase text-secondary fw-semibold d-block mb-1" style="font-size: 0.72rem;">Storage Used</small>
+                                            <h3 class="mb-0 fw-bold"><%= ((telemetry.totalStorageBytes || 0) / (1024 * 1024)).toFixed(2) %> MB</h3>
+                                        </div>
+                                        <span class="admin-kpi-icon bg-info bg-opacity-10 text-info flex-shrink-0"><i class="bi bi-hdd-stack-fill"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Analytics Charts Row -->
+                        <div class="row g-4 mb-4">
+                            <div class="col-lg-8">
+                                <div class="card h-100">
+                                    <div class="card-header border-0 d-flex justify-content-between align-items-center pb-0">
+                                        <div>
+                                            <h5 class="card-title mb-0">Engagement &amp; Ad Revenue Trend</h5>
+                                            <small class="text-secondary">Posts volume and verified Paystack campaign revenue over selected period</small>
+                                        </div>
+                                        <div class="d-flex gap-3 small">
+                                            <span><i class="bi bi-circle-fill text-primary me-1" style="font-size:8px;"></i>Posts</span>
+                                            <span><i class="bi bi-circle-fill text-success me-1" style="font-size:8px;"></i>Ad Revenue</span>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="adminTrendChartWrap"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="card h-100">
+                                    <div class="card-header border-0 pb-0">
+                                        <h5 class="card-title mb-0">Content Distribution</h5>
+                                        <small class="text-secondary">Posts &amp; sponsored cards breakdown</small>
+                                    </div>
+                                    <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                                        <div id="adminDonutChartWrap" class="mb-3"></div>
+                                        <div class="w-100 small vstack gap-1" id="adminDonutLegend"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment History & Quick Governance Controls -->
+                        <div class="row g-4 mb-4">
+                            <div class="col-lg-7">
+                                <div class="card h-100">
+                                    <div class="card-header border-0 pb-0 d-flex justify-content-between align-items-center">
+                                        <h5 class="card-title mb-0">Recent Ad Payments</h5>
+                                        <% if (can('cms:sponsored:manage')) { %>
+                                        <a href="#admin-tab-ads" class="small fw-semibold js-jump-admin-tab" data-target="#admin-tab-ads">Manage All Ads</a>
+                                        <% } %>
+                                    </div>
+                                    <div class="card-body table-responsive">
+                                        <table class="table table-hover align-middle small mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Sponsor</th>
+                                                    <th>Advertiser</th>
+                                                    <th>Reference</th>
+                                                    <th>Amount</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% const _txs = telemetry.recentAdTransactions || []; %>
+                                                <% if (_txs.length === 0) { %>
+                                                <tr><td colspan="5" class="text-center text-secondary py-3">No paid ad transactions yet.</td></tr>
+                                                <% } else { %>
+                                                <% _txs.forEach(function(tx) { %>
+                                                <tr>
+                                                    <td class="fw-semibold text-truncate" style="max-width: 140px;"><%= tx.sponsorName %></td>
+                                                    <td>@<%= tx.advertiserId?.username || 'member' %></td>
+                                                    <td><code><%= tx.paymentReference || 'N/A' %></code></td>
+                                                    <td class="fw-semibold"><%= tx.currency %> <%= Number(tx.budgetAmount || 0).toLocaleString() %></td>
+                                                    <td><span class="badge bg-<%= tx.status === 'approved' ? 'success' : tx.status === 'rejected' ? 'danger' : 'warning' %> bg-opacity-10 text-<%= tx.status === 'approved' ? 'success' : tx.status === 'rejected' ? 'danger' : 'warning' %> text-capitalize"><%= tx.status.replace('_', ' ') %></span></td>
+                                                </tr>
+                                                <% }) %>
+                                                <% } %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-5">
+                                <div class="card h-100">
+                                    <div class="card-header border-0 pb-0"><h5 class="card-title mb-0">Quick Governance Controls</h5></div>
+                                    <div class="card-body">
+                                        <ul class="list-group list-group-flush">
+                                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                                <div><h6 class="mb-0">Maintenance Mode</h6><small class="text-secondary">Non-admins see HTTP 503 offline view.</small></div>
+                                                <div class="form-check form-switch"><input class="form-check-input js-config-toggle" data-field="maintenanceMode" type="checkbox" <%= configDoc?.maintenanceMode ? 'checked' : '' %> <%= !can('admin:maintenance:toggle') ? 'disabled' : '' %>/></div>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                                <div><h6 class="mb-0">Open Registration</h6><small class="text-secondary">Allow new users to sign up.</small></div>
+                                                <div class="form-check form-switch"><input class="form-check-input js-config-toggle" data-field="registrationOpen" type="checkbox" <%= configDoc?.registrationOpen !== false ? 'checked' : '' %> <%= !can('admin:config:edit') ? 'disabled' : '' %>/></div>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                                <div><h6 class="mb-0">Emergency Read-Only Mode</h6><small class="text-secondary">Freeze non-admin posts, uploads, and messages.</small></div>
+                                                <div class="form-check form-switch"><input class="form-check-input js-config-toggle" data-field="readOnlyMode" type="checkbox" <%= configDoc?.readOnlyMode ? 'checked' : '' %> <%= !can('admin:config:edit') ? 'disabled' : '' %>/></div>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                                <div><h6 class="mb-0">Allow Unfollowing Admins &amp; Founder</h6><small class="text-secondary">When off, members cannot unfollow admin accounts.</small></div>
+                                                <div class="form-check form-switch"><input class="form-check-input js-config-toggle" data-field="allowUnfollowAdmin" type="checkbox" <%= configDoc?.allowUnfollowAdmin ? 'checked' : '' %> <%= !can('admin:config:edit') ? 'disabled' : '' %>/></div>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                                <div><h6 class="mb-0">Show Landing Page (/landing)</h6><small class="text-secondary">Hidden by default until enabled here.</small></div>
+                                                <div class="form-check form-switch"><input class="form-check-input js-config-toggle" data-field="showLandingPage" type="checkbox" <%= configDoc?.showLandingPage ? 'checked' : '' %> <%= !can('admin:config:edit') ? 'disabled' : '' %>/></div>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                                <div><h6 class="mb-0">Show App Download Page (/app-download)</h6><small class="text-secondary">Hidden by default until enabled here.</small></div>
+                                                <div class="form-check form-switch"><input class="form-check-input js-config-toggle" data-field="showAppDownloadPage" type="checkbox" <%= configDoc?.showAppDownloadPage ? 'checked' : '' %> <%= !can('admin:config:edit') ? 'disabled' : '' %>/></div>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Sponsored Ads Management & Approval -->
+                    <% if (can('cms:sponsored:manage')) { %>
+                    <div class="tab-pane fade" id="admin-tab-ads">
+                        <div class="card mb-4">
+                            <div class="card-header border-0 pb-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <h5 class="card-title mb-0">Sponsored Ads &amp; Approval Queue</h5>
+                                    <small class="text-secondary">Review user-submitted ads, verify Paystack payments, approve or reject campaigns.</small>
+                                </div>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button type="button" class="btn btn-primary js-admin-ad-filter" data-filter="all">All</button>
+                                    <button type="button" class="btn btn-outline-primary js-admin-ad-filter" data-filter="pending_review">Pending (<%= telemetry.pendingAdsCount || 0 %>)</button>
+                                    <button type="button" class="btn btn-outline-primary js-admin-ad-filter" data-filter="approved">Active</button>
+                                    <button type="button" class="btn btn-outline-primary js-admin-ad-filter" data-filter="rejected">Rejected</button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <% if (!adCampaigns || adCampaigns.length === 0) { %>
+                                <p class="small text-secondary mb-0">No sponsored ad campaigns submitted yet.</p>
+                                <% } else { %>
+                                <div class="vstack gap-3" id="adminAdsList">
+                                    <% adCampaigns.forEach(function(ad) {
+                                        const stCls = ad.status === 'approved' ? 'success' : ad.status === 'pending_review' ? 'warning' : ad.status === 'rejected' ? 'danger' : 'secondary';
+                                    %>
+                                    <div class="border rounded p-3 js-admin-ad-row" data-status="<%= ad.status %>">
+                                        <div class="d-flex flex-column flex-md-row gap-3 justify-content-between">
+                                            <div class="d-flex gap-3 flex-grow-1 overflow-hidden" style="min-width: 0;">
+                                                <% if (ad.imageUrl) { %>
+                                                <img src="<%= ad.imageUrl %>" alt="" class="rounded flex-shrink-0" style="width: 110px; height: 76px; object-fit: cover;"/>
+                                                <% } else { %>
+                                                <div class="rounded bg-light border d-flex flex-column align-items-center justify-content-center text-secondary flex-shrink-0" style="width: 110px; height: 76px;">
+                                                    <i class="bi bi-image fs-5 opacity-50"></i>
+                                                    <span style="font-size: 10px;">No image</span>
+                                                </div>
+                                                <% } %>
+                                                <div class="overflow-hidden" style="min-width: 0;">
+                                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                                        <h6 class="mb-0"><%= ad.sponsorName %></h6>
+                                                        <span class="badge bg-<%= stCls %> bg-opacity-10 text-<%= stCls %> text-capitalize"><%= ad.status.replace('_', ' ') %></span>
+                                                        <span class="badge bg-light text-body"><%= ad.paymentStatus.toUpperCase() %> · <%= ad.currency %> <%= Number(ad.budgetAmount || 0).toLocaleString() %></span>
+                                                        <% if (ad.paymentReference) { %><code class="small"><%= ad.paymentReference %></code><% } %>
+                                                    </div>
+                                                    <p class="small mb-1 text-body"><%= ad.content %></p>
+                                                    <div class="smaller text-secondary d-flex flex-wrap gap-3">
+                                                        <span>By @<%= ad.advertiserId?.username || 'user' %></span>
+                                                        <span>CTA: <strong><%= ad.ctaLabel %></strong> (<a href="<%= ad.ctaUrl %>" target="_blank" rel="noopener noreferrer"><%= ad.ctaUrl %></a>)</span>
+                                                        <span><%= ad.impressions || 0 %> views · <%= ad.clicks || 0 %> clicks</span>
+                                                        <% if (ad.targetLocations && ad.targetLocations.length) { %><span>Areas: <%= ad.targetLocations.join(', ') %></span><% } %>
+                                                    </div>
+                                                    <% if (ad.rejectionReason) { %>
+                                                    <div class="smaller text-danger mt-1">Rejection note: <%= ad.rejectionReason %></div>
+                                                    <% } %>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex flex-wrap align-items-start gap-1 flex-shrink-0">
+                                                <% if (ad.status === 'pending_review' || ad.status === 'rejected' || ad.status === 'pending_payment') { %>
+                                                <button type="button" class="btn btn-sm btn-success-soft js-admin-ad-action" data-id="<%= ad._id %>" data-action="approve">Approve</button>
+                                                <% } %>
+                                                <% if (ad.status === 'approved') { %>
+                                                <button type="button" class="btn btn-sm btn-warning js-admin-ad-action" data-id="<%= ad._id %>" data-action="pause">Pause</button>
+                                                <% } else if (ad.status === 'paused') { %>
+                                                <button type="button" class="btn btn-sm btn-primary-soft js-admin-ad-action" data-id="<%= ad._id %>" data-action="resume">Resume</button>
+                                                <% } %>
+                                                <% if (ad.status !== 'rejected') { %>
+                                                <button type="button" class="btn btn-sm btn-danger-soft js-admin-ad-action" data-id="<%= ad._id %>" data-action="reject">Reject</button>
+                                                <% } %>
+                                                <button type="button" class="btn btn-sm btn-danger js-admin-ad-action" data-id="<%= ad._id %>" data-action="delete" title="Delete Ad"><i class="bi bi-trash"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <% }) %>
+                                </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                    <% } %>
+
+                    <!-- Tab 3: Moderation Queue -->
+                    <% if (can('report:read')) { %>
+                    <div class="tab-pane fade" id="admin-tab-moderation">
+                        <div class="card">
+                            <div class="card-header border-0 pb-0 d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">Moderation &amp; Safety Queue</h5>
+                                <a class="btn btn-sm btn-primary-soft" href="/admin#admin-tab-moderation" onclick="location.reload();return false;"><i class="bi bi-arrow-clockwise me-1"></i>Refresh Queue</a>
+                            </div>
+                            <div class="card-body" id="adminModerationQueueList">
+                                <% if (!reports || reports.length === 0) { %>
+                                    <p class="small text-secondary mb-0 js-no-reports-msg">No reports in queue.</p>
+                                <% } else { %>
+                                    <% reports.forEach(function(r) { %>
+                                    <div class="border rounded p-3 mb-3">
+                                        <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                                            <div class="flex-grow-1">
+                                                <span class="badge bg-<%= r.status === 'open' ? 'danger' : 'secondary' %> bg-opacity-10 text-<%= r.status === 'open' ? 'danger' : 'secondary' %> text-uppercase"><%= r.status %></span>
+                                                <span class="badge bg-light text-dark ms-1"><%= r.targetType %></span>
+                                                <span class="badge bg-primary bg-opacity-10 text-primary ms-1">Severity <%= r.severityScore || 1 %></span>
+                                                <% if (r.autoFlagged) { %><span class="badge bg-warning text-dark ms-1">Auto-flagged</span><% } %>
+                                                <h6 class="mt-2 mb-1"><%= r.reason %></h6>
+                                                <% if (r.targetSummary) { %>
+                                                <p class="small bg-light p-2 rounded mb-2 text-body">"<%= r.targetSummary %>"</p>
+                                                <% } %>
+                                                <p class="small text-secondary mb-2">
+                                                    <%= r.details || 'No details' %> · Reported by @<%= r.reporterId?.username || 'user' %>
+                                                    <% if (r.targetOwnerId?.username) { %> · Owner @<%= r.targetOwnerId.username %><% } %>
+                                                    <% if (r.targetType === 'post') { %> · <a href="/posts/<%= r.targetId %>" target="_blank">Inspect post</a><% } %>
+                                                </p>
+                                            </div>
+                                            <% if (can('report:resolve') && (r.status === 'open' || r.status === 'under_review')) { %>
+                                            <div class="d-flex flex-wrap gap-1">
+                                                <button class="btn btn-sm btn-light js-resolve-report" data-id="<%= r._id %>" data-action="dismiss">Dismiss</button>
+                                                <button class="btn btn-sm btn-info bg-opacity-10 js-resolve-report" data-id="<%= r._id %>" data-action="warn_user">Warn</button>
+                                                <button class="btn btn-sm btn-warning js-resolve-report" data-id="<%= r._id %>" data-action="hide_content">Hide</button>
+                                                <button class="btn btn-sm btn-danger-soft js-resolve-report" data-id="<%= r._id %>" data-action="delete_content">Delete + Purge Media</button>
+                                                <button class="btn btn-sm btn-danger js-resolve-report" data-id="<%= r._id %>" data-action="suspend_user">Suspend 7d</button>
+                                            </div>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                    <% }) %>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                    <% } %>
+
+                    <!-- Tab 4: Users & RBAC -->
+                    <% if (can('user:suspend') || can('user:role:assign')) { %>
+                    <div class="tab-pane fade" id="admin-tab-users">
+                        <div class="card">
+                            <div class="card-header border-0 pb-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <h5 class="card-title mb-0">User Profiles, Governance &amp; RBAC</h5>
+                                    <small class="text-secondary">Inspect user profiles, create/edit accounts, assign roles, verify, suspend, ban, or delete.</small>
+                                </div>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <input type="search" id="adminUserSearchInput" class="form-control form-control-sm w-auto" style="min-width: 220px;" placeholder="Filter by name, @username, email..."/>
+                                    <% if (can('user:role:assign')) { %>
+                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#adminCreateUserModal">
+                                        <i class="bi bi-person-plus me-1"></i>Create User
+                                    </button>
+                                    <% } %>
+                                </div>
+                            </div>
+                            <div class="card-body table-responsive">
+                                <table class="table align-middle small" id="adminUsersTable">
+                                    <thead><tr><th>Profile</th><th>Role</th><th>Tier</th><th>Verified</th><th>Status</th><th>Actions</th></tr></thead>
+                                    <tbody>
+                                        <% (users || []).forEach(function(usr) { %>
+                                        <tr data-user-search="<%= (usr.firstName + ' ' + usr.lastName + ' ' + usr.username + ' ' + usr.email + ' ' + (usr.location || '')).toLowerCase() %>">
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <div class="avatar avatar-sm flex-shrink-0">
+                                                        <a href="/u/<%= usr.username %>" target="_blank"><img src="<%= usr.avatarUrl || '/images/avatar/placeholder.jpg' %>" alt="" class="avatar-img rounded-circle"/></a>
+                                                    </div>
+                                                    <div class="overflow-hidden" style="min-width:0;">
+                                                        <div class="d-flex align-items-center gap-1">
+                                                            <strong class="text-truncate"><%= usr.firstName %> <%= usr.lastName %></strong>
+                                                            <% if (isVerifiedUser(usr)) { %><i class="bi bi-patch-check-fill text-success small flex-shrink-0"></i><% } %>
+                                                        </div>
+                                                        <div class="text-secondary text-truncate">@<%= usr.username %> · <%= usr.email %></div>
+                                                        <div class="smaller text-secondary text-truncate"><%= usr.location || usr.headline || 'No bio/location' %> · <%= usr.postsCount || 0 %> posts · <%= usr.connectionsCount || 0 %> friends</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <select class="form-select form-select-sm js-gov-role" data-user-id="<%= usr._id %>" <%= (!can('user:role:assign') || usr.role === 'super_admin') ? 'disabled' : '' %>>
+                                                    <% ['user','editor','moderator','admin','super_admin'].forEach(function(rn) { %>
+                                                        <option value="<%= rn %>" <%= usr.role === rn ? 'selected' : '' %>><%= rn %></option>
+                                                    <% }) %>
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <select class="form-select form-select-sm js-gov-tier" data-user-id="<%= usr._id %>" <%= !can('user:pro:grant') ? 'disabled' : '' %>>
+                                                    <option value="free" <%= usr.planTier === 'free' ? 'selected' : '' %>>free</option>
+                                                    <option value="pro" <%= usr.planTier === 'pro' ? 'selected' : '' %>>pro</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="checkbox" class="form-check-input js-gov-verify" data-user-id="<%= usr._id %>" <%= usr.isVerifiedBadge ? 'checked' : '' %> <%= !can('user:verify') ? 'disabled' : '' %>/></td>
+                                            <td>
+                                                <% const _uBadge = usr.status === 'active' ? 'success' : (usr.status === 'banned' ? 'danger' : 'warning'); %>
+                                                <span class="badge bg-<%= _uBadge %> bg-opacity-10 text-<%= _uBadge %>"><%= usr.status %></span>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex flex-wrap gap-1">
+                                                    <button type="button" class="btn btn-xs btn-primary-soft js-admin-user-edit" data-user-id="<%= usr._id %>" title="View / Edit Profile">
+                                                        <i class="bi bi-person-lines-fill me-1"></i>Profile
+                                                    </button>
+                                                    <% if (usr.role !== 'super_admin') { %>
+                                                    <button type="button" class="btn btn-xs btn-<%= usr.status === 'active' ? 'warning' : 'success-soft' %> js-gov-status" data-user-id="<%= usr._id %>" data-next-status="<%= usr.status === 'active' ? 'suspended' : 'active' %>">
+                                                        <%= usr.status === 'active' ? 'Suspend' : 'Restore' %>
+                                                    </button>
+                                                    <% if (can('user:ban') && usr.status !== 'banned') { %>
+                                                    <button type="button" class="btn btn-xs btn-danger-soft js-gov-ban" data-user-id="<%= usr._id %>" data-username="<%= usr.username %>">Ban</button>
+                                                    <% } %>
+                                                    <% if (can('user:ban') && !usr.isFounder) { %>
+                                                    <button type="button" class="btn btn-xs btn-danger js-admin-user-delete" data-user-id="<%= usr._id %>" data-username="<%= usr.username %>" title="Delete user"><i class="bi bi-trash"></i></button>
+                                                    <% } %>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <% } %>
+
+                    <!-- Tab 5: Role Matrix (super_admin) -->
+                    <% if (can('admin:rbac:manage')) { %>
+                    <div class="tab-pane fade" id="admin-tab-roles">
+                        <div class="card">
+                            <div class="card-header border-0 pb-0"><h5 class="card-title">RBAC Role Permission Matrix</h5></div>
+                            <div class="card-body">
+                                <% (roles || []).forEach(function(r) { if (r.name === 'guest') return; %>
+                                <form class="border rounded p-3 mb-3 js-role-matrix-form" data-role="<%= r.name %>">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="mb-0 text-uppercase"><%= r.name %> (Level <%= r.level %>)</h6>
+                                        <% if (r.name !== 'super_admin') { %><button class="btn btn-sm btn-primary-soft" type="submit">Save Role</button><% } %>
+                                    </div>
+                                    <div class="row g-1">
+                                        <% (allPermissions || []).forEach(function(perm) { %>
+                                        <div class="col-sm-6 col-md-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" value="<%= perm %>" id="rp-<%= r.name %>-<%= perm %>" <%= (r.permissions || []).includes(perm) ? 'checked' : '' %> <%= r.name === 'super_admin' ? 'disabled' : '' %>/>
+                                                <label class="form-check-label small" for="rp-<%= r.name %>-<%= perm %>"><%= perm === 'r2:manage' ? 'storage:manage' : perm %></label>
+                                            </div>
+                                        </div>
+                                        <% }) %>
+                                    </div>
+                                </form>
+                                <% }) %>
+                            </div>
+                        </div>
+                    </div>
+                    <% } %>
+
+                    <!-- Tab 6: Communities & Categories -->
+                    <% if (can('group:verify') || can('page:verify') || can('admin:config:edit')) { %>
+                    <div class="tab-pane fade" id="admin-tab-communities">
+                        <% if (can('admin:config:edit')) { %>
+                        <div class="card mb-4">
+                            <div class="card-header border-0 pb-0">
+                                <h5 class="card-title mb-0">Platform Categories Manager</h5>
+                                <small class="text-secondary">Add or remove categories used in Event creation, Groups, Pages, and Blog forms.</small>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-4">
+                                    <%
+                                      const _cats = typeof platformCategories !== 'undefined' ? platformCategories : (configDoc?.categories || {});
+                                      [
+                                        { scope: 'event', label: 'Event Categories' },
+                                        { scope: 'group', label: 'Group Categories' },
+                                        { scope: 'page', label: 'Page Categories' },
+                                        { scope: 'blog', label: 'Blog / News Categories' },
+                                      ].forEach(function(sec) {
+                                        const list = Array.isArray(_cats[sec.scope]) ? _cats[sec.scope] : [];
+                                    %>
+                                    <div class="col-md-6">
+                                        <div class="border rounded p-3 h-100">
+                                            <h6 class="mb-2"><%= sec.label %></h6>
+                                            <form class="input-group input-group-sm mb-2 js-admin-cat-add" data-scope="<%= sec.scope %>">
+                                                <input type="text" name="name" class="form-control" placeholder="Add <%= sec.label.toLowerCase() %>..." required maxlength="60"/>
+                                                <button class="btn btn-primary" type="submit">Add</button>
+                                            </form>
+                                            <div class="d-flex flex-wrap gap-1 js-admin-cat-list" data-scope="<%= sec.scope %>">
+                                                <% list.forEach(function(c) { %>
+                                                <span class="badge bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center gap-1 py-1 px-2">
+                                                    <span><%= c %></span>
+                                                    <a href="#" class="text-danger text-decoration-none js-admin-cat-del" data-scope="<%= sec.scope %>" data-name="<%= c %>" title="Remove">&times;</a>
+                                                </span>
+                                                <% }) %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <% }) %>
+                                </div>
+                            </div>
+                        </div>
+                        <% } %>
+                        <% if (can('group:verify') || can('page:verify') || can('post:moderate:any')) { %>
+                        <div class="card mb-4">
+                            <div class="card-header border-0 pb-0"><h5 class="card-title">Groups, Pages &amp; Events CRUD</h5></div>
+                            <div class="card-body">
+                                <h6>Groups</h6>
+                                <% (groups || []).forEach(function(g) { %>
+                                <div class="d-flex justify-content-between align-items-center border-bottom py-2 gap-2 flex-wrap">
+                                    <span><strong><%= g.name %></strong> <small class="text-secondary">(<%= g.membersCount %> members · <%= g.privacy %>)</small><% if (g.isSuspended) { %> <span class="badge bg-danger bg-opacity-10 text-danger">Suspended</span><% } %></span>
+                                    <div class="d-flex gap-1">
+                                        <button class="btn btn-xs btn-primary-soft js-toggle-group-verify" data-id="<%= g._id %>"><%= g.isVerified ? 'Unverify' : 'Verify Badge' %></button>
+                                        <% if (can('group:moderate:any')) { %>
+                                        <button class="btn btn-xs btn-warning js-admin-entity-patch" data-url="/admin/groups/<%= g._id %>" data-payload='{"isSuspended":<%= !g.isSuspended %>}'><%= g.isSuspended ? 'Unsuspend' : 'Suspend' %></button>
+                                        <button class="btn btn-xs btn-danger js-admin-entity-delete" data-url="/admin/groups/<%= g._id %>" title="Delete group"><i class="bi bi-trash"></i></button>
+                                        <% } %>
+                                    </div>
+                                </div>
+                                <% }) %>
+                                <h6 class="mt-4">Pages</h6>
+                                <% (pages || []).forEach(function(p) { %>
+                                <div class="d-flex justify-content-between align-items-center border-bottom py-2 gap-2 flex-wrap">
+                                    <span><strong><%= p.displayName %></strong> <small class="text-secondary">(<%= p.category %>)</small><% if (p.isSuspended) { %> <span class="badge bg-danger bg-opacity-10 text-danger">Suspended</span><% } %></span>
+                                    <div class="d-flex gap-1">
+                                        <button class="btn btn-xs btn-primary-soft js-toggle-page-verify" data-id="<%= p._id %>"><%= p.isVerified ? 'Unverify' : 'Verify Badge' %></button>
+                                        <% if (can('page:moderate:any')) { %>
+                                        <button class="btn btn-xs btn-warning js-admin-entity-patch" data-url="/admin/pages/<%= p._id %>" data-payload='{"isSuspended":<%= !p.isSuspended %>}'><%= p.isSuspended ? 'Unsuspend' : 'Suspend' %></button>
+                                        <button class="btn btn-xs btn-danger js-admin-entity-delete" data-url="/admin/pages/<%= p._id %>" title="Delete page"><i class="bi bi-trash"></i></button>
+                                        <% } %>
+                                    </div>
+                                </div>
+                                <% }) %>
+                                <h6 class="mt-4">Events</h6>
+                                <% (events || []).forEach(function(ev) { %>
+                                <div class="d-flex justify-content-between align-items-center border-bottom py-2 gap-2 flex-wrap">
+                                    <span><strong><%= ev.title %></strong> <small class="text-secondary">(<%= ev.location || 'Online' %>)</small><% if (ev.isCancelled) { %> <span class="badge bg-danger bg-opacity-10 text-danger">Cancelled</span><% } %></span>
+                                    <div class="d-flex gap-1">
+                                        <a class="btn btn-xs btn-light" href="/events/<%= ev._id %>" target="_blank">View</a>
+                                        <% if (can('event:moderate:any')) { %>
+                                        <button class="btn btn-xs btn-warning js-admin-entity-patch" data-url="/admin/events/<%= ev._id %>" data-payload='{"isCancelled":<%= !ev.isCancelled %>}'><%= ev.isCancelled ? 'Restore' : 'Cancel' %></button>
+                                        <button class="btn btn-xs btn-danger js-admin-entity-delete" data-url="/admin/events/<%= ev._id %>" title="Delete event"><i class="bi bi-trash"></i></button>
+                                        <% } %>
+                                    </div>
+                                </div>
+                                <% }) %>
+                            </div>
+                        </div>
+                        <% if (can('post:moderate:any')) { %>
+                        <div class="card">
+                            <div class="card-header border-0 pb-0"><h5 class="card-title mb-0">Recent Feed Posts (Inspect / Hide / Delete)</h5></div>
+                            <div class="card-body table-responsive">
+                                <table class="table table-sm align-middle small">
+                                    <thead><tr><th>Author</th><th>Type</th><th>Excerpt</th><th>Status</th><th>Action</th></tr></thead>
+                                    <tbody>
+                                        <% (recentPosts || []).forEach(function(p) { %>
+                                        <tr>
+                                            <td class="text-nowrap">@<%= p.authorId?.username || 'member' %></td>
+                                            <td><span class="badge bg-light text-body"><%= p.type %></span></td>
+                                            <td class="text-truncate" style="max-width:260px;"><a href="/posts/<%= p._id %>" target="_blank"><%= p.title || p.content || '(media post)' %></a></td>
+                                            <td><span class="badge bg-<%= p.isHiddenByMod ? 'danger' : 'success' %> bg-opacity-10 text-<%= p.isHiddenByMod ? 'danger' : 'success' %>"><%= p.isHiddenByMod ? 'Hidden' : 'Live' %></span></td>
+                                            <td class="text-nowrap">
+                                                <button type="button" class="btn btn-xs btn-warning js-admin-entity-patch" data-url="/admin/posts/<%= p._id %>" data-payload='{"isHiddenByMod":<%= !p.isHiddenByMod %>}'><%= p.isHiddenByMod ? 'Unhide' : 'Hide' %></button>
+                                                <button type="button" class="btn btn-xs btn-danger js-admin-entity-delete" data-url="/admin/posts/<%= p._id %>" title="Delete post"><i class="bi bi-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <% } %>
+                        <% } %>
+                    </div>
+                    <% } %>
+
+                    <!-- Tab 7: Paystack Payment Gateway & Keys (Borrowed from DoctorHub IntegrationPaymentTabs) -->
+                    <% if (can('admin:config:edit')) { %>
+                    <div class="tab-pane fade" id="admin-tab-payments">
+                        <div class="card">
+                            <div class="card-header border-0 pb-0">
+                                <h5 class="card-title mb-0">Payment Gateway &amp; Sponsored Ads Pricing</h5>
+                                <small class="text-secondary">Configure Paystack merchant API keys for Sponsored Ad campaigns (Cards, Bank Transfer, USSD &amp; NQR).</small>
+                            </div>
+                            <div class="card-body">
+                                <form id="adminPaystackForm" class="vstack gap-3">
+                                    <div class="border rounded overflow-hidden">
+                                        <div class="d-flex justify-content-between align-items-center px-3 py-3 bg-light">
+                                            <div>
+                                                <label for="paystackEnabledSwitch" class="fw-semibold mb-0 d-block small">Paystack Gateway</label>
+                                                <small class="text-secondary">Card, Bank Transfer, USSD &amp; NQR Checkout</small>
+                                            </div>
+                                            <div class="form-check form-switch m-0">
+                                                <input id="paystackEnabledSwitch" name="paystackEnabled" type="checkbox" class="form-check-input" <%= paystackCfg.enabled ? 'checked' : '' %>/>
+                                            </div>
+                                        </div>
+                                        <div class="p-3 border-top">
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-semibold">Paystack Public Key</label>
+                                                    <input type="text" name="paystackPublicKey" class="form-control" placeholder="pk_test_... or pk_live_..." value="<%= paystackCfg.publicKey || '' %>"/>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-semibold d-flex justify-content-between">
+                                                        <span>Paystack Secret Key</span>
+                                                        <% if (paystackCfg.hasSecretKey) { %>
+                                                        <span class="badge bg-success bg-opacity-10 text-success" id="paystackSecretSavedBadge">Configured (<%= paystackCfg.secretMasked %>)</span>
+                                                        <% } %>
+                                                    </label>
+                                                    <div class="input-group">
+                                                        <input type="password" id="paystackSecretKeyInput" name="paystackSecretKey" class="form-control" placeholder="<%= paystackCfg.hasSecretKey ? 'Leave blank to keep existing key' : 'sk_test_... or sk_live_...' %>" autocomplete="new-password"/>
+                                                        <button class="btn btn-light" type="button" id="togglePaystackSecretBtn" title="Show/Hide"><i class="bi bi-eye"></i></button>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label small fw-semibold">Base Billing Currency</label>
+                                                    <select name="currency" class="form-select">
+                                                        <% ['NGN', 'USD', 'GHS', 'ZAR', 'KES'].forEach(function(cur) { %>
+                                                        <option value="<%= cur %>" <%= paystackCfg.currency === cur ? 'selected' : '' %>><%= cur %></option>
+                                                        <% }) %>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label small fw-semibold">NGN per 1 USD (Geo Rate)</label>
+                                                    <input type="number" name="ngnPerUsdRate" min="100" step="10" class="form-control" value="<%= paystackCfg.ngnPerUsdRate || 1600 %>" required/>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label small fw-semibold">Daily Ad Rate (<%= paystackCfg.currency %>)</label>
+                                                    <input type="number" name="adDailyRate" min="10" step="10" class="form-control" value="<%= paystackCfg.adDailyRate || 100 %>" required/>
+                                                </div>
+                                                <div class="col-md-3 d-flex align-items-end">
+                                                    <div class="form-check form-switch mb-2">
+                                                        <input class="form-check-input" type="checkbox" id="adAutoApproveSwitch" name="adAutoApprovePaid" <%= paystackCfg.adAutoApprovePaid ? 'checked' : '' %>/>
+                                                        <label class="form-check-label small" for="adAutoApproveSwitch">Auto-approve paid ads</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3 col-6">
+                                                    <label class="form-label small fw-semibold">Cost / Impression</label>
+                                                    <input type="number" name="adCostPerImpression" min="0.01" step="0.01" class="form-control form-control-sm" value="<%= paystackCfg.adCostPerImpression || 0.05 %>" required/>
+                                                </div>
+                                                <div class="col-md-3 col-6">
+                                                    <label class="form-label small fw-semibold">Cost / View</label>
+                                                    <input type="number" name="adCostPerView" min="0.01" step="0.01" class="form-control form-control-sm" value="<%= paystackCfg.adCostPerView || 0.10 %>" required/>
+                                                </div>
+                                                <div class="col-md-3 col-6">
+                                                    <label class="form-label small fw-semibold">Cost / Click</label>
+                                                    <input type="number" name="adCostPerClick" min="0.05" step="0.05" class="form-control form-control-sm" value="<%= paystackCfg.adCostPerClick || 1 %>" required/>
+                                                </div>
+                                                <div class="col-md-3 col-6">
+                                                    <label class="form-label small fw-semibold">Cost / Engagement</label>
+                                                    <input type="number" name="adCostPerEngagement" min="0.05" step="0.05" class="form-control form-control-sm" value="<%= paystackCfg.adCostPerEngagement || 0.5 %>" required/>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <button type="submit" class="btn btn-primary px-4" id="savePaystackConfigBtn">Save Payment Settings</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <% } %>
+
+                    <!-- Tab 8: Media Storage -->
+                    <% if (can('r2:manage')) { %>
+                    <div class="tab-pane fade" id="admin-tab-storage">
+                        <div class="card">
+                            <div class="card-header border-0 pb-0 d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">Media Storage Manager</h5>
+                                <button class="btn btn-sm btn-danger-soft" id="mediaOrphanSweepBtn">Sweep Orphaned Uploads</button>
+                            </div>
+                            <div class="card-body table-responsive">
+                                <table class="table small align-middle">
+                                    <thead><tr><th>Key</th><th>Purpose</th><th>Size</th><th>Refs</th><th>Uploader</th></tr></thead>
+                                    <tbody>
+                                        <% (mediaAssets || []).forEach(function(m) { %>
+                                        <tr>
+                                            <td class="text-truncate" style="max-width:220px;"><a href="<%= m.publicUrl %>" target="_blank"><%= m.r2Key %></a></td>
+                                            <td><%= m.purpose %></td>
+                                            <td><%= (m.sizeBytes / 1024).toFixed(1) %> KB</td>
+                                            <td><%= m.refCount %></td>
+                                            <td>@<%= m.uploaderId?.username || 'user' %></td>
+                                        </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <% } %>
+
+                    <!-- Tab 9: Editorial CMS -->
+                    <% if (can('cms:blog:manage') || can('cms:help:manage') || can('cms:sponsored:manage')) { %>
+                    <div class="tab-pane fade" id="admin-tab-cms">
+                        <div class="card mb-4">
+                            <div class="card-header border-0 pb-0"><h5 class="card-title">Publish Blog / Today's News</h5></div>
+                            <div class="card-body">
+                                <form id="cmsBlogForm" class="row g-2">
+                                    <div class="col-md-6"><input name="title" class="form-control" placeholder="Article title" required/></div>
+                                    <div class="col-md-3">
+                                        <select name="category" class="form-select">
+                                            <% ((typeof platformCategories !== 'undefined' ? platformCategories.blog : []) || ['Technology', 'Lifestyle']).forEach(function(cat) { %>
+                                            <option value="<%= cat %>"><%= cat %></option>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3"><input name="tags" class="form-control" placeholder="tags, comma-separated"/></div>
+                                    <div class="col-12"><input name="excerpt" class="form-control" placeholder="Short summary"/></div>
+                                    <div class="col-12"><textarea name="bodyHtml" class="form-control" rows="3" placeholder="HTML or text body..."></textarea></div>
+                                    <div class="col-12 text-end"><button class="btn btn-sm btn-primary" type="submit">Publish Blog</button></div>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="card mb-4">
+                            <div class="card-header border-0 pb-0"><h5 class="card-title">Publish Help Center Article</h5></div>
+                            <div class="card-body">
+                                <form id="cmsHelpForm" class="row g-2">
+                                    <div class="col-md-8"><input name="title" class="form-control" placeholder="Help article title" required/></div>
+                                    <div class="col-md-4">
+                                        <select name="section" class="form-select">
+                                            <option value="get_started">Get started</option>
+                                            <option value="account_setup">Account Setup</option>
+                                            <option value="other_topics">Other Topics</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12"><textarea name="summary" class="form-control" rows="2" placeholder="Article summary..."></textarea></div>
+                                    <div class="col-12 text-end"><button class="btn btn-sm btn-primary-soft" type="submit">Add Help Article</button></div>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="card mb-4">
+                            <div class="card-header border-0 pb-0"><h5 class="card-title">Create Sponsored Feed Card (Admin Direct)</h5></div>
+                            <div class="card-body">
+                                <form id="cmsSponsoredForm" class="row g-2">
+                                    <div class="col-md-4"><input name="sponsorName" class="form-control" placeholder="Sponsor Name" required/></div>
+                                    <div class="col-md-4"><input name="ctaLabel" class="form-control" placeholder="CTA Button (e.g. Learn more)"/></div>
+                                    <div class="col-md-4"><input name="ctaUrl" class="form-control" placeholder="https://..."/></div>
+                                    <div class="col-12"><textarea name="content" class="form-control" rows="2" placeholder="Sponsored message..." required></textarea></div>
+                                    <div class="col-12 text-end"><button class="btn btn-sm btn-success-soft" type="submit">Publish Sponsored Card</button></div>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header border-0 pb-0"><h5 class="card-title">Manage Published Blogs &amp; Help Articles</h5></div>
+                            <div class="card-body table-responsive">
+                                <h6>Blog Posts (<%= (blogs || []).length %>)</h6>
+                                <table class="table table-sm align-middle small mb-4">
+                                    <tbody>
+                                        <% (blogs || []).forEach(function(b) { %>
+                                        <tr>
+                                            <td><a href="/blog/<%= b.slug %>" target="_blank" class="fw-semibold"><%= b.title %></a> <span class="badge bg-light text-secondary ms-1"><%= b.category %></span></td>
+                                            <td class="text-end text-nowrap">
+                                                <button type="button" class="btn btn-xs btn-primary-soft js-admin-prompt-rename" data-url="/admin/cms/blog/<%= b._id %>" data-field="title" data-current="<%= b.title %>">Rename</button>
+                                                <button type="button" class="btn btn-xs btn-danger js-admin-entity-delete" data-url="/admin/cms/blog/<%= b._id %>"><i class="bi bi-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                                <h6>Help Articles (<%= (helpArticles || []).length %>)</h6>
+                                <table class="table table-sm align-middle small mb-0">
+                                    <tbody>
+                                        <% (helpArticles || []).forEach(function(h) { %>
+                                        <tr>
+                                            <td><a href="/help/<%= h.slug %>" target="_blank" class="fw-semibold"><%= h.title %></a> <span class="badge bg-light text-secondary ms-1"><%= h.section %></span></td>
+                                            <td class="text-end text-nowrap">
+                                                <button type="button" class="btn btn-xs btn-primary-soft js-admin-prompt-rename" data-url="/admin/cms/help/<%= h._id %>" data-field="title" data-current="<%= h.title %>">Rename</button>
+                                                <button type="button" class="btn btn-xs btn-danger js-admin-entity-delete" data-url="/admin/cms/help/<%= h._id %>"><i class="bi bi-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <% } %>
+
+                    <!-- Tab 10: System, Broadcasts & Audit -->
+                    <% if (can('admin:config:edit') || can('admin:broadcast:send') || can('admin:audit:read')) { %>
+                    <div class="tab-pane fade" id="admin-tab-system">
+                        <% if (can('admin:config:edit')) { %>
+                        <div class="card mb-4">
+                            <div class="card-header border-0 pb-0">
+                                <h5 class="card-title mb-0">Chat Attachment &amp; Upload Limits</h5>
+                                <small class="text-secondary">Control whether non-image file attachments (PDF, video, audio, archives) are enabled in chat and maximum chat file size.</small>
+                            </div>
+                            <div class="card-body">
+                                <form id="adminChatPolicyForm" class="row g-3 align-items-end">
+                                    <div class="col-md-6">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="chatAllowOtherFilesSwitch" name="chatAllowOtherFiles" <%= configDoc?.chatSettings?.allowOtherFileTypes ? 'checked' : '' %>/>
+                                            <label class="form-check-label fw-semibold small" for="chatAllowOtherFilesSwitch">Allow non-image file attachments in Chat (PDF, Video, Audio, Files)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold">Max Chat File Size (MB)</label>
+                                        <input type="number" name="maxChatFileMb" min="1" max="50" class="form-control form-control-sm" value="<%= configDoc?.chatSettings?.maxChatFileMb || 5 %>" required/>
+                                    </div>
+                                    <div class="col-md-2 d-grid">
+                                        <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <% } %>
+                        <% if (can('admin:broadcast:send')) { %>
+                        <div class="card mb-4">
+                            <div class="card-header border-0 pb-0"><h5 class="card-title">System Broadcast</h5></div>
+                            <div class="card-body">
+                                <form id="adminBroadcastForm" class="row g-2">
+                                    <div class="col-md-7"><input name="message" class="form-control" placeholder="Announcement banner message (leave empty to clear)" value="<%= configDoc?.activeBroadcast?.message || '' %>"/></div>
+                                    <div class="col-md-3">
+                                        <select name="level" class="form-select">
+                                            <option value="info">Info</option>
+                                            <option value="success">Success</option>
+                                            <option value="warning">Warning</option>
+                                            <option value="danger">Danger</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">Send</button></div>
+                                </form>
+                            </div>
+                        </div>
+                        <% } %>
+                        <% if (can('admin:audit:read')) { %>
+                        <div class="card">
+                            <div class="card-header border-0 pb-0"><h5 class="card-title">Immutable Audit Log</h5></div>
+                            <div class="card-body table-responsive">
+                                <table class="table small">
+                                    <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th></tr></thead>
+                                    <tbody>
+                                        <% (telemetry.recentLogs || []).forEach(function(log) { %>
+                                        <tr>
+                                            <td><%= timeAgo(log.createdAt) %></td>
+                                            <td>@<%= log.actorId?.username || 'system' %> (<%= log.actorRole %>)</td>
+                                            <td><code><%= log.action %></code></td>
+                                            <td><%= log.targetType %> <%= log.targetId %></td>
+                                        </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <% } %>
+                    </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Admin Inspect / Edit User Profile Modal START -->
+<div class="modal fade" id="adminUserProfileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <form class="modal-content" id="adminUserEditForm">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-person-badge me-2"></i>User Profile &amp; Governance</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="adminEditUserId"/>
+                <div class="card border mb-3 overflow-hidden">
+                    <div class="h-80px" id="adminEditUserCover" style="background-image:url('/images/bg/05.jpg'); background-size:cover; background-position:center; height:84px;"></div>
+                    <div class="card-body pt-0 d-flex flex-column flex-sm-row align-items-sm-end gap-3">
+                        <div class="avatar avatar-xl mt-n4 flex-shrink-0">
+                            <img id="adminEditUserAvatar" src="/images/avatar/placeholder.jpg" alt="" class="avatar-img rounded-circle border border-white border-3"/>
+                        </div>
+                        <div class="flex-grow-1 pt-2">
+                            <h5 class="mb-0" id="adminEditUserDisplayName">Member</h5>
+                            <div class="small text-secondary" id="adminEditUserMeta">@username</div>
+                            <div class="smaller text-secondary mt-1" id="adminEditUserStats">0 posts · 0 followers · 0 connections</div>
+                        </div>
+                        <a href="#" id="adminEditUserPublicLink" target="_blank" class="btn btn-sm btn-primary-soft flex-shrink-0">Open Public Profile</a>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">First Name</label>
+                        <input type="text" name="firstName" class="form-control form-control-sm" required/>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">Last Name</label>
+                        <input type="text" name="lastName" class="form-control form-control-sm"/>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">Username</label>
+                        <input type="text" name="username" class="form-control form-control-sm" required/>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">Email</label>
+                        <input type="email" name="email" class="form-control form-control-sm" required/>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">Headline</label>
+                        <input type="text" name="headline" class="form-control form-control-sm"/>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">Location</label>
+                        <input type="text" name="location" class="form-control form-control-sm"/>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Bio</label>
+                        <textarea name="bio" class="form-control form-control-sm" rows="2"></textarea>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label small fw-semibold">Account Status</label>
+                        <select name="status" class="form-select form-select-sm">
+                            <option value="active">active</option>
+                            <option value="suspended">suspended (7d)</option>
+                            <option value="banned">banned (permanent)</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-8">
+                        <label class="form-label small fw-semibold">Status / Ban Reason</label>
+                        <input type="text" name="statusReason" class="form-control form-control-sm" placeholder="Optional reason visible on login block"/>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-primary">Save User Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Admin Inspect / Edit User Profile Modal END -->
+
+<!-- Admin Create User Modal START -->
+<div class="modal fade" id="adminCreateUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="adminCreateUserForm">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>Create New User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body row g-2">
+                <div class="col-sm-6"><label class="form-label small">First name</label><input name="firstName" class="form-control form-control-sm" required/></div>
+                <div class="col-sm-6"><label class="form-label small">Last name</label><input name="lastName" class="form-control form-control-sm"/></div>
+                <div class="col-12"><label class="form-label small">Email</label><input name="email" type="email" class="form-control form-control-sm" required/></div>
+                <div class="col-sm-6"><label class="form-label small">Password</label><input name="password" type="password" class="form-control form-control-sm" value="Social@1234" required/></div>
+                <div class="col-sm-6"><label class="form-label small">Role</label>
+                    <select name="role" class="form-select form-select-sm">
+                        <option value="user">user</option>
+                        <option value="editor">editor</option>
+                        <option value="moderator">moderator</option>
+                        <option value="admin">admin</option>
+                    </select>
+                </div>
+                <div class="col-sm-6"><label class="form-label small">Location</label><input name="location" class="form-control form-control-sm" placeholder="Lagos, Nigeria"/></div>
+                <div class="col-sm-6 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" name="isVerifiedBadge" id="adminCreateVerify"/><label class="form-check-label small" for="adminCreateVerify">Verified Badge</label></div></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Create User</button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Admin Create User Modal END -->
+
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+(function() {
+  const initialTelemetry = <%- JSON.stringify({
+    charts: telemetry.charts || { labels: [], postsSeries: [], revenueSeries: [], postBreakdown: {} },
+    currency: paystackCfg.currency || 'NGN'
+  }) %>;
+
+  function renderAdminCharts(chartsData, currency) {
+    const trendWrap = document.getElementById('adminTrendChartWrap');
+    if (trendWrap && chartsData) {
+      const labels = chartsData.labels || [];
+      const posts = chartsData.postsSeries || [];
+      const rev = chartsData.revenueSeries || [];
+      const W = 640, H = 240, padL = 34, padR = 16, padT = 16, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxP = Math.max(1, ...posts);
+      const maxR = Math.max(1, ...rev);
+      const stepX = labels.length > 1 ? plotW / (labels.length - 1) : plotW;
+
+      const ptsP = posts.map((v, i) => [padL + i * stepX, padT + plotH - (v / maxP) * plotH]);
+      const ptsR = rev.map((v, i) => [padL + i * stepX, padT + plotH - (v / maxR) * plotH]);
+      const linePath = (pts) => pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      const areaPath = (pts) => {
+        if (!pts.length) return '';
+        return `${linePath(pts)} L${pts[pts.length - 1][0].toFixed(1)},${padT + plotH} L${pts[0][0].toFixed(1)},${padT + plotH} Z`;
+      };
+
+      const gridLines = [0, 0.25, 0.5, 0.75, 1].map((t) => {
+        const y = (padT + plotH * (1 - t)).toFixed(1);
+        const val = Math.round(maxP * t);
+        return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" class="admin-chart-grid"/><text x="4" y="${Number(y) + 4}" class="admin-chart-label">${val}</text>`;
+      }).join('');
+
+      const xTexts = labels.map((lb, i) => {
+        const x = (padL + i * stepX).toFixed(1);
+        return `<text x="${x}" y="${H - 6}" text-anchor="middle" class="admin-chart-label">${window.SocialApp.escapeHtml(lb)}</text>`;
+      }).join('');
+
+      const dotsP = ptsP.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="var(--bs-primary)"><title>${window.SocialApp.escapeHtml(labels[i])}: ${posts[i]} posts</title></circle>`).join('');
+      const dotsR = ptsR.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="var(--bs-success)"><title>${window.SocialApp.escapeHtml(labels[i])}: ${currency} ${Number(rev[i] || 0).toLocaleString()}</title></circle>`).join('');
+
+      trendWrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="admin-chart-svg" role="img" aria-label="Platform Engagement and Ad Revenue">
+          ${gridLines}
+          <path d="${areaPath(ptsP)}" fill="var(--bs-primary)" fill-opacity="0.12"/>
+          <path d="${areaPath(ptsR)}" fill="var(--bs-success)" fill-opacity="0.12"/>
+          <path d="${linePath(ptsP)}" fill="none" stroke="var(--bs-primary)" stroke-width="2.5"/>
+          <path d="${linePath(ptsR)}" fill="none" stroke="var(--bs-success)" stroke-width="2.5"/>
+          ${dotsP}${dotsR}${xTexts}
+        </svg>`;
+    }
+
+    const donutWrap = document.getElementById('adminDonutChartWrap');
+    const donutLegend = document.getElementById('adminDonutLegend');
+    if (donutWrap && donutLegend && chartsData?.postBreakdown) {
+      const pb = chartsData.postBreakdown;
+      const items = [
+        { label: 'Text Posts', val: pb.text || 0, color: '#0f6fec' },
+        { label: 'Photo Posts', val: pb.photo || 0, color: '#0cbc87' },
+        { label: 'Video Posts', val: pb.video || 0, color: '#4f9ef8' },
+        { label: 'Polls', val: pb.poll || 0, color: '#f7c32e' },
+        { label: 'Sponsored Ads', val: pb.sponsored || 0, color: '#d6293e' },
+      ];
+      const total = items.reduce((s, it) => s + it.val, 0) || 1;
+      const r = 64, c = 2 * Math.PI * r;
+      let offset = 0;
+      const circles = items.map((it) => {
+        const dash = (it.val / total) * c;
+        const seg = `<circle cx="90" cy="90" r="${r}" fill="none" stroke="${it.color}" stroke-width="22" stroke-dasharray="${dash.toFixed(2)} ${(c - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 90 90)"/>`;
+        offset += dash;
+        return seg;
+      }).join('');
+
+      donutWrap.innerHTML = `
+        <svg viewBox="0 0 180 180" class="admin-donut-ring">
+          ${circles}
+          <text x="90" y="86" text-anchor="middle" font-size="22" font-weight="700" fill="var(--bs-heading-color)">${items.reduce((s, it) => s + it.val, 0)}</text>
+          <text x="90" y="106" text-anchor="middle" font-size="11" fill="var(--bs-secondary-color)">Total Content</text>
+        </svg>`;
+      donutLegend.innerHTML = items.map((it) => `
+        <div class="d-flex justify-content-between align-items-center">
+          <span><span class="d-inline-block rounded-circle me-2" style="width:9px;height:9px;background:${it.color};"></span>${it.label}</span>
+          <span class="fw-semibold">${it.val}</span>
+        </div>`).join('');
+    }
+  }
+
+  renderAdminCharts(initialTelemetry.charts, initialTelemetry.currency);
+
+  // Date & Period Filter
+  async function reloadAdminTelemetry() {
+    const from = document.getElementById('adminFilterFrom')?.value || '';
+    const to = document.getElementById('adminFilterTo')?.value || '';
+    const period = document.getElementById('adminFilterPeriod')?.value || 'year';
+    const qs = new URLSearchParams({ from, to, period });
+    const res = await window.SocialApp.apiFetch(`/admin/telemetry?${qs.toString()}`);
+    const t = res.telemetry;
+    if (!t) return;
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+    setTxt('kpiTotalUsers', t.totalUsers || 0);
+    setTxt('kpiActiveUsers', t.activeUsers24h || 0);
+    setTxt('kpiPostsRange', t.postsInRange ?? 0);
+    setTxt('kpiAdRevenue', `${initialTelemetry.currency} ${Number(t.totalAdRevenue || 0).toLocaleString()}`);
+    renderAdminCharts(t.charts, initialTelemetry.currency);
+  }
+
+  document.getElementById('adminTelemetryFilterForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    reloadAdminTelemetry().catch((err) => window.SocialApp.showToast(err.message, 'danger'));
+  });
+  document.getElementById('adminFilterPeriod')?.addEventListener('change', () => {
+    reloadAdminTelemetry().catch(() => {});
+  });
+  document.getElementById('adminFilterResetBtn')?.addEventListener('click', () => {
+    const f = document.getElementById('adminFilterFrom');
+    const t = document.getElementById('adminFilterTo');
+    const p = document.getElementById('adminFilterPeriod');
+    if (f) f.value = '';
+    if (t) t.value = '';
+    if (p) p.value = 'year';
+    reloadAdminTelemetry().catch(() => {});
+  });
+
+  // Jump buttons inside Overview alerts/tables
+  document.addEventListener('click', (e) => {
+    const jump = e.target.closest('.js-jump-admin-tab');
+    if (jump) {
+      e.preventDefault();
+      const targetHref = jump.dataset.target;
+      const tabLink = document.querySelector(`#adminSidebarTabs a[href="${targetHref}"]`);
+      if (tabLink && typeof bootstrap !== 'undefined') {
+        bootstrap.Tab.getOrCreateInstance(tabLink).show();
+      }
+    }
+  });
+
+  // Admin Ad Approval / Moderation actions
+  document.querySelectorAll('.js-admin-ad-filter').forEach((btn) => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.js-admin-ad-filter').forEach((b) => {
+        b.classList.toggle('btn-primary', b === this);
+        b.classList.toggle('btn-outline-primary', b !== this);
+      });
+      const filter = this.dataset.filter;
+      document.querySelectorAll('.js-admin-ad-row').forEach((row) => {
+        row.classList.toggle('d-none', filter !== 'all' && row.dataset.status !== filter);
+      });
+    });
+  });
+
+  document.addEventListener('click', async (e) => {
+    const adBtn = e.target.closest('.js-admin-ad-action');
+    if (!adBtn) return;
+    const action = adBtn.dataset.action;
+    let reason = '';
+    if (action === 'reject') {
+      reason = window.prompt('Enter rejection reason (shown to advertiser):', 'Did not meet community ad guidelines.');
+      if (reason === null) return;
+    } else if (action === 'delete' && !confirm('Permanently delete this campaign and its feed card?')) {
+      return;
+    }
+    try {
+      await window.SocialApp.apiFetch(`/admin/ads/${adBtn.dataset.id}/review`, {
+        method: 'POST',
+        body: JSON.stringify({ action, reason }),
+      });
+      window.SocialApp.showToast(`Ad campaign ${action}d.`, 'success');
+      location.reload();
+    } catch (err) {
+      window.SocialApp.showToast(err.message, 'danger');
+    }
+  });
+
+  // Paystack Payment Gateway Form
+  document.getElementById('togglePaystackSecretBtn')?.addEventListener('click', () => {
+    const inp = document.getElementById('paystackSecretKeyInput');
+    if (!inp) return;
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  });
+
+  document.getElementById('adminPaystackForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('savePaystackConfigBtn');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await window.SocialApp.apiFetch('/admin/payments/config', {
+        method: 'POST',
+        body: JSON.stringify({
+          paystackEnabled: this.querySelector('[name="paystackEnabled"]').checked,
+          paystackPublicKey: this.querySelector('[name="paystackPublicKey"]').value.trim(),
+          paystackSecretKey: this.querySelector('[name="paystackSecretKey"]').value.trim(),
+          currency: this.querySelector('[name="currency"]').value,
+          adDailyRate: Number(this.querySelector('[name="adDailyRate"]').value),
+          adCostPerImpression: Number(this.querySelector('[name="adCostPerImpression"]').value),
+          adCostPerView: Number(this.querySelector('[name="adCostPerView"]').value),
+          adCostPerClick: Number(this.querySelector('[name="adCostPerClick"]').value),
+          adCostPerEngagement: Number(this.querySelector('[name="adCostPerEngagement"]').value),
+          adAutoApprovePaid: this.querySelector('[name="adAutoApprovePaid"]').checked,
+        }),
+      });
+      const badge = document.getElementById('paystackSecretSavedBadge');
+      if (badge && res.secretMasked) badge.textContent = `Configured (${res.secretMasked})`;
+      this.querySelector('[name="paystackSecretKey"]').value = '';
+      window.SocialApp.showToast('Paystack payment settings updated.', 'success');
+    } catch (err) {
+      window.SocialApp.showToast(err.message, 'danger');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+
+  // User search filter
+  document.getElementById('adminUserSearchInput')?.addEventListener('input', function() {
+    const q = this.value.trim().toLowerCase();
+    document.querySelectorAll('#adminUsersTable tbody tr').forEach((tr) => {
+      tr.classList.toggle('d-none', Boolean(q) && !(tr.dataset.userSearch || '').includes(q));
+    });
+  });
+
+  // Existing governance, reports, roles, CMS, and categories handlers
+  document.querySelectorAll('.js-config-toggle').forEach((chk) => {
+    chk.addEventListener('change', async function() {
+      try {
+        await window.SocialApp.apiFetch('/admin/config', { method: 'POST', body: JSON.stringify({ [this.dataset.field]: this.checked }) });
+        window.SocialApp.showToast('Configuration updated.', 'success');
+      } catch (err) { this.checked = !this.checked; window.SocialApp.showToast(err.message, 'danger'); }
+    });
+  });
+
+  document.addEventListener('click', async (e) => {
+    const rep = e.target.closest('.js-resolve-report');
+    if (rep) {
+      await window.SocialApp.apiFetch(`/admin/reports/${rep.dataset.id}/resolve`, {
+        method: 'POST',
+        body: JSON.stringify({ action: rep.dataset.action }),
+      });
+      location.reload();
+    }
+    const st = e.target.closest('.js-gov-status');
+    if (st) {
+      await window.SocialApp.apiFetch(`/admin/users/${st.dataset.userId}/governance`, {
+        method: 'POST',
+        body: JSON.stringify({ status: st.dataset.nextStatus }),
+      });
+      location.reload();
+    }
+    const gv = e.target.closest('.js-toggle-group-verify');
+    if (gv) { await window.SocialApp.apiFetch(`/admin/groups/${gv.dataset.id}/toggle-verify`, { method: 'POST' }); location.reload(); }
+    const pv = e.target.closest('.js-toggle-page-verify');
+    if (pv) { await window.SocialApp.apiFetch(`/admin/pages/${pv.dataset.id}/toggle-verify`, { method: 'POST' }); location.reload(); }
+  });
+
+  document.addEventListener('change', async (e) => {
+    const roleSel = e.target.closest('.js-gov-role');
+    if (roleSel) {
+      try {
+        await window.SocialApp.apiFetch(`/admin/users/${roleSel.dataset.userId}/governance`, {
+          method: 'POST', body: JSON.stringify({ role: roleSel.value }),
+        });
+        window.SocialApp.showToast('Role updated.', 'success');
+      } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+    }
+    const tierSel = e.target.closest('.js-gov-tier');
+    if (tierSel) {
+      await window.SocialApp.apiFetch(`/admin/users/${tierSel.dataset.userId}/governance`, {
+        method: 'POST', body: JSON.stringify({ planTier: tierSel.value }),
+      });
+      window.SocialApp.showToast('Plan tier updated.', 'success');
+    }
+    const verChk = e.target.closest('.js-gov-verify');
+    if (verChk) {
+      await window.SocialApp.apiFetch(`/admin/users/${verChk.dataset.userId}/governance`, {
+        method: 'POST', body: JSON.stringify({ isVerifiedBadge: verChk.checked }),
+      });
+      window.SocialApp.showToast('Verification updated.', 'success');
+    }
+  });
+
+  document.querySelectorAll('.js-role-matrix-form').forEach((f) => {
+    f.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const permissions = Array.from(this.querySelectorAll('input[type="checkbox"]:checked')).map(c => c.value);
+      await window.SocialApp.apiFetch(`/admin/roles/${this.dataset.role}`, { method: 'POST', body: JSON.stringify({ permissions }) });
+      window.SocialApp.showToast('Role permissions saved.', 'success');
+    });
+  });
+
+  document.getElementById('mediaOrphanSweepBtn')?.addEventListener('click', async () => {
+    const res = await window.SocialApp.apiFetch('/admin/r2/cleanup-orphans', { method: 'POST' });
+    window.SocialApp.showToast(`Cleaned ${res.cleaned} orphaned objects.`, 'success');
+  });
+
+  document.getElementById('cmsBlogForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    await window.SocialApp.apiFetch('/admin/cms/blog', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(this))) });
+    window.SocialApp.showToast('Blog published!', 'success');
+    this.reset();
+  });
+  document.getElementById('cmsHelpForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    await window.SocialApp.apiFetch('/admin/cms/help', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(this))) });
+    window.SocialApp.showToast('Help article published!', 'success');
+    this.reset();
+  });
+  document.getElementById('cmsSponsoredForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    await window.SocialApp.apiFetch('/admin/cms/sponsored', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(this))) });
+    window.SocialApp.showToast('Sponsored card published!', 'success');
+    this.reset();
+  });
+  document.getElementById('adminBroadcastForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    await window.SocialApp.apiFetch('/admin/broadcast', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(this))) });
+    window.SocialApp.showToast('Broadcast dispatched!', 'success');
+  });
+
+  document.addEventListener('submit', async (e) => {
+    const catForm = e.target.closest('.js-admin-cat-add');
+    if (!catForm) return;
+    e.preventDefault();
+    const scope = catForm.dataset.scope;
+    const inp = catForm.querySelector('input[name="name"]');
+    const name = inp?.value?.trim();
+    if (!name) return;
+    try {
+      const res = await window.SocialApp.apiFetch('/admin/categories', {
+        method: 'POST',
+        body: JSON.stringify({ scope, action: 'add', name }),
+      });
+      const listWrap = document.querySelector(`.js-admin-cat-list[data-scope="${scope}"]`);
+      if (listWrap && Array.isArray(res.categories)) {
+        const esc = window.SocialApp.escapeHtml;
+        listWrap.innerHTML = res.categories.map((c) => `<span class="badge bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center gap-1 py-1 px-2"><span>${esc(c)}</span><a href="#" class="text-danger text-decoration-none js-admin-cat-del" data-scope="${esc(scope)}" data-name="${esc(c)}" title="Remove">&times;</a></span>`).join('');
+      }
+      if (inp) inp.value = '';
+      window.SocialApp.showToast(`Added category "${name}"`, 'success');
+    } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+  });
+
+  document.addEventListener('click', async (e) => {
+    const delCat = e.target.closest('.js-admin-cat-del');
+    if (delCat) {
+      e.preventDefault();
+      const scope = delCat.dataset.scope;
+      const name = delCat.dataset.name;
+      try {
+        await window.SocialApp.apiFetch('/admin/categories', {
+          method: 'POST',
+          body: JSON.stringify({ scope, action: 'remove', name }),
+        });
+        delCat.closest('.badge')?.remove();
+        window.SocialApp.showToast(`Removed category "${name}"`, 'secondary');
+      } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+      return;
+    }
+
+    const editUsrBtn = e.target.closest('.js-admin-user-edit');
+    if (editUsrBtn) {
+      e.preventDefault();
+      try {
+        const res = await window.SocialApp.apiFetch(`/admin/users/${editUsrBtn.dataset.userId}`);
+        const u = res.user;
+        if (!u) return;
+        const f = document.getElementById('adminUserEditForm');
+        document.getElementById('adminEditUserId').value = u._id;
+        document.getElementById('adminEditUserAvatar').src = u.avatarUrl || '/images/avatar/placeholder.jpg';
+        document.getElementById('adminEditUserCover').style.backgroundImage = `url('${u.coverUrl || '/images/bg/05.jpg'}')`;
+        document.getElementById('adminEditUserDisplayName').textContent = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.username;
+        document.getElementById('adminEditUserMeta').textContent = `@${u.username} · ${u.email} · Role: ${u.role}`;
+        document.getElementById('adminEditUserStats').textContent = `${u.postsCount || 0} posts · ${u.followersCount || 0} followers · ${u.connectionsCount || 0} connections`;
+        document.getElementById('adminEditUserPublicLink').href = `/u/${u.username}`;
+        f.querySelector('[name="firstName"]').value = u.firstName || '';
+        f.querySelector('[name="lastName"]').value = u.lastName || '';
+        f.querySelector('[name="username"]').value = u.username || '';
+        f.querySelector('[name="email"]').value = u.email || '';
+        f.querySelector('[name="headline"]').value = u.headline || '';
+        f.querySelector('[name="location"]').value = u.location || '';
+        f.querySelector('[name="bio"]').value = u.bio || '';
+        f.querySelector('[name="status"]').value = u.status === 'deactivated' ? 'suspended' : (u.status || 'active');
+        f.querySelector('[name="statusReason"]').value = u.statusReason || '';
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('adminUserProfileModal')).show();
+      } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+      return;
+    }
+
+    const banBtn = e.target.closest('.js-gov-ban');
+    if (banBtn) {
+      e.preventDefault();
+      const reason = window.prompt(`Ban @${banBtn.dataset.username}? Enter ban reason:`, 'Severe violation of community standards.');
+      if (reason === null) return;
+      try {
+        await window.SocialApp.apiFetch(`/admin/users/${banBtn.dataset.userId}/governance`, {
+          method: 'POST',
+          body: JSON.stringify({ status: 'banned', statusReason: reason }),
+        });
+        window.SocialApp.showToast(`User @${banBtn.dataset.username} banned.`, 'success');
+        location.reload();
+      } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+      return;
+    }
+
+    const delUsrBtn = e.target.closest('.js-admin-user-delete');
+    if (delUsrBtn) {
+      e.preventDefault();
+      if (!confirm(`Permanently delete @${delUsrBtn.dataset.username} and their content? This cannot be undone.`)) return;
+      try {
+        await window.SocialApp.apiFetch(`/admin/users/${delUsrBtn.dataset.userId}`, { method: 'DELETE' });
+        window.SocialApp.showToast('User deleted.', 'success');
+        location.reload();
+      } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+      return;
+    }
+
+    const patchBtn = e.target.closest('.js-admin-entity-patch');
+    if (patchBtn) {
+      e.preventDefault();
+      try {
+        await window.SocialApp.apiFetch(patchBtn.dataset.url, {
+          method: 'PATCH',
+          body: patchBtn.dataset.payload || '{}',
+        });
+        window.SocialApp.showToast('Updated!', 'success');
+        location.reload();
+      } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+      return;
+    }
+
+    const renameBtn = e.target.closest('.js-admin-prompt-rename');
+    if (renameBtn) {
+      e.preventDefault();
+      const nextVal = window.prompt('Enter updated title:', renameBtn.dataset.current || '');
+      if (!nextVal || nextVal.trim() === renameBtn.dataset.current) return;
+      try {
+        await window.SocialApp.apiFetch(renameBtn.dataset.url, {
+          method: 'PATCH',
+          body: JSON.stringify({ [renameBtn.dataset.field || 'title']: nextVal.trim() }),
+        });
+        window.SocialApp.showToast('Updated!', 'success');
+        location.reload();
+      } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+      return;
+    }
+
+    const delEntityBtn = e.target.closest('.js-admin-entity-delete');
+    if (delEntityBtn) {
+      e.preventDefault();
+      if (!confirm('Permanently delete this item?')) return;
+      try {
+        await window.SocialApp.apiFetch(delEntityBtn.dataset.url, { method: 'DELETE' });
+        window.SocialApp.showToast('Deleted!', 'success');
+        location.reload();
+      } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+    }
+  });
+
+  document.getElementById('adminUserEditForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const uid = document.getElementById('adminEditUserId').value;
+    const payload = Object.fromEntries(new FormData(this));
+    try {
+      await window.SocialApp.apiFetch(`/admin/users/${uid}`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+      bootstrap.Modal.getInstance(document.getElementById('adminUserProfileModal'))?.hide();
+      window.SocialApp.showToast('User profile updated!', 'success');
+      location.reload();
+    } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+  });
+
+  document.getElementById('adminCreateUserForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const fd = new FormData(this);
+    const payload = Object.fromEntries(fd.entries());
+    payload.isVerifiedBadge = this.querySelector('[name="isVerifiedBadge"]').checked;
+    try {
+      await window.SocialApp.apiFetch('/admin/users', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      bootstrap.Modal.getInstance(document.getElementById('adminCreateUserModal'))?.hide();
+      window.SocialApp.showToast('User created!', 'success');
+      location.reload();
+    } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+  });
+
+  document.getElementById('adminChatPolicyForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    try {
+      await window.SocialApp.apiFetch('/admin/config', {
+        method: 'POST',
+        body: JSON.stringify({
+          chatAllowOtherFiles: this.querySelector('[name="chatAllowOtherFiles"]').checked,
+          maxChatFileMb: Number(this.querySelector('[name="maxChatFileMb"]').value || 5),
+        }),
+      });
+      window.SocialApp.showToast('Chat attachment policy saved!', 'success');
+    } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+  });
+
+  if (location.hash) {
+    const hashTab = document.querySelector(`a[data-bs-toggle="tab"][href="${location.hash}"]`);
+    if (hashTab && typeof bootstrap !== 'undefined') {
+      bootstrap.Tab.getOrCreateInstance(hashTab).show();
+    }
+  }
+
+  window.addEventListener('social:admin:report', (ev) => {
+    const d = ev.detail || {};
+    const list = document.getElementById('adminModerationQueueList');
+    if (!list || !d.reportId) return;
+    list.querySelector('.js-no-reports-msg')?.remove();
+    const esc = window.SocialApp.escapeHtml;
+    const wrap = document.createElement('div');
+    wrap.className = 'border border-danger rounded p-3 mb-3';
+    const inspectLink = d.targetType === 'post' && d.targetId ? ` · <a href="/posts/${esc(d.targetId)}" target="_blank">Inspect post</a>` : '';
+    const summaryHtml = d.targetSummary ? `<p class="small bg-light p-2 rounded mb-2 text-body">"${esc(d.targetSummary)}"</p>` : '';
+    wrap.innerHTML = `<div class="d-flex justify-content-between align-items-start gap-2 flex-wrap"><div class="flex-grow-1"><span class="badge bg-danger bg-opacity-10 text-danger text-uppercase">open</span> <span class="badge bg-light text-dark ms-1">${esc(d.targetType)}</span> <span class="badge bg-primary bg-opacity-10 text-primary ms-1">Severity ${d.severityScore || 1}</span>${d.autoFlagged ? ' <span class="badge bg-warning text-dark ms-1">Auto-flagged</span>' : ''}<h6 class="mt-2 mb-1">${esc(d.reason)}</h6>${summaryHtml}<p class="small text-secondary mb-2">${esc(d.details || 'No details')} · Reported by @${esc(d.reporterUsername || 'user')}${inspectLink}</p></div><div class="d-flex flex-wrap gap-1"><button class="btn btn-sm btn-light js-resolve-report" data-id="${esc(d.reportId)}" data-action="dismiss">Dismiss</button><button class="btn btn-sm btn-info bg-opacity-10 js-resolve-report" data-id="${esc(d.reportId)}" data-action="warn_user">Warn</button><button class="btn btn-sm btn-warning js-resolve-report" data-id="${esc(d.reportId)}" data-action="hide_content">Hide</button><button class="btn btn-sm btn-danger-soft js-resolve-report" data-id="${esc(d.reportId)}" data-action="delete_content">Delete + Purge Media</button><button class="btn btn-sm btn-danger js-resolve-report" data-id="${esc(d.reportId)}" data-action="suspend_user">Suspend 7d</button></div></div>`;
+    list.prepend(wrap);
+  });
+})();
+</script>
+</body>
+</html>

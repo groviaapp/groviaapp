@@ -1,0 +1,155 @@
+<% L.arc_tag = ("inline-block rounded-lg border-[3px] border-[#111] bg-[#5157e7] px-2.5 py-[5px] text-[.75rem] font-extrabold uppercase tracking-[.05em] text-white shadow-[3px_3px_0_#111] dark:border-[#22d3ee] dark:shadow-[3px_3px_0_#ff2e97] dark:bg-[#facc15] dark:text-[#0b0724]"); %>
+<% L.arc_heading = ("mt-[18px] mb-1.5 text-[1.8rem] leading-tight font-black tracking-[-.03em]"); %>
+<% L.arc_sub = ("mb-[26px] text-[.92rem] font-semibold text-[#444] dark:text-[#a5f3fc]"); %>
+<% L.arc_label = ("mb-1.5 block text-[.85rem] font-extrabold uppercase tracking-[.03em] dark:text-[#22d3ee]"); %>
+<% L.arc_label_extras = ("text-[.85rem] font-extrabold uppercase tracking-[.03em] text-[#111]! dark:text-[#22d3ee]!"); %>
+<% L.arc_input = ("w-full rounded-[10px] border-[3px] border-[#111] bg-white px-3.5 py-3 text-[.95rem] font-semibold text-[#111] transition-[box-shadow,translate] duration-[120ms] placeholder:text-[#11111166] focus:-translate-x-0.5 focus:-translate-y-0.5 focus:shadow-[4px_4px_0_#111] focus:outline-none dark:border-[#22d3ee] dark:bg-[#0b0724] dark:text-[#f8f5ff] dark:placeholder:text-[#a5f3fc66] dark:focus:shadow-[4px_4px_0_#ff2e97]"); %>
+<% L.arc_wrap = ("flex w-full items-center gap-2 rounded-[10px] border-[3px] border-[#111] bg-white pe-3.5 text-[#111] transition-[box-shadow,translate] duration-[120ms] focus-within:-translate-x-0.5 focus-within:-translate-y-0.5 focus-within:shadow-[4px_4px_0_#111] dark:border-[#22d3ee] dark:bg-[#0b0724] dark:text-[#f8f5ff] dark:focus-within:shadow-[4px_4px_0_#ff2e97]"); %>
+<% L.arc_inner = ("min-w-0 grow bg-transparent py-3 ps-3.5 text-[.95rem] font-semibold outline-none placeholder:text-[#11111166] dark:placeholder:text-[#a5f3fc66]"); %>
+<% L.arc_select = ("select w-full rounded-[10px] border-[3px] border-[#111] bg-white font-semibold text-[#111] dark:border-[#22d3ee] dark:bg-[#0b0724] dark:text-[#f8f5ff]"); %>
+<% L.arc_check = ("checkbox [--input-color:#5157e7] dark:[--input-color:#ff2e97]"); %>
+<% L.arc_button = ("w-full cursor-pointer rounded-[10px] border-[3px] border-[#111] bg-[#fb923c] p-3.5 text-base font-black uppercase tracking-[.04em] text-[#111] shadow-[5px_5px_0_#111] transition-[box-shadow,translate] duration-[120ms] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_#111] active:translate-x-[5px] active:translate-y-[5px] active:shadow-none dark:border-[#22d3ee] dark:shadow-[5px_5px_0_#ff2e97] dark:hover:shadow-[2px_2px_0_#ff2e97] dark:bg-[#facc15] dark:text-[#0b0724]"); %>
+<% L.arc_alert = ("alert alert-danger alert-error hidden rounded-[10px] border-[3px] border-[#111] bg-[#fecaca] font-semibold text-[#111] dark:border-[#ff2e97] dark:bg-[#3b0a2a] dark:text-[#f8f5ff]"); %>
+<% L.arc_links = ("mt-[22px] flex flex-wrap justify-between gap-3 text-[.85rem] font-extrabold"); %>
+<% L.arc_link = ("text-[#111]! underline decoration-[#5157e7] decoration-[3px] underline-offset-[3px] hover:decoration-[#fb923c] dark:text-[#f8f5ff]! dark:decoration-[#22d3ee] dark:hover:decoration-[#ff2e97]"); %>
+<div class="w-full">
+
+  <!-- signin -->
+  <div class="js_panel <% if (L.do == "up") { %>hidden<% } %>">
+    <span class="<%- (L.arc_tag) ?? '' %>"><%- (__("Members only")) ?? '' %></span>
+    <h2 class="<%- (L.arc_heading) ?? '' %>"><%- (__("Log in.")) ?? '' %></h2>
+    <p class="<%- (L.arc_sub) ?? '' %>"><%- (__("No fluff. Just your friends and your feed.")) ?? '' %></p>
+    <% if (isset(L.highlight)) { %>
+      <div class="alert alert-warning mb-5 rounded-[10px] border-[3px] border-[#111] font-semibold" role="alert"><%- (L.highlight) ?? '' %></div>
+    <% } %>
+    <% if (L.system?.["social_login_enabled"]) { %>
+      <%- _inc("__social_login.tpl", { "_style": ("retro"), "_or_pos": ("bottom"), "_margin": ("mt-0") }) %>
+    <% } %>
+    <form class="js_ajax-forms flex flex-col gap-[18px]" data-url="core/signin.php" method="POST">
+      <!-- username or email -->
+      <div>
+        <label class="<%- (L.arc_label) ?? '' %>" for="signin-username-email"><%- (__("Email")) ?? '' %> <%- (__("or")) ?? '' %> <%- (__("Username")) ?? '' %></label>
+        <input type="text" class="<%- (L.arc_input) ?? '' %>" id="signin-username-email" name="username_email" placeholder="you@example.com" autocomplete="username" spellcheck="false" required>
+      </div>
+      <!-- username or email -->
+
+      <!-- password -->
+      <div>
+        <label class="<%- (L.arc_label) ?? '' %>" for="signin-password"><%- (__("Password")) ?? '' %></label>
+        <div class="<%- (L.arc_wrap) ?? '' %>">
+          <input type="password" class="<%- (L.arc_inner) ?? '' %>" id="signin-password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+          <%- _inc("__password_toggle.tpl", {}) %>
+        </div>
+      </div>
+      <!-- password -->
+
+      <!-- remember me -->
+      <div class="flex items-center gap-2">
+        <input type="checkbox" class="<%- (L.arc_check) ?? '' %>" name="remember" id="remember">
+        <label class="text-[.85rem] font-bold" for="remember"><%- (__("Remember me")) ?? '' %></label>
+      </div>
+      <!-- remember me -->
+
+      <!-- submit -->
+      <button type="submit" class="<%- (L.arc_button) ?? '' %>"><%- (__("Let me in")) ?? '' %> <span class="inline-block rtl:rotate-180" aria-hidden="true">→</span></button>
+      <!-- submit -->
+
+      <!-- error -->
+      <div class="<%- (L.arc_alert) ?? '' %>"></div>
+      <!-- error -->
+    </form>
+    <div class="<%- (L.arc_links) ?? '' %>">
+      <a class="<%- (L.arc_link) ?? '' %>" href="<%- (L.system?.["system_url"]) ?? '' %>/reset"><%- (__("Lost password")) ?? '' %></a>
+      <% if (L.system?.["registration_enabled"]) { %>
+        <a class="js_toggle-panel <%- (L.arc_link) ?? '' %>" href="<%- (L.system?.["system_url"]) ?? '' %>/signup<% if (L.oauth_app_id) { %>?oauth_app_id=<%- (L.oauth_app_id) ?? '' %><% } %>"><%- (__("Join instead")) ?? '' %></a>
+      <% } %>
+    </div>
+  </div>
+  <!-- signin -->
+
+  <!-- signup -->
+  <div class="js_panel <% if (L.do != "up") { %>hidden<% } %>">
+    <span class="<%- (L.arc_tag) ?? '' %>"><%- (__("New player")) ?? '' %></span>
+    <h2 class="<%- (L.arc_heading) ?? '' %>"><%- (__("Join in.")) ?? '' %></h2>
+    <p class="<%- (L.arc_sub) ?? '' %>"><%- (__("Pick a username and you're in.")) ?? '' %></p>
+    <% if (L.system?.["social_login_enabled"]) { %>
+      <%- _inc("__social_login.tpl", { "_style": ("retro"), "_or_pos": ("bottom"), "_margin": ("mt-0") }) %>
+    <% } %>
+    <form class="js_ajax-forms flex flex-col gap-[18px]" data-url="core/signup.php" method="POST">
+      <% if (!L.system?.["show_usernames_enabled"]) { %>
+        <div class="grid gap-[18px] sm:grid-cols-2">
+          <!-- first name -->
+          <div>
+            <label class="<%- (L.arc_label) ?? '' %>" for="signup-first-name"><%- (__("First name")) ?? '' %></label>
+            <input name="first_name" type="text" class="<%- (L.arc_input) ?? '' %>" id="signup-first-name" required>
+          </div>
+          <!-- first name -->
+          <!-- last name -->
+          <div>
+            <label class="<%- (L.arc_label) ?? '' %>" for="signup-last-name"><%- (__("Last name")) ?? '' %></label>
+            <input name="last_name" type="text" class="<%- (L.arc_input) ?? '' %>" id="signup-last-name" required>
+          </div>
+          <!-- last name -->
+        </div>
+      <% } %>
+      <!-- username -->
+      <div>
+        <label class="<%- (L.arc_label) ?? '' %>" for="signup-username"><%- (__("Username")) ?? '' %></label>
+        <input name="username" type="text" class="<%- (L.arc_input) ?? '' %>" id="signup-username" autocomplete="username" spellcheck="false" required>
+      </div>
+      <!-- username -->
+      <!-- email -->
+      <div>
+        <label class="<%- (L.arc_label) ?? '' %>" for="signup-email"><%- (__("Email")) ?? '' %></label>
+        <input name="email" type="email" class="<%- (L.arc_input) ?? '' %>" id="signup-email" placeholder="you@example.com" autocomplete="email" spellcheck="false" required>
+      </div>
+      <!-- email -->
+      <% if (L.system?.["activation_enabled"] && L.system?.["activation_type"] == "sms") { %>
+        <!-- phone -->
+        <div>
+          <label class="<%- (L.arc_label) ?? '' %>" for="signup-phone"><%- (__("Phone number")) ?? '' %></label>
+          <input name="phone" type="text" class="<%- (L.arc_input) ?? '' %>" id="signup-phone" placeholder='<%- (__("Phone number (e.g: +1234567890)")) ?? '' %>' required>
+        </div>
+        <!-- phone -->
+      <% } %>
+      <!-- password -->
+      <div>
+        <label class="<%- (L.arc_label) ?? '' %>" for="signup-password"><%- (__("Password")) ?? '' %></label>
+        <div class="<%- (L.arc_wrap) ?? '' %>">
+          <input name="password" type="password" class="<%- (L.arc_inner) ?? '' %>" id="signup-password" placeholder="••••••••" autocomplete="new-password" required>
+          <%- _inc("__password_toggle.tpl", {}) %>
+        </div>
+      </div>
+      <!-- password -->
+      <% if (L.system?.["invitation_enabled"]) { %>
+        <!-- invitation code -->
+        <div>
+          <label class="<%- (L.arc_label) ?? '' %>" for="signup-invitation-code"><%- (__("Invitation Code (Optional)")) ?? '' %></label>
+          <input name="invitation_code" type="text" class="<%- (L.arc_input) ?? '' %>" id="signup-invitation-code" value="<%- (L.invitation_code) ?? '' %>" spellcheck="false">
+        </div>
+        <!-- invitation code -->
+      <% } %>
+      <!-- custom fields -->
+      <% if (L.custom_fields) { %>
+        <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields), "_registration": (true), "_input_class": (L.arc_input), "_select_class": (L.arc_select), "_textarea_class": (L.arc_input), "_label_class": (L.arc_label_extras) }) %>
+      <% } %>
+      <!-- custom fields -->
+      <div class="js_hidden-section hidden space-y-[18px]">
+        <%- _inc("__sign_form_extras.tpl", { "_floating": (false), "_select_class": (L.arc_select), "_label_class": (L.arc_label_extras), "_checkbox_class": (L.arc_check) }) %>
+      </div>
+      <!-- submit -->
+      <% if (L.oauth_app_id) { %>
+        <input type="hidden" name="oauth_app_id" value="<%- (L.oauth_app_id) ?? '' %>">
+      <% } %>
+      <button type="submit" class="<%- (L.arc_button) ?? '' %>"><%- (__("Create account")) ?? '' %> <span class="inline-block rtl:rotate-180" aria-hidden="true">→</span></button>
+      <!-- submit -->
+      <!-- error -->
+      <div class="<%- (L.arc_alert) ?? '' %>"></div>
+      <!-- error -->
+    </form>
+    <div class="<%- (L.arc_links) ?? '' %>">
+      <a class="js_toggle-panel <%- (L.arc_link) ?? '' %>" href="<%- (L.system?.["system_url"]) ?? '' %>/signin"><%- (__("Already a member")) ?? '' %></a>
+    </div>
+  </div>
+  <!-- signup -->
+</div>

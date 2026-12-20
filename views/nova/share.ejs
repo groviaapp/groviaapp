@@ -1,0 +1,190 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- page content -->
+<div class="<% if (L.system?.["fluid_design"]) { %>container-fluid<% } else { %>container<% } %> mt20">
+  <div class="row">
+
+    <!-- content panel -->
+    <div class="col-12">
+      <% if (L.user?._data?.["can_publish_posts"]) { %>
+        <!-- share to options -->
+        <div class="card">
+          <div class="card-body">
+            <div class="h5 text-center">
+              <%- (__("Share to")) ?? '' %>
+            </div>
+            <div class="mb20 text-center">
+              <!-- timeline -->
+              <input class="hidden input-label" type="radio" name="share_to" id="share_to_timeline" value="timeline" checked="checked" />
+              <label class="button-label small" for="share_to_timeline">
+                <div class="icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("newsfeed"), "class": ("main-icon"), "width": ("20px"), "height": ("20px") }) %>
+                </div>
+                <div class="title"><%- (__("Timeline")) ?? '' %></div>
+              </label>
+              <!-- timeline -->
+              <!-- page -->
+              <% if (L.system?.["pages_enabled"] && L.pages) { %>
+                <input class="hidden input-label" type="radio" name="share_to" id="share_to_page" value="page" />
+                <label class="button-label small" for="share_to_page">
+                  <div class="icon">
+                    <%- _inc("__svg_icons.tpl", { "icon": ("pages"), "class": ("main-icon"), "width": ("20px"), "height": ("20px") }) %>
+                  </div>
+                  <div class="title"><%- (__("Page")) ?? '' %></div>
+                </label>
+              <% } %>
+              <!-- page -->
+              <!-- group -->
+              <% if (L.system?.["groups_enabled"] && L.groups) { %>
+                <input class="hidden input-label" type="radio" name="share_to" id="share_to_group" value="group" />
+                <label class="button-label small" for="share_to_group">
+                  <div class="icon">
+                    <%- _inc("__svg_icons.tpl", { "icon": ("groups"), "class": ("main-icon"), "width": ("20px"), "height": ("20px") }) %>
+                  </div>
+                  <div class="title"><%- (__("Group")) ?? '' %></div>
+                </label>
+              <% } %>
+              <!-- group -->
+              <!-- event -->
+              <% if (L.system?.["events_enabled"] && L.events) { %>
+                <input class="hidden input-label" type="radio" name="share_to" id="share_to_event" value="event" />
+                <label class="button-label small" for="share_to_event">
+                  <div class="icon">
+                    <%- _inc("__svg_icons.tpl", { "icon": ("events"), "class": ("main-icon"), "width": ("20px"), "height": ("20px") }) %>
+                  </div>
+                  <div class="title"><%- (__("Event")) ?? '' %></div>
+                </label>
+              <% } %>
+              <!-- event -->
+            </div>
+
+            <!-- share to page -->
+            <div id="js_share-to-page" class="hidden">
+              <div class="form-group">
+                <label class="form-label"><%- (__("Select Page")) ?? '' %></label>
+                <select class="form-select" name="page">
+                  <% { const __entries_1 = _each(L.pages); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.page = __v_1;  L.__loop_page = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                    <option value="<%- (L.page?.["page_name"]) ?? '' %>"><%- (L.page?.["page_title"]) ?? '' %></option>
+                  <% } } } %>
+                </select>
+              </div>
+              <div class="form-group text-end">
+                <button type="submit" class="heroui button button--primary js_select-share-page"><%- (__("Select")) ?? '' %></button>
+              </div>
+            </div>
+            <!-- share to page -->
+
+            <!-- share to group -->
+            <div id="js_share-to-group" class="hidden">
+              <div class="form-group">
+                <label class="form-label"><%- (__("Select Group")) ?? '' %></label>
+                <select class="form-select" name="group">
+                  <% { const __entries_2 = _each(L.groups); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.group = __v_2;  L.__loop_group = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                    <option value="<%- (L.group?.["group_name"]) ?? '' %>"><%- (L.group?.["group_title"]) ?? '' %></option>
+                  <% } } } %>
+                </select>
+              </div>
+              <div class="form-group text-end">
+                <button type="submit" class="heroui button button--primary js_select-share-group"><%- (__("Select")) ?? '' %></button>
+              </div>
+            </div>
+            <!-- share to group -->
+
+            <!-- share to event -->
+            <div id="js_share-to-event" class="hidden">
+              <div class="form-group">
+                <label class="form-label"><%- (__("Select Event")) ?? '' %></label>
+                <select class="form-select" name="event">
+                  <% { const __entries_3 = _each(L.events); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.event = __v_3;  L.__loop_event = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                    <option value="<%- (L.event?.["event_id"]) ?? '' %>"><%- (L.event?.["event_title"]) ?? '' %></option>
+                  <% } } } %>
+                </select>
+              </div>
+              <div class="form-group text-end">
+                <button type="submit" class="heroui button button--primary js_select-share-event"><%- (__("Select")) ?? '' %></button>
+              </div>
+            </div>
+            <!-- share to event -->
+          </div>
+        </div>
+        <!-- share to options -->
+
+        <!-- publisher -->
+        <div id="js_share-to-timeline">
+          <%- _inc("_publisher.tpl", { "_handle": ("me"), "_node_can_monetize_content": (L.user?._data?.["can_monetize_content"]), "_node_monetization_enabled": (L.user?._data?.["user_monetization_enabled"]), "_node_monetization_plans": (L.user?._data?.["user_monetization_plans"]), "_privacy": (true) }) %>
+        </div>
+        <!-- publisher -->
+      <% } else { %>
+        <div class="card">
+          <div class="card-body">
+            <div class="text-center">
+              <div class="h5"><%- (__("Permission Denied")) ?? '' %></div>
+              <div class="text-muted"><%- (__("You are not allowed to publish posts")) ?? '' %></div>
+            </div>
+          </div>
+        </div>
+      <% } %>
+
+    </div>
+    <!-- content panel -->
+
+  </div>
+</div>
+<!-- page content -->
+
+<%- _inc("_footer.tpl", {}) %>
+
+<script>
+  // handle share
+  /* share to options */
+  $('input[type=radio][name=share_to]').on('change', function() {
+    switch ($(this).val()) {
+      case 'timeline':
+        $('#js_share-to-timeline').fadeIn();
+        $('#js_share-to-page').hide();
+        $('#js_share-to-group').hide();
+        $('#js_share-to-event').hide();
+        break;
+      case 'page':
+        $('#js_share-to-timeline').hide();
+        $('#js_share-to-page').fadeIn();
+        $('#js_share-to-group').hide();
+        $('#js_share-to-event').hide();
+        break;
+      case 'group':
+        $('#js_share-to-timeline').hide();
+        $('#js_share-to-page').hide();
+        $('#js_share-to-group').fadeIn();
+        $('#js_share-to-event').hide();
+        break;
+      case 'event':
+        $('#js_share-to-timeline').hide();
+        $('#js_share-to-page').hide();
+        $('#js_share-to-group').hide();
+        $('#js_share-to-event').fadeIn();
+        break;
+    }
+  });
+  /* select share to */
+  $('.js_select-share-page').on('click', function() {
+    var page = $('select[name=page]').val();
+    if (page) {
+      window.location.href = '<%- (L.system?.["system_url"]) ?? '' %>/pages/' + page + '?url=' + encodeURIComponent('<%- (_mod(L.url, "escape", "javascript")) ?? '' %>') + '#publisher-box';
+    }
+  });
+
+  $('.js_select-share-group').on('click', function() {
+    var group = $('select[name=group]').val();
+    if (group) {
+      window.location.href = '<%- (L.system?.["system_url"]) ?? '' %>/groups/' + group + '?url=' + encodeURIComponent('<%- (_mod(L.url, "escape", "javascript")) ?? '' %>') + '#publisher-box';
+    }
+  });
+
+  $('.js_select-share-event').on('click', function() {
+    var event = $('select[name=event]').val();
+    if (event) {
+      window.location.href = '<%- (L.system?.["system_url"]) ?? '' %>/events/' + event + '?url=' + encodeURIComponent('<%- (_mod(L.url, "escape", "javascript")) ?? '' %>') + '#publisher-box';
+    }
+  });
+</script>

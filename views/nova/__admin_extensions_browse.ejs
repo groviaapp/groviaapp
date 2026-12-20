@@ -1,0 +1,121 @@
+<% if (L.browse?.["error"]) { %>
+  <div class="alert alert-error alert-danger [overflow-wrap:anywhere]" role="alert"><%- (_mod(L.browse?.["error"], "escape")) ?? '' %></div>
+<% } else if (L.browse?.["catalog"]?.["items"]) { %>
+  <!-- catalog -->
+  <div class="grid <% if (L.toolbar?.["layout"] == "list") { %>gap-4 sm:gap-3<% } else { %>gap-4 md:grid-cols-2 2xl:grid-cols-3<% } %>">
+    <% { const __entries_1 = _each(L.browse?.["catalog"]?.["items"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.item = __v_1;  L.__loop_item = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+      <article class="card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+        <% if (L.item?.["cover"]) { %>
+          <img class="border-base-300 aspect-video w-full border-b object-cover<% if (L.toolbar?.["layout"] == "list") { %> sm:hidden<% } %>" src="<%- (_mod(L.item?.["cover"], "escape")) ?? '' %>" alt="<%- (_mod(L.item?.["title"], "escape")) ?? '' %>" loading="lazy">
+        <% } %>
+        <div class="card-body flex flex-col gap-4 <% if (L.toolbar?.["layout"] == "list") { %>p-5 sm:p-4 xl:flex-row xl:flex-wrap xl:items-center<% } else { %>p-5<% } %>">
+          <div class="flex min-w-0 items-start gap-4<% if (L.toolbar?.["layout"] == "list") { %> xl:min-w-64 xl:flex-1<% } %>">
+            <% if (L.item?.["icon"]) { %>
+              <img class="border-base-300 size-14 shrink-0 rounded-[14px] border object-cover" src="<%- (_mod(L.item?.["icon"], "escape")) ?? '' %>" alt="<%- (_mod(L.item?.["title"], "escape")) ?? '' %>" loading="lazy">
+            <% } else { %>
+              <div class="border-base-300 bg-base-200 flex size-14 shrink-0 items-center justify-center rounded-[14px] border" aria-hidden="true">
+                <span class="<% if (L.browse?.["type"] == "theme") { %>icon-[tabler--palette]<% } else { %>icon-[tabler--puzzle]<% } %> size-7"></span>
+              </div>
+            <% } %>
+            <div class="min-w-0 grow">
+              <h2 class="truncate text-base font-semibold" title="<%- (_mod(L.item?.["title"], "escape")) ?? '' %>"><%- (_mod(L.item?.["title"], "escape")) ?? '' %></h2>
+              <div class="text-base-content/50 truncate font-mono text-xs" title="<%- (_mod(L.item?.["slug"], "escape")) ?? '' %>"><%- (_mod(L.item?.["slug"], "escape")) ?? '' %></div>
+              <% if (L.item?.["summary"]) { %>
+                <p class="text-base-content/70 mt-1.5 line-clamp-2 text-sm" title="<%- (_mod(L.item?.["summary"], "escape")) ?? '' %>"><%- (_mod(L.item?.["summary"], "escape")) ?? '' %></p>
+              <% } %>
+            </div>
+          </div>
+
+          <!-- status -->
+          <div class="flex flex-wrap items-center gap-1.5<% if (L.toolbar?.["layout"] == "list") { %> xl:w-64 xl:shrink-0<% } %>">
+            <span class="badge badge-soft badge-sm rounded-full">v<%- (_mod(L.item?.["version"], "escape")) ?? '' %></span>
+            <% if (L.item?.["free"]) { %>
+              <span class="badge badge-soft badge-success badge-sm rounded-full"><%- (__("Free")) ?? '' %></span>
+            <% } else if (L.item?.["allowed"]) { %>
+              <span class="badge badge-soft badge-success badge-sm rounded-full"><%- (__("Licensed")) ?? '' %></span>
+            <% } else { %>
+              <% if (isset(L.item?.["claim_url"]) && L.item?.["claim_url"]) { %>
+                <span class="badge badge-soft badge-success badge-sm rounded-full"><%- (__("Free with your license")) ?? '' %></span>
+              <% } %>
+              <span class="badge badge-soft badge-sm rounded-full"><%- (__("Not activated")) ?? '' %></span>
+            <% } %>
+            <% if (L.item?.["update"]) { %>
+              <span class="badge badge-soft badge-warning badge-sm rounded-full"><%- (__("Update")) ?? '' %> v<%- (_mod(L.item?.["version"], "escape")) ?? '' %></span>
+            <% } else if (L.item?.["installed"] !== null) { %>
+              <span class="badge badge-soft badge-success badge-sm rounded-full"><%- (__("Installed")) ?? '' %></span>
+            <% } %>
+            <% if (isset(L.item?.["requires"]?.["sngine"]) && L.item?.["requires"]?.["sngine"]) { %>
+              <span class="badge badge-soft badge-info badge-sm rounded-full">Grovia <%- (_mod(L.item?.["requires"]?.["sngine"], "escape")) ?? '' %>+</span>
+            <% } %>
+          </div>
+          <!-- status -->
+
+          <% if (L.item?.["requirements"]) { %>
+            <div class="alert alert-warning text-sm [overflow-wrap:anywhere]<% if (L.toolbar?.["layout"] == "list") { %> xl:order-last xl:w-full<% } %>"><% { const __entries_2 = _each(L.item?.["requirements"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.requirement = __v_2;  L.__loop_requirement = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %><%- (L.requirement) ?? '' %><% if (!(L.__loop_requirement?.last)) { %><br><% } %><% } } } %></div>
+          <% } %>
+
+          <!-- actions -->
+          <div class="border-base-300 flex flex-wrap items-center gap-2 <% if (L.toolbar?.["layout"] == "list") { %>max-xl:border-t max-xl:pt-4<% } else { %>mt-auto border-t pt-4<% } %>">
+            <% if (L.item?.["update"]) { %>
+              <a class="btn btn-primary btn-sm" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/updates">
+                <span class="icon-[tabler--refresh] size-4" aria-hidden="true"></span><%- (__("Update")) ?? '' %>
+              </a>
+            <% } else if (L.item?.["installed"] !== null && L.item?.["allowed"]) { %>
+              <button type="button" class="btn btn-outline btn-sm" disabled>
+                <span class="icon-[tabler--check] size-4" aria-hidden="true"></span><%- (__("Installed")) ?? '' %>
+              </button>
+            <% } else if (L.item?.["allowed"]) { %>
+              <form class="js_ajax-forms" data-url="admin/plugins.php?do=install&type=<%- (L.browse?.["type"]) ?? '' %>&slug=<%- (_mod(L.item?.["slug"], "escape", "url")) ?? '' %>&version=<%- (_mod(L.item?.["version"], "escape", "url")) ?? '' %>">
+                <button type="submit" class="btn btn-primary btn-sm" <% if (L.item?.["requirements"]) { %>disabled<% } %>>
+                  <span class="icon-[tabler--download] size-4" aria-hidden="true"></span><%- (__("Install")) ?? '' %>
+                </button>
+              </form>
+            <% } else { %>
+              <% if (isset(L.item?.["claim_url"]) && L.item?.["claim_url"]) { %>
+                <a class="btn btn-primary btn-sm" href="<%- (_mod(L.item?.["claim_url"], "escape")) ?? '' %>" target="_blank" rel="noopener">
+                  <span class="icon-[tabler--gift] size-4" aria-hidden="true"></span><%- (__("Claim license")) ?? '' %>
+                </a>
+              <% } else if (L.item?.["checkout_url"]) { %>
+                <a class="btn btn-primary btn-sm" href="<%- (_mod(L.item?.["checkout_url"], "escape")) ?? '' %>" target="_blank" rel="noopener">
+                  <span class="icon-[tabler--shopping-bag] size-4" aria-hidden="true"></span><%- (__("Buy")) ?? '' %><% if (L.item?.["price"]) { %> · <%- (_mod(L.item?.["price"], "escape")) ?? '' %><% } %>
+                </a>
+              <% } %>
+              <% if (L.item?.["license_required"] || L.item?.["installed"] !== null) { %>
+                <button type="button" class="btn <% if ((isset(L.item?.["claim_url"]) && L.item?.["claim_url"]) || L.item?.["checkout_url"]) { %>btn-outline<% } else { %>btn-primary<% } %> btn-sm js_modal" data-url="admin/plugins.php?do=license_form&type=<%- (L.browse?.["type"]) ?? '' %>&slug=<%- (_mod(L.item?.["slug"], "escape", "url")) ?? '' %><% if (L.item?.["installed"] === null) { %>&version=<%- (_mod(L.item?.["version"], "escape", "url")) ?? '' %><% } %>&title=<%- (_mod(L.item?.["title"], "escape", "url")) ?? '' %>" <% if (L.item?.["requirements"] && L.item?.["installed"] === null) { %>disabled<% } %>>
+                  <span class="icon-[tabler--key] size-4" aria-hidden="true"></span><%- (__("Enter License Key")) ?? '' %>
+                </button>
+              <% } %>
+            <% } %>
+            <a class="btn btn-text btn-sm ms-auto" href="<%- (_mod(L.item?.["url"], "escape")) ?? '' %>" target="_blank" rel="noopener">
+              <%- (__("Details")) ?? '' %><span class="icon-[tabler--external-link] size-4 rtl:-scale-x-100" aria-hidden="true"></span>
+            </a>
+          </div>
+          <!-- actions -->
+        </div>
+      </article>
+    <% } } } %>
+  </div>
+  <!-- catalog -->
+
+  <% if (L.browse?.["catalog"]?.["last_page"] > 1) { %>
+    <!-- pagination -->
+    <nav class="flex items-center justify-center gap-2" aria-label="<%- (__("Pagination")) ?? '' %>">
+      <% if (L.browse?.["catalog"]?.["page"] > 1) { %>
+        <a class="btn btn-outline btn-sm" href="<%- (L.toolbar?.["base"]) ?? '' %>/browse?query=<%- (_mod(L.browse?.["query"], "escape", "url")) ?? '' %>&page=<%- (L.browse?.["catalog"]?.["page"] - 1) ?? '' %>"><%- (__("Previous")) ?? '' %></a>
+      <% } %>
+      <span class="text-base-content/60 text-sm"><%- (L.browse?.["catalog"]?.["page"]) ?? '' %> / <%- (L.browse?.["catalog"]?.["last_page"]) ?? '' %></span>
+      <% if (L.browse?.["catalog"]?.["page"] < L.browse?.["catalog"]?.["last_page"]) { %>
+        <a class="btn btn-outline btn-sm" href="<%- (L.toolbar?.["base"]) ?? '' %>/browse?query=<%- (_mod(L.browse?.["query"], "escape", "url")) ?? '' %>&page=<%- (L.browse?.["catalog"]?.["page"] + 1) ?? '' %>"><%- (__("Next")) ?? '' %></a>
+      <% } %>
+    </nav>
+    <!-- pagination -->
+  <% } %>
+<% } else { %>
+  <section class="card flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none" aria-labelledby="admin-extensions-browse-empty-title">
+    <div class="mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+      <span class="icon-[tabler--building-store] size-6" aria-hidden="true"></span>
+    </div>
+    <h2 id="admin-extensions-browse-empty-title" class="font-semibold"><%- (__("Nothing found")) ?? '' %></h2>
+    <p class="text-base-content/60 text-sm"><%- (__("Try another search or check back later.")) ?? '' %></p>
+  </section>
+<% } %>

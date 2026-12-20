@@ -1,0 +1,196 @@
+<%
+  const _user = typeof currentUser !== 'undefined' ? currentUser : null;
+  const _notifs = typeof navNotifications !== 'undefined' && Array.isArray(navNotifications) ? navNotifications : [];
+  const _unreadCount = typeof navUnreadCount !== 'undefined' ? navUnreadCount : 0;
+  const _path = typeof currentPath !== 'undefined' ? currentPath : '/';
+%>
+<div class="pwa-status-bar-shield" aria-hidden="true"></div>
+<!-- =======================
+Header START -->
+<header class="navbar-light fixed-top header-static bg-mode">
+    <!-- Logo Nav START -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <!-- Logo START -->
+            <a class="navbar-brand" href="/">
+                <img alt="Grovia" class="light-mode-item navbar-brand-item" src="/images/logo.svg"/>
+                <img alt="Grovia" class="dark-mode-item navbar-brand-item" src="/images/logo-dark.svg"/>
+            </a>
+            <!-- Logo END -->
+            <!-- Responsive navbar toggler -->
+            <button aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation"
+                    class="navbar-toggler ms-auto icon-md btn btn-light p-0" data-bs-target="#navbarCollapse"
+                    data-bs-toggle="collapse" type="button">
+                <span class="navbar-toggler-animation">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+            <!-- Main navbar START -->
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <!-- Nav Search START -->
+                <div class="nav mt-3 mt-lg-0 mb-3 mb-lg-0 flex-nowrap align-items-center px-4 px-lg-0">
+                    <div class="nav-item w-100 position-relative">
+                        <form class="rounded position-relative" action="/search" method="GET" id="globalSearchForm">
+                            <input aria-label="Search" name="q" id="globalSearchInput" class="form-control ps-5 bg-light" placeholder="<%= t('searchPlaceholder') %>" type="search" autocomplete="off" value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"/>
+                            <button class="btn bg-transparent px-2 py-0 position-absolute top-50 start-0 translate-middle-y" type="submit">
+                                <i class="bi bi-search fs-5"> </i>
+                            </button>
+                        </form>
+                        <div id="globalSearchDropdown" class="dropdown-menu dropdown-menu-size-md p-2 shadow-lg border-0 w-100" style="display:none; position:absolute; top:100%; left:0; z-index:1060;"></div>
+                    </div>
+                </div>
+                <!-- Nav Search END -->
+            </div>
+            <!-- Main navbar END -->
+            <!-- Nav right START -->
+            <ul class="nav flex-nowrap align-items-center ms-sm-3 list-unstyled navbar-actions-right">
+                <!-- Language Switcher START -->
+                <li class="nav-item dropdown ms-2">
+                    <a aria-expanded="false" class="nav-link bg-light btn btn-light px-2 py-1 d-flex align-items-center gap-1" data-bs-toggle="dropdown" href="#" id="langSwitchDropdown" role="button" title="<%= t('languageLabel') %>">
+                        <i class="bi bi-translate fs-6"></i>
+                        <span class="small fw-semibold text-uppercase"><%= typeof viewerLang !== 'undefined' ? viewerLang : 'en' %></span>
+                    </a>
+                    <ul aria-labelledby="langSwitchDropdown" class="dropdown-menu dropdown-menu-end shadow-sm" style="min-width: 9.5rem;">
+                        <li><a class="dropdown-item d-flex align-items-center justify-content-between js-set-lang <%= (typeof viewerLang === 'undefined' || viewerLang === 'en') ? 'active' : '' %>" href="/lang/en" data-lang="en"><span>English</span><small class="ms-2 opacity-75">EN</small></a></li>
+                        <li><a class="dropdown-item d-flex align-items-center justify-content-between js-set-lang <%= (typeof viewerLang !== 'undefined' && viewerLang === 'fr') ? 'active' : '' %>" href="/lang/fr" data-lang="fr"><span>Français</span><small class="ms-2 opacity-75">FR</small></a></li>
+                    </ul>
+                </li>
+                <!-- Language Switcher END -->
+                <% if (_user) { %>
+                <li class="nav-item ms-2">
+                    <a class="nav-link bg-light icon-md btn btn-light p-0" href="/messaging" title="<%= t('messaging') %>">
+                        <i class="bi bi-chat-left-text-fill fs-6"> </i>
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link bg-light icon-md btn btn-light p-0" href="/settings" title="<%= t('settings') %>">
+                        <i class="bi bi-gear-fill fs-6"> </i>
+                    </a>
+                </li>
+                <!-- Notification dropdown START -->
+                <li class="nav-item dropdown ms-2">
+                    <a aria-expanded="false" class="nav-link bg-light icon-md btn btn-light p-0 position-relative"
+                       data-bs-auto-close="outside" data-bs-toggle="dropdown" href="#" id="notifDropdown" role="button">
+                        <span class="badge-notif animation-blink <%= _unreadCount > 0 ? '' : 'd-none' %>" id="navNotifBlink"></span>
+                        <i class="bi bi-bell-fill fs-6"> </i>
+                    </a>
+                    <div aria-labelledby="notifDropdown"
+                         class="dropdown-menu dropdown-animation dropdown-menu-end dropdown-menu-size-md p-0 shadow-lg border-0">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="m-0"><%= t('notifications') %> <span class="badge bg-danger bg-opacity-10 text-danger ms-2" id="navNotifCountBadge"><%= _unreadCount %> <%= t('newCount') %></span></h6>
+                                <a class="small js-mark-all-read" href="#"><%= t('clearAll') %></a>
+                            </div>
+                            <div class="card-body p-0">
+                                <ul class="list-group list-group-flush list-unstyled p-2" id="navNotifList">
+                                    <% if (_notifs.length === 0) { %>
+                                        <li class="p-3 text-center small text-secondary"><%= t('allCaughtUp') %></li>
+                                    <% } else { %>
+                                        <% _notifs.forEach(function(n) { %>
+                                        <li>
+                                            <div class="list-group-item list-group-item-action rounded <%= !n.isRead ? 'badge-unread' : '' %> d-flex border-0 mb-1 p-3">
+                                                <div class="avatar text-center d-none d-sm-inline-block">
+                                                    <img alt="" class="avatar-img rounded-circle" src="<%= n.latestActorId?.avatarUrl || '/images/avatar/01.jpg' %>"/>
+                                                </div>
+                                                <div class="ms-sm-3 flex-grow-1">
+                                                    <div class="d-flex justify-content-between">
+                                                        <p class="small mb-1"><%= n.message %></p>
+                                                        <p class="small ms-3 text-nowrap"><%= timeAgo(n.createdAt) %></p>
+                                                    </div>
+                                                    <% if (n.type === 'friend_request' && n.targetId) { %>
+                                                    <div class="d-flex mt-1">
+                                                        <button class="btn btn-sm py-1 btn-primary me-2 js-conn-respond" data-id="<%= n.targetId %>" data-action="accept"><%= t('accept') %></button>
+                                                        <button class="btn btn-sm py-1 btn-danger-soft js-conn-respond" data-id="<%= n.targetId %>" data-action="decline"><%= t('deleteLabel') %></button>
+                                                    </div>
+                                                    <% } else { %>
+                                                    <a class="small stretched-link" href="<%= n.actionUrl || '/notifications' %>"><%= t('viewLabel') %></a>
+                                                    <% } %>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <% }) %>
+                                    <% } %>
+                                </ul>
+                            </div>
+                            <div class="card-footer text-center">
+                                <a class="btn btn-sm btn-primary-soft" href="/notifications"><%= t('seeAllActivity') %></a>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <!-- Notification dropdown END -->
+                <li class="nav-item ms-2 dropdown">
+                    <a aria-expanded="false" class="nav-link btn icon-md p-0" data-bs-auto-close="outside"
+                       data-bs-display="static" data-bs-toggle="dropdown" href="#" id="profileDropdown" role="button">
+                        <img alt="" class="avatar-img rounded-2" src="<%= _user.avatarUrl || '/images/avatar/placeholder.jpg' %>"/>
+                    </a>
+                    <ul aria-labelledby="profileDropdown"
+                        class="dropdown-menu dropdown-animation dropdown-menu-end pt-3 small me-md-n3">
+                        <li class="px-3">
+                            <div class="d-flex align-items-center position-relative">
+                                <div class="avatar me-3">
+                                    <img alt="avatar" class="avatar-img rounded-circle" src="<%= _user.avatarUrl || '/images/avatar/placeholder.jpg' %>"/>
+                                </div>
+                                <div>
+                                    <a class="h6 stretched-link" href="/my-profile"><%= _user.fullName %><% if (isVerifiedUser(_user)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %></a>
+                                    <p class="small m-0"><%= _user.designation || _user.headline || ('@' + _user.username) %></p>
+                                </div>
+                            </div>
+                            <a class="dropdown-item btn btn-primary-soft btn-sm my-2 text-center" href="/my-profile"><%= t('viewProfile') %></a>
+                        </li>
+                        <li><a class="dropdown-item" href="/settings"><i class="bi bi-gear fa-fw me-2"></i><%= t('settingsPrivacy') %></a></li>
+                        <li><a class="dropdown-item" href="/ads"><i class="bi bi-megaphone fa-fw me-2 text-primary"></i><%= t('adsManager') %></a></li>
+                        <% if (typeof can === 'function' && can('admin:dashboard:view')) { %>
+                        <li><a class="dropdown-item" href="/admin"><i class="bi bi-shield-lock fa-fw me-2 text-primary"></i><%= t('adminPanel') %></a></li>
+                        <% } %>
+                        <li><a class="dropdown-item" href="/help"><i class="fa-fw bi bi-life-preserver me-2"></i><%= t('support') %></a></li>
+                        <li class="dropdown-divider"></li>
+                        <li>
+                            <form action="/auth/logout" method="POST" class="m-0">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+                                <button type="submit" class="dropdown-item bg-danger-soft-hover"><i class="bi bi-power fa-fw me-2"></i><%= t('signOut') %></button>
+                            </form>
+                        </li>
+                        <li><hr class="dropdown-divider"/></li>
+                        <!-- Dark mode options START -->
+                        <li>
+                            <div class="modeswitch-item theme-icon-active d-flex justify-content-center gap-3 align-items-center p-2 pb-0">
+                                <span><%= t('themeMode') %>:</span>
+                                <button class="btn btn-modeswitch nav-link text-primary-hover mb-0" data-bs-placement="top" data-bs-theme-value="light" data-bs-title="Light" data-bs-toggle="tooltip" type="button">
+                                    <svg class="bi bi-sun fa-fw mode-switch" fill="currentColor" height="16" viewBox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8zm10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0zm-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0zm9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707zM4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708z"></path><use href="#"></use></svg>
+                                </button>
+                                <button class="btn btn-modeswitch nav-link text-primary-hover mb-0" data-bs-placement="top" data-bs-theme-value="dark" data-bs-title="Dark" data-bs-toggle="tooltip" type="button">
+                                    <svg class="bi bi-moon-stars fa-fw mode-switch" fill="currentColor" height="16" viewBox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278z"></path><use href="#"></use></svg>
+                                </button>
+                                <button class="btn btn-modeswitch nav-link text-primary-hover mb-0 active" data-bs-placement="top" data-bs-theme-value="auto" data-bs-title="Auto" data-bs-toggle="tooltip" type="button">
+                                    <svg class="bi bi-circle-half fa-fw mode-switch" fill="currentColor" height="16" viewBox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M8 15A7 7 0 1 0 8 1v14zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16z"></path><use href="#"></use></svg>
+                                </button>
+                            </div>
+                        </li>
+                    </ul>
+                </li>
+                <% } else { %>
+                <li class="nav-item ms-2">
+                    <a class="btn btn-sm btn-primary-soft nav-auth-btn" href="/sign-in"><%= t('signIn') %></a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="btn btn-sm btn-primary nav-auth-btn" href="/sign-up"><%= t('signUp') %></a>
+                </li>
+                <% } %>
+            </ul>
+            <!-- Nav right END -->
+        </div>
+    </nav>
+    <!-- Logo Nav END -->
+</header>
+<!-- Header END -->
+<% if (typeof platformConfig !== 'undefined' && platformConfig?.activeBroadcast?.active && platformConfig.activeBroadcast.message) { %>
+<div class="container mt-5 pt-3">
+    <div class="alert alert-<%= platformConfig.activeBroadcast.level || 'info' %> alert-dismissible fade show mb-0" role="alert">
+        <i class="bi bi-megaphone-fill me-2"></i><%= platformConfig.activeBroadcast.message %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+</div>
+<% } %>

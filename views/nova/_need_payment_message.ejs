@@ -1,0 +1,22 @@
+<!-- need payment message -->
+<% if (L.discounted_price) { %><% L._pay_price = (L.discounted_price); %><% } else { %><% L._pay_price = (L.price); %><% } %>
+<div class="chat-paid-message relative isolate w-64 max-w-full overflow-hidden rounded-2xl <% if (!L.paid_image) { %>border border-primary/15 bg-primary/[0.04]<% } %>">
+  <% if (L.paid_image) { %>
+    <img class="absolute inset-0 -z-10 size-full object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.paid_image)) %>" alt="" loading="lazy">
+    <div class="absolute inset-0 -z-10 bg-linear-to-t from-black/85 via-black/50 to-black/20" aria-hidden="true"></div>
+  <% } %>
+  <div class="flex flex-col items-center gap-2 px-4 py-5 text-center <% if (L.paid_image) { %>text-white<% } %>">
+    <span class="flex size-10 items-center justify-center rounded-full <% if (L.paid_image) { %>bg-white/15 ring-1 ring-white/25 backdrop-blur-md<% } else { %>bg-primary/10 text-primary<% } %>" aria-hidden="true">
+      <span class="icon-[tabler--lock] size-5"></span>
+    </span>
+    <p class="text-sm font-semibold"><%- (__("Paid message")) ?? '' %></p>
+    <% if (L.paid_text) { %>
+      <p class="line-clamp-2 text-xs leading-relaxed <% if (L.paid_image) { %>text-white/80<% } else { %>text-base-content/60<% } %>" dir="auto" title="<%- (_mod(L.paid_text, "strip_tags")) ?? '' %>"><%- (L.paid_text) ?? '' %></p>
+    <% } %>
+    <button type="button" class="js_modal heroui button button--primary button--sm mt-1 h-auto min-h-9 max-w-full gap-1.5 rounded-full px-4 py-1.5 leading-snug whitespace-normal text-balance <% if (!L.user?._logged_in) { %>js_login<% } %>" <% if (L.user?._logged_in) { %> data-url="#payment" data-options='{ "handle": "paid_message", "paid_message": "true", "id": "<%- (L.message_id) ?? '' %>", "price": <%- (L._pay_price) ?? '' %>, "vat": "<%- (get_payment_vat_value(L._pay_price)) ?? '' %>", "fees": "<%- (get_payment_fees_value(L._pay_price)) ?? '' %>", "total": "<%- (get_payment_total_value(L._pay_price)) ?? '' %>", "total_printed": "<%- (get_payment_total_value(L._pay_price, true)) ?? '' %>" }' <% } %>>
+      <span class="icon-[tabler--lock-open] size-4 shrink-0" aria-hidden="true"></span>
+      <span><%- (__("Unlock for")) ?? '' %> <span class="font-semibold"><%- (print_money(L._pay_price)) ?? '' %></span><% if (L.discounted_price) { %> <span class="ms-1 font-normal line-through opacity-70"><%- (print_money(L.price)) ?? '' %></span><% } %></span>
+    </button>
+  </div>
+</div>
+<!-- need payment message -->

@@ -1,0 +1,11 @@
+<% L._toggle_icon = (""); %>
+<% if (L.system?.["system_theme_icons"] == "svg" && L._module) { %>
+  <% L._toggle_icon = (_mod(L._module, "theme_module_icon", "size-7 max-w-none shrink-0")); %>
+<% } %>
+<% if (L._toggle_icon) { %>
+  <%- (L._toggle_icon) ?? '' %>
+<% } else if (L._icon) { %>
+  <span class="<%- (L._icon) ?? '' %> size-7 shrink-0<% if (!L._active) { %> text-base-content/60<% } %>" aria-hidden="true"></span>
+<% } %>
+<span class="min-w-0 grow truncate overlay-minified:hidden" title="<%- (L._label) ?? '' %>"><%- (L._label) ?? '' %></span>
+<span class="icon-[tabler--chevron-down] accordion-item-active:rotate-180 size-4 shrink-0 transition-transform duration-300 overlay-minified:hidden<% if (L._active) { %> text-primary<% } else { %> text-base-content/50<% } %>" aria-hidden="true"></span>

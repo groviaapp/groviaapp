@@ -1,0 +1,121 @@
+<% if (L.system?.["apple_login_enabled"] || L.system?.["facebook_login_enabled"] || L.system?.["google_login_enabled"] || L.system?.["discord_login_enabled"] || L.system?.["twitter_login_enabled"] || L.system?.["linkedin_login_enabled"] || L.system?.["vkontakte_login_enabled"] || L.system?.["wordpress_login_enabled"] || L.system?.["sngine_login_enabled"]) { %>
+  <% L._divider_class = ("divider"); %>
+  <% L._divider_pre = (""); %>
+  <% L._social_pre = (""); %>
+  <% L._social_post = (""); %>
+  <% L._wrap_class = ("flex flex-col gap-2"); %>
+  <% if (L._style == "icons") { %>
+    <% L._social_list = ("flex flex-wrap gap-3"); %>
+    <% L._social_btn = ("heroui button button--outline button--lg button--icon-only h-12 rounded-field grow"); %>
+    <% L._social_label = (false); %>
+  <% } else if (L._style == "plain") { %>
+    <% L._divider_class = ("divider my-5 text-xs text-base-content/50"); %>
+    <% L._social_list = ("flex flex-col gap-3"); %>
+    <% L._social_btn = ("heroui button button--tertiary button--lg button--full-width h-12 justify-center gap-3 rounded-[0.75rem] border border-base-300 bg-base-100 text-[0.9375rem] font-medium text-base-content [--button-fg:var(--color-base-content)] hover:bg-base-200 dark:border-base-content/20 [&_.svg-container]:size-[1.125rem]! [&_img]:size-[1.125rem]"); %>
+    <% L._social_label = (true); %>
+  <% } else if (L._style == "terminal") { %>
+    <% L._divider_class = ("my-5 text-center font-mono text-[.75rem] text-[#7d8b6f] dark:text-[#3f513f]"); %>
+    <% L._divider_pre = ("// "); %>
+    <% L._social_pre = ("[ "); %>
+    <% L._social_post = (" ]"); %>
+    <% L._social_list = ("flex flex-col gap-2.5"); %>
+    <% L._social_btn = ("flex w-full items-center justify-center gap-2 rounded-lg border border-[#cdd6c0] bg-transparent px-3 py-2.5 font-mono text-[.8rem] lowercase text-green-800! transition-colors hover:border-green-700 hover:bg-green-700/5 dark:border-[#1f3320] dark:text-green-300! dark:hover:border-green-400 dark:hover:bg-green-400/5"); %>
+    <% L._social_label = (true); %>
+  <% } else if (L._style == "retro") { %>
+    <% L._divider_class = ("divider my-5 text-[.75rem] font-extrabold uppercase tracking-[.05em]"); %>
+    <% L._social_list = ("flex flex-col gap-3"); %>
+    <% L._social_btn = ("flex w-full items-center justify-center gap-2.5 rounded-[10px] border-[3px] border-[#111] bg-white px-3.5 py-3 text-[.8rem] font-extrabold uppercase tracking-[.04em] text-[#111]! shadow-[4px_4px_0_#111] transition-[box-shadow,translate] duration-[120ms] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_#111] active:translate-x-1 active:translate-y-1 active:shadow-none dark:border-[#22d3ee] dark:bg-[#0b0724] dark:text-[#f8f5ff]! dark:shadow-[4px_4px_0_#ff2e97] dark:hover:shadow-[2px_2px_0_#ff2e97]"); %>
+    <% L._social_label = (true); %>
+  <% } else if (L._style == "summit") { %>
+    <% L._divider_class = ("divider my-5 text-xs text-base-content/50"); %>
+    <% L._social_list = ("flex flex-col gap-3"); %>
+    <% L._social_btn = ("heroui button button--tertiary button--lg button--full-width h-12 justify-center gap-3 rounded-[1rem] border border-base-300 bg-base-100 text-[0.9375rem] font-medium text-base-content [--button-fg:var(--color-base-content)] hover:bg-base-200 dark:border-base-content/20 [&_.svg-container]:size-[1.125rem]! [&_img]:size-[1.125rem]"); %>
+    <% L._social_label = (true); %>
+  <% } else if (L._style == "studio") { %>
+    <% L._divider_class = ("divider my-0 text-base-content/50"); %>
+    <% L._wrap_class = ("flex flex-col gap-6"); %>
+    <% L._social_list = ("flex gap-3"); %>
+    <% L._social_btn = ("heroui button button--tertiary button--lg grow rounded-[0.75rem] border-0 bg-base-content/5 text-base-content shadow-none [--button-fg:var(--color-base-content)] hover:bg-base-content/10"); %>
+    <% L._social_label = (false); %>
+  <% } else if (L._style == "liquid") { %>
+    <% L._divider_class = ("divider my-0 text-xs text-base-content/50"); %>
+    <% L._wrap_class = ("flex flex-col gap-5"); %>
+    <% L._social_list = ("flex flex-col gap-3"); %>
+    <% L._social_btn = ("heroui button button--tertiary button--lg button--full-width h-12 justify-center gap-3 rounded-[0.75rem] border border-base-300 bg-base-100 text-[0.9375rem] font-medium text-base-content [--button-fg:var(--color-base-content)] hover:bg-base-200 dark:border-base-content/20 [&_.svg-container]:size-[1.125rem]! [&_img]:size-[1.125rem]"); %>
+    <% L._social_label = (true); %>
+  <% } else if (L._style == "minimal") { %>
+    <% L._divider_class = ("divider my-0 text-xs text-base-content/50"); %>
+    <% L._wrap_class = ("flex flex-col gap-6"); %>
+    <% L._social_list = ("flex flex-col gap-3"); %>
+    <% L._social_btn = ("heroui button button--tertiary button--lg button--full-width h-12 justify-center gap-3 rounded-[0.75rem] border border-base-300 bg-base-100 text-[0.9375rem] font-medium text-base-content [--button-fg:var(--color-base-content)] hover:bg-base-200 dark:border-base-content/20 [&_.svg-container]:size-[1.125rem]! [&_img]:size-[1.125rem]"); %>
+    <% L._social_label = (true); %>
+  <% } else { %>
+    <% L._social_list = ("flex flex-col gap-2"); %>
+    <% L._social_btn = (("heroui button button--outline button--full-width" + ((L._style == "large") ? (" button--lg") : ("")))); %>
+    <% L._social_label = (true); %>
+  <% } %>
+  <div class="<%- (_mod(L._margin, "default", "mt-6")) ?? '' %> <%- (L._wrap_class) ?? '' %>">
+    <% if (L._or_pos != "bottom") { %>
+      <div class="<%- (L._divider_class) ?? '' %>"><%- (L._divider_pre) ?? '' %><%- (__("or")) ?? '' %></div>
+    <% } %>
+    <div class="<%- (L._social_list) ?? '' %>">
+      <% if (L.system?.["apple_login_enabled"]) { %>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/connect/apple" class="<%- (L._social_btn) ?? '' %>" <% if (!L._social_label) { %>aria-label="<%- (__("Sign in with Apple")) ?? '' %>" title="<%- (__("Sign in with Apple")) ?? '' %>"<% } %>>
+          <%- _inc("__svg_icons.tpl", { "icon": ("apple"), "class": ("size-4"), "width": ("16px"), "height": ("16px") }) %>
+          <% if (L._social_label) { %><%- (L._social_pre) ?? '' %><%- (__("Sign in with Apple")) ?? '' %><%- (L._social_post) ?? '' %><% } %>
+        </a>
+      <% } %>
+      <% if (L.system?.["google_login_enabled"]) { %>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/connect/google" class="<%- (L._social_btn) ?? '' %>" <% if (!L._social_label) { %>aria-label="<%- (__("Sign in with Google")) ?? '' %>" title="<%- (__("Sign in with Google")) ?? '' %>"<% } %>>
+          <%- _inc("__svg_icons.tpl", { "icon": ("google"), "class": ("size-4"), "width": ("16px"), "height": ("16px") }) %>
+          <% if (L._social_label) { %><%- (L._social_pre) ?? '' %><%- (__("Sign in with Google")) ?? '' %><%- (L._social_post) ?? '' %><% } %>
+        </a>
+      <% } %>
+      <% if (L.system?.["facebook_login_enabled"]) { %>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/connect/facebook" class="<%- (L._social_btn) ?? '' %>" <% if (!L._social_label) { %>aria-label="<%- (__("Sign in with Facebook")) ?? '' %>" title="<%- (__("Sign in with Facebook")) ?? '' %>"<% } %>>
+          <%- _inc("__svg_icons.tpl", { "icon": ("facebook"), "class": ("size-4"), "width": ("16px"), "height": ("16px") }) %>
+          <% if (L._social_label) { %><%- (L._social_pre) ?? '' %><%- (__("Sign in with Facebook")) ?? '' %><%- (L._social_post) ?? '' %><% } %>
+        </a>
+      <% } %>
+      <% if (L.system?.["twitter_login_enabled"]) { %>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/connect/twitter" class="<%- (L._social_btn) ?? '' %>" <% if (!L._social_label) { %>aria-label="<%- (__("Sign in with X")) ?? '' %>" title="<%- (__("Sign in with X")) ?? '' %>"<% } %>>
+          <%- _inc("__svg_icons.tpl", { "icon": ("x"), "class": ("size-4"), "width": ("16px"), "height": ("16px") }) %>
+          <% if (L._social_label) { %><%- (L._social_pre) ?? '' %><%- (__("Sign in with X")) ?? '' %><%- (L._social_post) ?? '' %><% } %>
+        </a>
+      <% } %>
+      <% if (L.system?.["discord_login_enabled"]) { %>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/connect/discord" class="<%- (L._social_btn) ?? '' %>" <% if (!L._social_label) { %>aria-label="<%- (__("Sign in with Discord")) ?? '' %>" title="<%- (__("Sign in with Discord")) ?? '' %>"<% } %>>
+          <%- _inc("__svg_icons.tpl", { "icon": ("discord"), "class": ("size-4"), "width": ("16px"), "height": ("16px") }) %>
+          <% if (L._social_label) { %><%- (L._social_pre) ?? '' %><%- (__("Sign in with Discord")) ?? '' %><%- (L._social_post) ?? '' %><% } %>
+        </a>
+      <% } %>
+      <% if (L.system?.["linkedin_login_enabled"]) { %>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/connect/linkedin" class="<%- (L._social_btn) ?? '' %>" <% if (!L._social_label) { %>aria-label="<%- (__("Sign in with LinkedIn")) ?? '' %>" title="<%- (__("Sign in with LinkedIn")) ?? '' %>"<% } %>>
+          <%- _inc("__svg_icons.tpl", { "icon": ("linkedin"), "class": ("size-4"), "width": ("16px"), "height": ("16px") }) %>
+          <% if (L._social_label) { %><%- (L._social_pre) ?? '' %><%- (__("Sign in with LinkedIn")) ?? '' %><%- (L._social_post) ?? '' %><% } %>
+        </a>
+      <% } %>
+      <% if (L.system?.["vkontakte_login_enabled"]) { %>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/connect/vkontakte" class="<%- (L._social_btn) ?? '' %>" <% if (!L._social_label) { %>aria-label="<%- (__("Sign in with VK")) ?? '' %>" title="<%- (__("Sign in with VK")) ?? '' %>"<% } %>>
+          <%- _inc("__svg_icons.tpl", { "icon": ("vk"), "class": ("size-4"), "width": ("16px"), "height": ("16px") }) %>
+          <% if (L._social_label) { %><%- (L._social_pre) ?? '' %><%- (__("Sign in with VK")) ?? '' %><%- (L._social_post) ?? '' %><% } %>
+        </a>
+      <% } %>
+      <% if (L.system?.["wordpress_login_enabled"]) { %>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/connect/wordpress" class="<%- (L._social_btn) ?? '' %>" <% if (!L._social_label) { %>aria-label="<%- (__("Sign in with WordPress")) ?? '' %>" title="<%- (__("Sign in with WordPress")) ?? '' %>"<% } %>>
+          <%- _inc("__svg_icons.tpl", { "icon": ("wordpress"), "class": ("size-4"), "width": ("16px"), "height": ("16px") }) %>
+          <% if (L._social_label) { %><%- (L._social_pre) ?? '' %><%- (__("Sign in with WordPress")) ?? '' %><%- (L._social_post) ?? '' %><% } %>
+        </a>
+      <% } %>
+      <% if (L.system?.["sngine_login_enabled"]) { %>
+        <a href="https://<%- (L.system?.["sngine_app_domain"]) ?? '' %>/api/oauth?app_id=<%- (L.system?.["sngine_appid"]) ?? '' %>" class="<%- (L._social_btn) ?? '' %>" <% if (!L._social_label) { %>aria-label="<%- (__("Sign in with")) ?? '' %> <%- (L.system?.["sngine_app_name"]) ?? '' %>" title="<%- (__("Sign in with")) ?? '' %> <%- (L.system?.["sngine_app_name"]) ?? '' %>"<% } %>>
+          <img src="<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["sngine_app_icon"])) %>" width="16" height="16" alt="<%- (__(L.system?.["sngine_app_name"])) ?? '' %>" class="size-4">
+          <% if (L._social_label) { %><%- (L._social_pre) ?? '' %><%- (__("Sign in with")) ?? '' %> <%- (L.system?.["sngine_app_name"]) ?? '' %><%- (L._social_post) ?? '' %><% } %>
+        </a>
+      <% } %>
+    </div>
+    <% if (L._or_pos == "bottom") { %>
+      <div class="<%- (L._divider_class) ?? '' %>"><%- (L._divider_pre) ?? '' %><%- (__("or")) ?? '' %></div>
+    <% } %>
+  </div>
+<% } %>

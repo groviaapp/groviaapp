@@ -1,0 +1,520 @@
+<%
+  const _user = typeof currentUser !== 'undefined' ? currentUser : null;
+  const _notifs = typeof navNotifications !== 'undefined' && Array.isArray(navNotifications) ? navNotifications : [];
+  const _unreadCount = typeof navUnreadCount !== 'undefined' ? navUnreadCount : 0;
+  const _events = typeof events !== 'undefined' && Array.isArray(events) ? events : [];
+  const _featured = typeof featuredEvent !== 'undefined' ? featuredEvent : (_events[0] || null);
+  const _groups = typeof exploreGroups !== 'undefined' && Array.isArray(exploreGroups) ? exploreGroups : [];
+  const _what = typeof searchWhat !== 'undefined' ? searchWhat : '';
+  const _where = typeof searchWhere !== 'undefined' ? searchWhere : '';
+  const _cat = typeof selectedCategory !== 'undefined' ? selectedCategory : '';
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<!-- =======================
+Header START -->
+<header class="navbar-transparent header-static">
+    <nav class="navbar navbar-dark navbar-expand-lg">
+        <div class="container">
+            <!-- Logo START -->
+            <a class="navbar-brand" href="/">
+                <img alt="Grovia" class="navbar-brand-item" src="/images/logo-dark.svg"/>
+            </a>
+            <!-- Logo END -->
+            <button aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation"
+                    class="navbar-toggler ms-auto icon-md btn btn-light p-0" data-bs-target="#navbarCollapse"
+                    data-bs-toggle="collapse" type="button">
+                <span class="navbar-toggler-animation">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+            <!-- Main navbar START -->
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <ul class="navbar-nav navbar-nav-scroll me-auto"></ul>
+            </div>
+            <!-- Main navbar END -->
+            <!-- Nav right START -->
+            <!-- Nav right START -->
+            <ul class="nav flex-nowrap align-items-center ms-sm-3 list-unstyled navbar-actions-right">
+                <% if (_user) { %>
+                <li class="nav-item ms-2">
+                    <a class="nav-link icon-md btn btn-light p-0" href="/messaging" title="Messaging">
+                        <i class="bi bi-chat-left-text-fill fs-6"></i>
+                    </a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="nav-link icon-md btn btn-light p-0" href="/settings" title="Settings">
+                        <i class="bi bi-gear-fill fs-6"></i>
+                    </a>
+                </li>
+                <li class="nav-item dropdown ms-2">
+                    <a aria-expanded="false" class="nav-link icon-md btn btn-light p-0 position-relative"
+                       data-bs-auto-close="outside" data-bs-toggle="dropdown" href="#" id="notifDropdown" role="button">
+                        <span class="badge-notif animation-blink <%= _unreadCount > 0 ? '' : 'd-none' %>" id="navNotifBlink"></span>
+                        <i class="bi bi-bell-fill fs-6"></i>
+                    </a>
+                    <div aria-labelledby="notifDropdown" class="dropdown-menu dropdown-animation dropdown-menu-end dropdown-menu-size-md p-0 shadow-lg border-0">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="m-0">Notifications <span class="badge bg-danger bg-opacity-10 text-danger ms-2" id="navNotifCountBadge"><%= _unreadCount %> new</span></h6>
+                                <a class="small js-mark-all-read" href="#">Clear all</a>
+                            </div>
+                            <div class="card-body p-0">
+                                <ul class="list-group list-group-flush list-unstyled p-2" id="navNotifList">
+                                    <% if (_notifs.length === 0) { %>
+                                        <li class="p-3 text-center small text-secondary">You're all caught up!</li>
+                                    <% } else { %>
+                                        <% _notifs.forEach(function(n) { %>
+                                        <li>
+                                            <div class="list-group-item list-group-item-action rounded <%= !n.isRead ? 'badge-unread' : '' %> d-flex border-0 mb-1 p-3">
+                                                <div class="avatar text-center d-none d-sm-inline-block">
+                                                    <img alt="" class="avatar-img rounded-circle" src="<%= n.latestActorId?.avatarUrl || '/images/avatar/01.jpg' %>"/>
+                                                </div>
+                                                <div class="ms-sm-3 flex-grow-1">
+                                                    <div class="d-flex justify-content-between">
+                                                        <p class="small mb-1"><%= n.message %></p>
+                                                        <p class="small ms-3 text-nowrap"><%= timeAgo(n.createdAt) %></p>
+                                                    </div>
+                                                    <a class="small stretched-link" href="<%= n.actionUrl || '/notifications' %>">View</a>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <% }) %>
+                                    <% } %>
+                                </ul>
+                            </div>
+                            <div class="card-footer text-center">
+                                <a class="btn btn-sm btn-primary-soft" href="/notifications">See all incoming activity</a>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <li class="nav-item ms-2 dropdown">
+                    <a aria-expanded="false" class="nav-link btn icon-md p-0" data-bs-auto-close="outside"
+                       data-bs-display="static" data-bs-toggle="dropdown" href="#" id="profileDropdown" role="button">
+                        <img alt="" class="avatar-img rounded-2" src="<%= _user.avatarUrl || '/images/avatar/placeholder.jpg' %>"/>
+                    </a>
+                    <ul aria-labelledby="profileDropdown" class="dropdown-menu dropdown-animation dropdown-menu-end pt-3 small me-md-n3">
+                        <li class="px-3">
+                            <div class="d-flex align-items-center position-relative">
+                                <div class="avatar me-3">
+                                    <img alt="avatar" class="avatar-img rounded-circle" src="<%= _user.avatarUrl || '/images/avatar/placeholder.jpg' %>"/>
+                                </div>
+                                <div>
+                                    <a class="h6 stretched-link" href="/my-profile"><%= _user.fullName %></a>
+                                    <p class="small m-0"><%= _user.headline || _user.designation || ('@' + _user.username) %></p>
+                                </div>
+                            </div>
+                            <a class="dropdown-item btn btn-primary-soft btn-sm my-2 text-center" href="/my-profile"><%= t('viewProfile') %></a>
+                        </li>
+                        <li><a class="dropdown-item" href="/settings"><i class="bi bi-gear fa-fw me-2"></i><%= t('settingsPrivacy') %></a></li>
+                        <% if (typeof can === 'function' && can('admin:dashboard:view')) { %>
+                        <li><a class="dropdown-item" href="/admin"><i class="bi bi-shield-lock fa-fw me-2 text-primary"></i><%= t('adminPanel') %></a></li>
+                        <% } %>
+                        <li><a class="dropdown-item" href="/help"><i class="fa-fw bi bi-life-preserver me-2"></i><%= t('support') %></a></li>
+                        <li class="dropdown-divider"></li>
+                        <li>
+                            <form action="/auth/logout" method="POST" class="m-0">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+                                <button type="submit" class="dropdown-item bg-danger-soft-hover"><i class="bi bi-power fa-fw me-2"></i><%= t('signOut') %></button>
+                            </form>
+                        </li>
+                        <li><hr class="dropdown-divider"/></li>
+                        <li>
+                            <div class="modeswitch-item theme-icon-active d-flex justify-content-center gap-3 align-items-center p-2 pb-0">
+                                <span><%= t('themeMode') %>:</span>
+                                <button class="btn btn-modeswitch nav-link text-primary-hover mb-0" data-bs-placement="top" data-bs-theme-value="light" data-bs-title="Light" data-bs-toggle="tooltip" type="button">
+                                    <svg class="bi bi-sun fa-fw mode-switch" fill="currentColor" height="16" viewBox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8zm10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0zm-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0zm9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707zM4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708z"></path><use href="#"></use></svg>
+                                </button>
+                                <button class="btn btn-modeswitch nav-link text-primary-hover mb-0" data-bs-placement="top" data-bs-theme-value="dark" data-bs-title="Dark" data-bs-toggle="tooltip" type="button">
+                                    <svg class="bi bi-moon-stars fa-fw mode-switch" fill="currentColor" height="16" viewBox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278z"></path><use href="#"></use></svg>
+                                </button>
+                                <button class="btn btn-modeswitch nav-link text-primary-hover mb-0 active" data-bs-placement="top" data-bs-theme-value="auto" data-bs-title="Auto" data-bs-toggle="tooltip" type="button">
+                                    <svg class="bi bi-circle-half fa-fw mode-switch" fill="currentColor" height="16" viewBox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M8 15A7 7 0 1 0 8 1v14zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16z"></path><use href="#"></use></svg>
+                                </button>
+                            </div>
+                        </li>
+                    </ul>
+                </li>
+                <% } else { %>
+                <li class="nav-item ms-2">
+                    <a class="btn btn-sm btn-primary-soft nav-auth-btn" href="/sign-in"><%= t('signIn') %></a>
+                </li>
+                <li class="nav-item ms-2">
+                    <a class="btn btn-sm btn-primary nav-auth-btn" href="/sign-up"><%= t('signUp') %></a>
+                </li>
+                <% } %>
+            </ul>
+            <!-- Nav right END -->
+        </div>
+    </nav>
+</header>
+<!-- =======================
+Header END -->
+
+<!-- **************** MAIN CONTENT START **************** -->
+<main>
+    <!-- Hero event START -->
+    <section class="pt-5 pb-0 position-relative" style="background-image: url(/images/bg/07.jpg); background-repeat: no-repeat; background-size: cover; background-position: top center;">
+        <div class="bg-overlay bg-dark opacity-8"></div>
+        <div class="container">
+            <div class="pt-5">
+                <div class="row position-relative">
+                    <div class="col-xl-8 col-lg-10 mx-auto pt-sm-5 text-center">
+                        <h1 class="text-white"><%= t('findEventsNearYouHero') %></h1>
+                        <p class="text-white"><%= t('findBestEventsNearYou') %></p>
+                        <div class="mx-auto bg-mode shadow rounded p-4 mt-5">
+                            <h5 class="mb-3 text-start"><%= t('discoverEventsHeading') %></h5>
+                            <form class="row g-3 justify-content-center" action="/index-event" method="GET">
+                                <div class="col-md-5">
+                                    <div class="input-group">
+                                        <input class="form-control form-control-lg me-1 pe-5" name="q" value="<%= _what %>" placeholder="<%= t('eventsSearchWhatPlaceholder') %>" type="text"/>
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="input-group position-relative">
+                                        <input class="form-control form-control-lg me-1 pe-5" name="where" id="eventWhereInput" value="<%= _where %>" placeholder="<%= t('eventsSearchWherePlaceholder') %>" type="text"/>
+                                        <a class="position-absolute top-50 end-0 translate-middle-y text-secondary px-3 z-index-9" id="eventNearMeBtn" href="#" title="<%= t('nearMeBtn') %>"><i class="fa-solid fa-crosshairs"></i></a>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 d-grid">
+                                    <button class="btn btn-lg btn-primary" type="submit"><%= t('searchBtn') %></button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="mb-n5 mt-3 mt-lg-5">
+                        <div class="col-xl-9 col-lg-11 mx-auto">
+                            <!-- Category START -->
+                            <div class="d-md-flex gap-3 mt-5">
+                                <a class="card card-body mb-3 mb-lg-0 p-3 text-center <%= _cat === 'Arts' ? 'border-primary' : '' %>" href="/index-event?category=Arts">
+                                    <img alt="" class="h-40px mb-3" src="/images/icon/badge-outline-filled.svg"/>
+                                    <h6>Arts &amp; Entertainment</h6>
+                                </a>
+                                <a class="card card-body mb-3 mb-lg-0 p-3 text-center <%= _cat === 'Business' ? 'border-primary' : '' %>" href="/index-event?category=Business">
+                                    <img alt="" class="h-40px mb-3" src="/images/icon/clipboard-outline-filled.svg"/>
+                                    <h6>Business &amp; Conferences</h6>
+                                </a>
+                                <a class="card card-body mb-3 mb-lg-0 p-3 text-center <%= _cat === 'Gaming' ? 'border-primary' : '' %>" href="/index-event?category=Gaming">
+                                    <img alt="" class="h-40px mb-3" src="/images/icon/home-outline-filled.svg"/>
+                                    <h6>PNY E-Gaming Fest</h6>
+                                </a>
+                                <a class="card card-body mb-3 mb-lg-0 p-3 text-center <%= _cat === 'Parties' ? 'border-primary' : '' %>" href="/index-event?category=Parties">
+                                    <img alt="" class="h-40px mb-3" src="/images/icon/clock-outline-filled.svg"/>
+                                    <h6>Events &amp; Parties</h6>
+                                </a>
+                                <a class="card card-body mb-3 mb-lg-0 p-3 text-center <%= _cat === 'Wellness' ? 'border-primary' : '' %>" href="/index-event?category=Wellness">
+                                    <img alt="" class="h-40px mb-3" src="/images/icon/imac-outline-filled.svg"/>
+                                    <h6>Sports &amp; Wellness</h6>
+                                </a>
+                            </div>
+                            <!-- Category END -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Hero event END -->
+
+    <!-- Discover Events START -->
+    <section class="bg-mode py-5">
+        <div class="container pt-5">
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <div class="d-sm-flex justify-content-between align-items-center">
+                        <h4><%= t('discoverEventsHeading') %> <% if (_what || _where || _cat) { %><a href="/index-event" class="badge bg-secondary bg-opacity-10 text-secondary fs-6 fw-normal ms-2"><%= t('resetLabel') %> ×</a><% } %></h4>
+                        <a class="btn btn-link" href="/events-2"><%= t('viewMore') %></a>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-4">
+                <% if (_events.length === 0) { %>
+                    <div class="col-12">
+                        <div class="card card-body text-center py-5">
+                            <i class="display-3 text-secondary bi bi-calendar2-event"></i>
+                            <h5 class="mt-2"><%= t('noEventsFound') %></h5>
+                            <p class="small text-secondary mb-3"><%= t('findBestEventsNearYou') %></p>
+                            <div><a href="/events" class="btn btn-primary-soft btn-sm"><%= t('browseEventsBtn') %></a></div>
+                        </div>
+                    </div>
+                <% } else { %>
+                    <% _events.slice(0, 8).forEach(function(ev, idx) { %>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card h-100">
+                            <div class="position-relative">
+                                <img alt="" class="img-fluid rounded-top w-100" src="<%= ev.coverUrl || ('/images/events/0' + ((idx % 5) + 1) + '.jpg') %>"/>
+                                <div class="badge <%= ev.isOnline ? 'bg-danger' : 'bg-primary' %> text-white mt-2 me-2 position-absolute top-0 end-0">
+                                    <%= ev.isOnline ? 'Online' : 'In person' %>
+                                </div>
+                            </div>
+                            <div class="card-body position-relative pt-0 d-flex flex-column">
+                                <div>
+                                    <a class="btn btn-xs btn-primary mt-n3" href="/events/<%= ev._id %>"><%= ev.category || 'Conference' %></a>
+                                </div>
+                                <h5 class="mt-3"><a href="/events/<%= ev._id %>"><%= ev.title %></a></h5>
+                                <p class="mb-0 small"><i class="bi bi-calendar-check pe-1"></i> <%= ev.startDate || new Date(ev.startAt).toDateString() %> <%= ev.startTime || '' %></p>
+                                <p class="small"><i class="bi bi-geo-alt pe-1"></i> <%= ev.location || 'Online' %></p>
+                                <ul class="avatar-group list-unstyled align-items-center mb-0">
+                                    <li class="avatar avatar-xs"><img alt="avatar" class="avatar-img rounded-circle" src="/images/avatar/01.jpg"/></li>
+                                    <li class="avatar avatar-xs"><img alt="avatar" class="avatar-img rounded-circle" src="/images/avatar/03.jpg"/></li>
+                                    <li class="avatar avatar-xs"><img alt="avatar" class="avatar-img rounded-circle" src="/images/avatar/04.jpg"/></li>
+                                    <li class="avatar avatar-xs"><div class="avatar-img rounded-circle bg-primary"><span class="smaller text-white position-absolute top-50 start-50 translate-middle">+<%= (ev.goingCount || 0) + (ev.interestedCount || 0) %></span></div></li>
+                                    <li class="ms-3"><small>are attending</small></li>
+                                </ul>
+                                <div class="d-flex mt-auto pt-3 justify-content-between align-items-center">
+                                    <button class="btn btn-sm btn-outline-success w-100 js-event-rsvp" data-event-id="<%= ev._id %>" data-status="interested" type="button">
+                                        <i class="fa-solid fa-thumbs-up me-1"></i> <%= t('interestedBtn') %>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <% }) %>
+                <% } %>
+            </div>
+        </div>
+    </section>
+    <!-- Discover Events END -->
+
+    <!-- Book conference START -->
+    <section class="bg-mode pt-0 pt-lg-5">
+        <div class="container">
+            <div class="row g-4 justify-content-between">
+                <div class="col-lg-5">
+                    <a href="<%= _featured ? '/events/' + _featured._id : '/event-details-2' %>">
+                        <img alt="" class="rounded img-fluid w-100" src="<%= _featured?.coverUrl || '/images/events/06.jpg' %>"/>
+                    </a>
+                    <h5 class="mt-4"><a href="<%= _featured ? '/events/' + _featured._id : '/event-details-2' %>"><%= _featured ? _featured.title : 'Global conference' %></a></h5>
+                    <p><%= _featured?.description || 'Join creators, engineers, and community organizers for live interactive workshops and networking.' %></p>
+                    <ul class="avatar-group list-unstyled align-items-center mb-0">
+                        <li class="avatar avatar-xs"><img alt="avatar" class="avatar-img rounded-circle" src="/images/avatar/05.jpg"/></li>
+                        <li class="avatar avatar-xs"><img alt="avatar" class="avatar-img rounded-circle" src="/images/avatar/06.jpg"/></li>
+                        <li class="avatar avatar-xs"><div class="avatar-img rounded-circle bg-primary"><span class="smaller text-white position-absolute top-50 start-50 translate-middle">+<%= (_featured?.goingCount || 34) %></span></div></li>
+                        <li class="ms-3"><small>are attending</small></li>
+                    </ul>
+                </div>
+                <div class="col-lg-6">
+                    <h4 class="mb-4">Book a conference</h4>
+                    <div class="bg-light dashed p-4 rounded">
+                        <div class="row g-4 justify-content-between">
+                            <div class="col-sm-7">
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <small>Date</small>
+                                        <h6><%= _featured ? (_featured.startDate || new Date(_featured.startAt).toLocaleDateString()) : 'Upcoming' %></h6>
+                                    </div>
+                                    <div class="col-6">
+                                        <small>Time</small>
+                                        <h6><%= _featured?.startTime || '10:00 AM' %></h6>
+                                    </div>
+                                    <div class="col-12">
+                                        <small>Address</small>
+                                        <h6><%= _featured?.location || '14 Adeola Odeku St, Victoria Island, Lagos, Nigeria' %></h6>
+                                    </div>
+                                    <div class="col-12">
+                                        <button class="btn btn-white js-copy-link" data-url="<%= _featured ? '/events/' + _featured._id : '/index-event' %>" type="button">
+                                            <i class="bi bi-share-fill pe-2"></i> Share
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-5 text-center">
+                                <div class="ticket-border">
+                                    <img alt="QR code" class="w-200px mx-auto" src="/images/qr-code.png"/>
+                                    <% if (_featured) { %>
+                                    <button class="btn btn-primary mt-3 js-event-rsvp" data-event-id="<%= _featured._id %>" data-status="going" type="button">
+                                        <i class="bi bi-ticket-fill pe-2"></i> Book now
+                                    </button>
+                                    <% } else { %>
+                                    <a class="btn btn-primary mt-3" href="/events"><i class="bi bi-ticket-fill pe-2"></i> Book now</a>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Book conference END -->
+
+    <!-- Top Destinations START -->
+    <section class="bg-mode pb-5 pt-0 pt-lg-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 mb-3"><h4>Top Destinations</h4></div>
+            </div>
+            <div class="row g-4">
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card card-overlay-bottom card-img-scale">
+                        <img alt="" class="card-img" src="/images/albums/02.jpg"/>
+                        <div class="card-img-overlay d-flex flex-column p-3 p-sm-4">
+                            <div class="w-100 mt-auto">
+                                <h5 class="text-white"><a class="btn-link text-reset stretched-link" href="/index-event?where=San%20Francisco">San Francisco</a></h5>
+                                <span class="text-white small">Business &amp; Conferences</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card card-overlay-bottom card-img-scale">
+                        <img alt="" class="card-img" src="/images/albums/04.jpg"/>
+                        <div class="card-img-overlay d-flex flex-column p-3 p-sm-4">
+                            <div class="w-100 mt-auto">
+                                <h5 class="text-white"><a class="btn-link text-reset stretched-link" href="/index-event?where=Los%20Angeles">Los Angeles</a></h5>
+                                <span class="text-white small">Events &amp; Parties</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card card-overlay-bottom card-img-scale">
+                        <img alt="" class="card-img" src="/images/albums/05.jpg"/>
+                        <div class="card-img-overlay d-flex flex-column p-3 p-sm-4">
+                            <div class="w-100 mt-auto">
+                                <h5 class="text-white"><a class="btn-link text-reset stretched-link" href="/index-event?where=London">London</a></h5>
+                                <span class="text-white small">Arts &amp; Entertainment</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card card-overlay-bottom card-img-scale">
+                        <img alt="" class="card-img" src="/images/albums/01.jpg"/>
+                        <div class="card-img-overlay d-flex flex-column p-3 p-sm-4">
+                            <div class="w-100 mt-auto">
+                                <h5 class="text-white"><a class="btn-link text-reset stretched-link" href="/index-event?where=New%20York">New York</a></h5>
+                                <span class="text-white small">Arts &amp; Entertainment</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Top Destinations END -->
+
+    <!-- Explore Groups START -->
+    <section class="pt-5 pb-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 mb-3"><h4><%= t('exploreGroupsTitle') %></h4></div>
+            </div>
+            <div class="row g-4">
+                <% if (_groups.length === 0) { %>
+                    <div class="col-12"><p class="text-secondary small"><%= t('noGroupsInSection') %> <a href="/groups"><%= t('createGroupBtn') %></a></p></div>
+                <% } else { %>
+                    <% _groups.forEach(function(g, idx) { %>
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="h-80px rounded-top" style="background-image:url(<%= g.coverUrl || ('/images/bg/0' + ((idx % 3) + 1) + '.jpg') %>); background-position: center; background-size: cover; background-repeat: no-repeat;"></div>
+                            <div class="card-body text-center pt-0">
+                                <div class="avatar avatar-lg mt-n5 mb-3">
+                                    <a href="/groups/<%= g.slug %>"><img alt="" class="avatar-img rounded-circle border border-white border-3 bg-mode" src="<%= g.avatarUrl || '/images/logo/08.svg' %>"/></a>
+                                </div>
+                                <h5 class="mb-0"><a href="/groups/<%= g.slug %>"><%= g.name %></a> <% if (g.isVerified) { %><i class="bi bi-patch-check-fill text-success small"></i><% } %></h5>
+                                <small><i class="bi <%= g.privacy === 'private' ? 'bi-lock' : 'bi-globe' %> pe-1"></i> <%= g.privacy === 'private' ? t('privateGroupLabel') : t('publicGroupLabel') %></small>
+                                <div class="hstack gap-2 gap-xl-3 justify-content-center mt-3">
+                                    <div><h6 class="mb-0"><%= formatCompact(g.membersCount || 1) %></h6><small><%= t('membersLabel') %></small></div>
+                                    <div class="vr"></div>
+                                    <div><h6 class="mb-0"><%= formatCompact(g.postsCount || 0) %></h6><small><%= t('postCountLabel') %></small></div>
+                                </div>
+                                <ul class="avatar-group list-unstyled align-items-center justify-content-center mb-0 mt-3">
+                                    <li class="avatar avatar-xs"><img alt="avatar" class="avatar-img rounded-circle" src="/images/avatar/02.jpg"/></li>
+                                    <li class="avatar avatar-xs"><img alt="avatar" class="avatar-img rounded-circle" src="/images/avatar/03.jpg"/></li>
+                                    <li class="avatar avatar-xs"><img alt="avatar" class="avatar-img rounded-circle" src="/images/avatar/04.jpg"/></li>
+                                    <li class="avatar avatar-xs"><div class="avatar-img rounded-circle bg-primary"><span class="smaller text-white position-absolute top-50 start-50 translate-middle">+<%= g.membersCount || 1 %></span></div></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <% }) %>
+                <% } %>
+            </div>
+        </div>
+    </section>
+    <!-- Explore Groups END -->
+</main>
+<!-- **************** MAIN CONTENT END **************** -->
+
+<!-- Footer START -->
+<footer class="pt-5 bg-mode">
+    <div class="container pt-4">
+        <div class="row g-4">
+            <div class="col-sm-6 col-lg-3">
+                <a class="d-inline-block" href="/">
+                    <img alt="Grovia" class="light-mode-item" style="height:36px;width:auto;" src="/images/logo.svg"/>
+                    <img alt="Grovia" class="dark-mode-item" style="height:36px;width:auto;" src="/images/logo-dark.svg"/>
+                </a>
+                <p class="mt-3">Discover communities, live events, and real-time conversations across your network.</p>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <h5 class="mb-4">Download</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link pt-0" href="/app-download"><i class="bi bi-globe fa-fw pe-2"></i>Web Browser</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/app-download"><i class="bi bi-windows fa-fw pe-2"></i>Windows</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/app-download"><i class="bi bi-apple fa-fw pe-2"></i>macOS</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/app-download"><i class="bi bi-phone fa-fw pe-2"></i>iOS &amp; Android</a></li>
+                </ul>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <h5 class="mb-4">About</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link pt-0" href="/landing">About Grovia</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/privacy-and-terms">Security</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/help">Customer Support</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/groups">Communities</a></li>
+                </ul>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <h5 class="mb-4">Resources</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link pt-0" href="/sign-up">Join</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/help">Help Center</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/blog">Latest News</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/events">All Events</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <hr class="mb-0 mt-5"/>
+    <div class="bg-light py-3">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6">
+                    <ul class="nav justify-content-center justify-content-lg-start lh-1">
+                        <li class="nav-item"><a class="nav-link ps-0" href="/help">Support</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/blog">Blog</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/privacy-and-terms">Terms of Use</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/privacy-and-terms">Privacy &amp; terms</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-6">
+                    <p class="text-center text-lg-end mb-0">©<%= typeof currentYear !== 'undefined' ? currentYear : new Date().getFullYear() %> <a class="text-body" href="/">Grovia</a> All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+<!-- Footer END -->
+
+<%- include('partials/chat-widget') %>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+document.getElementById('eventNearMeBtn')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  const inp = document.getElementById('eventWhereInput');
+  if (inp) inp.value = 'Online';
+});
+</script>
+</body>
+</html>

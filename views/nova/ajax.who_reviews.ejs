@@ -1,0 +1,18 @@
+<%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--star]"), "_title": (__("Post Reviews")) }) %>
+<div class="modal__body flex flex-col gap-4">
+  <% if (L.post?.["reviews_count"] > 0) { %>
+    <ul class="flex flex-col gap-3">
+      <% { const __entries_1 = _each(L.post?.["reviews"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._review = __v_1;  L.__loop__review = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <%- _inc("__feeds_review.tpl", {}) %>
+      <% } } } %>
+    </ul>
+    <% if (L.post?.["reviews_count"] >= L.system?.["max_results_even"]) { %>
+      <!-- see-more -->
+      <%- _inc("__modal_see_more.tpl", { "_get": ("reviews"), "_id": (L.post?.["post_id"]), "_type": ("post") }) %>
+      <!-- see-more -->
+    <% } %>
+  <% } else { %>
+    <% const __capPrev_2 = __append; let __capBuf_2 = ''; __append = (s) => { __capBuf_2 += (s ?? ''); }; %><%- (__("this post")) ?? '' %> <%- (__("doesn't have reviews")) ?? '' %><% __append = __capPrev_2; L._empty_title = __capBuf_2; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_empty_title"] = __capBuf_2; } %>
+    <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--star]"), "_empty_title": (L._empty_title) }) %>
+  <% } %>
+</div>

@@ -1,0 +1,255 @@
+<aside class="js_chat-profile flex min-h-0 w-80 shrink-0 overflow-hidden border-s border-base-300 bg-base-100 transition-[width,translate,visibility] duration-300 ease-out motion-reduce:transition-none max-xl:invisible max-xl:fixed max-xl:inset-y-0 max-xl:end-0 max-xl:z-50 max-xl:translate-x-full max-xl:shadow-2xl max-xl:rtl:-translate-x-full [&.is-open]:visible [&.is-open]:translate-x-0 xl:[&.is-closed]:invisible xl:[&.is-closed]:w-0 xl:[&.is-closed]:border-s-0" aria-label='<%- (__("Info")) ?? '' %>'>
+  <div class="flex h-full w-80 shrink-0 flex-col overflow-y-auto">
+    <div class="flex h-18 shrink-0 items-center justify-between gap-3 border-b border-base-300 px-5">
+      <h2 class="text-base font-semibold"><%- (__("Info")) ?? '' %></h2>
+      <button type="button" class="heroui button button--ghost button--sm button--icon-only size-7.5 rounded-full js_chat-profile-toggle" title='<%- (__("Close")) ?? '' %>' aria-label='<%- (__("Close")) ?? '' %>'>
+        <span class="icon-[tabler--x] size-5" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <% if (L._profile?.["is_group"]) { %>
+      <!-- identity -->
+      <div class="flex flex-col items-center gap-1 px-5 pt-6 text-center">
+        <span class="relative rounded-full bg-linear-to-br from-primary via-secondary to-accent p-[3px]">
+          <span class="flex size-24 overflow-hidden rounded-full border-4 border-base-100 bg-base-200">
+            <% if (L.conversation?.["picture"]) { %>
+              <img class="size-full object-cover" src="<%- (L.conversation?.["picture"]) ?? '' %>" alt="">
+            <% } else { %>
+              <span class="h-full w-1/2 bg-cover bg-center" style="background-image: url('<%- (L.conversation?.["picture_left"]) ?? '' %>')"></span>
+              <span class="h-full w-1/2 border-s-2 border-base-100 bg-cover bg-center" style="background-image: url('<%- (L.conversation?.["picture_right"]) ?? '' %>')"></span>
+            <% } %>
+          </span>
+        </span>
+        <div class="mt-3 flex max-w-full items-center justify-center gap-1">
+          <span class="js_chat-title truncate text-lg font-semibold" title="<%- (L.conversation?.["name"]) ?? '' %>"><%- (L.conversation?.["name"]) ?? '' %></span>
+          <button type="button" class="heroui button button--ghost button--sm button--icon-only size-6 rounded-full shrink-0 text-base-content/55 hover:text-primary js_modal" data-url="chat/conversation.php?do=group&conversation_id=<%- (L.conversation?.["conversation_id"]) ?? '' %>" title='<%- (__("Edit")) ?? '' %>' aria-label='<%- (__("Edit")) ?? '' %>'>
+            <span class="icon-[tabler--pencil] size-4" aria-hidden="true"></span>
+          </button>
+        </div>
+        <span class="text-xs text-base-content/60"><%- (L._profile?.["members_count"]) ?? '' %> <%- (__("Members")) ?? '' %></span>
+      </div>
+      <!-- identity -->
+
+
+      <!-- members -->
+      <section class="mt-5 border-t border-base-300 px-5 py-5">
+        <h3 class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-base-content/50"><span class="icon-[tabler--users] size-4" aria-hidden="true"></span><%- (__("Members")) ?? '' %></h3>
+        <ul class="-mx-2 flex max-h-72 flex-col overflow-y-auto">
+          <li class="flex items-center gap-3 rounded-xl px-2 py-1.5">
+            <img class="size-9 shrink-0 rounded-full object-cover" src="<%- (L.user?._data?.["user_picture"]) ?? '' %>" alt="">
+            <span class="flex min-w-0 grow items-center gap-2">
+              <span class="truncate text-sm font-medium" title="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L.user?._data?.["user_name"]) ?? '' %><% } else { %><%- (L.user?._data?.["user_firstname"]) ?? '' %> <%- (L.user?._data?.["user_lastname"]) ?? '' %><% } %>"><% if (L.system?.["show_usernames_enabled"]) { %><%- (L.user?._data?.["user_name"]) ?? '' %><% } else { %><%- (L.user?._data?.["user_firstname"]) ?? '' %> <%- (L.user?._data?.["user_lastname"]) ?? '' %><% } %></span>
+              <span class="badge badge-soft badge-primary badge-xs shrink-0 rounded-full"><%- (__("You")) ?? '' %></span>
+            </span>
+          </li>
+          <% { const __entries_1 = _each(L.conversation?.["recipients"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._recipient = __v_1;  L.__loop__recipient = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+            <li>
+              <a class="flex items-center gap-3 rounded-xl px-2 py-1.5 text-base-content! transition-colors hover:bg-base-200/60" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._recipient?.["user_name"]) ?? '' %>">
+                <img class="size-9 shrink-0 rounded-full object-cover" src="<%- (L._recipient?.["user_picture"]) ?? '' %>" alt="">
+                <span class="min-w-0 grow truncate text-sm font-medium" title="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L._recipient?.["user_name"]) ?? '' %><% } else { %><%- (L._recipient?.["user_firstname"]) ?? '' %> <%- (L._recipient?.["user_lastname"]) ?? '' %><% } %>"><% if (L.system?.["show_usernames_enabled"]) { %><%- (L._recipient?.["user_name"]) ?? '' %><% } else { %><%- (L._recipient?.["user_firstname"]) ?? '' %> <%- (L._recipient?.["user_lastname"]) ?? '' %><% } %></span>
+              </a>
+            </li>
+          <% } } } %>
+        </ul>
+        <button type="button" class="heroui button button--tertiary [--button-bg:var(--accent-soft)] [--button-bg-hover:var(--accent-soft-hover)] [--button-bg-pressed:var(--accent-soft-hover)] [--button-fg:var(--accent-soft-foreground)] button--sm rounded-[0.625rem] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[1rem] mt-3 w-full js_modal" data-url="chat/conversation.php?do=group&conversation_id=<%- (L.conversation?.["conversation_id"]) ?? '' %>">
+          <span class="icon-[tabler--settings] size-4" aria-hidden="true"></span><%- (__("Manage")) ?? '' %>
+        </button>
+      </section>
+      <!-- members -->
+
+      <!-- media -->
+      <section class="border-t border-base-300 px-5 py-5">
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <h3 class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-base-content/50"><span class="icon-[tabler--photo] size-4" aria-hidden="true"></span><%- (__("Media")) ?? '' %></h3>
+          <% if (L._profile?.["photos"]) { %>
+            <span class="badge badge-soft badge-primary badge-xs shrink-0 rounded-full"><%- (L._profile?.["photos_count"]) ?? '' %></span>
+          <% } %>
+        </div>
+        <% if (L._profile?.["photos"]) { %>
+          <div class="grid grid-cols-3 gap-0.5 overflow-hidden rounded-2xl">
+            <% { const __entries_2 = _each(L._profile?.["photos"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._photo = __v_2;  L.__loop__photo = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+              <span class="js_lightbox-nodata group/media relative block aspect-square cursor-pointer overflow-hidden bg-base-200 <% if ((L.__loop__photo?.first) && _mod(L._profile?.["photos"], "count") >= 3) { %>col-span-2 row-span-2<% } %>" data-image="<%- _mediaUrl(L.system?.["system_uploads"], (L._photo?.["image"])) %>">
+                <img class="size-full object-cover transition-transform duration-300 ease-out group-hover/media:scale-105" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._photo?.["image"])) %>" alt="" loading="lazy">
+                <% if ((L.__loop__photo?.last) && L._profile?.["photos_count"] > _mod(L._profile?.["photos"], "count")) { %>
+                  <span class="absolute inset-0 flex items-center justify-center bg-black/55 text-sm font-semibold text-white">+<%- (L._profile?.["photos_count"] - _mod(L._profile?.["photos"], "count")) ?? '' %></span>
+                <% } %>
+              </span>
+            <% } } } %>
+          </div>
+        <% } else { %>
+          <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--photo-off]"), "_empty_mini": (true) }) %>
+        <% } %>
+      </section>
+      <!-- media -->
+
+      <!-- about -->
+      <section class="border-t border-base-300 px-5 py-5">
+        <h3 class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-base-content/50"><span class="icon-[tabler--info-circle] size-4" aria-hidden="true"></span><%- (__("About")) ?? '' %></h3>
+        <dl class="grid grid-cols-2 gap-2">
+          <div class="flex flex-col gap-2 rounded-2xl bg-base-200/60 p-3 last:odd:col-span-2">
+            <span class="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><span class="icon-[tabler--message-circle] size-5" aria-hidden="true"></span></span>
+            <div class="flex flex-col-reverse">
+              <dt class="text-xs text-base-content/60"><%- (__("Messages")) ?? '' %></dt>
+              <dd class="text-sm font-semibold"><%- (L.conversation?.["total_messages"]) ?? '' %></dd>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2 rounded-2xl bg-base-200/60 p-3 last:odd:col-span-2">
+            <span class="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><span class="icon-[tabler--photo] size-5" aria-hidden="true"></span></span>
+            <div class="flex flex-col-reverse">
+              <dt class="text-xs text-base-content/60"><%- (__("Photos")) ?? '' %></dt>
+              <dd class="text-sm font-semibold"><%- (L._profile?.["photos_count"]) ?? '' %></dd>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2 rounded-2xl bg-base-200/60 p-3 last:odd:col-span-2">
+            <span class="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><span class="icon-[tabler--users] size-5" aria-hidden="true"></span></span>
+            <div class="flex flex-col-reverse">
+              <dt class="text-xs text-base-content/60"><%- (__("Members")) ?? '' %></dt>
+              <dd class="text-sm font-semibold"><%- (L._profile?.["members_count"]) ?? '' %></dd>
+            </div>
+          </div>
+        </dl>
+      </section>
+      <!-- about -->
+    <% } else { %>
+      <!-- identity -->
+      <div class="flex flex-col items-center gap-1 px-5 pt-6 text-center">
+        <a class="relative rounded-full bg-linear-to-br from-primary via-secondary to-accent p-[3px]" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._profile?.["user_name"]) ?? '' %>">
+          <img class="size-24 rounded-full border-4 border-base-100 object-cover" src="<%- (L._profile?.["user_picture"]) ?? '' %>" alt="">
+          <% if (L.conversation?.["user_is_online"]) { %>
+            <span class="absolute bottom-2 end-2 size-4 rounded-full border-[3px] border-base-100 bg-success" aria-hidden="true"></span>
+          <% } %>
+        </a>
+        <div class="mt-3 flex max-w-full items-center justify-center gap-1">
+          <a class="truncate text-lg font-semibold text-base-content! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._profile?.["user_name"]) ?? '' %>" title="<%- (L._profile?.["user_fullname"]) ?? '' %>"><%- (L._profile?.["user_fullname"]) ?? '' %></a>
+          <% if (L._profile?.["user_verified"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("verified"), "_badge_type": ("user"), "_badge_size": (16) }) %>
+          <% } %>
+          <% if (L._profile?.["user_country"] || L._profile?.["user_country_flag"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("country"), "_badge_flag": (L._profile?.["user_country_flag"]), "_badge_country_code": (L._profile?.["user_country_code"]), "_badge_country_name": (L._profile?.["user_country"]), "_badge_size": (16) }) %>
+          <% } %>
+          <% if (L._profile?.["user_is_admin"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("admin"), "_badge_size": (16) }) %>
+          <% } %>
+          <% if (L._profile?.["user_subscribed"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("pro"), "_badge_package": (L._profile?.["package_name"]), "_badge_size": (16) }) %>
+          <% } %>
+          <% if (L._profile?.["user_is_founder"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("founder"), "_badge_size": (16) }) %>
+          <% } %>
+          <% if (L._profile?.["user_trusted"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("trusted"), "_badge_size": (16) }) %>
+          <% } %>
+        </div>
+        <span class="text-xs text-base-content/60">
+          <% if (L.conversation?.["user_is_online"]) { %>
+            <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-success" aria-hidden="true"></span><%- (__("Online")) ?? '' %></span>
+          <% } else if (L.conversation?.["user_last_seen"]) { %>
+            <%- (__("Active")) ?? '' %> <span class="js_moment" data-time="<%- (L.conversation?.["user_last_seen"]) ?? '' %>"><%- (L.conversation?.["user_last_seen"]) ?? '' %></span>
+          <% } else { %>
+            <%- (__("Offline")) ?? '' %>
+          <% } %>
+        </span>
+        <% if (L._profile?.["user_biography"]) { %>
+          <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-base-content/70" dir="auto" title="<%- (L._profile?.["user_biography"]) ?? '' %>"><%- (L._profile?.["user_biography"]) ?? '' %></p>
+        <% } %>
+      </div>
+      <!-- identity -->
+
+
+      <!-- actions -->
+      <div class="flex flex-wrap items-center justify-center gap-2 px-5 pt-4">
+        <a class="heroui button button--tertiary [--button-bg:var(--accent-soft)] [--button-bg-hover:var(--accent-soft-hover)] [--button-bg-pressed:var(--accent-soft-hover)] [--button-fg:var(--accent-soft-foreground)] button--sm rounded-[0.625rem] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._profile?.["user_name"]) ?? '' %>">
+          <span class="icon-[tabler--user] size-4" aria-hidden="true"></span><%- (__("Profile")) ?? '' %>
+        </a>
+        <% if (L.system?.["friends_enabled"] && L._profile?.["connection"] == "add") { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("friend_add"), "_uid": (L._profile?.["user_id"]) }) %>
+        <% } else if (L.system?.["friends_enabled"] && L._profile?.["connection"] == "cancel") { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("friend_sent"), "_uid": (L._profile?.["user_id"]) }) %>
+        <% } else if (L.system?.["friends_enabled"] && L._profile?.["connection"] == "remove") { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("friends"), "_uid": (L._profile?.["user_id"]) }) %>
+        <% } else if (L._profile?.["connection"] == "follow") { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("follow"), "_uid": (L._profile?.["user_id"]) }) %>
+        <% } else if (L._profile?.["connection"] == "unfollow") { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("following"), "_uid": (L._profile?.["user_id"]) }) %>
+        <% } %>
+      </div>
+      <!-- actions -->
+
+      <!-- media -->
+      <section class="mt-5 border-t border-base-300 px-5 py-5">
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <h3 class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-base-content/50"><span class="icon-[tabler--photo] size-4" aria-hidden="true"></span><%- (__("Media")) ?? '' %></h3>
+          <% if (L._profile?.["photos"]) { %>
+            <span class="badge badge-soft badge-primary badge-xs shrink-0 rounded-full"><%- (L._profile?.["photos_count"]) ?? '' %></span>
+          <% } %>
+        </div>
+        <% if (L._profile?.["photos"]) { %>
+          <div class="grid grid-cols-3 gap-0.5 overflow-hidden rounded-2xl">
+            <% { const __entries_3 = _each(L._profile?.["photos"]); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L._photo = __v_3;  L.__loop__photo = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+              <span class="js_lightbox-nodata group/media relative block aspect-square cursor-pointer overflow-hidden bg-base-200 <% if ((L.__loop__photo?.first) && _mod(L._profile?.["photos"], "count") >= 3) { %>col-span-2 row-span-2<% } %>" data-image="<%- _mediaUrl(L.system?.["system_uploads"], (L._photo?.["image"])) %>">
+                <img class="size-full object-cover transition-transform duration-300 ease-out group-hover/media:scale-105" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._photo?.["image"])) %>" alt="" loading="lazy">
+                <% if ((L.__loop__photo?.last) && L._profile?.["photos_count"] > _mod(L._profile?.["photos"], "count")) { %>
+                  <span class="absolute inset-0 flex items-center justify-center bg-black/55 text-sm font-semibold text-white">+<%- (L._profile?.["photos_count"] - _mod(L._profile?.["photos"], "count")) ?? '' %></span>
+                <% } %>
+              </span>
+            <% } } } %>
+          </div>
+        <% } else { %>
+          <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--photo-off]"), "_empty_mini": (true) }) %>
+        <% } %>
+      </section>
+      <!-- media -->
+
+      <!-- about -->
+      <section class="border-t border-base-300 px-5 py-5">
+        <h3 class="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-base-content/50"><span class="icon-[tabler--info-circle] size-4" aria-hidden="true"></span><%- (__("About")) ?? '' %></h3>
+        <dl class="grid grid-cols-2 gap-2">
+          <div class="flex flex-col gap-2 rounded-2xl bg-base-200/60 p-3 last:odd:col-span-2">
+            <span class="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><span class="icon-[tabler--message-circle] size-5" aria-hidden="true"></span></span>
+            <div class="flex flex-col-reverse">
+              <dt class="text-xs text-base-content/60"><%- (__("Messages")) ?? '' %></dt>
+              <dd class="text-sm font-semibold"><%- (L.conversation?.["total_messages"]) ?? '' %></dd>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2 rounded-2xl bg-base-200/60 p-3 last:odd:col-span-2">
+            <span class="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><span class="icon-[tabler--photo] size-5" aria-hidden="true"></span></span>
+            <div class="flex flex-col-reverse">
+              <dt class="text-xs text-base-content/60"><%- (__("Photos")) ?? '' %></dt>
+              <dd class="text-sm font-semibold"><%- (L._profile?.["photos_count"]) ?? '' %></dd>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2 rounded-2xl bg-base-200/60 p-3 last:odd:col-span-2">
+            <span class="flex size-9 items-center justify-center rounded-xl <% if (L.conversation?.["user_is_online"]) { %>bg-success/10 text-success<% } else { %>bg-base-content/10 text-base-content/60<% } %>"><span class="icon-[tabler--activity] size-5" aria-hidden="true"></span></span>
+            <div class="flex flex-col-reverse">
+              <dt class="text-xs text-base-content/60"><%- (__("Status")) ?? '' %></dt>
+              <dd class="text-sm font-semibold"><% if (L.conversation?.["user_is_online"]) { %><%- (__("Online")) ?? '' %><% } else { %><%- (__("Offline")) ?? '' %><% } %></dd>
+            </div>
+          </div>
+          <% if (L._profile?.["user_registered"]) { %>
+            <div class="flex flex-col gap-2 rounded-2xl bg-base-200/60 p-3 last:odd:col-span-2">
+              <span class="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><span class="icon-[tabler--calendar] size-5" aria-hidden="true"></span></span>
+              <div class="flex flex-col-reverse">
+                <dt class="text-xs text-base-content/60"><%- (__("Joined")) ?? '' %></dt>
+                <dd class="text-sm font-semibold"><span class="js_moment" data-time="<%- (L._profile?.["user_registered"]) ?? '' %>"><%- (L._profile?.["user_registered"]) ?? '' %></span></dd>
+              </div>
+            </div>
+          <% } %>
+        </dl>
+      </section>
+      <!-- about -->
+    <% } %>
+
+    <!-- report -->
+    <section class="mt-auto flex flex-col gap-2 border-t border-base-300 px-5 py-4">
+      <% if (L._profile?.["is_group"] && !L.conversation?.["node_id"]) { %>
+        <button type="button" class="js_chat-group-remove heroui button button--danger-soft button--sm rounded-[0.625rem] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[1rem] w-full" data-cid="<%- (L.conversation?.["conversation_id"]) ?? '' %>" data-uid="<%- (L.user?._data?.["user_id"]) ?? '' %>">
+          <span class="icon-[tabler--logout] size-4" aria-hidden="true"></span><%- (__("Leave")) ?? '' %>
+        </button>
+      <% } %>
+      <button type="button" class="js_modal heroui button button--danger-soft button--sm rounded-[0.625rem] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[1rem] w-full" data-url="data/report.php?do=create&handle=conversation&id=<%- (L.conversation?.["conversation_id"]) ?? '' %>">
+        <span class="icon-[tabler--flag] size-4" aria-hidden="true"></span><%- (__("Report")) ?? '' %>
+      </button>
+    </section>
+    <!-- report -->
+  </div>
+</aside>

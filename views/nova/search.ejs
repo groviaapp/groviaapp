@@ -1,0 +1,131 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- page content -->
+<div class="pb-8 sm:pb-12">
+
+  <!-- page heading -->
+  <%- _inc("__page_header.tpl", { "_title": (__("Search")), "_text": (__("Discover new people, create new connections and make new friends")), "_image": ("search.svg") }) %>
+  <!-- page heading -->
+
+  <!-- search form -->
+  <form class="js_search-form mt-6 flex gap-2 rounded-box border border-base-300 bg-base-100 p-2" <% if (L.tab) { %>data-filter="<%- (L.tab) ?? '' %>"<% } %> role="search">
+    <label class="input grow border-0 shadow-none focus-within:outline-none">
+      <span class="icon-[tabler--search] my-auto me-2 size-4.5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+      <input type="search" class="grow [&::-webkit-search-cancel-button]:appearance-none" name="query" placeholder='<%- (__("Search")) ?? '' %>' aria-label='<%- (__("Search")) ?? '' %>' <% if (L.query) { %>value="<%- (L.query) ?? '' %>"<% } %>>
+      <% if (L.query) { %>
+        <a class="my-auto flex size-7 shrink-0 items-center justify-center rounded-full text-base-content/50 transition-colors hover:bg-base-content/10 hover:text-base-content" href="<%- (L.system?.["system_url"]) ?? '' %>/search" title='<%- (__("Clear")) ?? '' %>' aria-label='<%- (__("Clear")) ?? '' %>'>
+          <span class="icon-[tabler--x] size-4" aria-hidden="true"></span>
+        </a>
+      <% } %>
+    </label>
+    <button type="submit" name="submit" class="heroui button button--primary shrink-0 rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]">
+      <span class="icon-[tabler--search] size-4" aria-hidden="true"></span>
+      <span class="hidden sm:inline"><%- (__("Search")) ?? '' %></span>
+    </button>
+  </form>
+  <!-- search form -->
+
+  <% if (L.query) { %>
+    <!-- tabs -->
+    <nav class="tabs tabs-bordered mt-6 gap-1 border-b sm:flex-wrap sm:gap-x-6 border-base-300" aria-label='<%- (__("Search")) ?? '' %>'>
+      <a class="tab -mb-px h-14 min-w-0 flex-1 flex-col justify-center gap-1 px-0 text-xs font-medium sm:h-11 sm:flex-none sm:shrink-0 sm:flex-row sm:justify-start sm:gap-1.5 sm:text-sm<% if (L.tab == "" || L.tab == "posts") { %> tab-active border-primary! text-primary!<% } else { %> border-transparent! text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/search/<% if (L.hashtag) { %>hashtag/<% } %><%- (L.query) ?? '' %>/posts" <% if (L.tab == "" || L.tab == "posts") { %>aria-current="page"<% } %>>
+        <span class="icon-[tabler--news] size-4" aria-hidden="true"></span>
+        <span class="max-w-full truncate" title="<%- (__("Posts")) ?? '' %>"><%- (__("Posts")) ?? '' %></span>
+      </a>
+      <a class="tab -mb-px h-14 min-w-0 flex-1 flex-col justify-center gap-1 px-0 text-xs font-medium sm:h-11 sm:flex-none sm:shrink-0 sm:flex-row sm:justify-start sm:gap-1.5 sm:text-sm<% if (L.tab == "users") { %> tab-active border-primary! text-primary!<% } else { %> border-transparent! text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/search/<%- (L.query) ?? '' %>/users" <% if (L.tab == "users") { %>aria-current="page"<% } %>>
+        <span class="icon-[tabler--users] size-4" aria-hidden="true"></span>
+        <span class="max-w-full truncate" title="<%- (__("Users")) ?? '' %>"><%- (__("Users")) ?? '' %></span>
+      </a>
+      <% if (L.system?.["pages_enabled"]) { %>
+      <a class="tab -mb-px h-14 min-w-0 flex-1 flex-col justify-center gap-1 px-0 text-xs font-medium sm:h-11 sm:flex-none sm:shrink-0 sm:flex-row sm:justify-start sm:gap-1.5 sm:text-sm<% if (L.tab == "pages") { %> tab-active border-primary! text-primary!<% } else { %> border-transparent! text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/search/<%- (L.query) ?? '' %>/pages" <% if (L.tab == "pages") { %>aria-current="page"<% } %>>
+        <span class="icon-[tabler--flag] size-4" aria-hidden="true"></span>
+        <span class="max-w-full truncate" title="<%- (__("Pages")) ?? '' %>"><%- (__("Pages")) ?? '' %></span>
+      </a>
+      <% } %>
+      <% if (L.system?.["groups_enabled"]) { %>
+      <a class="tab -mb-px h-14 min-w-0 flex-1 flex-col justify-center gap-1 px-0 text-xs font-medium sm:h-11 sm:flex-none sm:shrink-0 sm:flex-row sm:justify-start sm:gap-1.5 sm:text-sm<% if (L.tab == "groups") { %> tab-active border-primary! text-primary!<% } else { %> border-transparent! text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/search/<%- (L.query) ?? '' %>/groups" <% if (L.tab == "groups") { %>aria-current="page"<% } %>>
+        <span class="icon-[tabler--users-group] size-4" aria-hidden="true"></span>
+        <span class="max-w-full truncate" title="<%- (__("Groups")) ?? '' %>"><%- (__("Groups")) ?? '' %></span>
+      </a>
+      <% } %>
+      <% if (L.system?.["events_enabled"]) { %>
+      <a class="tab -mb-px h-14 min-w-0 flex-1 flex-col justify-center gap-1 px-0 text-xs font-medium sm:h-11 sm:flex-none sm:shrink-0 sm:flex-row sm:justify-start sm:gap-1.5 sm:text-sm<% if (L.tab == "events") { %> tab-active border-primary! text-primary!<% } else { %> border-transparent! text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/search/<%- (L.query) ?? '' %>/events" <% if (L.tab == "events") { %>aria-current="page"<% } %>>
+        <span class="icon-[tabler--calendar-event] size-4" aria-hidden="true"></span>
+        <span class="max-w-full truncate" title="<%- (__("Events")) ?? '' %>"><%- (__("Events")) ?? '' %></span>
+      </a>
+      <% } %>
+    </nav>
+    <!-- tabs -->
+  <% } %>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+
+    <!-- results -->
+    <div class="min-w-0">
+      <% if (L.results) { %>
+        <% if (L.tab == "" || L.tab == "posts") { %>
+          <div>
+            <ul class="flex flex-col gap-5">
+              <% { const __entries_1 = _each(L.results); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.post = __v_1;  L.__loop_post = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                <%- _inc("__feeds_post.tpl", {}) %>
+              <% } } } %>
+            </ul>
+            <% if (count(L.results) >= L.system?.["search_results"]) { %>
+              <div class="see-more js_see-more js_see-more-infinite mt-5 flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="search_<%- (L.tab) ?? '' %>" data-query="<% if (L.hashtag && L.tab == "posts") { %>#<% } %><%- (L.query) ?? '' %>" <% if (L.type) { %>data-type="<%- (L.type) ?? '' %>"<% } %>>
+                <span><%- (__("More Results")) ?? '' %></span>
+                <div class="loading loading-spinner loading-sm hidden"></div>
+              </div>
+            <% } %>
+          </div>
+        <% } else { %>
+          <div>
+            <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <% if (L.tab == "users") { %>
+                <% { const __entries_2 = _each(L.results); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._user = __v_2;  L.__loop__user = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                  <%- _inc("__people_card.tpl", { "_connection": (L._user?.["connection"]) }) %>
+                <% } } } %>
+              <% } else if (L.tab == "pages") { %>
+                <% { const __entries_3 = _each(L.results); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L._page = __v_3;  L.__loop__page = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                  <%- _inc("__pages_card.tpl", {}) %>
+                <% } } } %>
+              <% } else if (L.tab == "groups") { %>
+                <% { const __entries_4 = _each(L.results); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L._group = __v_4;  L.__loop__group = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+                  <%- _inc("__groups_card.tpl", {}) %>
+                <% } } } %>
+              <% } else if (L.tab == "events") { %>
+                <% { const __entries_5 = _each(L.results); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L._event = __v_5;  L.__loop__event = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+                  <%- _inc("__feeds_event.tpl", { "_tpl": ("box") }) %>
+                <% } } } %>
+              <% } %>
+            </ul>
+            <% if (count(L.results) >= L.system?.["search_results"]) { %>
+              <div class="see-more js_see-more js_see-more-infinite mt-5 flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="search_<%- (L.tab) ?? '' %>" data-query="<% if (L.hashtag && L.tab == "posts") { %>#<% } %><%- (L.query) ?? '' %>" <% if (L.type) { %>data-type="<%- (L.type) ?? '' %>"<% } %>>
+                <span><%- (__("More Results")) ?? '' %></span>
+                <div class="loading loading-spinner loading-sm hidden"></div>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      <% } else { %>
+        <div class="card border border-base-300 bg-base-100 shadow-none">
+          <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--search]") }) %>
+        </div>
+      <% } %>
+    </div>
+    <!-- results -->
+
+    <!-- aside -->
+    <aside class="flex flex-col gap-6 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto [scrollbar-width:thin]">
+      <%- _inc("_ads_campaigns.tpl", {}) %>
+      <%- _inc("_ads.tpl", {}) %>
+      <%- _inc("_widget.tpl", {}) %>
+    </aside>
+    <!-- aside -->
+
+  </div>
+
+</div>
+<!-- page content -->
+
+<%- _inc("_footer.tpl", {}) %>

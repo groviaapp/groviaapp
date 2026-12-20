@@ -1,0 +1,332 @@
+<div class="card border border-base-300 bg-base-100 shadow-none">
+  <form class="js_ajax-forms" data-url="users/settings.php?edit=notifications">
+    <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--bell]"), "_title": (__("Notifications")), "_text": (__("Email and site alerts")) }) %>
+    <div class="card-body gap-6 pt-6">
+      <!-- system notifications -->
+      <section class="flex flex-col gap-4">
+        <h3 class="flex items-center gap-2 text-sm font-semibold">
+          <span class="icon-[tabler--volume] size-5 text-base-content/60" aria-hidden="true"></span>
+          <%- (__("System Notifications")) ?? '' %>
+        </h3>
+        <div class="flex flex-col divide-y divide-base-300 overflow-hidden rounded-xl border border-base-300">
+          <div class="flex items-center gap-4 p-4">
+            <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200" aria-hidden="true">
+              <%- _inc("__svg_icons.tpl", { "icon": ("chat_bell"), "class": ("main-icon"), "width": ("24px"), "height": ("24px") }) %>
+            </span>
+            <div class="min-w-0 grow">
+              <div class="text-sm font-medium" id="chat_sound_settings-label"><%- (__("Chat Message Sound")) ?? '' %></div>
+              <p class="mt-0.5 hidden text-sm text-base-content/60 sm:block"><%- (__("A sound will be played each time you receive a new message on an inactive chat window")) ?? '' %></p>
+            </div>
+            <input class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-labelledby="chat_sound_settings-label" type="checkbox" name="chat_sound" id="chat_sound_settings" <% if (L.user?._data?.["chat_sound"]) { %>checked<% } %>>
+          </div>
+          <div class="flex items-center gap-4 p-4">
+            <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200" aria-hidden="true">
+              <%- _inc("__svg_icons.tpl", { "icon": ("notification_bell"), "class": ("main-icon"), "width": ("24px"), "height": ("24px") }) %>
+            </span>
+            <div class="min-w-0 grow">
+              <div class="text-sm font-medium" id="notifications_sound_settings-label"><%- (__("Notifications Sound")) ?? '' %></div>
+              <p class="mt-0.5 hidden text-sm text-base-content/60 sm:block"><%- (__("A sound will be played each time you receive a new activity notification")) ?? '' %></p>
+            </div>
+            <input class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-labelledby="notifications_sound_settings-label" type="checkbox" name="notifications_sound" id="notifications_sound_settings" <% if (L.user?._data?.["notifications_sound"]) { %>checked<% } %>>
+          </div>
+        </div>
+      </section>
+      <!-- system notifications -->
+
+      <!-- push notifications -->
+      <% if (L.push_settings) { %>
+        <section class="flex flex-col gap-4 border-t border-base-300 pt-6">
+          <input type="hidden" name="push_settings" value="1">
+          <div>
+            <h3 class="flex items-center gap-2 text-sm font-semibold">
+              <span class="icon-[tabler--bell-ringing] size-5 text-base-content/60" aria-hidden="true"></span>
+              <%- (__("Push Notifications")) ?? '' %>
+            </h3>
+            <p class="mt-0.5 text-sm text-base-content/60"><%- (__("Get notified on your devices even when this site is closed")) ?? '' %></p>
+          </div>
+          <div class="flex flex-col divide-y divide-base-300 overflow-hidden rounded-xl border border-base-300">
+            <% if (L.push_settings?.["web"]) { %>
+              <div class="flex items-center gap-4 p-4">
+                <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200" aria-hidden="true">
+                  <span class="icon-[tabler--device-desktop] size-6 text-base-content/70"></span>
+                </span>
+                <div class="min-w-0 grow">
+                  <div class="text-sm font-medium" id="push_browser_settings-label"><%- (__("This Browser")) ?? '' %></div>
+                  <p class="js_push-status mt-0.5 hidden text-sm text-base-content/60" data-push-state="off"><%- (__("Turn on to get push notifications in this browser")) ?? '' %></p>
+                  <p class="js_push-status mt-0.5 hidden text-sm text-base-content/60" data-push-state="on"><%- (__("You get push notifications in this browser")) ?? '' %></p>
+                  <p class="js_push-status mt-0.5 hidden text-sm text-warning" data-push-state="blocked"><%- (__("Notifications are blocked in this browser. Allow them from the lock icon next to the address bar, then reload this page")) ?? '' %></p>
+                  <p class="js_push-status mt-0.5 hidden text-sm text-base-content/60" data-push-state="ios"><%- (__("On iPhone and iPad, add this site to your Home Screen and open it from there to turn on notifications")) ?? '' %></p>
+                  <p class="js_push-status mt-0.5 hidden text-sm text-base-content/60" data-push-state="unsupported"><%- (__("This browser does not support push notifications")) ?? '' %></p>
+                </div>
+                <input class="js_push-toggle switch switch-primary shrink-0 [--radius-selector:9999px]" aria-labelledby="push_browser_settings-label" type="checkbox" id="push_browser_settings">
+              </div>
+            <% } %>
+            <div class="flex items-center gap-4 p-4">
+              <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200" aria-hidden="true">
+                <span class="icon-[tabler--bell] size-6 text-base-content/70"></span>
+              </span>
+              <div class="min-w-0 grow">
+                <div class="text-sm font-medium" id="push_enabled_settings-label"><%- (__("Allow Push Notifications")) ?? '' %></div>
+                <p class="mt-0.5 hidden text-sm text-base-content/60 sm:block"><% if (L.push_settings?.["onesignal_mass"]) { %><%- (__("Turn off to stop push notifications on all your devices. You may still get announcements from this site")) ?? '' %><% } else { %><%- (__("Turn off to stop all push notifications on all your devices")) ?? '' %><% } %></p>
+              </div>
+              <input class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-labelledby="push_enabled_settings-label" type="checkbox" name="push_enabled" id="push_enabled_settings" <% if (L.user?._data?.["push_enabled"]) { %>checked<% } %>>
+            </div>
+          </div>
+          <div>
+            <p class="text-sm text-base-content/60"><%- (__("Push Me When")) ?? '' %></p>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+              <% if (L.system?.["chat_enabled"]) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="push_chat_messages">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--message-circle-2] size-5"></span>
+                  </span>
+                  <span class="min-w-0 grow text-sm"><%- (__("New messages")) ?? '' %></span>
+                  <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="push_chat_messages" id="push_chat_messages" <% if (L.user?._data?.["push_chat_messages"]) { %>checked<% } %>>
+                </label>
+              <% } %>
+              <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="push_post_likes">
+                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                  <span class="icon-[tabler--heart] size-5"></span>
+                </span>
+                <span class="min-w-0 grow text-sm"><%- (__("Reactions to my posts and comments")) ?? '' %></span>
+                <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="push_post_likes" id="push_post_likes" <% if (L.user?._data?.["push_post_likes"]) { %>checked<% } %>>
+              </label>
+              <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="push_post_comments">
+                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                  <span class="icon-[tabler--message-circle] size-5"></span>
+                </span>
+                <span class="min-w-0 grow text-sm"><%- (__("Comments and replies")) ?? '' %></span>
+                <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="push_post_comments" id="push_post_comments" <% if (L.user?._data?.["push_post_comments"]) { %>checked<% } %>>
+              </label>
+              <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="push_post_shares">
+                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                  <span class="icon-[tabler--share-3] size-5"></span>
+                </span>
+                <span class="min-w-0 grow text-sm"><%- (__("Someone shared my post")) ?? '' %></span>
+                <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="push_post_shares" id="push_post_shares" <% if (L.user?._data?.["push_post_shares"]) { %>checked<% } %>>
+              </label>
+              <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="push_wall_posts">
+                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                  <span class="icon-[tabler--layout-list] size-5"></span>
+                </span>
+                <span class="min-w-0 grow text-sm"><%- (__("Someone posted on my timeline")) ?? '' %></span>
+                <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="push_wall_posts" id="push_wall_posts" <% if (L.user?._data?.["push_wall_posts"]) { %>checked<% } %>>
+              </label>
+              <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="push_mentions">
+                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                  <span class="icon-[tabler--at] size-5"></span>
+                </span>
+                <span class="min-w-0 grow text-sm"><%- (__("Someone mentioned me")) ?? '' %></span>
+                <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="push_mentions" id="push_mentions" <% if (L.user?._data?.["push_mentions"]) { %>checked<% } %>>
+              </label>
+              <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="push_friend_requests">
+                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                  <span class="icon-[tabler--user-plus] size-5"></span>
+                </span>
+                <span class="min-w-0 grow text-sm"><%- (__("Friend requests and pokes")) ?? '' %></span>
+                <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="push_friend_requests" id="push_friend_requests" <% if (L.user?._data?.["push_friend_requests"]) { %>checked<% } %>>
+              </label>
+              <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="push_follows">
+                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                  <span class="icon-[tabler--user-check] size-5"></span>
+                </span>
+                <span class="min-w-0 grow text-sm"><%- (__("New followers and subscribers")) ?? '' %></span>
+                <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="push_follows" id="push_follows" <% if (L.user?._data?.["push_follows"]) { %>checked<% } %>>
+              </label>
+              <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="push_groups_pages_events">
+                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                  <span class="icon-[tabler--users-group] size-5"></span>
+                </span>
+                <span class="min-w-0 grow text-sm"><%- (__("Groups, pages and events")) ?? '' %></span>
+                <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="push_groups_pages_events" id="push_groups_pages_events" <% if (L.user?._data?.["push_groups_pages_events"]) { %>checked<% } %>>
+              </label>
+              <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="push_system">
+                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                  <span class="icon-[tabler--shield-check] size-5"></span>
+                </span>
+                <span class="min-w-0 grow text-sm"><%- (__("Account, payments and admin alerts")) ?? '' %></span>
+                <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="push_system" id="push_system" <% if (L.user?._data?.["push_system"]) { %>checked<% } %>>
+              </label>
+              <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="push_other">
+                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                  <span class="icon-[tabler--bell] size-5"></span>
+                </span>
+                <span class="min-w-0 grow text-sm"><%- (__("Everything else")) ?? '' %></span>
+                <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="push_other" id="push_other" <% if (L.user?._data?.["push_other"]) { %>checked<% } %>>
+              </label>
+            </div>
+          </div>
+          <% if (L.push_settings?.["devices"]) { %>
+            <div>
+              <p class="text-sm text-base-content/60"><%- (__("Your Devices")) ?? '' %></p>
+              <div class="mt-3 flex flex-col divide-y divide-base-300 overflow-hidden rounded-xl border border-base-300">
+                <% { const __entries_1 = _each(L.push_settings?.["devices"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._device = __v_1;  L.__loop__device = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                  <div class="js_push-device flex items-center gap-4 p-4" data-current="<% if (L._device?.["current"]) { %>1<% } else { %>0<% } %>">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200" aria-hidden="true">
+                      <span class="<% if (L._device?.["platform"] == "ios") { %>icon-[tabler--brand-apple]<% } else if (L._device?.["platform"] == "android") { %>icon-[tabler--brand-android]<% } else { %>icon-[tabler--world]<% } %> size-6 text-base-content/70"></span>
+                    </span>
+                    <div class="min-w-0 grow">
+                      <div class="flex flex-wrap items-center gap-2 text-sm font-medium">
+                        <% if (L._device?.["app"] == "web") { %><%- (__("Web Browser")) ?? '' %><% } else if (L._device?.["app"] == "webview") { %><%- (__("Mobile App")) ?? '' %><% } else if (L._device?.["app"] == "timeline") { %><%- (__("Timeline App")) ?? '' %><% } else { %><%- (__("Messenger App")) ?? '' %><% } %>
+                        <% if (L._device?.["platform"] == "ios") { %><span class="text-base-content/60">iOS</span><% } else if (L._device?.["platform"] == "android") { %><span class="text-base-content/60">Android</span><% } %>
+                        <% if (L._device?.["current"]) { %><span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (__("This Session")) ?? '' %></span><% } %>
+                      </div>
+                      <p class="mt-0.5 text-xs text-base-content/60"><%- (__("Last active")) ?? '' %> <span class="js_moment" data-time="<%- (L._device?.["last_seen"]) ?? '' %>"><%- (L._device?.["last_seen"]) ?? '' %></span></p>
+                    </div>
+                    <% if (!L.user?._login_as) { %>
+                      <button type="button" class="js_push-device-remove heroui button button--ghost button--sm button--icon-only size-8 shrink-0 rounded-full text-base-content/60" data-id="<%- (L._device?.["device_id"]) ?? '' %>" aria-label='<%- (__("Remove")) ?? '' %>' title='<%- (__("Remove")) ?? '' %>'>
+                        <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                      </button>
+                    <% } %>
+                  </div>
+                <% } } } %>
+              </div>
+            </div>
+          <% } %>
+        </section>
+      <% } %>
+      <!-- push notifications -->
+
+      <!-- email notifications -->
+      <% if (L.email_user_notifications_enabled || L.email_admin_notifications_enabled) { %>
+        <section class="flex flex-col gap-4 border-t border-base-300 pt-6">
+          <div>
+            <h3 class="flex items-center gap-2 text-sm font-semibold">
+              <span class="icon-[tabler--mail] size-5 text-base-content/60" aria-hidden="true"></span>
+              <%- (__("Email Notifications")) ?? '' %>
+            </h3>
+            <p class="mt-0.5 text-sm text-base-content/60"><%- (__("Email Me When")) ?? '' %></p>
+          </div>
+          <% if (L.email_user_notifications_enabled) { %>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <% if (L.system?.["email_post_likes"]) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="email_post_likes">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--heart] size-5"></span>
+                  </span>
+                  <span class="min-w-0 grow text-sm"><%- (__("Someone reacted to my post")) ?? '' %></span>
+                  <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="email_post_likes" id="email_post_likes" <% if (L.user?._data?.["email_post_likes"]) { %>checked<% } %>>
+                </label>
+              <% } %>
+              <% if (L.system?.["email_post_comments"]) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="email_post_comments">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--message-circle] size-5"></span>
+                  </span>
+                  <span class="min-w-0 grow text-sm"><%- (__("Someone commented on my post")) ?? '' %></span>
+                  <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="email_post_comments" id="email_post_comments" <% if (L.user?._data?.["email_post_comments"]) { %>checked<% } %>>
+                </label>
+              <% } %>
+              <% if (L.system?.["email_post_shares"]) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="email_post_shares">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--share-3] size-5"></span>
+                  </span>
+                  <span class="min-w-0 grow text-sm"><%- (__("Someone shared my post")) ?? '' %></span>
+                  <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="email_post_shares" id="email_post_shares" <% if (L.user?._data?.["email_post_shares"]) { %>checked<% } %>>
+                </label>
+              <% } %>
+              <% if (L.system?.["email_wall_posts"]) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="email_wall_posts">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--layout-list] size-5"></span>
+                  </span>
+                  <span class="min-w-0 grow text-sm"><%- (__("Someone posted on my timeline")) ?? '' %></span>
+                  <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="email_wall_posts" id="email_wall_posts" <% if (L.user?._data?.["email_wall_posts"]) { %>checked<% } %>>
+                </label>
+              <% } %>
+              <% if (L.system?.["email_mentions"]) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="email_mentions">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--at] size-5"></span>
+                  </span>
+                  <span class="min-w-0 grow text-sm"><%- (__("Someone mentioned me")) ?? '' %></span>
+                  <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="email_mentions" id="email_mentions" <% if (L.user?._data?.["email_mentions"]) { %>checked<% } %>>
+                </label>
+              <% } %>
+              <% if (L.system?.["email_profile_visits"]) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="email_profile_visits">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--eye] size-5"></span>
+                  </span>
+                  <span class="min-w-0 grow text-sm"><%- (__("Someone visited my profile")) ?? '' %></span>
+                  <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="email_profile_visits" id="email_profile_visits" <% if (L.user?._data?.["email_profile_visits"]) { %>checked<% } %>>
+                </label>
+              <% } %>
+              <% if (L.system?.["email_friend_requests"]) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="email_friend_requests">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--user-plus] size-5"></span>
+                  </span>
+                  <span class="min-w-0 grow text-sm"><%- (__("Someone sent me/accepted my friend requset")) ?? '' %></span>
+                  <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="email_friend_requests" id="email_friend_requests" <% if (L.user?._data?.["email_friend_requests"]) { %>checked<% } %>>
+                </label>
+              <% } %>
+              <% if (L.system?.["verification_requests"] && L.system?.["email_user_verification"]) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="email_user_verification">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--rosette-discount-check] size-5"></span>
+                  </span>
+                  <span class="min-w-0 grow text-sm"><%- (__("Admin approved/declined my verification requests")) ?? '' %></span>
+                  <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="email_user_verification" id="email_user_verification" <% if (L.user?._data?.["email_user_verification"]) { %>checked<% } %>>
+                </label>
+              <% } %>
+              <% if (L.system?.["posts_approval_enabled"] && L.system?.["email_user_post_approval"]) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="email_user_post_approval">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--circle-check] size-5"></span>
+                  </span>
+                  <span class="min-w-0 grow text-sm"><%- (__("Admin approved my pending posts")) ?? '' %></span>
+                  <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="email_user_post_approval" id="email_user_post_approval" <% if (L.user?._data?.["email_user_post_approval"]) { %>checked<% } %>>
+                </label>
+              <% } %>
+            </div>
+          <% } %>
+          <% if (L.email_admin_notifications_enabled && (L.user?._is_admin || L.user?._is_moderator)) { %>
+            <div class="grid gap-3 sm:grid-cols-2<% if (L.email_user_notifications_enabled) { %> border-t border-dashed border-base-300 pt-4<% } %>">
+              <% if (L.system?.["email_admin_verifications"]) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="email_admin_verifications">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--rosette-discount-check] size-5"></span>
+                  </span>
+                  <span class="min-w-0 grow text-sm"><%- (__("Verification request sent by user/page")) ?? '' %></span>
+                  <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="email_admin_verifications" id="email_admin_verifications" <% if (L.user?._data?.["email_admin_verifications"]) { %>checked<% } %>>
+                </label>
+              <% } %>
+              <% if (L.system?.["email_admin_post_approval"]) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="email_admin_post_approval">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--file-check] size-5"></span>
+                  </span>
+                  <span class="min-w-0 grow text-sm"><%- (__("Post published and needs approval")) ?? '' %></span>
+                  <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="email_admin_post_approval" id="email_admin_post_approval" <% if (L.user?._data?.["email_admin_post_approval"]) { %>checked<% } %>>
+                </label>
+              <% } %>
+              <% if (L.system?.["email_admin_user_approval"]) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5" for="email_admin_user_approval">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--user-check] size-5"></span>
+                  </span>
+                  <span class="min-w-0 grow text-sm"><%- (__("New user needs approval")) ?? '' %></span>
+                  <input type="checkbox" class="checkbox checkbox-primary shrink-0" name="email_admin_user_approval" id="email_admin_user_approval" <% if (L.user?._data?.["email_admin_user_approval"]) { %>checked<% } %>>
+                </label>
+              <% } %>
+            </div>
+          <% } %>
+        </section>
+      <% } %>
+      <!-- email notifications -->
+
+      <!-- success -->
+      <div class="alert alert-success hidden items-center" role="status"></div>
+      <!-- success -->
+
+      <!-- error -->
+      <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+      <!-- error -->
+    </div>
+    <div class="card-footer flex justify-end gap-3 border-t border-base-300 pt-6">
+      <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Save Changes")) ?? '' %></button>
+    </div>
+  </form>
+</div>

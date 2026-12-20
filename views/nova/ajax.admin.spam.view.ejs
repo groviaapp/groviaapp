@@ -1,0 +1,129 @@
+<%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--eye]"), "_title": (__("Full Content")) }) %>
+<div class="modal__body flex flex-col gap-4 text-base-content">
+  <!-- author -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <% if (L.spam_content?.["author"]) { %>
+      <div class="flex min-w-0 items-center gap-3">
+        <img class="size-10 shrink-0 rounded-full border border-base-300 object-cover" src="<%- (L.spam_content?.["author"]?.["user_picture"]) ?? '' %>" alt="" width="40" height="40">
+        <div class="grid min-w-0 gap-1">
+          <a class="truncate text-sm font-semibold text-base-content!" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.spam_content?.["author"]?.["user_name"]) ?? '' %>" title="<%- (L.spam_content?.["author"]?.["user_fullname"]) ?? '' %>"><%- (L.spam_content?.["author"]?.["user_fullname"]) ?? '' %></a>
+          <span><%- _inc("__admin_spam_status.tpl", { "_status": (L.spam_content?.["author"]?.["spam"]?.["status"]), "_mode": (L.spam_content?.["author"]?.["spam"]?.["mode"]) }) %></span>
+        </div>
+      </div>
+    <% } %>
+    <div class="grid justify-items-end gap-1">
+      <%- _inc("__admin_spam_type.tpl", { "_type": (L.spam_content?.["type"]), "_label": ("") }) %>
+      <% if (L.spam_content?.["time"]) { %>
+        <span class="text-xs text-base-content/60"><%- (_mod(L.spam_content?.["time"], "date_format", "%e %B %Y %H:%M")) ?? '' %></span>
+      <% } %>
+    </div>
+  </div>
+  <!-- author -->
+  <% if (L.spam_content?.["deleted"]) { %>
+    <!-- deleted -->
+    <div class="alert alert-soft alert-warning text-sm" role="alert"><%- (__("This was deleted. Below is the text and link saved with the decision.")) ?? '' %></div>
+    <!-- deleted -->
+  <% } %>
+  <!-- content -->
+  <div class="flex max-h-[60vh] flex-col gap-4 overflow-y-auto rounded-[12px] border border-base-300 p-4">
+    <% if (L.spam_content?.["title"]) { %>
+      <h3 class="m-0 text-base font-semibold [overflow-wrap:anywhere]"><%- (_mod(L.spam_content?.["title"], "escape", "html")) ?? '' %></h3>
+    <% } %>
+    <% if (L.spam_content?.["text"]) { %>
+      <div class="text-sm whitespace-pre-line [overflow-wrap:anywhere]"><%- (_mod(L.spam_content?.["text"], "escape", "html")) ?? '' %></div>
+    <% } %>
+    <% if (L.spam_content?.["options"]) { %>
+      <ul class="m-0 list-disc space-y-1 ps-5 text-sm [overflow-wrap:anywhere]">
+        <% { const __entries_1 = _each(L.spam_content?.["options"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.option = __v_1;  L.__loop_option = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+          <li><%- (_mod(L.option, "escape", "html")) ?? '' %></li>
+        <% } } } %>
+      </ul>
+    <% } %>
+    <% if (L.spam_content?.["images"]) { %>
+      <div class="grid gap-2<% if (_mod(L.spam_content?.["images"], "count") > 1) { %> grid-cols-2<% } %>">
+        <% { const __entries_2 = _each(L.spam_content?.["images"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.image = __v_2;  L.__loop_image = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+          <a class="block overflow-hidden rounded-[8px] border border-base-300 bg-base-200" target="_blank" rel="noopener noreferrer" href="<%- (_mod(L.image, "escape", "html")) ?? '' %>">
+            <img class="max-h-96 w-full object-contain" src="<%- (_mod(L.image, "escape", "html")) ?? '' %>" alt="" loading="lazy">
+          </a>
+        <% } } } %>
+      </div>
+    <% } %>
+    <% { const __entries_3 = _each(L.spam_content?.["videos"]); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.video = __v_3;  L.__loop_video = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+      <video class="max-h-96 w-full rounded-[8px] bg-black" src="<%- (_mod(L.video, "escape", "html")) ?? '' %>" controls playsinline preload="metadata"></video>
+    <% } } } %>
+    <% { const __entries_4 = _each(L.spam_content?.["audios"]); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L.audio = __v_4;  L.__loop_audio = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+      <audio class="w-full" src="<%- (_mod(L.audio, "escape", "html")) ?? '' %>" controls preload="metadata"></audio>
+    <% } } } %>
+    <% { const __entries_5 = _each(L.spam_content?.["files"]); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L.file = __v_5;  L.__loop_file = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+      <div class="flex min-w-0 items-center gap-2 text-sm">
+        <span class="icon-[tabler--file] size-5 shrink-0" aria-hidden="true"></span>
+        <span class="truncate" title="<%- (_mod(L.file, "escape", "html")) ?? '' %>"><%- (_mod(L.file, "escape", "html")) ?? '' %></span>
+      </div>
+    <% } } } %>
+    <% if (L.spam_content?.["link"] && (L.spam_content?.["link"]?.["title"] || L.spam_content?.["link"]?.["text"])) { %>
+      <div class="grid gap-0.5 rounded-[8px] bg-base-200 p-3 [overflow-wrap:anywhere]">
+        <span class="text-xs text-base-content/60"><%- (_mod(L.spam_content?.["link"]?.["host"], "escape", "html")) ?? '' %></span>
+        <% if (L.spam_content?.["link"]?.["title"]) { %><span class="text-sm font-semibold"><%- (_mod(L.spam_content?.["link"]?.["title"], "escape", "html")) ?? '' %></span><% } %>
+        <% if (L.spam_content?.["link"]?.["text"]) { %><span class="text-sm text-base-content/70"><%- (_mod(L.spam_content?.["link"]?.["text"], "escape", "html")) ?? '' %></span><% } %>
+      </div>
+    <% } %>
+    <% if (!L.spam_content?.["title"] && !L.spam_content?.["text"] && !L.spam_content?.["options"] && !L.spam_content?.["images"] && !L.spam_content?.["videos"] && !L.spam_content?.["audios"] && !L.spam_content?.["files"] && !L.spam_content?.["link"] && !L.spam_content?.["links"]) { %>
+      <p class="m-0 text-sm text-base-content/60"><% if (L.spam_content?.["url"]) { %><%- (__("There is no text or media to show here. Open it on the site to see it.")) ?? '' %><% } else { %><%- (__("There is no text or media to show here.")) ?? '' %><% } %></p>
+    <% } %>
+  </div>
+  <!-- content -->
+  <% if (L.spam_content?.["links"]) { %>
+    <!-- links -->
+    <div class="flex flex-col gap-2">
+      <h3 class="m-0 text-sm font-semibold"><%- (__("Links Inside")) ?? '' %></h3>
+      <ul class="m-0 max-h-40 list-none space-y-1 overflow-y-auto p-0 text-sm">
+        <% { const __entries_6 = _each(L.spam_content?.["links"]); if (__entries_6.length > 0) { for (let __idx_6 = 0; __idx_6 < __entries_6.length; __idx_6++) { const [__k_6, __v_6] = __entries_6[__idx_6]; L.link = __v_6;  L.__loop_link = { index: __idx_6, iteration: __idx_6 + 1, first: __idx_6 === 0, last: __idx_6 === __entries_6.length - 1, total: __entries_6.length, key: __k_6 }; %>
+          <li class="[overflow-wrap:anywhere]"><a class="link link-primary" target="_blank" rel="nofollow noopener noreferrer" href="<%- (_mod(L.link, "escape", "html")) ?? '' %>"><%- (_mod(L.link, "escape", "html")) ?? '' %></a></li>
+        <% } } } %>
+      </ul>
+    </div>
+    <!-- links -->
+  <% } %>
+  <% if (L.spam_content?.["parent"]) { %>
+    <!-- parent -->
+    <div class="flex flex-col gap-2">
+      <h3 class="m-0 text-sm font-semibold"><% if (L.spam_content?.["type"] == "comment") { %><%- (__("Commented On")) ?? '' %><% } else { %><%- (__("Shared Post")) ?? '' %><% } %></h3>
+      <div class="flex min-w-0 items-start gap-3 rounded-[12px] border border-base-300 p-3">
+        <%- _inc("__admin_spam_thumb.tpl", { "_image": (L.spam_content?.["parent"]?.["image"]), "_type": (L.spam_content?.["parent"]?.["type"]) }) %>
+        <div class="grid min-w-0 flex-1 gap-0.5">
+          <% if (L.spam_content?.["parent"]?.["author"]) { %>
+            <span class="truncate text-sm font-semibold" title="<%- (L.spam_content?.["parent"]?.["author"]?.["user_fullname"]) ?? '' %>"><%- (L.spam_content?.["parent"]?.["author"]?.["user_fullname"]) ?? '' %></span>
+          <% } %>
+          <% if (L.spam_content?.["parent"]?.["title"]) { %>
+            <span class="truncate text-sm" title="<%- (_mod(L.spam_content?.["parent"]?.["title"], "escape", "html")) ?? '' %>"><%- (_mod(L.spam_content?.["parent"]?.["title"], "escape", "html")) ?? '' %></span>
+          <% } %>
+          <% if (L.spam_content?.["parent"]?.["text"]) { %>
+            <span class="line-clamp-2 text-xs text-base-content/70 [overflow-wrap:anywhere]" title="<%- (_mod(L.spam_content?.["parent"]?.["text"], "escape", "html")) ?? '' %>"><%- (_mod(L.spam_content?.["parent"]?.["text"], "escape", "html")) ?? '' %></span>
+          <% } %>
+          <button type="button" class="button button--tertiary button--sm mt-1.5 w-fit js_modal" data-url="admin/spam.php?do=view&type=post&id=<%- (L.spam_content?.["parent"]?.["id"]) ?? '' %>" data-size="large">
+            <span class="icon-[tabler--eye] size-4 shrink-0" aria-hidden="true"></span>
+            <%- (__("View Full Content")) ?? '' %>
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- parent -->
+  <% } %>
+</div>
+<div class="modal__footer flex-wrap justify-end gap-2">
+  <button type="button" class="button button--tertiary" data-overlay="#modal"><%- (__("Close")) ?? '' %></button>
+  <% if (L.spam_content?.["url"]) { %>
+    <a class="button button--tertiary text-base-content!" target="_blank" href="<%- (L.spam_content?.["url"]) ?? '' %>">
+      <span class="icon-[tabler--external-link] size-4 rtl:-scale-x-100" aria-hidden="true"></span>
+      <%- (__("Open on Site")) ?? '' %>
+    </a>
+  <% } %>
+  <% if (L.spam_content?.["markable"] && (L.spam_content?.["held"] || L.spam_content?.["reported"])) { %>
+    <button type="button" class="button button--danger js_modal" data-url="admin/spam.php?do=mark_content&type=<%- (L.spam_content?.["type"]) ?? '' %>&id=<%- (L.spam_content?.["id"]) ?? '' %>"><%- (__("Mark as Spam")) ?? '' %></button>
+  <% } %>
+  <% if (L.spam_content?.["held"]) { %>
+    <button type="button" class="button button--primary js_admin-deleter" data-handle="spam_content_approve" data-id="<%- (L.spam_content?.["id"]) ?? '' %>" data-node="<%- (L.spam_content?.["type"]) ?? '' %>" data-confirm-title='<%- (__("Approve")) ?? '' %>' data-delete-message='<%- (__("Everyone will be able to see this. It will also be saved as not spam. Continue?")) ?? '' %>'><%- (__("Approve")) ?? '' %></button>
+  <% } else if (L.spam_content?.["reported"]) { %>
+    <button type="button" class="button button--primary js_admin-deleter" data-handle="spam_content_safe" data-id="<%- (L.spam_content?.["id"]) ?? '' %>" data-node="<%- (L.spam_content?.["type"]) ?? '' %>" data-confirm-title='<%- (__("Not Spam")) ?? '' %>' data-delete-message='<%- (__("The spam reports on this item will be closed. Continue?")) ?? '' %>'><%- (__("Not Spam")) ?? '' %></button>
+  <% } %>
+</div>

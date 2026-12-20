@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/glightbox-master/dist/css/glightbox.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/plyr/plyr.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto vstack gap-4">
+                <div class="d-flex align-items-center justify-content-between">
+                    <a href="/" class="btn btn-sm btn-primary-soft"><i class="bi bi-arrow-left pe-1"></i>Back to Feed</a>
+                </div>
+                <% if (!post) { %>
+                <div class="card card-body text-center py-5">
+                    <h5>Post not found</h5>
+                    <p class="text-secondary small">This post may have been deleted or is private.</p>
+                    <a href="/" class="btn btn-primary-soft btn-sm mx-auto">Back to Feed</a>
+                </div>
+                <% } else { %>
+                    <%- include('partials/post-card', { post, showCommentsByDefault: true, totalTopLevelComments: typeof totalTopLevelComments !== 'undefined' ? totalTopLevelComments : (post.comments || []).length }) %>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</main>
+<%- include('partials/feed-modals') %>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/glightbox-master/dist/js/glightbox.min.js"></script>
+<script src="/vendor/plyr/plyr.js"></script>
+<%- include('partials/footer-script') %>
+</body>
+</html>

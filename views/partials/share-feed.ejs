@@ -1,0 +1,55 @@
+<% const _cu = typeof composerUser !== 'undefined' && composerUser ? composerUser : (typeof currentUser !== 'undefined' && currentUser ? currentUser : null); %>
+<% if (_cu) { %>
+<!-- Share feed START -->
+<div class="card card-body">
+    <div class="d-flex mb-3">
+        <!-- Avatar -->
+        <div class="avatar avatar-xs me-2 flex-shrink-0">
+            <a href="/my-profile"><img alt="" class="avatar-img rounded-circle" src="<%= _cu.avatarUrl || '/images/avatar/placeholder.jpg' %>"/></a>
+        </div>
+        <!-- Post input -->
+        <form class="w-100 position-relative js-post-create-form" data-form-kind="feed">
+            <textarea name="content" class="form-control pe-5 border-0" data-autoresize="" placeholder="<%= t('shareThoughtsPlaceholder') %>" rows="2" style="resize: none;"></textarea>
+            <button class="nav-link bg-transparent px-3 position-absolute top-50 end-0 translate-middle-y border-0 text-primary" type="submit" aria-label="Post" title="Post">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </form>
+    </div>
+    <!-- Share feed toolbar START -->
+    <ul class="nav nav-pills nav-stack small fw-normal">
+        <li class="nav-item">
+            <a class="nav-link bg-light py-1 px-2 mb-0" data-bs-target="#feedActionPhoto" data-bs-toggle="modal" href="#!" title="<%= t('photoLabel') %>" aria-label="<%= t('photoLabel') %>">
+                <i class="bi bi-image-fill text-success pe-sm-2"></i><span class="d-none d-sm-inline"><%= t('photoLabel') %></span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link bg-light py-1 px-2 mb-0" data-bs-target="#feedActionVideo" data-bs-toggle="modal" href="#!" title="<%= t('videoLabel') %>" aria-label="<%= t('videoLabel') %>">
+                <i class="bi bi-camera-reels-fill text-info pe-sm-2"></i><span class="d-none d-sm-inline"><%= t('videoLabel') %></span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link bg-light py-1 px-2 mb-0" data-bs-target="#modalCreateEvents" data-bs-toggle="modal" href="#" title="<%= t('eventLabel') %>" aria-label="<%= t('eventLabel') %>">
+                <i class="bi bi-calendar2-event-fill text-danger pe-sm-2"></i><span class="d-none d-sm-inline"><%= t('eventLabel') %></span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link bg-light py-1 px-2 mb-0 js-open-feeling-modal" data-bs-target="#modalCreateFeed" data-bs-toggle="modal" href="#!" title="<%= t('feelingActivityLabel') %>" aria-label="<%= t('feelingActivityLabel') %>">
+                <i class="bi bi-emoji-smile-fill text-warning pe-sm-2"></i><span class="d-none d-sm-inline"><%= t('feelingActivityLabel') %></span>
+            </a>
+        </li>
+        <li class="nav-item dropdown ms-lg-auto">
+            <a aria-expanded="false" class="nav-link bg-light py-1 px-2 mb-0" data-bs-toggle="dropdown" href="#" id="feedActionShare">
+                <i class="bi bi-three-dots"></i>
+            </a>
+            <ul aria-labelledby="feedActionShare" class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item js-open-poll-modal" href="#" data-bs-target="#modalCreateFeed" data-bs-toggle="modal"><i class="bi bi-bar-chart fa-fw pe-2"></i><%= t('createPoll') %></a></li>
+                <li><a class="dropdown-item js-open-question-modal" href="#" data-bs-target="#modalCreateFeed" data-bs-toggle="modal"><i class="bi bi-question-circle fa-fw pe-2"></i><%= t('askQuestion') %></a></li>
+                <li><hr class="dropdown-divider"/></li>
+                <li><a class="dropdown-item" href="/help"><i class="bi bi-pencil-square fa-fw pe-2"></i><%= t('help') %></a></li>
+            </ul>
+        </li>
+    </ul>
+    <!-- Share feed toolbar END -->
+</div>
+<!-- Share feed END -->
+<% } %>

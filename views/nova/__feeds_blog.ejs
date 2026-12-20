@@ -1,0 +1,91 @@
+<% L._blog_gated = ((L.blog?.["needs_payment"] || L.blog?.["needs_subscription"] || L.blog?.["needs_pro_package"] || L.blog?.["needs_age_verification"])); %>
+<% L._blog_featured = ((L._tpl == "featured" && L._iteration == 1)); %>
+<% L._blog_url = (((L.system?.["system_url"]) + "/blogs/" + (L.blog?.["post_id"]) + "/" + (L.blog?.["blog"]?.["title_url"]))); %>
+<% const __capPrev_1 = __append; let __capBuf_1 = ''; __append = (s) => { __capBuf_1 += (s ?? ''); }; %>
+  <% if (L._boosted) { %>
+    <span class="badge badge-warning badge-sm absolute start-3 top-3 gap-1 rounded-full">
+      <span class="icon-[tabler--speakerphone] size-3" aria-hidden="true"></span>
+      <%- (__("Promoted")) ?? '' %>
+    </span>
+  <% } %>
+  <% if (L.blog?.["still_scheduled"]) { %>
+    <span class="badge badge-warning badge-sm absolute end-3 top-3 gap-1 rounded-full">
+      <span class="icon-[tabler--calendar-time] size-3" aria-hidden="true"></span>
+      <%- (__("Scheduled")) ?? '' %>
+    </span>
+  <% } %>
+<% __append = __capPrev_1; L.blog_badges = __capBuf_1; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["blog_badges"] = __capBuf_1; } %>
+<% const __capPrev_2 = __append; let __capBuf_2 = ''; __append = (s) => { __capBuf_2 += (s ?? ''); }; %>
+  <span class="flex shrink-0 items-center gap-3">
+    <% if (L.blog?.["comments_formatted"]) { %>
+      <span class="flex items-center gap-1"><span class="icon-[tabler--message-circle] size-3.5" aria-hidden="true"></span><%- (L.blog?.["comments_formatted"]) ?? '' %></span>
+    <% } %>
+    <% if (L.blog?.["views_formatted"]) { %>
+      <span class="flex items-center gap-1"><span class="icon-[tabler--eye] size-3.5" aria-hidden="true"></span><%- (L.blog?.["views_formatted"]) ?? '' %></span>
+    <% } %>
+  </span>
+<% __append = __capPrev_2; L.blog_stats = __capBuf_2; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["blog_stats"] = __capBuf_2; } %>
+<% if (L._blog_gated) { %>
+<li class="flex min-w-0 flex-col overflow-hidden rounded-box border border-base-300 bg-base-100<% if (L._blog_featured) { %> col-span-full<% } %>">
+    <div class="grow">
+      <% if (L.blog?.["needs_payment"]) { %>
+        <%- _inc("_need_payment.tpl", { "post_id": (L.blog?.["post_id"]), "price": (L.blog?.["post_price"]), "discounted_price": (L.blog?.["post_price_discounted"]), "paid_text": (L.blog?.["paid_text"]), "paid_image": (L.blog?.["paid_image"]), "_compact": (true) }) %>
+      <% } else if (L.blog?.["needs_subscription"]) { %>
+        <%- _inc("_need_subscription.tpl", { "subscriptions_image": (L.blog?.["subscriptions_image"]), "_compact": (true) }) %>
+      <% } else if (L.blog?.["needs_pro_package"]) { %>
+        <%- _inc("_need_pro_package.tpl", { "_compact": (true) }) %>
+      <% } else { %>
+        <%- _inc("_need_age_verification.tpl", { "_compact": (true) }) %>
+      <% } %>
+    </div>
+</li>
+<% } else if (L._blog_featured) { %>
+<li class="group relative isolate col-span-full flex min-h-80 min-w-0 flex-col justify-end overflow-hidden rounded-box bg-neutral text-white lg:min-h-[26rem]">
+  <img class="absolute inset-0 -z-20 size-full object-cover transition-transform duration-500 group-hover:scale-105" src="<%- (L.blog?.["blog"]?.["parsed_cover"]) ?? '' %>" alt="" loading="lazy">
+  <span class="absolute inset-0 -z-10 bg-linear-to-t from-black/90 via-black/45 to-black/5" aria-hidden="true"></span>
+  <%- (L.smarty?.capture?.blog_badges) ?? '' %>
+  <div class="flex max-w-3xl flex-col gap-3 p-5 sm:p-8">
+    <% if (L.blog?.["blog"]?.["category_id"]) { %>
+      <a class="relative z-10 inline-flex h-6 w-fit items-center rounded-full bg-white/15 px-2.5 text-xs font-medium text-white! backdrop-blur-sm hover:bg-white/25" href="<%- (L.system?.["system_url"]) ?? '' %>/blogs/category/<%- (L.blog?.["blog"]?.["category_id"]) ?? '' %>/<%- (L.blog?.["blog"]?.["category_url"]) ?? '' %>"><%- (__(L.blog?.["blog"]?.["category_name"])) ?? '' %></a>
+    <% } %>
+    <a class="line-clamp-3 text-2xl leading-tight font-bold tracking-tight text-white! after:absolute after:inset-0 sm:text-3xl" href="<%- (L._blog_url) ?? '' %>" title="<%- (L.blog?.["blog"]?.["title"]) ?? '' %>"><%- (L.blog?.["blog"]?.["title"]) ?? '' %></a>
+    <% if (L.blog?.["blog"]?.["text_snippet"]) { %>
+      <p class="line-clamp-2 text-sm leading-relaxed text-white/75 sm:text-base"><%- (_mod(L.blog?.["blog"]?.["text_snippet"], "truncate", 280)) ?? '' %></p>
+    <% } %>
+    <div class="mt-1 flex min-w-0 items-center gap-3 text-xs text-white/70">
+      <a class="relative z-10 flex min-w-0 grow items-center gap-2.5 text-white!" href="<%- (L.blog?.["post_author_url"]) ?? '' %>">
+        <img class="size-9 shrink-0 rounded-full object-cover ring-2 ring-white/40" src="<%- (L.blog?.["post_author_picture"]) ?? '' %>" alt="" loading="lazy">
+        <span class="min-w-0">
+          <span class="js_user-popover block truncate text-sm font-semibold" data-type="<%- (L.blog?.["user_type"]) ?? '' %>" data-uid="<%- (L.blog?.["user_id"]) ?? '' %>" title="<%- (L.blog?.["post_author_name"]) ?? '' %>"><%- (L.blog?.["post_author_name"]) ?? '' %></span>
+          <span class="js_moment block truncate text-white/65" data-time="<%- (L.blog?.["time"]) ?? '' %>"><%- (L.blog?.["time"]) ?? '' %></span>
+        </span>
+      </a>
+      <%- (L.smarty?.capture?.blog_stats) ?? '' %>
+    </div>
+  </div>
+</li>
+<% } else { %>
+<li class="group relative flex min-w-0 flex-col overflow-hidden rounded-box bg-base-100 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+  <div class="relative aspect-[16/10] overflow-hidden bg-base-200">
+    <img class="size-full object-cover transition-transform duration-500 group-hover:scale-105" src="<%- (L.blog?.["blog"]?.["parsed_cover"]) ?? '' %>" alt="" loading="lazy">
+    <%- (L.smarty?.capture?.blog_badges) ?? '' %>
+    <% if (L.blog?.["blog"]?.["category_id"]) { %>
+      <a class="absolute start-3 bottom-3 z-10 inline-flex h-6 items-center rounded-full bg-base-100/90 px-2.5 text-xs font-medium text-base-content! backdrop-blur-sm hover:bg-base-100" href="<%- (L.system?.["system_url"]) ?? '' %>/blogs/category/<%- (L.blog?.["blog"]?.["category_id"]) ?? '' %>/<%- (L.blog?.["blog"]?.["category_url"]) ?? '' %>"><%- (__(L.blog?.["blog"]?.["category_name"])) ?? '' %></a>
+    <% } %>
+  </div>
+  <div class="flex grow flex-col gap-2 p-4 sm:p-5">
+    <a class="line-clamp-2 text-lg leading-snug font-bold tracking-tight text-base-content! after:absolute after:inset-0 group-hover:text-primary!" href="<%- (L._blog_url) ?? '' %>" title="<%- (L.blog?.["blog"]?.["title"]) ?? '' %>"><%- (L.blog?.["blog"]?.["title"]) ?? '' %></a>
+    <% if (L.blog?.["blog"]?.["text_snippet"]) { %>
+      <p class="line-clamp-2 text-sm leading-relaxed text-base-content/65"><%- (_mod(L.blog?.["blog"]?.["text_snippet"], "truncate", 140)) ?? '' %></p>
+    <% } %>
+    <div class="mt-auto flex min-w-0 items-center gap-3 pt-2 text-xs text-base-content/60">
+      <a class="relative z-10 flex min-w-0 grow items-center gap-2 text-base-content/80! hover:text-primary!" href="<%- (L.blog?.["post_author_url"]) ?? '' %>">
+        <img class="size-7 shrink-0 rounded-full object-cover" src="<%- (L.blog?.["post_author_picture"]) ?? '' %>" alt="" loading="lazy">
+        <span class="js_user-popover min-w-0 truncate font-medium" data-type="<%- (L.blog?.["user_type"]) ?? '' %>" data-uid="<%- (L.blog?.["user_id"]) ?? '' %>" title="<%- (L.blog?.["post_author_name"]) ?? '' %>"><%- (L.blog?.["post_author_name"]) ?? '' %></span>
+        <span class="js_moment shrink-0 text-base-content/50" data-time="<%- (L.blog?.["time"]) ?? '' %>"><%- (L.blog?.["time"]) ?? '' %></span>
+      </a>
+      <%- (L.smarty?.capture?.blog_stats) ?? '' %>
+    </div>
+  </div>
+</li>
+<% } %>

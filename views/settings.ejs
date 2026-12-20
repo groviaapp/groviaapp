@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/choices.js/public/assets/styles/choices.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/flatpickr/dist/flatpickr.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<%
+  const u = currentUser || {};
+  const np = u.notificationPrefs || {};
+  const pp = u.privacyPrefs || {};
+  const cp = u.communicationPrefs || {};
+  const mp = u.messagingPrefs || {};
+  const isPro = u.planTier === 'pro';
+  const userPhones = Array.isArray(u.phones) && u.phones.length ? u.phones : [''];
+  const userSecondaryEmails = Array.isArray(u.secondaryEmails) ? u.secondaryEmails : [];
+  const permittedServices = Array.isArray(pp.permittedServices) ? pp.permittedServices : [];
+  const searchHistory = Array.isArray(u.searchHistory) ? u.searchHistory : [];
+  const bdayValue = u.birthday ? new Date(u.birthday).toISOString().slice(0, 10) : '';
+  const _blockedUsers = typeof blockedUsers !== 'undefined' && Array.isArray(blockedUsers) ? blockedUsers : [];
+  const _savedPosts = typeof savedPosts !== 'undefined' && Array.isArray(savedPosts) ? savedPosts : [];
+  const _hiddenPosts = typeof hiddenPosts !== 'undefined' && Array.isArray(hiddenPosts) ? hiddenPosts : [];
+%>
+<main>
+    <div class="container">
+        <div class="row">
+            <!-- Sidenav START -->
+            <div class="col-lg-3">
+                <div class="d-flex align-items-center mb-4 d-lg-none">
+                    <button aria-controls="offcanvasNavbar" class="border-0 bg-transparent" data-bs-target="#offcanvasNavbar" data-bs-toggle="offcanvas" type="button">
+                        <span class="btn btn-primary"><i class="fa-solid fa-sliders-h"></i></span>
+                        <span class="h6 mb-0 fw-bold d-lg-none ms-2"><%= t('settings') %></span>
+                    </button>
+                </div>
+                <div class="sidebar-sticky">
+                <nav class="navbar navbar-light navbar-expand-lg mx-0">
+                    <div class="offcanvas offcanvas-start" id="offcanvasNavbar" tabindex="-1">
+                        <div class="offcanvas-header">
+                            <button aria-label="Close" class="btn-close text-reset ms-auto" data-bs-dismiss="offcanvas" type="button"></button>
+                        </div>
+                        <div class="offcanvas-body p-0">
+                            <div class="card w-100">
+                                <div class="card-body">
+                                    <ul class="nav nav-tabs nav-pills nav-pills-soft flex-column fw-bold gap-2 border-0">
+                                        <li class="nav-item" data-bs-dismiss="offcanvas"><a class="nav-link d-flex mb-0 active" data-bs-toggle="tab" href="#nav-setting-tab-1"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/person-outline-filled.svg"/><span><%= t('accountTab') %></span></a></li>
+                                        <li class="nav-item" data-bs-dismiss="offcanvas"><a class="nav-link d-flex mb-0" data-bs-toggle="tab" href="#nav-setting-tab-2"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/notification-outlined-filled.svg"/><span><%= t('notificationTab') %></span></a></li>
+                                        <li class="nav-item" data-bs-dismiss="offcanvas"><a class="nav-link d-flex mb-0" data-bs-toggle="tab" href="#nav-setting-tab-3"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/shield-outline-filled.svg"/><span><%= t('privacySafetyTab') %></span></a></li>
+                                        <li class="nav-item" data-bs-dismiss="offcanvas"><a class="nav-link d-flex mb-0" data-bs-toggle="tab" href="#nav-setting-tab-4"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/handshake-outline-filled.svg"/><span><%= t('communicationsTab') %></span></a></li>
+                                        <li class="nav-item" data-bs-dismiss="offcanvas"><a class="nav-link d-flex mb-0" data-bs-toggle="tab" href="#nav-setting-tab-5"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/chat-alt-outline-filled.svg"/><span><%= t('messaging') %></span></a></li>
+                                        <li class="nav-item" data-bs-dismiss="offcanvas"><a class="nav-link d-flex mb-0" data-bs-toggle="tab" href="#nav-setting-tab-6"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/trash-var-outline-filled.svg"/><span><%= t('closeAccountTab') %></span></a></li>
+                                    </ul>
+                                </div>
+                                <div class="card-footer text-center py-2">
+                                    <a class="btn btn-link text-secondary btn-sm" href="/my-profile"><%= t('viewProfile') %></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+                <ul class="nav small mt-4 justify-content-center lh-1">
+                    <li class="nav-item"><a class="nav-link" href="/my-profile-about"><%= t('about') %></a></li>
+                    <li class="nav-item"><a class="nav-link" href="/settings"><%= t('settings') %></a></li>
+                    <li class="nav-item"><a class="nav-link" href="/help"><%= t('help') %></a></li>
+                    <li class="nav-item"><a class="nav-link" href="/privacy-and-terms"><%= t('privacyTerms') %></a></li>
+                </ul>
+                </div>
+            </div>
+            <!-- Sidenav END -->
+
+            <!-- Main content START -->
+            <div class="col-lg-6 vstack gap-4">
+                <div class="tab-content py-0 mb-0">
+
+                    <!-- Tab 1: Account Settings START -->
+                    <div class="tab-pane show active fade" id="nav-setting-tab-1">
+                        <div class="card mb-4">
+                            <div class="card-header border-0 pb-0">
+                                <h1 class="h5 card-title"><%= t('accountSettingsTitle') %></h1>
+                                <p class="mb-0">Manage your name, public handle, contact details, and profile overview.</p>
+                            </div>
+                            <div class="card-body">
+                                <form class="row g-3 js-settings-form" data-section="account" id="accountSettingsForm">
+                                    <div class="col-sm-6 col-lg-4">
+                                        <label class="form-label">First name</label>
+                                        <input name="firstName" class="form-control" type="text" value="<%= u.firstName || '' %>" required/>
+                                    </div>
+                                    <div class="col-sm-6 col-lg-4">
+                                        <label class="form-label">Last name</label>
+                                        <input name="lastName" class="form-control" type="text" value="<%= u.lastName || '' %>"/>
+                                    </div>
+                                    <div class="col-sm-6 col-lg-4">
+                                        <label class="form-label">Additional name</label>
+                                        <input name="additionalName" class="form-control" type="text" value="<%= u.additionalName || '' %>"/>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label">User name</label>
+                                        <input name="username" class="form-control" type="text" value="@<%= u.username || '' %>"/>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <label class="form-label">Birthday</label>
+                                        <input name="birthday" class="form-control flatpickr" type="text" value="<%= bdayValue %>"/>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-check">
+                                            <input name="allowTeamAdd" class="form-check-input" id="allowChecked" type="checkbox" <%= pp.allowTeamAdd !== false ? 'checked' : '' %>/>
+                                            <label class="form-check-label" for="allowChecked">
+                                                Allow anyone to add you to their team
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label">Phone number</label>
+                                        <div id="phoneInputsWrap" class="vstack gap-2">
+                                            <% userPhones.forEach(function(ph) { %>
+                                            <input class="form-control js-phone-input" placeholder="(555) 123-4567" type="text" value="<%= ph %>"/>
+                                            <% }) %>
+                                        </div>
+                                        <a class="btn btn-sm btn-dashed rounded mt-2" href="#!" id="addPhoneFieldBtn">
+                                            <i class="bi bi-plus-circle-dotted me-1"></i>Add new phone number
+                                        </a>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label">Email</label>
+                                        <div id="emailInputsWrap" class="vstack gap-2">
+                                            <input class="form-control" type="email" value="<%= u.email || '' %>" readonly/>
+                                            <% userSecondaryEmails.forEach(function(em) { %>
+                                            <input class="form-control js-secondary-email-input" placeholder="Secondary email" type="email" value="<%= em %>"/>
+                                            <% }) %>
+                                        </div>
+                                        <a class="btn btn-sm btn-dashed rounded mt-2" href="#!" id="addEmailFieldBtn">
+                                            <i class="bi bi-plus-circle-dotted me-1"></i>Add new email address
+                                        </a>
+                                    </div>
+                                    <div class="col-12 position-relative js-geo-picker-box" id="settingsLocationPicker">
+                                        <label class="form-label">City / Location</label>
+                                        <div class="input-group">
+                                            <input name="location" class="form-control js-geo-address-input" placeholder="e.g. Victoria Island, Lagos, Nigeria" type="text" autocomplete="off" value="<%= u.location || '' %>"/>
+                                            <button type="button" class="btn btn-light js-geo-locate-btn" title="Detect my current location"><i class="bi bi-crosshair me-1"></i>Use GPS</button>
+                                        </div>
+                                        <input type="hidden" name="geoLat" class="js-geo-lat" value="<%= u.geo?.lat || '' %>"/>
+                                        <input type="hidden" name="geoLng" class="js-geo-lng" value="<%= u.geo?.lng || '' %>"/>
+                                        <input type="hidden" name="geoCity" class="js-geo-city" value="<%= u.geo?.city || '' %>"/>
+                                        <input type="hidden" name="geoState" class="js-geo-state" value="<%= u.geo?.state || '' %>"/>
+                                        <input type="hidden" name="geoCountry" class="js-geo-country" value="<%= u.geo?.country || '' %>"/>
+                                        <div class="kivi-suggest-dropdown d-none js-geo-suggestions"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label"><%= t('languageLabel') %></label>
+                                        <select name="preferredLanguage" id="settingsLanguageSelect" class="form-select">
+                                            <option value="en" <%= (u.preferredLanguage || viewerLang) === 'en' ? 'selected' : '' %>>English (EN)</option>
+                                            <option value="fr" <%= (u.preferredLanguage || viewerLang) === 'fr' ? 'selected' : '' %>>Français (FR)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Overview</label>
+                                        <textarea name="bio" id="accountBioTextarea" class="form-control" placeholder="Description (Required)" rows="4" maxlength="300"><%= u.bio || '' %></textarea>
+                                        <small>Character limit: <span id="accountBioRemaining"><%= 300 - (u.bio || '').length %></span> / 300</small>
+                                    </div>
+                                    <div class="col-12 text-end">
+                                        <button class="btn btn-sm btn-primary mb-0" type="submit">Save changes</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Change your password START -->
+                        <div class="card">
+                            <div class="card-header border-0 pb-0">
+                                <h5 class="card-title">Change your password</h5>
+                                <p class="mb-0">Update your password to keep your account protected.</p>
+                            </div>
+                            <div class="card-body">
+                                <form class="row g-3" id="changePasswordForm">
+                                    <div class="col-12">
+                                        <label class="form-label">Current password</label>
+                                        <input name="currentPassword" class="form-control" type="password" required/>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">New password</label>
+                                        <div class="input-group">
+                                            <input name="newPassword" class="form-control fakepassword" id="psw-input" placeholder="Enter new password" type="password" required/>
+                                            <span class="input-group-text p-0">
+                                                <i class="fakepasswordicon fa-solid fa-eye-slash cursor-pointer p-2 w-40px"></i>
+                                            </span>
+                                        </div>
+                                        <div class="mt-2" id="pswmeter"></div>
+                                        <div class="rounded mt-1" id="pswmeter-message"></div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Confirm password</label>
+                                        <input name="confirmPassword" class="form-control" type="password" required/>
+                                    </div>
+                                    <div class="col-12 text-end">
+                                        <button class="btn btn-primary mb-0" type="submit">Update password</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Tab 1 END -->
+
+                    <!-- Tab 2: Notification START -->
+                    <div class="tab-pane fade" id="nav-setting-tab-2">
+                        <form class="card js-settings-form" data-section="notifications">
+                            <div class="card-header border-0 pb-0">
+                                <h5 class="card-title">Notification</h5>
+                                <p class="mb-0">Choose which activity updates, reminders, and email summaries you receive.</p>
+                            </div>
+                            <div class="card-body pb-0">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                                        <div class="me-2">
+                                            <h6 class="mb-0">Likes and Comments</h6>
+                                            <p class="small mb-0">Alerts when connections react or comment on your posts.</p>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input name="likesAndComments" <%= np.likesAndComments !== false ? 'checked' : '' %> class="form-check-input" id="NotiSwitchCheckChecked" role="switch" type="checkbox"/>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                                        <div class="me-2">
+                                            <h6 class="mb-0">Reply to My comments</h6>
+                                            <p class="small mb-0">Alerts when someone replies to your comments.</p>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input name="replyToComments" <%= np.replyToComments !== false ? 'checked' : '' %> class="form-check-input" id="NotiSwitchCheckChecked2" role="switch" type="checkbox"/>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                                        <div class="me-2">
+                                            <h6 class="mb-0">Subscriptions</h6>
+                                            <p class="small mb-0">Updates from pages and creators you subscribe to.</p>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input name="subscriptions" <%= np.subscriptions ? 'checked' : '' %> class="form-check-input" id="NotiSwitchCheckChecked3" role="switch" type="checkbox"/>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                                        <div class="me-2">
+                                            <h6 class="mb-0">Birthdays</h6>
+                                            <p class="small mb-0">Reminders for your connections' birthdays and milestones.</p>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input name="birthdays" <%= np.birthdays !== false ? 'checked' : '' %> class="form-check-input" id="NotiSwitchCheckChecked4" role="switch" type="checkbox"/>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                                        <div class="me-2">
+                                            <h6 class="mb-0">Events</h6>
+                                            <p class="small mb-0">Invitations and reminders for upcoming events.</p>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input name="events" <%= np.events !== false ? 'checked' : '' %> class="form-check-input" id="NotiSwitchCheckChecked5" role="switch" type="checkbox"/>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item px-0 py-3">
+                                        <div class="accordion accordion-flush border-0" id="emailNotifications">
+                                            <div class="accordion-item bg-transparent">
+                                                <h2 class="accordion-header" id="flush-headingOne">
+                                                    <a aria-controls="flush-collapseOne" aria-expanded="false" class="accordion-button mb-0 p-0 collapsed bg-transparent shadow-none" data-bs-target="#flush-collapseOne" data-bs-toggle="collapse" href="#!">
+                                                        <span>
+                                                            <span class="mb-0 h6 d-block">Email notifications</span>
+                                                            <small class="small mb-0 text-secondary">Configure email digests and delivery cadence.</small>
+                                                        </span>
+                                                    </a>
+                                                </h2>
+                                                <div aria-labelledby="flush-headingOne" class="accordion-collapse collapse" data-bs-parent="#emailNotifications" id="flush-collapseOne">
+                                                    <div class="accordion-body p-0 pt-3">
+                                                        <div class="form-check">
+                                                            <input name="productEmails" <%= np.productEmails ? 'checked' : '' %> class="form-check-input" id="NotiSwitchCheckChecked6" type="checkbox"/>
+                                                            <label class="form-check-label" for="NotiSwitchCheckChecked6">Product emails</label>
+                                                        </div>
+                                                        <div class="form-check">
+                                                            <input name="feedbackEmails" <%= np.feedbackEmails ? 'checked' : '' %> class="form-check-input" id="NotiSwitchCheckChecke7" type="checkbox"/>
+                                                            <label class="form-check-label" for="NotiSwitchCheckChecke7">Feedback emails</label>
+                                                        </div>
+                                                        <hr/>
+                                                        <div class="mt-3">
+                                                            <h6>Email frequency</h6>
+                                                            <% ['daily', 'weekly', 'periodically', 'off'].forEach(function(freq, fidx) { %>
+                                                            <div class="form-check">
+                                                                <input class="form-check-input" id="NotiRadio<%= fidx + 1 %>" name="emailFrequency" value="<%= freq %>" type="radio" <%= (np.emailFrequency || 'weekly') === freq ? 'checked' : '' %>/>
+                                                                <label class="form-check-label text-capitalize" for="NotiRadio<%= fidx + 1 %>"><%= freq %></label>
+                                                            </div>
+                                                            <% }) %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                                        <div class="me-2">
+                                            <h6 class="mb-0">Push notifications</h6>
+                                            <p class="small mb-0">Receive live alerts and instant updates across your devices.</p>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input name="pushNotifications" <%= np.pushNotifications !== false ? 'checked' : '' %> class="form-check-input" id="NotiSwitchCheckChecked8" role="switch" type="checkbox"/>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                                        <div class="me-2">
+                                            <h6 class="mb-0">Weekly account summary <span class="badge bg-primary smaller">Pro only</span></h6>
+                                            <p class="small mb-0">Weekly activity &amp; reach digest for Pro accounts.</p>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input name="weeklySummary" <%= np.weeklySummary ? 'checked' : '' %> <%= !isPro ? 'disabled' : '' %> class="form-check-input" id="NotiSwitchCheckChecked9" role="switch" type="checkbox"/>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="card-footer pt-0 text-end border-0">
+                                <button class="btn btn-sm btn-primary mb-0" type="submit">Save changes</button>
+                            </div>
+                        </form>
+                    </div>
+                    <!-- Tab 2 END -->
+
+                    <!-- Tab 3: Privacy and safety START -->
+                    <div class="tab-pane fade" id="nav-setting-tab-3">
+                        <form class="card js-settings-form" data-section="privacy">
+                            <div class="card-header border-0 pb-0">
+                                <h5 class="card-title">Privacy and safety</h5>
+                                <p class="mb-0">See information about your account, download an archive of your data, or learn about your account deactivation options</p>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group">
+                                    <li class="list-group-item d-md-flex justify-content-between align-items-start">
+                                        <div class="me-md-3">
+                                            <h6 class="mb-0">Use two-factor authentication <span class="badge <%= pp.twoFactorEnabled ? 'bg-success' : 'bg-secondary' %> bg-opacity-10 <%= pp.twoFactorEnabled ? 'text-success' : 'text-secondary' %> ms-1"><%= pp.twoFactorEnabled ? 'Enabled' : 'Off' %></span></h6>
+                                            <p class="small mb-0">Add an extra layer of verification when signing in.</p>
+                                        </div>
+                                        <button type="button" class="btn btn-primary-soft btn-sm mt-1 mt-md-0" data-bs-toggle="modal" data-bs-target="#modalTwoFactor">
+                                            <i class="bi bi-pencil-square"></i> Change
+                                        </button>
+                                    </li>
+                                    <li class="list-group-item d-md-flex justify-content-between align-items-start">
+                                        <div class="me-md-3">
+                                            <h6 class="mb-0">Login activity</h6>
+                                            <p class="small mb-0">Review and manage your active signed-in devices (<%= (sessions || []).length %> active).</p>
+                                        </div>
+                                        <button type="button" class="btn btn-primary-soft btn-sm mt-1 mt-md-0" data-bs-target="#modalLoginActivity" data-bs-toggle="modal">
+                                            <i class="bi bi-eye"></i> View
+                                        </button>
+                                    </li>
+                                    <li class="list-group-item d-md-flex justify-content-between align-items-start">
+                                        <div class="me-md-3">
+                                            <h6 class="mb-0">Manage your data and activity</h6>
+                                            <p class="small mb-0">Download your account archive and adjust media playback preferences.</p>
+                                        </div>
+                                        <button type="button" class="btn btn-primary-soft btn-sm mt-1 mt-md-0" data-bs-toggle="modal" data-bs-target="#modalManageData">
+                                            <i class="bi bi-pencil-square"></i> Change
+                                        </button>
+                                    </li>
+                                    <li class="list-group-item d-md-flex justify-content-between align-items-start">
+                                        <div class="me-md-3">
+                                            <h6 class="mb-0">Search history</h6>
+                                            <p class="small mb-0">Review, pause, or clear saved search queries (<span id="searchHistoryCount"><%= searchHistory.length %></span>).</p>
+                                        </div>
+                                        <button type="button" class="btn btn-primary-soft btn-sm mt-1 mt-md-0" data-bs-toggle="modal" data-bs-target="#modalSearchHistory">
+                                            <i class="bi bi-pencil-square"></i> Change
+                                        </button>
+                                    </li>
+                                    <li class="list-group-item d-md-flex justify-content-between align-items-start">
+                                        <div class="me-md-3">
+                                            <h6 class="mb-0">Permitted services</h6>
+                                            <p class="small mb-0">Choose connected services permitted on your profile (<span id="permittedServicesCount"><%= permittedServices.length %></span>).</p>
+                                        </div>
+                                        <button type="button" class="btn btn-primary-soft btn-sm mt-1 mt-md-0" data-bs-toggle="modal" data-bs-target="#modalPermittedServices">
+                                            <i class="bi bi-pencil-square"></i> Change
+                                        </button>
+                                    </li>
+                                    <li class="list-group-item d-md-flex justify-content-between align-items-start">
+                                        <div class="me-md-3">
+                                            <h6 class="mb-0">Blocked accounts</h6>
+                                            <p class="small mb-0">Review and unblock users you have blocked (<span id="blockedUsersCount"><%= _blockedUsers.length %></span>).</p>
+                                        </div>
+                                        <button type="button" class="btn btn-primary-soft btn-sm mt-1 mt-md-0" data-bs-toggle="modal" data-bs-target="#modalBlockedUsers">
+                                            <i class="bi bi-slash-circle"></i> Manage
+                                        </button>
+                                    </li>
+                                    <li class="list-group-item d-md-flex justify-content-between align-items-start">
+                                        <div class="me-md-3">
+                                            <h6 class="mb-0">Saved &amp; bookmarked posts</h6>
+                                            <p class="small mb-0">View posts you bookmarked across the community (<span id="savedPostsCount"><%= _savedPosts.length %></span>).</p>
+                                        </div>
+                                        <button type="button" class="btn btn-primary-soft btn-sm mt-1 mt-md-0" data-bs-toggle="modal" data-bs-target="#modalSavedPosts">
+                                            <i class="bi bi-bookmark"></i> View
+                                        </button>
+                                    </li>
+                                    <li class="list-group-item d-md-flex justify-content-between align-items-start">
+                                        <div class="me-md-3">
+                                            <h6 class="mb-0">Hidden posts</h6>
+                                            <p class="small mb-0">Restore posts you previously chose to hide from your feed (<span id="hiddenPostsCount"><%= _hiddenPosts.length %></span>).</p>
+                                        </div>
+                                        <button type="button" class="btn btn-primary-soft btn-sm mt-1 mt-md-0" data-bs-toggle="modal" data-bs-target="#modalHiddenPosts">
+                                            <i class="bi bi-eye"></i> Manage
+                                        </button>
+                                    </li>
+                                </ul>
+                                <!-- Persisted Privacy Hidden/Inline Fields -->
+                                <input type="hidden" name="saveSearchHistory" id="privacySaveSearchHistoryInput" value="<%= pp.saveSearchHistory !== false ? 'true' : 'false' %>"/>
+                                <input type="hidden" name="autoplayVideos" id="privacyAutoplayVideosInput" value="<%= pp.autoplayVideos !== false ? 'true' : 'false' %>"/>
+                            </div>
+                            <div class="card-footer pt-0 text-end border-0">
+                                <button class="btn btn-sm btn-primary mb-0" type="submit">Save changes</button>
+                            </div>
+                        </form>
+                    </div>
+                    <!-- Tab 3 END -->
+
+                    <!-- Tab 4: Who can connect with you? START -->
+                    <div class="tab-pane fade" id="nav-setting-tab-4">
+                        <form class="card js-settings-form" data-section="communications">
+                            <div class="card-header border-0 pb-0">
+                                <h5 class="card-title">Who can connect with you?</h5>
+                                <p class="mb-0">Control who can send you connection requests, message you, and discover your profile.</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="accordion" id="communications">
+                                    <!-- Accordion 1: Connection request -->
+                                    <div class="accordion-item bg-transparent">
+                                        <h2 class="accordion-header" id="communicationOne">
+                                            <button aria-controls="communicationcollapseOne" aria-expanded="true" class="accordion-button mb-0 h6" data-bs-target="#communicationcollapseOne" data-bs-toggle="collapse" type="button">
+                                                Connection request
+                                            </button>
+                                        </h2>
+                                        <div aria-labelledby="communicationOne" class="accordion-collapse collapse show" data-bs-parent="#communications" id="communicationcollapseOne">
+                                            <div class="accordion-body">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" id="ComRadio5" name="connectionRequestPolicy" value="everyone" type="radio" <%= (cp.connectionRequestPolicy || 'everyone') === 'everyone' ? 'checked' : '' %>/>
+                                                    <label class="form-check-label" for="ComRadio5">Everyone on Grovia (recommended)</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" id="ComRadio2" name="connectionRequestPolicy" value="email_known" type="radio" <%= cp.connectionRequestPolicy === 'email_known' ? 'checked' : '' %>/>
+                                                    <label class="form-check-label" for="ComRadio2">Only people who know your email address</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" id="ComRadio3" name="connectionRequestPolicy" value="mutuals" type="radio" <%= cp.connectionRequestPolicy === 'mutuals' ? 'checked' : '' %>/>
+                                                    <label class="form-check-label" for="ComRadio3">Only people who appear in your mutual connection list</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Accordion 2: Who can message you -->
+                                    <div class="accordion-item bg-transparent">
+                                        <h2 class="accordion-header" id="communicationTwo">
+                                            <button aria-controls="communicationcollapseTwo" aria-expanded="false" class="accordion-button mb-0 h6 collapsed" data-bs-target="#communicationcollapseTwo" data-bs-toggle="collapse" type="button">
+                                                Who can message you
+                                            </button>
+                                        </h2>
+                                        <div aria-labelledby="communicationTwo" class="accordion-collapse collapse" data-bs-parent="#communications" id="communicationcollapseTwo">
+                                            <div class="accordion-body">
+                                                <ul class="list-group list-group-flush">
+                                                    <li class="list-group-item d-sm-flex justify-content-between align-items-center px-0 py-1 border-0">
+                                                        <div class="me-2"><p class="mb-0">Enable message request notifications</p></div>
+                                                        <div class="form-check form-switch">
+                                                            <input name="messageRequestNotifications" <%= cp.messageRequestNotifications !== false ? 'checked' : '' %> class="form-check-input" id="comSwitchCheckChecked" role="switch" type="checkbox"/>
+                                                        </div>
+                                                    </li>
+                                                    <li class="list-group-item d-sm-flex justify-content-between align-items-center px-0 py-1 border-0">
+                                                        <div class="me-2"><p class="mb-0">Allow connections to add you on group</p></div>
+                                                        <div class="form-check form-switch">
+                                                            <input name="allowGroupAddByConnections" <%= cp.allowGroupAddByConnections !== false ? 'checked' : '' %> class="form-check-input" id="comSwitchCheckChecked2" role="switch" type="checkbox"/>
+                                                        </div>
+                                                    </li>
+                                                    <li class="list-group-item d-sm-flex justify-content-between align-items-center px-0 py-1 border-0">
+                                                        <div class="me-2">
+                                                            <p class="mb-0">Allow Sponsored Messages</p>
+                                                            <p class="small">Your personal information is safe with our marketing partners unless you respond to their Sponsored Messages</p>
+                                                        </div>
+                                                        <div class="form-check form-switch">
+                                                            <input name="allowSponsoredMessages" <%= cp.allowSponsoredMessages !== false ? 'checked' : '' %> class="form-check-input" id="comSwitchCheckChecked3" role="switch" type="checkbox"/>
+                                                        </div>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Accordion 3: How people can find you -->
+                                    <div class="accordion-item bg-transparent">
+                                        <h2 class="accordion-header" id="communicationThree">
+                                            <button aria-controls="communicationcollapseThree" aria-expanded="false" class="accordion-button mb-0 h6 collapsed" data-bs-target="#communicationcollapseThree" data-bs-toggle="collapse" type="button">
+                                                How people can find you
+                                            </button>
+                                        </h2>
+                                        <div aria-labelledby="communicationThree" class="accordion-collapse collapse" data-bs-parent="#communications" id="communicationcollapseThree">
+                                            <div class="accordion-body">
+                                                <ul class="list-group list-group-flush">
+                                                    <li class="list-group-item d-sm-flex justify-content-between align-items-center px-0 py-1 border-0">
+                                                        <div class="me-2"><p class="mb-0">Allow search engines to show your profile?</p></div>
+                                                        <div class="form-check form-switch">
+                                                            <input name="searchEngineIndexing" <%= pp.searchEngineIndexing !== false ? 'checked' : '' %> class="form-check-input" id="comSwitchCheckChecked4" role="switch" type="checkbox"/>
+                                                        </div>
+                                                    </li>
+                                                    <li class="list-group-item d-sm-flex justify-content-between align-items-center px-0 py-1 border-0">
+                                                        <div class="me-2"><p class="mb-0">Allow people to search by your email address?</p></div>
+                                                        <div class="form-check form-switch">
+                                                            <input name="searchByEmail" <%= pp.searchByEmail ? 'checked' : '' %> class="form-check-input" id="comSwitchCheckChecked5" role="switch" type="checkbox"/>
+                                                        </div>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer pt-0 text-end border-0">
+                                <button class="btn btn-sm btn-primary mb-0" type="submit">Save changes</button>
+                            </div>
+                        </form>
+                    </div>
+                    <!-- Tab 4 END -->
+
+                    <!-- Tab 5: Messaging privacy & Messaging experience START -->
+                    <div class="tab-pane fade" id="nav-setting-tab-5">
+                        <!-- Messaging privacy settings -->
+                        <form class="card mb-4 js-settings-form" data-section="messaging">
+                            <div class="card-header border-0 pb-0">
+                                <h5 class="card-title">Messaging privacy settings</h5>
+                                <p class="mb-0">Manage how message requests, group additions, and page conversations reach your inbox.</p>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div class="me-2"><h6 class="mb-0">Enable message request notifications</h6></div>
+                                        <div class="form-check form-switch">
+                                            <input name="messageRequestNotifications" <%= cp.messageRequestNotifications !== false ? 'checked' : '' %> class="form-check-input" id="msgSwitchCheckChecked" role="switch" type="checkbox"/>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div class="me-2"><h6 class="mb-0">Invitations from your network</h6></div>
+                                        <div class="form-check form-switch">
+                                            <input name="invitationsFromNetwork" <%= mp.invitationsFromNetwork !== false ? 'checked' : '' %> class="form-check-input" id="msgSwitchCheckChecked2" role="switch" type="checkbox"/>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div class="me-2"><h6 class="mb-0">Allow connections to add you on group</h6></div>
+                                        <div class="form-check form-switch">
+                                            <input name="allowGroupAddByConnections" <%= cp.allowGroupAddByConnections !== false ? 'checked' : '' %> class="form-check-input" id="msgSwitchCheckChecked3" role="switch" type="checkbox"/>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div class="me-2"><h6 class="mb-0">Reply to comments</h6></div>
+                                        <div class="form-check form-switch">
+                                            <input name="replyToComments" <%= mp.replyToComments ? 'checked' : '' %> class="form-check-input" id="msgSwitchCheckChecked4" role="switch" type="checkbox"/>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div class="me-2"><h6 class="mb-0">Messages from activity on my page or channel</h6></div>
+                                        <div class="form-check form-switch">
+                                            <input name="pageActivityMessages" <%= mp.pageActivityMessages !== false ? 'checked' : '' %> class="form-check-input" id="msgSwitchCheckChecked5" role="switch" type="checkbox"/>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div class="me-2"><h6 class="mb-0">Personalise tips for my page</h6></div>
+                                        <div class="form-check form-switch">
+                                            <input name="personaliseTips" <%= mp.personaliseTips !== false ? 'checked' : '' %> class="form-check-input" id="msgSwitchCheckChecked6" role="switch" type="checkbox"/>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="card-footer pt-0 text-end border-0">
+                                <button class="btn btn-sm btn-primary mb-0" type="submit">Save changes</button>
+                            </div>
+                        </form>
+
+                        <!-- Messaging experience -->
+                        <form class="card js-settings-form" data-section="messaging">
+                            <div class="card-header border-0 pb-0">
+                                <h5 class="card-title">Messaging experience</h5>
+                                <p class="mb-0">Customize live indicators, quick reply suggestions, and follow-up nudges in chat.</p>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item px-0">
+                                        <div class="d-sm-flex justify-content-between align-items-center">
+                                            <div class="me-2">
+                                                <h6 class="mb-0">Read receipts and typing indicators</h6>
+                                            </div>
+                                            <button class="btn btn-primary-soft btn-sm mt-1 mt-md-0" type="button" data-bs-toggle="collapse" data-bs-target="#expCollapseReceipts">
+                                                <i class="bi bi-pencil-square"></i> Change
+                                            </button>
+                                        </div>
+                                        <div class="collapse mt-2" id="expCollapseReceipts">
+                                            <div class="form-check form-switch">
+                                                <input name="readReceiptsAndTyping" <%= mp.readReceiptsAndTyping !== false ? 'checked' : '' %> class="form-check-input" id="expReadReceiptsSwitch" role="switch" type="checkbox"/>
+                                                <label class="form-check-label small" for="expReadReceiptsSwitch">Show when you're typing and when messages are read</label>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item px-0">
+                                        <div class="d-sm-flex justify-content-between align-items-center">
+                                            <div class="me-2">
+                                                <h6 class="mb-0">Message suggestions</h6>
+                                            </div>
+                                            <button class="btn btn-primary-soft btn-sm mt-1 mt-md-0" type="button" data-bs-toggle="collapse" data-bs-target="#expCollapseSuggestions">
+                                                <i class="bi bi-pencil-square"></i> Change
+                                            </button>
+                                        </div>
+                                        <div class="collapse mt-2" id="expCollapseSuggestions">
+                                            <div class="form-check form-switch">
+                                                <input name="messageSuggestions" <%= mp.messageSuggestions !== false ? 'checked' : '' %> class="form-check-input" id="expSuggestionsSwitch" role="switch" type="checkbox"/>
+                                                <label class="form-check-label small" for="expSuggestionsSwitch">Suggest quick replies and contacts when starting a chat</label>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item px-0">
+                                        <div class="d-sm-flex justify-content-between align-items-center">
+                                            <div class="me-2">
+                                                <h6 class="mb-0">Message nudges</h6>
+                                            </div>
+                                            <button class="btn btn-primary-soft btn-sm mt-1 mt-md-0" type="button" data-bs-toggle="collapse" data-bs-target="#expCollapseNudges">
+                                                <i class="bi bi-pencil-square"></i> Change
+                                            </button>
+                                        </div>
+                                        <div class="collapse mt-2" id="expCollapseNudges">
+                                            <div class="form-check form-switch">
+                                                <input name="messageNudges" <%= mp.messageNudges !== false ? 'checked' : '' %> class="form-check-input" id="expNudgesSwitch" role="switch" type="checkbox"/>
+                                                <label class="form-check-label small" for="expNudgesSwitch">Remind you to follow up on unread conversations</label>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="card-footer pt-0 text-end border-0">
+                                <button class="btn btn-sm btn-primary mb-0" type="submit">Save changes</button>
+                            </div>
+                        </form>
+                    </div>
+                    <!-- Tab 5 END -->
+
+                    <!-- Tab 6: Delete account START -->
+                    <div class="tab-pane fade" id="nav-setting-tab-6">
+                        <div class="card">
+                            <div class="card-header border-0 pb-0">
+                                <h5 class="card-title">Delete account</h5>
+                                <p class="mb-0">Deactivate your profile, sign out all active devices, or back up your information before leaving.</p>
+                            </div>
+                            <div class="card-body">
+                                <h6>Before you go...</h6>
+                                <ul>
+                                    <li>Take a backup of your data <a href="/api/profile/export">Here</a></li>
+                                    <li>If you delete your account, you will lose your all data.</li>
+                                </ul>
+                                <div class="form-check form-check-md my-4">
+                                    <input class="form-check-input" id="deleteaccountCheck" type="checkbox" value=""/>
+                                    <label class="form-check-label" for="deleteaccountCheck">Yes, I'd like to delete my account</label>
+                                </div>
+                                <div class="mb-3" style="max-width: 340px;">
+                                    <input class="form-control form-control-sm" id="deleteaccountPassword" type="password" placeholder="Confirm current password"/>
+                                </div>
+                                <a class="btn btn-success-soft btn-sm mb-2 mb-sm-0" href="/">Keep my account</a>
+                                <button class="btn btn-danger btn-sm mb-0" id="closeAccountBtn" type="button">Delete my account</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Tab 6 END -->
+
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal login activity START -->
+<div aria-hidden="true" aria-labelledby="modalLabelLoginActivity" class="modal fade" id="modalLoginActivity" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLabelLoginActivity">Where You're Logged in</h5>
+                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="list-group list-group-flush">
+                    <% if (!sessions || !sessions.length) { %>
+                    <li class="list-group-item px-0 text-secondary small">No active sessions recorded.</li>
+                    <% } %>
+                    <% (sessions || []).forEach(function(s) { %>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                        <div class="me-2">
+                            <h6 class="mb-0"><%= s.locationLabel || 'Current Device' %> <%= s.isCurrent ? '(This session)' : '' %></h6>
+                            <ul class="nav nav-divider small">
+                                <li class="nav-item"><%= timeAgo(s.lastActiveAt) %></li>
+                                <li class="nav-item"><%= s.deviceLabel %> · <%= s.browser %></li>
+                            </ul>
+                        </div>
+                        <button class="btn btn-sm btn-primary-soft js-revoke-session" data-id="<%= s._id %>" type="button">Logout</button>
+                    </li>
+                    <% }) %>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 2FA Setup START -->
+<div aria-hidden="true" class="modal fade" id="modalTwoFactor" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Two-Factor Authentication</h5><button class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+            <div class="modal-body">
+                <% if (pp.twoFactorEnabled) { %>
+                    <p class="small">Two-factor authentication is currently <strong>enabled</strong> on your account.</p>
+                    <input type="password" id="disable2faPass" class="form-control mb-2" placeholder="Enter password to disable 2FA"/>
+                    <button type="button" id="disable2faBtn" class="btn btn-danger-soft btn-sm">Disable 2FA</button>
+                <% } else { %>
+                    <button type="button" id="start2faBtn" class="btn btn-primary-soft btn-sm mb-3">Generate Authenticator QR Code</button>
+                    <div id="twoFactorSetupBox" class="d-none text-center">
+                        <img id="twoFactorQrImg" src="" alt="QR Code" class="mb-2 border rounded p-2" style="max-width:180px;"/>
+                        <p class="small text-secondary">Manual key: <code id="twoFactorSecretCode"></code></p>
+                        <input type="text" id="verify2faCode" class="form-control mb-2" placeholder="Enter 6-digit code"/>
+                        <button type="button" id="confirm2faBtn" class="btn btn-success-soft btn-sm">Verify &amp; Enable</button>
+                    </div>
+                    <div id="backupCodesBox" class="d-none mt-3 alert alert-success small"></div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Manage Data & Activity START -->
+<div aria-hidden="true" class="modal fade" id="modalManageData" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Manage your data and activity</h5><button class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+            <div class="modal-body vstack gap-3">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="modalAutoplaySwitch" <%= pp.autoplayVideos !== false ? 'checked' : '' %>/>
+                    <label class="form-check-label" for="modalAutoplaySwitch">Autoplay videos while scrolling feeds</label>
+                </div>
+                <div class="d-flex justify-content-between align-items-center border rounded p-3">
+                    <div>
+                        <h6 class="mb-0 small">Download account backup</h6>
+                        <small class="text-secondary">Export posts, albums, messages, and profile JSON.</small>
+                    </div>
+                    <a href="/api/profile/export" class="btn btn-sm btn-primary-soft"><i class="bi bi-download me-1"></i>Download</a>
+                </div>
+                <div class="d-flex justify-content-between align-items-center border rounded p-3">
+                    <div>
+                        <h6 class="mb-0 small">Review activity log</h6>
+                        <small class="text-secondary">View your chronological activity timeline.</small>
+                    </div>
+                    <a href="/my-profile-activity" class="btn btn-sm btn-light">Open log</a>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="saveManageDataBtn">Save preference</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Search History START -->
+<div aria-hidden="true" class="modal fade" id="modalSearchHistory" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Search history</h5><button class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+            <div class="modal-body">
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" role="switch" id="modalSaveSearchSwitch" <%= pp.saveSearchHistory !== false ? 'checked' : '' %>/>
+                    <label class="form-check-label" for="modalSaveSearchSwitch">Save recent searches</label>
+                </div>
+                <ul class="list-group list-group-flush mb-3" id="searchHistoryModalList">
+                    <% if (!searchHistory.length) { %>
+                    <li class="list-group-item px-0 text-secondary small">No search history recorded.</li>
+                    <% } else { %>
+                    <% searchHistory.slice().reverse().slice(0, 10).forEach(function(sh) { %>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 small">
+                        <span><%= sh.query %></span>
+                        <span class="text-secondary"><%= timeAgo(sh.searchedAt) %></span>
+                    </li>
+                    <% }) %>
+                    <% } %>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger-soft me-auto" id="clearSearchHistoryBtn"><i class="bi bi-trash me-1"></i>Clear history</button>
+                <button type="button" class="btn btn-primary" id="saveSearchPrefBtn">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Permitted Services START -->
+<div aria-hidden="true" class="modal fade" id="modalPermittedServices" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Permitted services</h5><button class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+            <div class="modal-body">
+                <p class="small text-secondary">Manage third-party integrations and connected profile tools.</p>
+                <div class="input-group input-group-sm mb-3">
+                    <input type="text" class="form-control" id="newServiceNameInput" placeholder="Add service (e.g. Portfolio Sync, Calendar)"/>
+                    <button type="button" class="btn btn-primary" id="addPermittedServiceBtn">Add</button>
+                </div>
+                <ul class="list-group list-group-flush" id="permittedServicesList">
+                    <% if (!permittedServices.length) { %>
+                    <li class="list-group-item px-0 text-secondary small js-no-services-row">No external services connected.</li>
+                    <% } else { %>
+                    <% permittedServices.forEach(function(svc) { %>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0" data-service="<%= svc %>">
+                        <span class="small fw-semibold"><%= svc %></span>
+                        <button type="button" class="btn btn-xs btn-danger-soft js-remove-service">Revoke</button>
+                    </li>
+                    <% }) %>
+                    <% } %>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Blocked Users START -->
+<div aria-hidden="true" class="modal fade" id="modalBlockedUsers" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Blocked accounts</h5><button class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+            <div class="modal-body">
+                <p class="small text-secondary">Blocked people cannot see your profile posts, send you messages, or connect with you.</p>
+                <ul class="list-group list-group-flush" id="blockedUsersModalList">
+                    <% if (!_blockedUsers.length) { %>
+                    <li class="list-group-item px-0 text-secondary small">You have not blocked any accounts.</li>
+                    <% } else { %>
+                    <% _blockedUsers.forEach(function(bu) { %>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0" data-blocked-user-id="<%= bu._id %>">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="<%= bu.avatarUrl || '/images/avatar/01.jpg' %>" alt="" class="avatar-img rounded-circle" style="width:36px;height:36px;object-fit:cover;"/>
+                            <div>
+                                <div class="small fw-semibold"><%= bu.firstName %> <%= bu.lastName %></div>
+                                <small class="text-secondary">@<%= bu.username %></small>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-xs btn-primary-soft js-user-unblock" data-user-id="<%= bu._id %>" data-user-name="<%= bu.firstName %> <%= bu.lastName %>">Unblock</button>
+                    </li>
+                    <% }) %>
+                    <% } %>
+                </ul>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Saved Posts START -->
+<div aria-hidden="true" class="modal fade" id="modalSavedPosts" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Saved &amp; Bookmarked Posts</h5><button class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+            <div class="modal-body">
+                <ul class="list-group list-group-flush" id="savedPostsModalList">
+                    <% if (!_savedPosts.length) { %>
+                    <li class="list-group-item px-0 text-secondary small">No bookmarked posts yet.</li>
+                    <% } else { %>
+                    <% _savedPosts.forEach(function(sp) { const p = sp.postId; %>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0" data-saved-post-id="<%= p._id %>">
+                        <div class="me-3 overflow-hidden">
+                            <a href="/posts/<%= p._id %>" class="small fw-semibold text-truncate d-block"><%= p.title || p.content || 'View post' %></a>
+                            <small class="text-secondary">by <%= p.authorId ? (p.authorId.firstName + ' ' + p.authorId.lastName) : 'Member' %></small>
+                        </div>
+                        <div class="d-flex gap-2 flex-shrink-0">
+                            <a href="/posts/<%= p._id %>" class="btn btn-xs btn-light">Open</a>
+                            <button type="button" class="btn btn-xs btn-danger-soft js-post-save js-settings-remove-saved" data-post-id="<%= p._id %>">Remove</button>
+                        </div>
+                    </li>
+                    <% }) %>
+                    <% } %>
+                </ul>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Hidden Posts START -->
+<div aria-hidden="true" class="modal fade" id="modalHiddenPosts" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Hidden Posts</h5><button class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+            <div class="modal-body">
+                <ul class="list-group list-group-flush" id="hiddenPostsModalList">
+                    <% if (!_hiddenPosts.length) { %>
+                    <li class="list-group-item px-0 text-secondary small">No hidden posts.</li>
+                    <% } else { %>
+                    <% _hiddenPosts.forEach(function(hp) { const p = hp.postId; %>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0" data-hidden-post-id="<%= p._id %>">
+                        <div class="me-3 overflow-hidden">
+                            <a href="/posts/<%= p._id %>" class="small fw-semibold text-truncate d-block"><%= p.title || p.content || 'View post' %></a>
+                            <small class="text-secondary">by <%= p.authorId ? (p.authorId.firstName + ' ' + p.authorId.lastName) : 'Member' %></small>
+                        </div>
+                        <button type="button" class="btn btn-xs btn-primary-soft js-post-unhide" data-post-id="<%= p._id %>">Unhide</button>
+                    </li>
+                    <% }) %>
+                    <% } %>
+                </ul>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button></div>
+        </div>
+    </div>
+</div>
+
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/choices.js/public/assets/scripts/choices.min.js"></script>
+<script src="/vendor/flatpickr/dist/flatpickr.min.js"></script>
+<script src="/vendor/pswmeter/pswmeter.min.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+// Live overview character counter
+const bioEl = document.getElementById('accountBioTextarea');
+const bioRem = document.getElementById('accountBioRemaining');
+bioEl?.addEventListener('input', () => {
+  if (bioRem) bioRem.textContent = String(Math.max(0, 300 - bioEl.value.length));
+});
+
+// Dynamic add phone / secondary email fields
+document.getElementById('addPhoneFieldBtn')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  const wrap = document.getElementById('phoneInputsWrap');
+  if (!wrap || wrap.querySelectorAll('input').length >= 5) return;
+  const inp = document.createElement('input');
+  inp.className = 'form-control js-phone-input';
+  inp.type = 'text';
+  inp.placeholder = 'Additional phone number';
+  wrap.appendChild(inp);
+  inp.focus();
+});
+
+document.getElementById('addEmailFieldBtn')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  const wrap = document.getElementById('emailInputsWrap');
+  if (!wrap || wrap.querySelectorAll('.js-secondary-email-input').length >= 5) return;
+  const inp = document.createElement('input');
+  inp.className = 'form-control js-secondary-email-input';
+  inp.type = 'email';
+  inp.placeholder = 'Additional email address';
+  wrap.appendChild(inp);
+  inp.focus();
+});
+
+// Save settings forms across all sections
+document.querySelectorAll('.js-settings-form').forEach((form) => {
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const section = form.dataset.section;
+    const payload = {};
+    form.querySelectorAll('input, textarea, select').forEach((el) => {
+      if (!el.name) return;
+      if (el.type === 'checkbox') payload[el.name] = el.checked;
+      else if (el.type === 'radio') { if (el.checked) payload[el.name] = el.value; }
+      else if (el.type === 'hidden' && (el.value === 'true' || el.value === 'false')) payload[el.name] = el.value === 'true';
+      else payload[el.name] = el.value;
+    });
+    if (section === 'account') {
+      payload.phones = Array.from(form.querySelectorAll('.js-phone-input')).map((i) => i.value.trim()).filter(Boolean);
+      payload.secondaryEmails = Array.from(form.querySelectorAll('.js-secondary-email-input')).map((i) => i.value.trim()).filter(Boolean);
+    }
+    try {
+      await window.SocialApp.apiFetch('/api/settings/save', { method: 'POST', body: JSON.stringify({ section, payload }) });
+      window.SocialApp.showToast('Settings saved!', 'success');
+      if (section === 'account' && payload.preferredLanguage && payload.preferredLanguage !== window.__VIEWER_LANG__) {
+        setTimeout(() => location.reload(), 400);
+      }
+    } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+  });
+});
+
+document.getElementById('changePasswordForm')?.addEventListener('submit', async function(e) {
+  e.preventDefault();
+  try {
+    await window.SocialApp.apiFetch('/auth/change-password', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(this))) });
+    window.SocialApp.showToast('Password updated!', 'success');
+    this.reset();
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+
+document.addEventListener('click', async (e) => {
+  const rev = e.target.closest('.js-revoke-session');
+  if (rev) {
+    await window.SocialApp.apiFetch('/auth/sessions/' + rev.dataset.id + '/revoke', { method: 'POST' });
+    rev.closest('li')?.remove();
+    window.SocialApp.showToast('Session logged out.', 'info');
+  }
+});
+
+// Privacy modals wiring
+document.getElementById('saveManageDataBtn')?.addEventListener('click', async () => {
+  const val = Boolean(document.getElementById('modalAutoplaySwitch')?.checked);
+  const hid = document.getElementById('privacyAutoplayVideosInput');
+  if (hid) hid.value = val ? 'true' : 'false';
+  try {
+    await window.SocialApp.apiFetch('/api/settings/save', { method: 'POST', body: JSON.stringify({ section: 'privacy', payload: { autoplayVideos: val } }) });
+    bootstrap.Modal.getInstance(document.getElementById('modalManageData'))?.hide();
+    window.SocialApp.showToast('Data & playback preference saved.', 'success');
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+
+document.getElementById('saveSearchPrefBtn')?.addEventListener('click', async () => {
+  const val = Boolean(document.getElementById('modalSaveSearchSwitch')?.checked);
+  const hid = document.getElementById('privacySaveSearchHistoryInput');
+  if (hid) hid.value = val ? 'true' : 'false';
+  try {
+    await window.SocialApp.apiFetch('/api/settings/save', { method: 'POST', body: JSON.stringify({ section: 'privacy', payload: { saveSearchHistory: val } }) });
+    bootstrap.Modal.getInstance(document.getElementById('modalSearchHistory'))?.hide();
+    window.SocialApp.showToast('Search preference saved.', 'success');
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+
+document.getElementById('clearSearchHistoryBtn')?.addEventListener('click', async () => {
+  await window.SocialApp.apiFetch('/api/profile/search-history', { method: 'DELETE' });
+  const list = document.getElementById('searchHistoryModalList');
+  if (list) list.innerHTML = '<li class="list-group-item px-0 text-secondary small">No search history recorded.</li>';
+  const cnt = document.getElementById('searchHistoryCount');
+  if (cnt) cnt.textContent = '0';
+  window.SocialApp.showToast('Search history cleared.', 'success');
+});
+
+async function persistPermittedServices(services) {
+  await window.SocialApp.apiFetch('/api/settings/save', {
+    method: 'POST',
+    body: JSON.stringify({ section: 'privacy', payload: { permittedServices: services } }),
+  });
+  const cnt = document.getElementById('permittedServicesCount');
+  if (cnt) cnt.textContent = String(services.length);
+}
+
+function getCurrentServices() {
+  return Array.from(document.querySelectorAll('#permittedServicesList li[data-service]')).map((li) => li.dataset.service);
+}
+
+document.getElementById('addPermittedServiceBtn')?.addEventListener('click', async () => {
+  const inp = document.getElementById('newServiceNameInput');
+  const name = (inp?.value || '').trim();
+  if (!name) return;
+  const list = document.getElementById('permittedServicesList');
+  list?.querySelector('.js-no-services-row')?.remove();
+  const next = Array.from(new Set([...getCurrentServices(), name]));
+  try {
+    await persistPermittedServices(next);
+    const esc = window.SocialApp.escapeHtml;
+    const li = document.createElement('li');
+    li.className = 'list-group-item d-flex justify-content-between align-items-center px-0';
+    li.dataset.service = name;
+    li.innerHTML = `<span class="small fw-semibold">${esc(name)}</span><button type="button" class="btn btn-xs btn-danger-soft js-remove-service">Revoke</button>`;
+    list?.appendChild(li);
+    if (inp) inp.value = '';
+    window.SocialApp.showToast('Service permitted.', 'success');
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+
+document.getElementById('permittedServicesList')?.addEventListener('click', async (e) => {
+  const btn = e.target.closest('.js-remove-service');
+  if (!btn) return;
+  const li = btn.closest('li[data-service]');
+  if (!li) return;
+  li.remove();
+  const next = getCurrentServices();
+  try {
+    await persistPermittedServices(next);
+    if (!next.length) {
+      document.getElementById('permittedServicesList').innerHTML = '<li class="list-group-item px-0 text-secondary small js-no-services-row">No external services connected.</li>';
+    }
+    window.SocialApp.showToast('Service revoked.', 'info');
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+
+document.getElementById('closeAccountBtn')?.addEventListener('click', async () => {
+  if (!document.getElementById('deleteaccountCheck').checked) {
+    return window.SocialApp.showToast('Check the confirmation box first.', 'warning');
+  }
+  try {
+    const res = await window.SocialApp.apiFetch('/api/profile/close-account', {
+      method: 'POST',
+      body: JSON.stringify({ confirmDelete: true, password: document.getElementById('deleteaccountPassword').value }),
+    });
+    window.location.href = res.redirect || '/sign-in';
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+
+let pendingSecret = '';
+document.getElementById('start2faBtn')?.addEventListener('click', async () => {
+  const res = await window.SocialApp.apiFetch('/auth/2fa/setup', { method: 'POST' });
+  pendingSecret = res.secret;
+  document.getElementById('twoFactorQrImg').src = res.qrDataUrl;
+  document.getElementById('twoFactorSecretCode').textContent = res.secret;
+  document.getElementById('twoFactorSetupBox').classList.remove('d-none');
+});
+
+document.getElementById('confirm2faBtn')?.addEventListener('click', async () => {
+  try {
+    const res = await window.SocialApp.apiFetch('/auth/2fa/verify', {
+      method: 'POST',
+      body: JSON.stringify({ secret: pendingSecret, code: document.getElementById('verify2faCode').value }),
+    });
+    const box = document.getElementById('backupCodesBox');
+    box.innerHTML = '<strong>2FA Enabled! Save backup codes:</strong><br>' + (res.backupCodes || []).join(', ');
+    box.classList.remove('d-none');
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+
+document.getElementById('disable2faBtn')?.addEventListener('click', async () => {
+  try {
+    await window.SocialApp.apiFetch('/auth/2fa/disable', {
+      method: 'POST',
+      body: JSON.stringify({ password: document.getElementById('disable2faPass').value }),
+    });
+    location.reload();
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+</script>
+</body>
+</html>

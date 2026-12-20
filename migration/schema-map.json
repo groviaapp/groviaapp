@@ -1,0 +1,1230 @@
+{
+  "generatedAt": "2026-12-19T13:19:19.524Z",
+  "totalTables": 204,
+  "tables": [
+    {
+      "mysqlTable": "ads_campaigns",
+      "mongooseModel": "AdCampaign",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/AdCampaign.js"
+    },
+    {
+      "mysqlTable": "ads_system",
+      "mongooseModel": "AdCampaign",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/AdCampaign.js"
+    },
+    {
+      "mysqlTable": "affiliates_payments",
+      "mongooseModel": "PayoutRequest",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/PayoutRequest.js"
+    },
+    {
+      "mysqlTable": "announcements",
+      "mongooseModel": "StaticPage",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/StaticPage.js"
+    },
+    {
+      "mysqlTable": "announcements_users",
+      "mongooseModel": "StaticPage",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/StaticPage.js"
+    },
+    {
+      "mysqlTable": "auto_connect",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "bank_transfers",
+      "mongooseModel": "WalletTransaction",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/WalletTransaction.js"
+    },
+    {
+      "mysqlTable": "blacklist",
+      "mongooseModel": "SpamControl",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SpamControl.js"
+    },
+    {
+      "mysqlTable": "blogs_categories",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "ccbill_payments",
+      "mongooseModel": "WalletTransaction",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/WalletTransaction.js"
+    },
+    {
+      "mysqlTable": "coinpayments_transactions",
+      "mongooseModel": "WalletTransaction",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/WalletTransaction.js"
+    },
+    {
+      "mysqlTable": "conversations",
+      "mongooseModel": "Conversation",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Conversation.js"
+    },
+    {
+      "mysqlTable": "conversations_calls",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "conversations_messages",
+      "mongooseModel": "Message",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Message.js"
+    },
+    {
+      "mysqlTable": "conversations_messages_media",
+      "mongooseModel": "Message",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Message.js"
+    },
+    {
+      "mysqlTable": "conversations_messages_paid",
+      "mongooseModel": "Message",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Message.js"
+    },
+    {
+      "mysqlTable": "conversations_messages_reactions",
+      "mongooseModel": "Message",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Message.js"
+    },
+    {
+      "mysqlTable": "conversations_users",
+      "mongooseModel": "Conversation",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Conversation.js"
+    },
+    {
+      "mysqlTable": "courses_categories",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "custom_fields",
+      "mongooseModel": "CustomField",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/CustomField.js"
+    },
+    {
+      "mysqlTable": "custom_fields_values",
+      "mongooseModel": "CustomField",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/CustomField.js"
+    },
+    {
+      "mysqlTable": "dating_interests",
+      "mongooseModel": "DatingProfile",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/DatingProfile.js"
+    },
+    {
+      "mysqlTable": "dating_locations",
+      "mongooseModel": "DatingProfile",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/DatingProfile.js"
+    },
+    {
+      "mysqlTable": "dating_matches",
+      "mongooseModel": "DatingProfile",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/DatingProfile.js"
+    },
+    {
+      "mysqlTable": "dating_photos",
+      "mongooseModel": "DatingProfile",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/DatingProfile.js"
+    },
+    {
+      "mysqlTable": "dating_profiles",
+      "mongooseModel": "DatingProfile",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/DatingProfile.js"
+    },
+    {
+      "mysqlTable": "dating_profiles_interests",
+      "mongooseModel": "DatingProfile",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/DatingProfile.js"
+    },
+    {
+      "mysqlTable": "dating_purchases",
+      "mongooseModel": "DatingProfile",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/DatingProfile.js"
+    },
+    {
+      "mysqlTable": "dating_swipes",
+      "mongooseModel": "DatingProfile",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/DatingProfile.js"
+    },
+    {
+      "mysqlTable": "developers_apps",
+      "mongooseModel": "DeveloperApp",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/DeveloperApp.js"
+    },
+    {
+      "mysqlTable": "developers_apps_categories",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "developers_apps_users",
+      "mongooseModel": "DeveloperApp",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/DeveloperApp.js"
+    },
+    {
+      "mysqlTable": "events",
+      "mongooseModel": "Event",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Event.js"
+    },
+    {
+      "mysqlTable": "events_categories",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "events_members",
+      "mongooseModel": "EventRsvp",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/EventRsvp.js"
+    },
+    {
+      "mysqlTable": "followings",
+      "mongooseModel": "Follow",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Follow.js"
+    },
+    {
+      "mysqlTable": "forums",
+      "mongooseModel": "Forum",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Forum.js"
+    },
+    {
+      "mysqlTable": "forums_likes",
+      "mongooseModel": "Forum",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Forum.js"
+    },
+    {
+      "mysqlTable": "forums_replies",
+      "mongooseModel": "Forum",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Forum.js"
+    },
+    {
+      "mysqlTable": "forums_threads",
+      "mongooseModel": "Forum",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Forum.js"
+    },
+    {
+      "mysqlTable": "friends",
+      "mongooseModel": "Connection",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Connection.js"
+    },
+    {
+      "mysqlTable": "funding_categories",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "funding_payments",
+      "mongooseModel": "PayoutRequest",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/PayoutRequest.js"
+    },
+    {
+      "mysqlTable": "games",
+      "mongooseModel": "Game",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Game.js"
+    },
+    {
+      "mysqlTable": "games_genres",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "games_players",
+      "mongooseModel": "Game",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Game.js"
+    },
+    {
+      "mysqlTable": "gifts",
+      "mongooseModel": "Gift",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Gift.js"
+    },
+    {
+      "mysqlTable": "groups",
+      "mongooseModel": "Group",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Group.js"
+    },
+    {
+      "mysqlTable": "groups_admins",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "groups_categories",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "groups_invites",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "groups_members",
+      "mongooseModel": "GroupMember",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/GroupMember.js"
+    },
+    {
+      "mysqlTable": "groups_members_answers",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "groups_questions",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "hashtags",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "hashtags_posts",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "invitation_codes",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "iyzico_payments",
+      "mongooseModel": "WalletTransaction",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/WalletTransaction.js"
+    },
+    {
+      "mysqlTable": "jobs_categories",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "live_ingresses",
+      "mongooseModel": "LiveStream",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/LiveStream.js"
+    },
+    {
+      "mysqlTable": "live_moderation_log",
+      "mongooseModel": "LiveStream",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/LiveStream.js"
+    },
+    {
+      "mysqlTable": "live_moderation_settings",
+      "mongooseModel": "LiveStream",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/LiveStream.js"
+    },
+    {
+      "mysqlTable": "live_moderators",
+      "mongooseModel": "LiveStream",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/LiveStream.js"
+    },
+    {
+      "mysqlTable": "live_restrictions",
+      "mongooseModel": "LiveStream",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/LiveStream.js"
+    },
+    {
+      "mysqlTable": "log_commissions",
+      "mongooseModel": "WalletTransaction",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/WalletTransaction.js"
+    },
+    {
+      "mysqlTable": "log_payments",
+      "mongooseModel": "WalletTransaction",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/WalletTransaction.js"
+    },
+    {
+      "mysqlTable": "log_points",
+      "mongooseModel": "AffiliateLog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/AffiliateLog.js"
+    },
+    {
+      "mysqlTable": "log_subscriptions",
+      "mongooseModel": "MonetizationPlan",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/MonetizationPlan.js"
+    },
+    {
+      "mysqlTable": "market_categories",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "market_payments",
+      "mongooseModel": "PayoutRequest",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/PayoutRequest.js"
+    },
+    {
+      "mysqlTable": "merits_categories",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "monetization_coupons",
+      "mongooseModel": "MonetizationPlan",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/MonetizationPlan.js"
+    },
+    {
+      "mysqlTable": "monetization_coupons_users",
+      "mongooseModel": "MonetizationPlan",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/MonetizationPlan.js"
+    },
+    {
+      "mysqlTable": "monetization_payments",
+      "mongooseModel": "PayoutRequest",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/PayoutRequest.js"
+    },
+    {
+      "mysqlTable": "monetization_plans",
+      "mongooseModel": "MonetizationPlan",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/MonetizationPlan.js"
+    },
+    {
+      "mysqlTable": "movies",
+      "mongooseModel": "Movie",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Movie.js"
+    },
+    {
+      "mysqlTable": "movies_genres",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "movies_payments",
+      "mongooseModel": "Movie",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Movie.js"
+    },
+    {
+      "mysqlTable": "notifications",
+      "mongooseModel": "Notification",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Notification.js"
+    },
+    {
+      "mysqlTable": "offers_categories",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "orders",
+      "mongooseModel": "MarketProduct",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/MarketProduct.js"
+    },
+    {
+      "mysqlTable": "orders_items",
+      "mongooseModel": "MarketProduct",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/MarketProduct.js"
+    },
+    {
+      "mysqlTable": "packages",
+      "mongooseModel": "ProPackage",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/ProPackage.js"
+    },
+    {
+      "mysqlTable": "packages_payments",
+      "mongooseModel": "WalletTransaction",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/WalletTransaction.js"
+    },
+    {
+      "mysqlTable": "pages",
+      "mongooseModel": "Page",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Page.js"
+    },
+    {
+      "mysqlTable": "pages_admins",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "pages_categories",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "pages_conversations",
+      "mongooseModel": "Conversation",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Conversation.js"
+    },
+    {
+      "mysqlTable": "pages_invites",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "pages_likes",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "payments_transactions",
+      "mongooseModel": "WalletTransaction",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/WalletTransaction.js"
+    },
+    {
+      "mysqlTable": "payouts_batches",
+      "mongooseModel": "PayoutRequest",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/PayoutRequest.js"
+    },
+    {
+      "mysqlTable": "payouts_items",
+      "mongooseModel": "PayoutRequest",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/PayoutRequest.js"
+    },
+    {
+      "mysqlTable": "permissions_groups",
+      "mongooseModel": "Role",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Role.js"
+    },
+    {
+      "mysqlTable": "plisio_payments",
+      "mongooseModel": "WalletTransaction",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/WalletTransaction.js"
+    },
+    {
+      "mysqlTable": "points_payments",
+      "mongooseModel": "PayoutRequest",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/PayoutRequest.js"
+    },
+    {
+      "mysqlTable": "posts",
+      "mongooseModel": "Post",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_articles",
+      "mongooseModel": "BlogPost",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/BlogPost.js"
+    },
+    {
+      "mysqlTable": "posts_articles_references",
+      "mongooseModel": "BlogPost",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/BlogPost.js"
+    },
+    {
+      "mysqlTable": "posts_audios",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_cache",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_collaborative_users",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_colored_patterns",
+      "mongooseModel": "MediaCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/MediaCatalog.js"
+    },
+    {
+      "mysqlTable": "posts_comments",
+      "mongooseModel": "Comment",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Comment.js"
+    },
+    {
+      "mysqlTable": "posts_comments_reactions",
+      "mongooseModel": "Reaction",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Reaction.js"
+    },
+    {
+      "mysqlTable": "posts_courses",
+      "mongooseModel": "CourseListing",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/CourseListing.js"
+    },
+    {
+      "mysqlTable": "posts_courses_applications",
+      "mongooseModel": "CourseListing",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/CourseListing.js"
+    },
+    {
+      "mysqlTable": "posts_files",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_funding",
+      "mongooseModel": "FundingCampaign",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/FundingCampaign.js"
+    },
+    {
+      "mysqlTable": "posts_funding_donors",
+      "mongooseModel": "FundingCampaign",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/FundingCampaign.js"
+    },
+    {
+      "mysqlTable": "posts_hidden",
+      "mongooseModel": "HiddenPost",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/HiddenPost.js"
+    },
+    {
+      "mysqlTable": "posts_jobs",
+      "mongooseModel": "JobListing",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/JobListing.js"
+    },
+    {
+      "mysqlTable": "posts_jobs_applications",
+      "mongooseModel": "JobListing",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/JobListing.js"
+    },
+    {
+      "mysqlTable": "posts_links",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_live",
+      "mongooseModel": "LiveStream",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/LiveStream.js"
+    },
+    {
+      "mysqlTable": "posts_live_categories",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "posts_live_users",
+      "mongooseModel": "LiveStream",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/LiveStream.js"
+    },
+    {
+      "mysqlTable": "posts_locations",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_media",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_merits",
+      "mongooseModel": "Merit",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Merit.js"
+    },
+    {
+      "mysqlTable": "posts_offers",
+      "mongooseModel": "OfferListing",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/OfferListing.js"
+    },
+    {
+      "mysqlTable": "posts_paid",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_photos",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_photos_albums",
+      "mongooseModel": "Album",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Album.js"
+    },
+    {
+      "mysqlTable": "posts_photos_reactions",
+      "mongooseModel": "Reaction",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Reaction.js"
+    },
+    {
+      "mysqlTable": "posts_polls",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_polls_options",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_polls_options_users",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_products",
+      "mongooseModel": "MarketProduct",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/MarketProduct.js"
+    },
+    {
+      "mysqlTable": "posts_reactions",
+      "mongooseModel": "Reaction",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Reaction.js"
+    },
+    {
+      "mysqlTable": "posts_reels",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_rich_text",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_saved",
+      "mongooseModel": "SavedPost",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/SavedPost.js"
+    },
+    {
+      "mysqlTable": "posts_search",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_videos",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "posts_videos_categories",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "posts_views",
+      "mongooseModel": "Post",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Post.js"
+    },
+    {
+      "mysqlTable": "profile_photos_reasons",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "profile_photos_requests",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "reports",
+      "mongooseModel": "Report",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Report.js"
+    },
+    {
+      "mysqlTable": "reports_categories",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "reviews",
+      "mongooseModel": "Review",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Review.js"
+    },
+    {
+      "mysqlTable": "reviews_photos",
+      "mongooseModel": "Review",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Review.js"
+    },
+    {
+      "mysqlTable": "shopping_cart",
+      "mongooseModel": "MarketProduct",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/MarketProduct.js"
+    },
+    {
+      "mysqlTable": "sitemaps",
+      "mongooseModel": "StaticPage",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/StaticPage.js"
+    },
+    {
+      "mysqlTable": "sneak_peaks",
+      "mongooseModel": "MonetizationPlan",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/MonetizationPlan.js"
+    },
+    {
+      "mysqlTable": "social_links",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "spam_appeals",
+      "mongooseModel": "SpamControl",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SpamControl.js"
+    },
+    {
+      "mysqlTable": "spam_marks",
+      "mongooseModel": "SpamControl",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SpamControl.js"
+    },
+    {
+      "mysqlTable": "spam_rules",
+      "mongooseModel": "SpamControl",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SpamControl.js"
+    },
+    {
+      "mysqlTable": "static_pages",
+      "mongooseModel": "StaticPage",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/StaticPage.js"
+    },
+    {
+      "mysqlTable": "stickers",
+      "mongooseModel": "MediaCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/MediaCatalog.js"
+    },
+    {
+      "mysqlTable": "stories",
+      "mongooseModel": "Story",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Story.js"
+    },
+    {
+      "mysqlTable": "stories_audience",
+      "mongooseModel": "Story",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Story.js"
+    },
+    {
+      "mysqlTable": "stories_highlights",
+      "mongooseModel": "MediaCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/MediaCatalog.js"
+    },
+    {
+      "mysqlTable": "stories_highlights_items",
+      "mongooseModel": "MediaCatalog",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/MediaCatalog.js"
+    },
+    {
+      "mysqlTable": "stories_music",
+      "mongooseModel": "MediaCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/MediaCatalog.js"
+    },
+    {
+      "mysqlTable": "stories_polls_votes",
+      "mongooseModel": "Story",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Story.js"
+    },
+    {
+      "mysqlTable": "stories_reactions",
+      "mongooseModel": "Story",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Story.js"
+    },
+    {
+      "mysqlTable": "stories_views",
+      "mongooseModel": "Story",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Story.js"
+    },
+    {
+      "mysqlTable": "subscribers",
+      "mongooseModel": "MonetizationPlan",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/MonetizationPlan.js"
+    },
+    {
+      "mysqlTable": "support_tickets",
+      "mongooseModel": "SupportTicket",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/SupportTicket.js"
+    },
+    {
+      "mysqlTable": "support_tickets_replies",
+      "mongooseModel": "SupportTicket",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/SupportTicket.js"
+    },
+    {
+      "mysqlTable": "system_countries",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "system_currencies",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "system_extension_licenses",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "system_genders",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "system_languages",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "system_options",
+      "mongooseModel": "PlatformConfig",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/PlatformConfig.js"
+    },
+    {
+      "mysqlTable": "system_plugins",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "system_reactions",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "system_social_links",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "system_theme_landings",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "system_themes",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "system_updates",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "translations_cache",
+      "mongooseModel": "SystemCatalog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SystemCatalog.js"
+    },
+    {
+      "mysqlTable": "users",
+      "mongooseModel": "User",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/User.js"
+    },
+    {
+      "mysqlTable": "users_accounts",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "users_addresses",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "users_affiliates",
+      "mongooseModel": "AffiliateLog",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/AffiliateLog.js"
+    },
+    {
+      "mysqlTable": "users_ai_usage",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "users_blocks",
+      "mongooseModel": "User",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/User.js"
+    },
+    {
+      "mysqlTable": "users_gifts",
+      "mongooseModel": "Gift",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/Gift.js"
+    },
+    {
+      "mysqlTable": "users_groups",
+      "mongooseModel": "Role",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Role.js"
+    },
+    {
+      "mysqlTable": "users_invitations",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "users_locations",
+      "mongooseModel": "User",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/User.js"
+    },
+    {
+      "mysqlTable": "users_login_countries",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "users_merits",
+      "mongooseModel": "Merit",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/Merit.js"
+    },
+    {
+      "mysqlTable": "users_packages_points",
+      "mongooseModel": "ProPackage",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/ProPackage.js"
+    },
+    {
+      "mysqlTable": "users_pokes",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "users_push_devices",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "users_recurring_payments",
+      "mongooseModel": "WalletTransaction",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/WalletTransaction.js"
+    },
+    {
+      "mysqlTable": "users_searches",
+      "mongooseModel": "User",
+      "storageStrategy": "embedded_subdocument",
+      "notes": "Mapped to models/User.js"
+    },
+    {
+      "mysqlTable": "users_sessions",
+      "mongooseModel": "SessionActivity",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/SessionActivity.js"
+    },
+    {
+      "mysqlTable": "users_shortcuts",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "users_sms",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "users_spam_log",
+      "mongooseModel": "SpamControl",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/SpamControl.js"
+    },
+    {
+      "mysqlTable": "users_top_friends",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "users_uploads",
+      "mongooseModel": "MediaAsset",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/MediaAsset.js"
+    },
+    {
+      "mysqlTable": "users_uploads_pending",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "verification_requests",
+      "mongooseModel": "UserSocialMeta",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/UserSocialMeta.js"
+    },
+    {
+      "mysqlTable": "wallet_payments",
+      "mongooseModel": "WalletTransaction",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/WalletTransaction.js"
+    },
+    {
+      "mysqlTable": "wallet_transactions",
+      "mongooseModel": "WalletTransaction",
+      "storageStrategy": "direct_collection",
+      "notes": "Mapped to models/WalletTransaction.js"
+    },
+    {
+      "mysqlTable": "widgets",
+      "mongooseModel": "StaticPage",
+      "storageStrategy": "shared_collection_discriminator",
+      "notes": "Mapped to models/StaticPage.js"
+    }
+  ]
+}

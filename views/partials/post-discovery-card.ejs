@@ -1,0 +1,108 @@
+<%
+  const isLiked = Boolean(post.viewerReaction && post.viewerReaction !== 'dislike');
+  const firstMedia = (post.media && post.media.length) ? post.media[0] : null;
+  const mime = firstMedia ? (firstMedia.mimeType || '') : '';
+  const pollOpts = (post.type === 'poll' && post.poll && Array.isArray(post.poll.options)) ? post.poll.options : [];
+  const totalPollVotes = pollOpts.reduce((sum, o) => sum + (o.votesCount || 0), 0);
+  const headlineText = post.title || post.content || post.poll?.question || 'View post';
+%>
+<!-- Card feed item START -->
+<div class="card h-100 js-post-card" data-post-id="<%= post._id %>">
+    <% if (post.externalVideoUrl) { %>
+    <div class="ratio ratio-16x9 card-img-top overflow-hidden">
+        <iframe allowfullscreen src="<%= post.externalVideoUrl %>" title="Embedded video"></iframe>
+    </div>
+    <% } else if (firstMedia && mime.startsWith('video/')) { %>
+    <div class="ratio ratio-16x9 card-img-top overflow-hidden bg-dark position-relative">
+        <video class="w-100 h-100 object-fit-cover" preload="none" muted playsinline<% if (firstMedia.thumbUrl) { %> poster="<%= firstMedia.thumbUrl %>"<% } %>>
+            <source src="<%= firstMedia.url %>" type="<%= mime || 'video/mp4' %>"/>
+        </video>
+        <div class="position-absolute top-50 start-50 translate-middle">
+            <a class="icon-md bg-danger text-white rounded-circle" href="/posts/<%= post._id %>" title="Play video">
+                <i class="bi bi-play-fill fs-5"></i>
+            </a>
+        </div>
+    </div>
+    <% } else if (firstMedia && mime.startsWith('audio/')) { %>
+    <div class="ratio ratio-16x9 card-img-top overflow-hidden position-relative">
+        <img alt="Audio post" class="w-100 h-100 object-fit-cover" src="/images/post/16by9/07.jpg" loading="lazy"/>
+        <div class="card-img-overlay d-flex align-items-center justify-content-center p-3">
+            <div class="bg-white rounded p-2 w-100">
+                <audio class="player-audio w-100" crossorigin="">
+                    <source src="<%= firstMedia.url %>" type="<%= mime || 'audio/mp3' %>"/>
+                </audio>
+            </div>
+        </div>
+    </div>
+    <% } else if (firstMedia) { %>
+    <a class="ratio ratio-16x9 card-img-top overflow-hidden d-block" href="/posts/<%= post._id %>">
+        <img alt="Post" class="w-100 h-100 object-fit-cover" src="<%= firstMedia.thumbUrl || firstMedia.url %>" loading="lazy"/>
+    </a>
+    <% } else if (post.type === 'poll' && pollOpts.length) { %>
+    <a class="ratio ratio-16x9 card-img-top overflow-hidden d-block text-decoration-none bg-light border-bottom js-poll-preview" href="/posts/<%= post._id %>">
+        <div class="p-3 d-flex flex-column justify-content-between h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="badge bg-primary bg-opacity-10 text-primary"><i class="bi bi-bar-chart-fill pe-1"></i>Poll</span>
+                <small class="text-secondary"><%= totalPollVotes %> vote<%= totalPollVotes === 1 ? '' : 's' %></small>
+            </div>
+            <div class="vstack gap-2 my-auto">
+                <% pollOpts.slice(0, 3).forEach(function(opt) {
+                     const pct = totalPollVotes > 0 ? Math.round(((opt.votesCount || 0) / totalPollVotes) * 100) : 0;
+                %>
+                <div>
+                    <div class="d-flex justify-content-between small text-body mb-1">
+                        <span class="text-truncate pe-2"><%= opt.text %></span>
+                        <span class="fw-semibold flex-shrink-0"><%= pct %>%</span>
+                    </div>
+                    <div class="progress" style="height: 5px;">
+                        <div class="progress-bar bg-primary" style="width: <%= pct %>%"></div>
+                    </div>
+                </div>
+                <% }) %>
+            </div>
+        </div>
+    </a>
+    <% } else { %>
+    <a class="ratio ratio-16x9 card-img-top overflow-hidden d-block text-decoration-none bg-light border-bottom js-post-placeholder" href="/posts/<%= post._id %>">
+        <div class="d-flex flex-column align-items-center justify-content-center h-100 p-3 text-center text-secondary">
+            <i class="bi bi-image display-6 opacity-50 mb-1"></i>
+            <span class="small fw-semibold opacity-75">No image attached</span>
+        </div>
+    </a>
+    <% } %>
+
+    <!-- Card body START -->
+    <div class="card-body d-flex flex-column">
+        <!-- Info -->
+        <a class="text-body d-block overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.8em;" href="/posts/<%= post._id %>"><%= headlineText %></a>
+        <!-- Feed react START -->
+        <ul class="nav nav-stack flex-wrap small mt-auto pt-3">
+            <li class="nav-item">
+                <a class="nav-link js-post-react <%= isLiked ? 'active' : '' %>" href="#!" data-post-id="<%= post._id %>" data-type="like">
+                    <i class="bi bi-hand-thumbs-up-fill pe-1"></i>(<span class="js-like-count"><%= post.likesCount || 0 %></span>)
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/posts/<%= post._id %>"><i class="bi bi-chat-fill pe-1"></i>(<%= post.commentsCount || 0 %>)</a>
+            </li>
+            <!-- Card share action START -->
+            <li class="nav-item dropdown ms-sm-auto">
+                <a aria-expanded="false" class="nav-link mb-0" data-bs-toggle="dropdown" href="#" id="cardShareAction-<%= post._id %>">
+                    <i class="bi bi-reply-fill flip-horizontal ps-1"></i>(<span class="js-share-count"><%= post.sharesCount || 0 %></span>)
+                </a>
+                <ul aria-labelledby="cardShareAction-<%= post._id %>" class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item js-share-dm" href="#" data-post-id="<%= post._id %>" data-share-author="<%= [post.authorId?.firstName, post.authorId?.lastName].filter(Boolean).join(' ') || 'Member' %>" data-share-snippet="<%= headlineText.slice(0, 140) %>" data-share-thumb="<%= firstMedia ? (firstMedia.thumbUrl || firstMedia.url) : '' %>" data-share-url="/posts/<%= post._id %>"><i class="bi bi-envelope fa-fw pe-2"></i>Send via Direct Message</a></li>
+                    <li><a class="dropdown-item js-post-save" href="#" data-post-id="<%= post._id %>" data-save-mode="bookmark"><i class="bi <%= post.viewerSaved ? 'bi-bookmark-check-fill text-primary' : 'bi-bookmark-check' %> fa-fw pe-2"></i><%= post.viewerSaved ? 'Bookmarked' : 'Bookmark' %></a></li>
+                    <li><a class="dropdown-item js-copy-link" href="#" data-url="/posts/<%= post._id %>"><i class="bi bi-link fa-fw pe-2"></i>Copy link to post</a></li>
+                    <li><a class="dropdown-item js-open-report" href="#" data-target-type="post" data-target-id="<%= post._id %>" data-owner-id="<%= post.authorId?._id || post.authorId %>"><i class="bi bi-flag fa-fw pe-2"></i>Report post</a></li>
+                    <li><hr class="dropdown-divider"/></li>
+                    <li><a class="dropdown-item js-repost-feed" href="#" data-post-id="<%= post._id %>" data-share-author="<%= [post.authorId?.firstName, post.authorId?.lastName].filter(Boolean).join(' ') || 'Member' %>" data-share-snippet="<%= headlineText.slice(0, 140) %>" data-share-thumb="<%= firstMedia ? (firstMedia.thumbUrl || firstMedia.url) : '' %>"><i class="bi bi-pencil-square fa-fw pe-2"></i>Share to News Feed</a></li>
+                </ul>
+            </li>
+            <!-- Card share action END -->
+        </ul>
+        <!-- Feed react END -->
+    </div>
+    <!-- Card body END -->
+</div>
+<!-- Card feed item END -->

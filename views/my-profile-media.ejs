@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/glightbox-master/dist/css/glightbox.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/dropzone/dist/dropzone.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/zuck.js/dist/zuck.min.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8 vstack gap-4">
+                <%- include('partials/profile-header', { activeProfileTab: 'media' }) %>
+                <div class="card">
+                    <div class="card-header d-sm-flex align-items-center justify-content-between border-0 pb-0">
+                        <h5 class="card-title"><%= t('photos') %></h5>
+                        <% if (isOwnProfile) { %>
+                        <a class="btn btn-sm btn-primary-soft" href="/albums"><i class="fa-solid fa-plus pe-1"></i> <%= t('createAlbumBtn') %></a>
+                        <% } %>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <% const allPhotos = (typeof profilePhotos !== 'undefined' && Array.isArray(profilePhotos)) ? profilePhotos : []; %>
+                            <% allPhotos.forEach(function(m) { %>
+                            <div class="col-sm-6 col-md-4 col-lg-3">
+                                <a data-gallery="profile-media" data-glightbox="" href="<%= m.url %>">
+                                    <img class="rounded img-fluid w-100" style="height: 150px; object-fit: cover;" src="<%= m.thumbUrl || m.url %>" alt="<%= m.caption || 'Photo' %>"/>
+                                </a>
+                            </div>
+                            <% }); %>
+                            <% if (!allPhotos.length) { %>
+                            <div class="col-12 text-center py-4 text-secondary"><%= t('noPhotosYet') %></div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <%- include('partials/profile-right-sidebar', { activeProfileTab: 'media' }) %>
+        </div>
+    </div>
+</main>
+<%- include('partials/feed-modals') %>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/glightbox-master/dist/js/glightbox.min.js"></script>
+<script src="/vendor/zuck.js/dist/zuck.min.js"></script>
+<%- include('partials/footer-script') %>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<% if (L.message?.["media"]?.["photos"]) { %>
+  <!-- photos -->
+  <div class="chat-message-media flex w-64 max-w-full flex-col gap-1">
+    <% { const __entries_1 = _each(L.message?.["media"]?.["photos"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.photo = __v_1;  L.__loop_photo = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+      <span class="js_lightbox-nodata block cursor-pointer overflow-hidden rounded-2xl border border-base-300/70 bg-base-200" data-image="<%- _mediaUrl(L.system?.["system_uploads"], (L.photo?.["source"])) %>">
+        <img class="block max-h-80 w-full object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.photo?.["source"])) %>" alt="" loading="lazy">
+      </span>
+    <% } } } %>
+  </div>
+  <!-- photos -->
+<% } %>
+<% if (L.message?.["media"]?.["video"]) { %>
+  <!-- video -->
+  <div class="chat-message-media w-80 max-w-full overflow-hidden rounded-2xl bg-black [&_.plyr]:rounded-2xl">
+    <% L.video = (L.message?.["media"]?.["video"]); %>
+    <video class="video-wrapper js_video-plyr block w-full" controls preload="metadata">
+      <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L.video?.["source"])) %>" type="video/mp4">
+    </video>
+  </div>
+  <!-- video -->
+<% } %>
+<% if (L.message?.["media"]?.["audio"]) { %>
+  <!-- audio -->
+  <div class="chat-message-media w-72 max-w-full">
+    <audio class="js_audio block h-10 w-full" id="audio-<%- (L.message?.["message_id"]) ?? '' %>" controls preload="metadata">
+      <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L.message?.["media"]?.["audio"]?.["source"])) %>" type="audio/mpeg">
+      <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L.message?.["media"]?.["audio"]?.["source"])) %>" type="audio/mp3">
+      <%- (__("Your browser does not support HTML5 audio")) ?? '' %>
+    </audio>
+  </div>
+  <!-- audio -->
+<% } %>
+<% if (L.message?.["media"]?.["file"]) { %>
+  <!-- file -->
+  <div class="chat-message-media w-64 max-w-full">
+    <%- _inc("__file_card.tpl", { "_file": (L.message?.["media"]?.["file"]), "_href": (((L.system?.["mask_file_path_enabled"]) ? (((L.system?.["system_url"]) + "/downloads.php?type=message&id=" + (L.message?.["media"]?.["file"]?.["media_id"]))) : (((L.system?.["system_uploads"]) + "/" + (L.message?.["media"]?.["file"]?.["source"]))))) }) %>
+  </div>
+  <!-- file -->
+<% } %>

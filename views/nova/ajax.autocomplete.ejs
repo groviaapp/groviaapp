@@ -1,0 +1,14 @@
+<ul class="menu menu-sm p-1">
+  <% { const __entries_1 = _each(L.users); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._user = __v_1;  L.__loop__user = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+    <li>
+      <div class="data-container clickable small <% if (L.type == "tags") { %>js_tag-add<% } else { %>js_autocomplete-add<% } %> flex cursor-pointer items-center gap-2.5 rounded-field px-2 py-1.5" data-uid="<%- (L._user?.["user_id"]) ?? '' %>" data-name="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L._user?.["user_name"]) ?? '' %><% } else { %><%- (L._user?.["user_firstname"]) ?? '' %> <%- (L._user?.["user_lastname"]) ?? '' %><% } %>" <% if (L._user?.["chat_price"]) { %>data-chat-price="<%- (L._user?.["chat_price"]) ?? '' %>" <% } %> <% if (L._user?.["call_price"]) { %>data-call-price="<%- (L._user?.["call_price"]) ?? '' %>" <% } %>>
+        <div class="data-avatar size-8 shrink-0 overflow-hidden rounded-full bg-base-200">
+          <img class="size-full object-cover" src="<%- (L._user?.["user_picture"]) ?? '' %>" alt="">
+        </div>
+        <div class="data-content min-w-0">
+          <div class="truncate font-semibold" title="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L._user?.["user_name"]) ?? '' %><% } else { %><%- (L._user?.["user_firstname"]) ?? '' %> <%- (L._user?.["user_lastname"]) ?? '' %><% } %>"><% if (L.system?.["show_usernames_enabled"]) { %><%- (L._user?.["user_name"]) ?? '' %><% } else { %><%- (L._user?.["user_firstname"]) ?? '' %> <%- (L._user?.["user_lastname"]) ?? '' %><% } %></div>
+        </div>
+      </div>
+    </li>
+  <% } } } %>
+</ul>

@@ -1,0 +1,4 @@
+<div class="flex flex-wrap items-baseline gap-x-1">
+  <span class="text-3xl font-semibold text-base-content"><% if (L.package?.["price"] == 0) { %><%- (__("Free")) ?? '' %><% } else { %><%- (print_money(L.package?.["price"])) ?? '' %><% } %></span>
+  <span class="text-sm text-base-content/60">/ <% if (L.package?.["period"] == "life") { %><%- (__("Life Time")) ?? '' %><% } else { %><%- _inc("__period.tpl", { "_num": (L.package?.["period_num"]), "_period": (L.package?.["period"]) }) %><% } %></span>
+</div>

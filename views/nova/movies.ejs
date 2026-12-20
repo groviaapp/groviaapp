@@ -1,0 +1,104 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- page content -->
+<div class="pb-8 sm:pb-12">
+
+  <% if (L.view == "movie") { %>
+
+    <%- _inc("__movies_movie.tpl", {}) %>
+
+  <% } else { %>
+
+    <!-- page heading -->
+    <% if (L.view == "genre") { %>
+      <%- _inc("__page_header.tpl", { "_title": (__(L.genre?.["genre_name"])), "_text": (__(L.genre?.["genre_description"])), "_image": ("movies.svg") }) %>
+    <% } else { %>
+      <%- _inc("__page_header.tpl", { "_title": (__("Movies")), "_text": (__(L.system?.["system_description_movies"])), "_image": ("movies.svg") }) %>
+    <% } %>
+    <!-- page heading -->
+
+    <div class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8 lg:items-start">
+
+      <aside class="min-w-0 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto [scrollbar-width:thin]">
+        <%- _inc("__movies_rail.tpl", {}) %>
+      </aside>
+
+      <div class="flex min-w-0 flex-col gap-7">
+
+        <%- _inc("__movies_toolbar.tpl", {}) %>
+
+        <% if (L.home) { %>
+
+          <%- _inc("__movies_hero.tpl", {}) %>
+
+          <%- _inc("__movies_genres.tpl", {}) %>
+
+          <% if (L.ads) { %>
+            <div class="flex flex-col gap-4">
+              <%- _inc("_ads.tpl", {}) %>
+            </div>
+          <% } %>
+
+          <%- _inc("__movies_row.tpl", { "_title": (__("Trending Now")), "_icon": ("icon-[tabler--flame]"), "_link": (((L.system?.["system_url"]) + "/movies?sort=trending")), "_movies": (L.row_trending) }) %>
+          <%- _inc("__movies_row.tpl", { "_title": (__("Recently Added")), "_icon": ("icon-[tabler--sparkles]"), "_link": (""), "_movies": (L.row_recent) }) %>
+          <% { const __entries_1 = _each(L.genre_rows); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._row = __v_1;  L.__loop__row = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+            <%- _inc("__movies_row.tpl", { "_title": (__(L._row?.["genre"]?.["genre_name"])), "_icon": ("icon-[tabler--movie]"), "_link": (((L.system?.["system_url"]) + "/movies/genre/" + (L._row?.["genre"]?.["genre_id"]) + "/" + (L._row?.["genre"]?.["genre_url"]))), "_movies": (L._row?.["movies"]) }) %>
+          <% } } } %>
+
+        <% } else { %>
+
+          <%- _inc("__browse_filters.tpl", {}) %>
+
+          <% if (L.ads) { %>
+            <div class="flex flex-col gap-4">
+              <%- _inc("_ads.tpl", {}) %>
+            </div>
+          <% } %>
+
+          <% if (L.browse_query != "") { %>
+            <section class="flex min-w-0 items-center gap-2.5 rounded-2xl bg-base-100 py-2 ps-4 pe-2" aria-labelledby="movies-search-title">
+              <span class="icon-[tabler--search] size-4 shrink-0 text-primary" aria-hidden="true"></span>
+              <h2 class="min-w-0 grow truncate text-sm text-base-content/60" id="movies-search-title" title="<%- (__("Search for")) ?? '' %> &ldquo;<%- (L.browse_query) ?? '' %>&rdquo;"><%- (__("Search for")) ?? '' %> <span class="font-semibold text-base-content">&ldquo;<%- (L.browse_query) ?? '' %>&rdquo;</span></h2>
+              <a class="heroui button button--danger-soft button--sm shrink-0 max-sm:size-9 max-sm:px-0" href="<%- (L.search_clear_url) ?? '' %>" aria-label="<%- (__("Clear")) ?? '' %>" title="<%- (__("Clear")) ?? '' %>"><span class="icon-[tabler--x] size-4" aria-hidden="true"></span><span class="max-sm:hidden"><%- (__("Clear")) ?? '' %></span></a>
+            </section>
+          <% } %>
+
+          <!-- movies -->
+          <section class="flex min-w-0 flex-col gap-4" aria-labelledby="movies-list-title">
+            <h2 class="flex items-center gap-2.5 text-lg font-semibold" id="movies-list-title">
+              <span class="icon-[tabler--movie] size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+              <%- (__("Movies")) ?? '' %> <span class="badge badge-soft badge-primary rounded-full tabular-nums dark:bg-primary/20"><%- (L.total) ?? '' %></span>
+            </h2>
+            <% if (L.movies) { %>
+              <ul class="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 xl:grid-cols-5">
+                <% { const __entries_2 = _each(L.movies); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._movie = __v_2;  L.__loop__movie = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                  <li class="min-w-0">
+                    <%- _inc("__movies_card.tpl", { "_movie": (L._movie) }) %>
+                  </li>
+                <% } } } %>
+              </ul>
+
+              <% if (L.pager) { %>
+                <div class="mt-2"><%- (L.pager) ?? '' %></div>
+              <% } %>
+            <% } else { %>
+              <div class="card border border-base-300 bg-base-100 shadow-none">
+                <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--movie]") }) %>
+              </div>
+            <% } %>
+          </section>
+          <!-- movies -->
+
+        <% } %>
+
+      </div>
+
+    </div>
+
+  <% } %>
+
+</div>
+<!-- page content -->
+
+<%- _inc("_footer.tpl", {}) %>

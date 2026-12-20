@@ -1,0 +1,111 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- event content -->
+<div class="flex min-w-0 flex-col gap-6 pb-8 sm:pb-12">
+  <%- _inc("__event_profile_header.tpl", {}) %>
+  <%- _inc("__event_nav.tpl", {}) %>
+  <% if (L.view == "") { %>
+    <%- _inc("__event_timeline.tpl", {}) %>
+  <% } else if (in_array(L.view, ["photos", "albums", "album", "videos", "reels"])) { %>
+    <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+      <% if (L.view == "videos") { %>
+        <%- _inc("__section_head.tpl", { "_title": (__("Videos")), "_group": ("videos"), "_base": (((L.system?.["system_url"]) + "/events/" + (L.event?.["event_id"]))) }) %>
+      <% } else if (L.view == "reels") { %>
+        <%- _inc("__section_head.tpl", { "_title": (__("Reels")), "_group": ("videos"), "_base": (((L.system?.["system_url"]) + "/events/" + (L.event?.["event_id"]))) }) %>
+      <% } else { %>
+        <%- _inc("__section_head.tpl", { "_title": (__("Photos")), "_group": ("photos"), "_base": (((L.system?.["system_url"]) + "/events/" + (L.event?.["event_id"]))) }) %>
+      <% } %>
+      <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5">
+        <% if (L.view == "album") { %>
+          <%- _inc("__profile_album.tpl", {}) %>
+        <% } else if (L.view == "photos") { %>
+          <% if (L.event?.["photos"]) { %><div><ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4"><% { const __entries_1 = _each(L.event?.["photos"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.photo = __v_1;  L.__loop_photo = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %><%- _inc("__profile_media.tpl", { "_kind": ("photo"), "_context": ("photos") }) %><% } } } %></ul><button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-tpl="list" data-get="photos" data-id="<%- (L.event?.["event_id"]) ?? '' %>" data-type="event"><span><%- (__("See More")) ?? '' %></span><i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i></button></div><% } else { %><% const __capPrev_2 = __append; let __capBuf_2 = ''; __append = (s) => { __capBuf_2 += (s ?? ''); }; %><%- (L.event?.["event_title"]) ?? '' %> <%- (__("doesn't have photos")) ?? '' %><% __append = __capPrev_2; L.event_empty = __capBuf_2; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["event_empty"] = __capBuf_2; } %><%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--photo]"), "_empty_title": (L.smarty?.capture?.event_empty) }) %><% } %>
+        <% } else if (L.view == "albums") { %>
+          <% if (L.event?.["albums"]) { %><div><ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4"><% { const __entries_3 = _each(L.event?.["albums"]); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.album = __v_3;  L.__loop_album = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %><%- _inc("__profile_media.tpl", { "_kind": ("album") }) %><% } } } %></ul><% if (count(L.event?.["albums"]) >= L.system?.["max_results_even"]) { %><button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-tpl="list" data-get="albums" data-id="<%- (L.event?.["event_id"]) ?? '' %>" data-type="event"><span><%- (__("See More")) ?? '' %></span><i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i></button><% } %></div><% } else { %><% const __capPrev_4 = __append; let __capBuf_4 = ''; __append = (s) => { __capBuf_4 += (s ?? ''); }; %><%- (L.event?.["event_title"]) ?? '' %> <%- (__("doesn't have albums")) ?? '' %><% __append = __capPrev_4; L.event_empty = __capBuf_4; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["event_empty"] = __capBuf_4; } %><%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--album]"), "_empty_title": (L.smarty?.capture?.event_empty) }) %><% } %>
+        <% } else if (L.view == "videos") { %>
+          <% if (L.event?.["videos"]) { %><div><ul class="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-4"><% { const __entries_5 = _each(L.event?.["videos"]); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L.video = __v_5;  L.__loop_video = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %><%- _inc("__profile_media.tpl", { "_kind": ("video") }) %><% } } } %></ul><% if (L.event?.["videos_count"] > count(L.event?.["videos"])) { %><button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-tpl="list" data-get="videos" data-id="<%- (L.event?.["event_id"]) ?? '' %>" data-type="event"><span><%- (__("See More")) ?? '' %></span><i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i></button><% } %></div><% } else { %><% const __capPrev_6 = __append; let __capBuf_6 = ''; __append = (s) => { __capBuf_6 += (s ?? ''); }; %><%- (L.event?.["event_title"]) ?? '' %> <%- (__("doesn't have videos")) ?? '' %><% __append = __capPrev_6; L.event_empty = __capBuf_6; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["event_empty"] = __capBuf_6; } %><%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--video]"), "_empty_title": (L.smarty?.capture?.event_empty) }) %><% } %>
+        <% } else if (L.view == "reels") { %>
+          <% if (L.event?.["reels"]) { %><div><ul class="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-4"><% { const __entries_7 = _each(L.event?.["reels"]); if (__entries_7.length > 0) { for (let __idx_7 = 0; __idx_7 < __entries_7.length; __idx_7++) { const [__k_7, __v_7] = __entries_7[__idx_7]; L.video = __v_7;  L.__loop_video = { index: __idx_7, iteration: __idx_7 + 1, first: __idx_7 === 0, last: __idx_7 === __entries_7.length - 1, total: __entries_7.length, key: __k_7 }; %><%- _inc("__profile_media.tpl", { "_kind": ("video"), "_is_reel": (true) }) %><% } } } %></ul><% if (L.event?.["reels_count"] > count(L.event?.["reels"])) { %><button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-tpl="list" data-get="videos_reels" data-id="<%- (L.event?.["event_id"]) ?? '' %>" data-type="event"><span><%- (__("See More")) ?? '' %></span><i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i></button><% } %></div><% } else { %><% const __capPrev_8 = __append; let __capBuf_8 = ''; __append = (s) => { __capBuf_8 += (s ?? ''); }; %><%- (L.event?.["event_title"]) ?? '' %> <%- (__("doesn't have reels")) ?? '' %><% __append = __capPrev_8; L.event_empty = __capBuf_8; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["event_empty"] = __capBuf_8; } %><%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--movie]"), "_empty_title": (L.smarty?.capture?.event_empty) }) %><% } %>
+        <% } %>
+      </div>
+    </section>
+  <% } else if (L.view == "blogs" || L.view == "listings") { %>
+    <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300"><% const __capPrev_9 = __append; let __capBuf_9 = ''; __append = (s) => { __capBuf_9 += (s ?? ''); }; %><% if (L.view == "blogs") { %><%- (__("Blogs")) ?? '' %><% } else { %><%- (__("Listings")) ?? '' %><% } %><% __append = __capPrev_9; L._section_title = __capBuf_9; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_section_title"] = __capBuf_9; } %><% const __capPrev_10 = __append; let __capBuf_10 = ''; __append = (s) => { __capBuf_10 += (s ?? ''); }; %><form class="relative w-full sm:w-72" action="<%- (L.system?.["system_url"]) ?? '' %>/events/<%- (L.event?.["event_id"]) ?? '' %>/search" method="get"><span class="icon-[tabler--search] pointer-events-none absolute start-3.5 top-1/2 size-4.5 -translate-y-1/2 text-base-content/50" aria-hidden="true"></span><input type="text" name="query" class="h-10 w-full rounded-full bg-base-content/5 ps-10 pe-4 text-sm outline-none transition-shadow placeholder:text-base-content/50 focus:ring-2 focus:ring-primary/30 max-md:text-base" aria-label='<%- (__("Search")) ?? '' %>' placeholder="<%- (__("Search")) ?? '' %>"><input type="hidden" name="filter" value="<% if (L.view == "blogs") { %>article<% } else { %>product<% } %>"></form><% __append = __capPrev_10; L._section_actions = __capBuf_10; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_section_actions"] = __capBuf_10; } %><%- _inc("__section_head.tpl", { "_title": (L._section_title), "_actions": (L._section_actions) }) %><div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5"><% if (L.posts) { %><div><ul class="<% if (L.view == "blogs") { %>blogs-grid<% } %> grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"><% if (L.view == "blogs") { %><% { const __entries_11 = _each(L.posts); if (__entries_11.length > 0) { for (let __idx_11 = 0; __idx_11 < __entries_11.length; __idx_11++) { const [__k_11, __v_11] = __entries_11[__idx_11]; L.blog = __v_11;  L.__loop_blog = { index: __idx_11, iteration: __idx_11 + 1, first: __idx_11 === 0, last: __idx_11 === __entries_11.length - 1, total: __entries_11.length, key: __k_11 }; %><%- _inc("__feeds_blog.tpl", {}) %><% } } } %><% } else { %><% { const __entries_12 = _each(L.posts); if (__entries_12.length > 0) { for (let __idx_12 = 0; __idx_12 < __entries_12.length; __idx_12++) { const [__k_12, __v_12] = __entries_12[__idx_12]; L.post = __v_12;  L.__loop_post = { index: __idx_12, iteration: __idx_12 + 1, first: __idx_12 === 0, last: __idx_12 === __entries_12.length - 1, total: __entries_12.length, key: __k_12 }; %><%- _inc("__feeds_product.tpl", {}) %><% } } } %><% } %></ul><button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="<% if (L.view == "blogs") { %>blogs_event<% } else { %>products_event<% } %>" <% if (L.view == "blogs") { %>data-target-stream=".blogs-grid"<% } %> data-id="<%- (L.event?.["event_id"]) ?? '' %>"><span><%- (__("See More")) ?? '' %></span><i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i></button></div><% } else { %><%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--inbox]") }) %><% } %></div></section>
+  <% } else if (L.view == "reviews") { %>
+    <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300"><% const __capPrev_13 = __append; let __capBuf_13 = ''; __append = (s) => { __capBuf_13 += (s ?? ''); }; %><%- (__("Reviews")) ?? '' %><% __append = __capPrev_13; L._section_title = __capBuf_13; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_section_title"] = __capBuf_13; } %><%- _inc("__section_head.tpl", { "_title": (L._section_title) }) %><div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5"><% if (L.event?.["reviews_count"] > 0) { %><div><% if (L.event?.["reviews_details"]) { %><% L._reviews_details = (L.event?.["reviews_details"]); %><div class="mb-5 grid gap-5 rounded-box bg-[#F9F9F9] p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-8 sm:p-6 dark:bg-base-200"><div class="flex flex-col items-center text-center sm:px-6"><span class="text-5xl leading-none font-bold tabular-nums"><%- (_mod(L._reviews_details?.["average"], "number_format", 1)) ?? '' %></span><span class="mt-3 inline-flex items-center gap-0.5"><%- _inc("__stars_rate.tpl", { "rate": (L._reviews_details?.["average"]), "_size": ("size-5") }) %></span><span class="mt-2 text-sm text-base-content/60"><%- (L._reviews_details?.["total"]) ?? '' %> <%- (__("Reviews")) ?? '' %></span></div><ul class="m-0 list-none space-y-2 p-0"><% { const __fStep_14 = (Number(-1) || 1); const __fEnd_14 = (Number(1) || 0); for (L._stars = Number(5) || 0; __fStep_14 > 0 ? L._stars <= __fEnd_14 : L._stars >= __fEnd_14; L._stars += __fStep_14) { %><% L._stars_row = (L._reviews_details?.[((L._stars) + "_stars")]); %><li class="flex items-center gap-3 text-xs"><span class="inline-flex w-7 shrink-0 items-center gap-1 font-semibold tabular-nums"><%- (L._stars) ?? '' %><span class="icon-[tabler--star-filled] size-3.5 text-warning" aria-hidden="true"></span></span><span class="h-2 flex-1 overflow-hidden rounded-full bg-base-content/10"><span class="block h-full rounded-full bg-warning" style="width: <%- (L._stars_row?.["percentage"]) ?? '' %>%"></span></span><span class="w-8 shrink-0 text-end tabular-nums text-base-content/60"><%- (L._stars_row?.["count"]) ?? '' %></span></li><% } } %></ul></div><% } %><ul class="grid grid-cols-1 gap-4 lg:grid-cols-2"><% { const __entries_15 = _each(L.event?.["reviews"]); if (__entries_15.length > 0) { for (let __idx_15 = 0; __idx_15 < __entries_15.length; __idx_15++) { const [__k_15, __v_15] = __entries_15[__idx_15]; L._review = __v_15;  L.__loop__review = { index: __idx_15, iteration: __idx_15 + 1, first: __idx_15 === 0, last: __idx_15 === __entries_15.length - 1, total: __entries_15.length, key: __k_15 }; %><%- _inc("__event_review.tpl", {}) %><% } } } %></ul><% if (L.event?.["reviews_count"] >= L.system?.["max_results_even"]) { %><button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="reviews" data-tpl="list" data-id="<%- (L.event?.["event_id"]) ?? '' %>" data-type="event"><span><%- (__("See More")) ?? '' %></span><i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i></button><% } %></div><% } else { %><% const __capPrev_16 = __append; let __capBuf_16 = ''; __append = (s) => { __capBuf_16 += (s ?? ''); }; %><%- (L.event?.["event_title"]) ?? '' %> <%- (__("doesn't have reviews")) ?? '' %><% __append = __capPrev_16; L.event_empty = __capBuf_16; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["event_empty"] = __capBuf_16; } %><%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--star]"), "_empty_title": (L.smarty?.capture?.event_empty) }) %><% } %></div></section>
+  <% } else if (in_array(L.view, ["going", "interested", "invited"])) { %>
+    <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300"><% const __capPrev_17 = __append; let __capBuf_17 = ''; __append = (s) => { __capBuf_17 += (s ?? ''); }; %><%- (__("Members")) ?? '' %><% __append = __capPrev_17; L._section_title = __capBuf_17; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_section_title"] = __capBuf_17; } %><%- _inc("__section_head.tpl", { "_title": (L._section_title), "_group": ("attendees"), "_base": (((L.system?.["system_url"]) + "/events/" + (L.event?.["event_id"]))) }) %><div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5"><% if (L.event?.["total_members"] > 0) { %><div><ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"><% { const __entries_18 = _each(L.event?.["members"]); if (__entries_18.length > 0) { for (let __idx_18 = 0; __idx_18 < __entries_18.length; __idx_18++) { const [__k_18, __v_18] = __entries_18[__idx_18]; L._user = __v_18;  L.__loop__user = { index: __idx_18, iteration: __idx_18 + 1, first: __idx_18 === 0, last: __idx_18 === __entries_18.length - 1, total: __entries_18.length, key: __k_18 }; %><%- _inc("__feeds_user.tpl", { "_tpl": ("box"), "_connection": (L._user?.["connection"]), "_darker": (true) }) %><% } } } %></ul><% if (L.event?.["total_members"] >= L.system?.["max_results_even"]) { %><button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="event_<%- (L.view) ?? '' %>" data-tpl="box" data-id="<%- (L.event?.["event_id"]) ?? '' %>"><span><%- (__("See More")) ?? '' %></span><i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i></button><% } %></div><% } else { %><%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--users]"), "_empty_title": (__("No people available")) }) %><% } %></div></section>
+  <% } else if (L.view == "search") { %>
+    <% if (L.query) { %>
+      <!-- search bar -->
+      <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+          <h2 class="flex min-w-0 items-center gap-2 text-base font-semibold max-sm:w-full">
+            <span class="flex size-9 shrink-0 items-center justify-center rounded-field bg-primary/10 text-primary">
+              <span class="icon-[tabler--search] size-5" aria-hidden="true"></span>
+            </span>
+            <span class="min-w-0 truncate" title="<%- (L.query) ?? '' %>"><%- (__("Results for")) ?? '' %> "<%- (L.query) ?? '' %>"</span>
+            <%- _inc("__search_filter.tpl", { "_base": (((L.system?.["system_url"]) + "/events/" + (L.event?.["event_id"]) + "/search")) }) %>
+          </h2>
+          <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto">
+            <button type="button" class="js_modal heroui button button--tertiary button--sm flex-1 sm:flex-none" data-url="users/search.php?type=event&id=<%- (L.event?.["event_id"]) ?? '' %>&query=<%- (_mod(L.query, "escape", "url")) ?? '' %>">
+              <span class="icon-[tabler--search] size-4" aria-hidden="true"></span><%- (__("Search Again")) ?? '' %>
+            </button>
+            <a class="heroui button button--tertiary button--sm button--icon-only" href="<%- (L.system?.["system_url"]) ?? '' %>/events/<%- (L.event?.["event_id"]) ?? '' %>" aria-label='<%- (__("Clear")) ?? '' %>' title='<%- (__("Clear")) ?? '' %>'>
+              <span class="icon-[tabler--x] size-4" aria-hidden="true"></span>
+            </a>
+          </div>
+        </div>
+      </section>
+      <!-- search bar -->
+
+      <!-- posts -->
+      <%- _inc("_posts.tpl", { "_get": ("posts_event"), "_id": (L.event?.["event_id"]), "_title": (__("Search Results")), "_query": (L.query), "_filter": (L.filter), "_no_filter": (true) }) %>
+      <!-- posts -->
+    <% } else { %>
+      <!-- search empty -->
+      <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+        <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--search]"), "_empty_title": (__("Looking for something?")), "_empty_text": (__("Type a word or a phrase to find posts")) }) %>
+        <div class="flex justify-center px-6 pb-10">
+          <button type="button" class="js_modal heroui button button--primary" data-url="users/search.php?type=event&id=<%- (L.event?.["event_id"]) ?? '' %>">
+            <span class="icon-[tabler--search] size-4.5" aria-hidden="true"></span><%- (__("Search")) ?? '' %>
+          </button>
+        </div>
+      </section>
+      <!-- search empty -->
+    <% } %>
+  <% } else if (L.view == "settings") { %>
+    <%- _inc("__event_settings.tpl", {}) %>
+  <% } else if (L.view == "about") { %>
+    <section class="rounded-3xl border border-base-300 bg-base-100 p-8 text-center sm:p-12"><span class="mx-auto flex size-16 items-center justify-center rounded-2xl bg-primary/10 text-primary"><span class="icon-[tabler--lock] size-8" aria-hidden="true"></span></span><h2 class="mt-5 text-xl font-bold"><%- (__("Private Event")) ?? '' %></h2><p class="mx-auto mt-2 max-w-lg text-sm text-base-content/65"><%- (__("This event is private and you need to be invited to see its info, members and posts")) ?? '' %></p></section>
+  <% } %>
+  <% if (L.view != "") { %>
+    <%- _inc("_footer.links.tpl", {}) %>
+  <% } else { %>
+    <div class="lg:hidden">
+      <%- _inc("_footer.links.tpl", {}) %>
+    </div>
+  <% } %>
+</div>
+<!-- event content -->
+
+<%- _inc("_footer.tpl", {}) %>
+<script>
+  /* sponsored event */
+  $('#is_sponsored').on('change', function() {
+    if ($(this).prop('checked')) {
+      $('#sponsored_event').fadeIn();
+    } else {
+      $('#sponsored_event').hide();
+    }
+  });
+  /* event type */
+  $('#is_online').on('change', function() {
+    if ($(this).val() == 1) {
+      $('#location').prop('disabled', true);
+    } else {
+      $('#location').prop('disabled', false);
+    }
+  });
+</script>

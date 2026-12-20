@@ -1,0 +1,19 @@
+<% if (L.user?._data?.["can_comment"]) { %>
+  <div class="comment js_comment-form flex items-end gap-2.5 <% if (L.post?.["comments_disabled"]) { %>hidden<% } %>" data-handle="<%- (L._handle) ?? '' %>" data-id="<%- (L._id) ?? '' %>">
+    <div class="comment-avatar shrink-0">
+      <% if (L.post?.["user_type"] == "page" && L.post?.["is_page_admin"]) { %>
+        <a class="comment-avatar-picture block size-10 rounded-full bg-cover bg-center" href="<%- (L.post?.["post_author_url"]) ?? '' %>" style="background-image:url(<%- (L.post?.["post_author_picture"]) ?? '' %>);" aria-label="<%- (L.post?.["post_author_name"]) ?? '' %>"></a>
+      <% } else { %>
+        <a class="comment-avatar-picture block size-10 rounded-full bg-cover bg-center" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.user?._data?.["user_name"]) ?? '' %>" style="background-image:url(<%- (L.user?._data?.["user_picture"]) ?? '' %>);" aria-label="<%- (L.user?._data?.["user_fullname"]) ?? '' %>"></a>
+      <% } %>
+    </div>
+    <div class="comment-data min-w-0 flex-1">
+      <%- _inc("__composer.tpl", { "_context": ("comment"), "_size": ("lg"), "_class": ("comment-form") }) %>
+    </div>
+  </div>
+  <div class="js_comment-disabled-msg py-3 text-center text-sm text-base-content/55 <% if (!L.post?.["comments_disabled"]) { %>hidden<% } %>">
+    <%- (__("Commenting has been turned off for this post")) ?? '' %>.
+  </div>
+<% } else { %>
+  <%- _inc("__feeds_comment.permission.tpl", {}) %>
+<% } %>

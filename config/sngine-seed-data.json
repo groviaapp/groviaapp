@@ -1,0 +1,2888 @@
+{
+  "countries": [
+    {
+      "code": "AF",
+      "flag": "🇦🇫",
+      "name": "Afghanistan",
+      "phoneCode": "+93",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 1
+    },
+    {
+      "code": "AL",
+      "flag": "🇦🇱",
+      "name": "Albania",
+      "phoneCode": "+355",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 2
+    },
+    {
+      "code": "DZ",
+      "flag": "🇩🇿",
+      "name": "Algeria",
+      "phoneCode": "+213",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 3
+    },
+    {
+      "code": "DS",
+      "flag": "🇦🇸",
+      "name": "American Samoa",
+      "phoneCode": "+1684",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 4
+    },
+    {
+      "code": "AD",
+      "flag": "🇦🇩",
+      "name": "Andorra",
+      "phoneCode": "+376",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 5
+    },
+    {
+      "code": "AO",
+      "flag": "🇦🇴",
+      "name": "Angola",
+      "phoneCode": "+244",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 6
+    },
+    {
+      "code": "AI",
+      "flag": "🇦🇮",
+      "name": "Anguilla",
+      "phoneCode": "+1264",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 7
+    },
+    {
+      "code": "AQ",
+      "flag": "🇦🇶",
+      "name": "Antarctica",
+      "phoneCode": "+672",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 8
+    },
+    {
+      "code": "AG",
+      "flag": "🇦🇬",
+      "name": "Antigua and Barbuda",
+      "phoneCode": "+1268",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 9
+    },
+    {
+      "code": "AR",
+      "flag": "🇦🇷",
+      "name": "Argentina",
+      "phoneCode": "+54",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 10
+    },
+    {
+      "code": "AM",
+      "flag": "🇦🇲",
+      "name": "Armenia",
+      "phoneCode": "+374",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 11
+    },
+    {
+      "code": "AW",
+      "flag": "🇦🇼",
+      "name": "Aruba",
+      "phoneCode": "+297",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 12
+    },
+    {
+      "code": "AU",
+      "flag": "🇦🇺",
+      "name": "Australia",
+      "phoneCode": "+61",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 13
+    },
+    {
+      "code": "AT",
+      "flag": "🇦🇹",
+      "name": "Austria",
+      "phoneCode": "+43",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 14
+    },
+    {
+      "code": "AZ",
+      "flag": "🇦🇿",
+      "name": "Azerbaijan",
+      "phoneCode": "+994",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 15
+    },
+    {
+      "code": "BS",
+      "flag": "🇧🇸",
+      "name": "Bahamas",
+      "phoneCode": "+1242",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 16
+    },
+    {
+      "code": "BH",
+      "flag": "🇧🇭",
+      "name": "Bahrain",
+      "phoneCode": "+973",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 17
+    },
+    {
+      "code": "BD",
+      "flag": "🇧🇩",
+      "name": "Bangladesh",
+      "phoneCode": "+880",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 18
+    },
+    {
+      "code": "BB",
+      "flag": "🇧🇧",
+      "name": "Barbados",
+      "phoneCode": "+1246",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 19
+    },
+    {
+      "code": "BY",
+      "flag": "🇧🇾",
+      "name": "Belarus",
+      "phoneCode": "+375",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 20
+    },
+    {
+      "code": "BE",
+      "flag": "🇧🇪",
+      "name": "Belgium",
+      "phoneCode": "+32",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 21
+    },
+    {
+      "code": "BZ",
+      "flag": "🇧🇿",
+      "name": "Belize",
+      "phoneCode": "+501",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 22
+    },
+    {
+      "code": "BJ",
+      "flag": "🇧🇯",
+      "name": "Benin",
+      "phoneCode": "+229",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 23
+    },
+    {
+      "code": "BM",
+      "flag": "🇧🇲",
+      "name": "Bermuda",
+      "phoneCode": "+1441",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 24
+    },
+    {
+      "code": "BT",
+      "flag": "🇧🇹",
+      "name": "Bhutan",
+      "phoneCode": "+975",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 25
+    },
+    {
+      "code": "BO",
+      "flag": "🇧🇴",
+      "name": "Bolivia",
+      "phoneCode": "+591",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 26
+    },
+    {
+      "code": "BA",
+      "flag": "🇧🇦",
+      "name": "Bosnia and Herzegovina",
+      "phoneCode": "+387",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 27
+    },
+    {
+      "code": "BW",
+      "flag": "🇧🇼",
+      "name": "Botswana",
+      "phoneCode": "+267",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 28
+    },
+    {
+      "code": "BV",
+      "flag": "🇧🇻",
+      "name": "Bouvet Island",
+      "phoneCode": "+55",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 29
+    },
+    {
+      "code": "BR",
+      "flag": "🇧🇷",
+      "name": "Brazil",
+      "phoneCode": "+55",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 30
+    },
+    {
+      "code": "IO",
+      "flag": "🇮🇴",
+      "name": "British Indian Ocean Territory",
+      "phoneCode": "+246",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 31
+    },
+    {
+      "code": "BN",
+      "flag": "🇧🇳",
+      "name": "Brunei Darussalam",
+      "phoneCode": "+673",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 32
+    },
+    {
+      "code": "BG",
+      "flag": "🇧🇬",
+      "name": "Bulgaria",
+      "phoneCode": "+359",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 33
+    },
+    {
+      "code": "BF",
+      "flag": "🇧🇫",
+      "name": "Burkina Faso",
+      "phoneCode": "+226",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 34
+    },
+    {
+      "code": "BI",
+      "flag": "🇧🇮",
+      "name": "Burundi",
+      "phoneCode": "+257",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 35
+    },
+    {
+      "code": "KH",
+      "flag": "🇰🇭",
+      "name": "Cambodia",
+      "phoneCode": "+855",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 36
+    },
+    {
+      "code": "CM",
+      "flag": "🇨🇲",
+      "name": "Cameroon",
+      "phoneCode": "+237",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 37
+    },
+    {
+      "code": "CA",
+      "flag": "🇨🇦",
+      "name": "Canada",
+      "phoneCode": "+1",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 38
+    },
+    {
+      "code": "CV",
+      "flag": "🇨🇻",
+      "name": "Cape Verde",
+      "phoneCode": "+238",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 39
+    },
+    {
+      "code": "KY",
+      "flag": "🇰🇾",
+      "name": "Cayman Islands",
+      "phoneCode": "+ 345",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 40
+    },
+    {
+      "code": "CF",
+      "flag": "🇨🇫",
+      "name": "Central African Republic",
+      "phoneCode": "+236",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 41
+    },
+    {
+      "code": "TD",
+      "flag": "🇹🇩",
+      "name": "Chad",
+      "phoneCode": "+235",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 42
+    },
+    {
+      "code": "CL",
+      "flag": "🇨🇱",
+      "name": "Chile",
+      "phoneCode": "+56",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 43
+    },
+    {
+      "code": "CN",
+      "flag": "🇨🇳",
+      "name": "China",
+      "phoneCode": "+86",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 44
+    },
+    {
+      "code": "CX",
+      "flag": "🇨🇽",
+      "name": "Christmas Island",
+      "phoneCode": "+61",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 45
+    },
+    {
+      "code": "CC",
+      "flag": "🇨🇨",
+      "name": "Cocos (Keeling) Islands",
+      "phoneCode": "+61",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 46
+    },
+    {
+      "code": "CO",
+      "flag": "🇨🇴",
+      "name": "Colombia",
+      "phoneCode": "+57",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 47
+    },
+    {
+      "code": "KM",
+      "flag": "🇰🇲",
+      "name": "Comoros",
+      "phoneCode": "+269",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 48
+    },
+    {
+      "code": "CG",
+      "flag": "🇨🇬",
+      "name": "Congo",
+      "phoneCode": "+242",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 49
+    },
+    {
+      "code": "CK",
+      "flag": "🇨🇰",
+      "name": "Cook Islands",
+      "phoneCode": "+682",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 50
+    },
+    {
+      "code": "CR",
+      "flag": "🇨🇷",
+      "name": "Costa Rica",
+      "phoneCode": "+506",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 51
+    },
+    {
+      "code": "HR",
+      "flag": "🇭🇷",
+      "name": "Croatia (Hrvatska)",
+      "phoneCode": "+385",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 52
+    },
+    {
+      "code": "CU",
+      "flag": "🇨🇺",
+      "name": "Cuba",
+      "phoneCode": "+53",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 53
+    },
+    {
+      "code": "CY",
+      "flag": "🇨🇾",
+      "name": "Cyprus",
+      "phoneCode": "+357",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 54
+    },
+    {
+      "code": "CZ",
+      "flag": "🇨🇿",
+      "name": "Czech Republic",
+      "phoneCode": "+420",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 55
+    },
+    {
+      "code": "DK",
+      "flag": "🇩🇰",
+      "name": "Denmark",
+      "phoneCode": "+45",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 56
+    },
+    {
+      "code": "DJ",
+      "flag": "🇩🇯",
+      "name": "Djibouti",
+      "phoneCode": "+253",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 57
+    },
+    {
+      "code": "DM",
+      "flag": "🇩🇲",
+      "name": "Dominica",
+      "phoneCode": "+1767",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 58
+    },
+    {
+      "code": "DO",
+      "flag": "🇩🇴",
+      "name": "Dominican Republic",
+      "phoneCode": "+1849",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 59
+    },
+    {
+      "code": "TP",
+      "flag": "🇹🇱",
+      "name": "East Timor",
+      "phoneCode": "",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 60
+    },
+    {
+      "code": "EC",
+      "flag": "🇪🇨",
+      "name": "Ecuador",
+      "phoneCode": "+593",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 61
+    },
+    {
+      "code": "EG",
+      "flag": "🇪🇬",
+      "name": "Egypt",
+      "phoneCode": "+20",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 62
+    },
+    {
+      "code": "SV",
+      "flag": "🇸🇻",
+      "name": "El Salvador",
+      "phoneCode": "+503",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 63
+    },
+    {
+      "code": "GQ",
+      "flag": "🇬🇶",
+      "name": "Equatorial Guinea",
+      "phoneCode": "+240",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 64
+    },
+    {
+      "code": "ER",
+      "flag": "🇪🇷",
+      "name": "Eritrea",
+      "phoneCode": "+291",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 65
+    },
+    {
+      "code": "EE",
+      "flag": "🇪🇪",
+      "name": "Estonia",
+      "phoneCode": "+372",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 66
+    },
+    {
+      "code": "ET",
+      "flag": "🇪🇹",
+      "name": "Ethiopia",
+      "phoneCode": "+251",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 67
+    },
+    {
+      "code": "FK",
+      "flag": "🇫🇰",
+      "name": "Falkland Islands (Malvinas)",
+      "phoneCode": "+500",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 68
+    },
+    {
+      "code": "FO",
+      "flag": "🇫🇴",
+      "name": "Faroe Islands",
+      "phoneCode": "+298",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 69
+    },
+    {
+      "code": "FJ",
+      "flag": "🇫🇯",
+      "name": "Fiji",
+      "phoneCode": "+679",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 70
+    },
+    {
+      "code": "FI",
+      "flag": "🇫🇮",
+      "name": "Finland",
+      "phoneCode": "+358",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 71
+    },
+    {
+      "code": "FR",
+      "flag": "🇫🇷",
+      "name": "France",
+      "phoneCode": "+33",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 72
+    },
+    {
+      "code": "FX",
+      "flag": "🇫🇷",
+      "name": "France, Metropolitan",
+      "phoneCode": "",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 73
+    },
+    {
+      "code": "GF",
+      "flag": "🇬🇫",
+      "name": "French Guiana",
+      "phoneCode": "+594",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 74
+    },
+    {
+      "code": "PF",
+      "flag": "🇵🇫",
+      "name": "French Polynesia",
+      "phoneCode": "+689",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 75
+    },
+    {
+      "code": "TF",
+      "flag": "🇹🇫",
+      "name": "French Southern Territories",
+      "phoneCode": "+262",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 76
+    },
+    {
+      "code": "GA",
+      "flag": "🇬🇦",
+      "name": "Gabon",
+      "phoneCode": "+241",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 77
+    },
+    {
+      "code": "GM",
+      "flag": "🇬🇲",
+      "name": "Gambia",
+      "phoneCode": "+220",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 78
+    },
+    {
+      "code": "GE",
+      "flag": "🇬🇪",
+      "name": "Georgia",
+      "phoneCode": "+995",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 79
+    },
+    {
+      "code": "DE",
+      "flag": "🇩🇪",
+      "name": "Germany",
+      "phoneCode": "+49",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 80
+    },
+    {
+      "code": "GH",
+      "flag": "🇬🇭",
+      "name": "Ghana",
+      "phoneCode": "+233",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 81
+    },
+    {
+      "code": "GI",
+      "flag": "🇬🇮",
+      "name": "Gibraltar",
+      "phoneCode": "+350",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 82
+    },
+    {
+      "code": "GK",
+      "flag": "🇬🇬",
+      "name": "Guernsey",
+      "phoneCode": "+44",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 83
+    },
+    {
+      "code": "GR",
+      "flag": "🇬🇷",
+      "name": "Greece",
+      "phoneCode": "+30",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 84
+    },
+    {
+      "code": "GL",
+      "flag": "🇬🇱",
+      "name": "Greenland",
+      "phoneCode": "+299",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 85
+    },
+    {
+      "code": "GD",
+      "flag": "🇬🇩",
+      "name": "Grenada",
+      "phoneCode": "+1473",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 86
+    },
+    {
+      "code": "GP",
+      "flag": "🇬🇵",
+      "name": "Guadeloupe",
+      "phoneCode": "+590",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 87
+    },
+    {
+      "code": "GU",
+      "flag": "🇬🇺",
+      "name": "Guam",
+      "phoneCode": "+1671",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 88
+    },
+    {
+      "code": "GT",
+      "flag": "🇬🇹",
+      "name": "Guatemala",
+      "phoneCode": "+502",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 89
+    },
+    {
+      "code": "GN",
+      "flag": "🇬🇳",
+      "name": "Guinea",
+      "phoneCode": "+224",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 90
+    },
+    {
+      "code": "GW",
+      "flag": "🇬🇼",
+      "name": "Guinea-Bissau",
+      "phoneCode": "+245",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 91
+    },
+    {
+      "code": "GY",
+      "flag": "🇬🇾",
+      "name": "Guyana",
+      "phoneCode": "+595",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 92
+    },
+    {
+      "code": "HT",
+      "flag": "🇭🇹",
+      "name": "Haiti",
+      "phoneCode": "+509",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 93
+    },
+    {
+      "code": "HM",
+      "flag": "🇭🇲",
+      "name": "Heard and Mc Donald Islands",
+      "phoneCode": "",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 94
+    },
+    {
+      "code": "HN",
+      "flag": "🇭🇳",
+      "name": "Honduras",
+      "phoneCode": "+504",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 95
+    },
+    {
+      "code": "HK",
+      "flag": "🇭🇰",
+      "name": "Hong Kong",
+      "phoneCode": "+852",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 96
+    },
+    {
+      "code": "HU",
+      "flag": "🇭🇺",
+      "name": "Hungary",
+      "phoneCode": "+36",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 97
+    },
+    {
+      "code": "IS",
+      "flag": "🇮🇸",
+      "name": "Iceland",
+      "phoneCode": "+354",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 98
+    },
+    {
+      "code": "IN",
+      "flag": "🇮🇳",
+      "name": "India",
+      "phoneCode": "+91",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 99
+    },
+    {
+      "code": "IM",
+      "flag": "🇮🇲",
+      "name": "Isle of Man",
+      "phoneCode": "+44",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 100
+    },
+    {
+      "code": "ID",
+      "flag": "🇮🇩",
+      "name": "Indonesia",
+      "phoneCode": "+62",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 101
+    },
+    {
+      "code": "IR",
+      "flag": "🇮🇷",
+      "name": "Iran (Islamic Republic of)",
+      "phoneCode": "+98",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 102
+    },
+    {
+      "code": "IQ",
+      "flag": "🇮🇶",
+      "name": "Iraq",
+      "phoneCode": "+964",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 103
+    },
+    {
+      "code": "IE",
+      "flag": "🇮🇪",
+      "name": "Ireland",
+      "phoneCode": "+353",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 104
+    },
+    {
+      "code": "IL",
+      "flag": "🇮🇱",
+      "name": "Israel",
+      "phoneCode": "+972",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 105
+    },
+    {
+      "code": "IT",
+      "flag": "🇮🇹",
+      "name": "Italy",
+      "phoneCode": "+39",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 106
+    },
+    {
+      "code": "CI",
+      "flag": "🇨🇮",
+      "name": "Ivory Coast",
+      "phoneCode": "",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 107
+    },
+    {
+      "code": "JE",
+      "flag": "🇯🇪",
+      "name": "Jersey",
+      "phoneCode": "+44",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 108
+    },
+    {
+      "code": "JM",
+      "flag": "🇯🇲",
+      "name": "Jamaica",
+      "phoneCode": "+1876",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 109
+    },
+    {
+      "code": "JP",
+      "flag": "🇯🇵",
+      "name": "Japan",
+      "phoneCode": "+81",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 110
+    },
+    {
+      "code": "JO",
+      "flag": "🇯🇴",
+      "name": "Jordan",
+      "phoneCode": "+962",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 111
+    },
+    {
+      "code": "KZ",
+      "flag": "🇰🇿",
+      "name": "Kazakhstan",
+      "phoneCode": "+77",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 112
+    },
+    {
+      "code": "KE",
+      "flag": "🇰🇪",
+      "name": "Kenya",
+      "phoneCode": "+254",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 113
+    },
+    {
+      "code": "KI",
+      "flag": "🇰🇮",
+      "name": "Kiribati",
+      "phoneCode": "+686",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 114
+    },
+    {
+      "code": "KP",
+      "flag": "🇰🇵",
+      "name": "Korea, Democratic People's Republic of",
+      "phoneCode": "+850",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 115
+    },
+    {
+      "code": "KR",
+      "flag": "🇰🇷",
+      "name": "Korea, Republic of",
+      "phoneCode": "+82",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 116
+    },
+    {
+      "code": "XK",
+      "flag": "🇽🇰",
+      "name": "Kosovo",
+      "phoneCode": "+381",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 117
+    },
+    {
+      "code": "KW",
+      "flag": "🇰🇼",
+      "name": "Kuwait",
+      "phoneCode": "+965",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 118
+    },
+    {
+      "code": "KG",
+      "flag": "🇰🇬",
+      "name": "Kyrgyzstan",
+      "phoneCode": "+996",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 119
+    },
+    {
+      "code": "LA",
+      "flag": "🇱🇦",
+      "name": "Lao People's Democratic Republic",
+      "phoneCode": "+856",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 120
+    },
+    {
+      "code": "LV",
+      "flag": "🇱🇻",
+      "name": "Latvia",
+      "phoneCode": "+371",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 121
+    },
+    {
+      "code": "LB",
+      "flag": "🇱🇧",
+      "name": "Lebanon",
+      "phoneCode": "+961",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 122
+    },
+    {
+      "code": "LS",
+      "flag": "🇱🇸",
+      "name": "Lesotho",
+      "phoneCode": "+266",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 123
+    },
+    {
+      "code": "LR",
+      "flag": "🇱🇷",
+      "name": "Liberia",
+      "phoneCode": "+231",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 124
+    },
+    {
+      "code": "LY",
+      "flag": "🇱🇾",
+      "name": "Libyan Arab Jamahiriya",
+      "phoneCode": "+218",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 125
+    },
+    {
+      "code": "LI",
+      "flag": "🇱🇮",
+      "name": "Liechtenstein",
+      "phoneCode": "+423",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 126
+    },
+    {
+      "code": "LT",
+      "flag": "🇱🇹",
+      "name": "Lithuania",
+      "phoneCode": "+370",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 127
+    },
+    {
+      "code": "LU",
+      "flag": "🇱🇺",
+      "name": "Luxembourg",
+      "phoneCode": "+352",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 128
+    },
+    {
+      "code": "MO",
+      "flag": "🇲🇴",
+      "name": "Macau",
+      "phoneCode": "+853",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 129
+    },
+    {
+      "code": "MK",
+      "flag": "🇲🇰",
+      "name": "Macedonia",
+      "phoneCode": "+389",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 130
+    },
+    {
+      "code": "MG",
+      "flag": "🇲🇬",
+      "name": "Madagascar",
+      "phoneCode": "+261",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 131
+    },
+    {
+      "code": "MW",
+      "flag": "🇲🇼",
+      "name": "Malawi",
+      "phoneCode": "+265",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 132
+    },
+    {
+      "code": "MY",
+      "flag": "🇲🇾",
+      "name": "Malaysia",
+      "phoneCode": "+60",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 133
+    },
+    {
+      "code": "MV",
+      "flag": "🇲🇻",
+      "name": "Maldives",
+      "phoneCode": "+960",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 134
+    },
+    {
+      "code": "ML",
+      "flag": "🇲🇱",
+      "name": "Mali",
+      "phoneCode": "+223",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 135
+    },
+    {
+      "code": "MT",
+      "flag": "🇲🇹",
+      "name": "Malta",
+      "phoneCode": "+356",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 136
+    },
+    {
+      "code": "MH",
+      "flag": "🇲🇭",
+      "name": "Marshall Islands",
+      "phoneCode": "+692",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 137
+    },
+    {
+      "code": "MQ",
+      "flag": "🇲🇶",
+      "name": "Martinique",
+      "phoneCode": "+596",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 138
+    },
+    {
+      "code": "MR",
+      "flag": "🇲🇷",
+      "name": "Mauritania",
+      "phoneCode": "+222",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 139
+    },
+    {
+      "code": "MU",
+      "flag": "🇲🇺",
+      "name": "Mauritius",
+      "phoneCode": "+230",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 140
+    },
+    {
+      "code": "TY",
+      "flag": "🇾🇹",
+      "name": "Mayotte",
+      "phoneCode": "+269",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 141
+    },
+    {
+      "code": "MX",
+      "flag": "🇲🇽",
+      "name": "Mexico",
+      "phoneCode": "+52",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 142
+    },
+    {
+      "code": "FM",
+      "flag": "🇫🇲",
+      "name": "Micronesia, Federated States of",
+      "phoneCode": "+691",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 143
+    },
+    {
+      "code": "MD",
+      "flag": "🇲🇩",
+      "name": "Moldova, Republic of",
+      "phoneCode": "+373",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 144
+    },
+    {
+      "code": "MC",
+      "flag": "🇲🇨",
+      "name": "Monaco",
+      "phoneCode": "+377",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 145
+    },
+    {
+      "code": "MN",
+      "flag": "🇲🇳",
+      "name": "Mongolia",
+      "phoneCode": "+976",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 146
+    },
+    {
+      "code": "ME",
+      "flag": "🇲🇪",
+      "name": "Montenegro",
+      "phoneCode": "+382",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 147
+    },
+    {
+      "code": "MS",
+      "flag": "🇲🇸",
+      "name": "Montserrat",
+      "phoneCode": "+1664",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 148
+    },
+    {
+      "code": "MA",
+      "flag": "🇲🇦",
+      "name": "Morocco",
+      "phoneCode": "+212",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 149
+    },
+    {
+      "code": "MZ",
+      "flag": "🇲🇿",
+      "name": "Mozambique",
+      "phoneCode": "+258",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 150
+    },
+    {
+      "code": "MM",
+      "flag": "🇲🇲",
+      "name": "Myanmar",
+      "phoneCode": "+95",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 151
+    },
+    {
+      "code": "NA",
+      "flag": "🇳🇦",
+      "name": "Namibia",
+      "phoneCode": "+264",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 152
+    },
+    {
+      "code": "NR",
+      "flag": "🇳🇷",
+      "name": "Nauru",
+      "phoneCode": "+674",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 153
+    },
+    {
+      "code": "NP",
+      "flag": "🇳🇵",
+      "name": "Nepal",
+      "phoneCode": "+977",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 154
+    },
+    {
+      "code": "NL",
+      "flag": "🇳🇱",
+      "name": "Netherlands",
+      "phoneCode": "+31",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 155
+    },
+    {
+      "code": "AN",
+      "flag": "",
+      "name": "Netherlands Antilles",
+      "phoneCode": "+599",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 156
+    },
+    {
+      "code": "NC",
+      "flag": "🇳🇨",
+      "name": "New Caledonia",
+      "phoneCode": "+687",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 157
+    },
+    {
+      "code": "NZ",
+      "flag": "🇳🇿",
+      "name": "New Zealand",
+      "phoneCode": "+64",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 158
+    },
+    {
+      "code": "NI",
+      "flag": "🇳🇮",
+      "name": "Nicaragua",
+      "phoneCode": "+505",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 159
+    },
+    {
+      "code": "NE",
+      "flag": "🇳🇪",
+      "name": "Niger",
+      "phoneCode": "+227",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 160
+    },
+    {
+      "code": "NG",
+      "flag": "🇳🇬",
+      "name": "Nigeria",
+      "phoneCode": "+234",
+      "vatPercent": 0,
+      "isDefault": true,
+      "enabled": true,
+      "order": 161
+    },
+    {
+      "code": "NU",
+      "flag": "🇳🇺",
+      "name": "Niue",
+      "phoneCode": "+683",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 162
+    },
+    {
+      "code": "NF",
+      "flag": "🇳🇫",
+      "name": "Norfolk Island",
+      "phoneCode": "+672",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 163
+    },
+    {
+      "code": "MP",
+      "flag": "🇲🇵",
+      "name": "Northern Mariana Islands",
+      "phoneCode": "+1670",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 164
+    },
+    {
+      "code": "NO",
+      "flag": "🇳🇴",
+      "name": "Norway",
+      "phoneCode": "+47",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 165
+    },
+    {
+      "code": "OM",
+      "flag": "🇴🇲",
+      "name": "Oman",
+      "phoneCode": "+968",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 166
+    },
+    {
+      "code": "PK",
+      "flag": "🇵🇰",
+      "name": "Pakistan",
+      "phoneCode": "+92",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 167
+    },
+    {
+      "code": "PW",
+      "flag": "🇵🇼",
+      "name": "Palau",
+      "phoneCode": "+680",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 168
+    },
+    {
+      "code": "PS",
+      "flag": "🇵🇸",
+      "name": "Palestine",
+      "phoneCode": "+970",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 169
+    },
+    {
+      "code": "PA",
+      "flag": "🇵🇦",
+      "name": "Panama",
+      "phoneCode": "+507",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 170
+    },
+    {
+      "code": "PG",
+      "flag": "🇵🇬",
+      "name": "Papua New Guinea",
+      "phoneCode": "+675",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 171
+    },
+    {
+      "code": "PY",
+      "flag": "🇵🇾",
+      "name": "Paraguay",
+      "phoneCode": "+595",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 172
+    },
+    {
+      "code": "PE",
+      "flag": "🇵🇪",
+      "name": "Peru",
+      "phoneCode": "+51",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 173
+    },
+    {
+      "code": "PH",
+      "flag": "🇵🇭",
+      "name": "Philippines",
+      "phoneCode": "+63",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 174
+    },
+    {
+      "code": "PN",
+      "flag": "🇵🇳",
+      "name": "Pitcairn",
+      "phoneCode": "+872",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 175
+    },
+    {
+      "code": "PL",
+      "flag": "🇵🇱",
+      "name": "Poland",
+      "phoneCode": "+48",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 176
+    },
+    {
+      "code": "PT",
+      "flag": "🇵🇹",
+      "name": "Portugal",
+      "phoneCode": "+351",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 177
+    },
+    {
+      "code": "PR",
+      "flag": "🇵🇷",
+      "name": "Puerto Rico",
+      "phoneCode": "+1939",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 178
+    },
+    {
+      "code": "QA",
+      "flag": "🇶🇦",
+      "name": "Qatar",
+      "phoneCode": "+974",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 179
+    },
+    {
+      "code": "RE",
+      "flag": "🇷🇪",
+      "name": "Reunion",
+      "phoneCode": "+262",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 180
+    },
+    {
+      "code": "RO",
+      "flag": "🇷🇴",
+      "name": "Romania",
+      "phoneCode": "+40",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 181
+    },
+    {
+      "code": "RU",
+      "flag": "🇷🇺",
+      "name": "Russian Federation",
+      "phoneCode": "+7",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 182
+    },
+    {
+      "code": "RW",
+      "flag": "🇷🇼",
+      "name": "Rwanda",
+      "phoneCode": "+250",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 183
+    },
+    {
+      "code": "KN",
+      "flag": "🇰🇳",
+      "name": "Saint Kitts and Nevis",
+      "phoneCode": "+1869",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 184
+    },
+    {
+      "code": "LC",
+      "flag": "🇱🇨",
+      "name": "Saint Lucia",
+      "phoneCode": "+1758",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 185
+    },
+    {
+      "code": "VC",
+      "flag": "🇻🇨",
+      "name": "Saint Vincent and the Grenadines",
+      "phoneCode": "+1784",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 186
+    },
+    {
+      "code": "WS",
+      "flag": "🇼🇸",
+      "name": "Samoa",
+      "phoneCode": "+685",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 187
+    },
+    {
+      "code": "SM",
+      "flag": "🇸🇲",
+      "name": "San Marino",
+      "phoneCode": "+378",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 188
+    },
+    {
+      "code": "ST",
+      "flag": "🇸🇹",
+      "name": "Sao Tome and Principe",
+      "phoneCode": "+239",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 189
+    },
+    {
+      "code": "SA",
+      "flag": "🇸🇦",
+      "name": "Saudi Arabia",
+      "phoneCode": "+966",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 190
+    },
+    {
+      "code": "SN",
+      "flag": "🇸🇳",
+      "name": "Senegal",
+      "phoneCode": "+221",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 191
+    },
+    {
+      "code": "RS",
+      "flag": "🇷🇸",
+      "name": "Serbia",
+      "phoneCode": "+381",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 192
+    },
+    {
+      "code": "SC",
+      "flag": "🇸🇨",
+      "name": "Seychelles",
+      "phoneCode": "+248",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 193
+    },
+    {
+      "code": "SL",
+      "flag": "🇸🇱",
+      "name": "Sierra Leone",
+      "phoneCode": "+232",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 194
+    },
+    {
+      "code": "SG",
+      "flag": "🇸🇬",
+      "name": "Singapore",
+      "phoneCode": "+65",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 195
+    },
+    {
+      "code": "SK",
+      "flag": "🇸🇰",
+      "name": "Slovakia",
+      "phoneCode": "+421",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 196
+    },
+    {
+      "code": "SI",
+      "flag": "🇸🇮",
+      "name": "Slovenia",
+      "phoneCode": "+386",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 197
+    },
+    {
+      "code": "SB",
+      "flag": "🇸🇧",
+      "name": "Solomon Islands",
+      "phoneCode": "+677",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 198
+    },
+    {
+      "code": "SO",
+      "flag": "🇸🇴",
+      "name": "Somalia",
+      "phoneCode": "+252",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 199
+    },
+    {
+      "code": "ZA",
+      "flag": "🇿🇦",
+      "name": "South Africa",
+      "phoneCode": "+27",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 200
+    },
+    {
+      "code": "GS",
+      "flag": "🇬🇸",
+      "name": "South Georgia South Sandwich Islands",
+      "phoneCode": "+500",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 201
+    },
+    {
+      "code": "ES",
+      "flag": "🇪🇸",
+      "name": "Spain",
+      "phoneCode": "+34",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 202
+    },
+    {
+      "code": "LK",
+      "flag": "🇱🇰",
+      "name": "Sri Lanka",
+      "phoneCode": "+94",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 203
+    },
+    {
+      "code": "SH",
+      "flag": "🇸🇭",
+      "name": "St. Helena",
+      "phoneCode": "+290",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 204
+    },
+    {
+      "code": "PM",
+      "flag": "🇵🇲",
+      "name": "St. Pierre and Miquelon",
+      "phoneCode": "+508",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 205
+    },
+    {
+      "code": "SD",
+      "flag": "🇸🇩",
+      "name": "Sudan",
+      "phoneCode": "+249",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 206
+    },
+    {
+      "code": "SR",
+      "flag": "🇸🇷",
+      "name": "Suriname",
+      "phoneCode": "+597",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 207
+    },
+    {
+      "code": "SJ",
+      "flag": "🇸🇯",
+      "name": "Svalbard and Jan Mayen Islands",
+      "phoneCode": "+47",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 208
+    },
+    {
+      "code": "SZ",
+      "flag": "🇸🇿",
+      "name": "Swaziland",
+      "phoneCode": "+268",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 209
+    },
+    {
+      "code": "SE",
+      "flag": "🇸🇪",
+      "name": "Sweden",
+      "phoneCode": "+46",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 210
+    },
+    {
+      "code": "CH",
+      "flag": "🇨🇭",
+      "name": "Switzerland",
+      "phoneCode": "+41",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 211
+    },
+    {
+      "code": "SY",
+      "flag": "🇸🇾",
+      "name": "Syrian Arab Republic",
+      "phoneCode": "+963",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 212
+    },
+    {
+      "code": "TW",
+      "flag": "🇹🇼",
+      "name": "Taiwan",
+      "phoneCode": "+886",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 213
+    },
+    {
+      "code": "TJ",
+      "flag": "🇹🇯",
+      "name": "Tajikistan",
+      "phoneCode": "+992",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 214
+    },
+    {
+      "code": "TZ",
+      "flag": "🇹🇿",
+      "name": "Tanzania, United Republic of",
+      "phoneCode": "+255",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 215
+    },
+    {
+      "code": "TH",
+      "flag": "🇹🇭",
+      "name": "Thailand",
+      "phoneCode": "+66",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 216
+    },
+    {
+      "code": "TG",
+      "flag": "🇹🇬",
+      "name": "Togo",
+      "phoneCode": "+228",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 217
+    },
+    {
+      "code": "TK",
+      "flag": "🇹🇰",
+      "name": "Tokelau",
+      "phoneCode": "+690",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 218
+    },
+    {
+      "code": "TO",
+      "flag": "🇹🇴",
+      "name": "Tonga",
+      "phoneCode": "+676",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 219
+    },
+    {
+      "code": "TT",
+      "flag": "🇹🇹",
+      "name": "Trinidad and Tobago",
+      "phoneCode": "+1868",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 220
+    },
+    {
+      "code": "TN",
+      "flag": "🇹🇳",
+      "name": "Tunisia",
+      "phoneCode": "+216",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 221
+    },
+    {
+      "code": "TR",
+      "flag": "🇹🇷",
+      "name": "Turkey",
+      "phoneCode": "+90",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 222
+    },
+    {
+      "code": "TM",
+      "flag": "🇹🇲",
+      "name": "Turkmenistan",
+      "phoneCode": "+993",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 223
+    },
+    {
+      "code": "TC",
+      "flag": "🇹🇨",
+      "name": "Turks and Caicos Islands",
+      "phoneCode": "+1649",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 224
+    },
+    {
+      "code": "TV",
+      "flag": "🇹🇻",
+      "name": "Tuvalu",
+      "phoneCode": "+688",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 225
+    },
+    {
+      "code": "UG",
+      "flag": "🇺🇬",
+      "name": "Uganda",
+      "phoneCode": "+256",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 226
+    },
+    {
+      "code": "UA",
+      "flag": "🇺🇦",
+      "name": "Ukraine",
+      "phoneCode": "+380",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 227
+    },
+    {
+      "code": "AE",
+      "flag": "🇦🇪",
+      "name": "United Arab Emirates",
+      "phoneCode": "+971",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 228
+    },
+    {
+      "code": "GB",
+      "flag": "🇬🇧",
+      "name": "United Kingdom",
+      "phoneCode": "+44",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 229
+    },
+    {
+      "code": "US",
+      "flag": "🇺🇸",
+      "name": "United States",
+      "phoneCode": "+1",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 230
+    },
+    {
+      "code": "UM",
+      "flag": "🇺🇲",
+      "name": "United States minor outlying islands",
+      "phoneCode": "+1",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 231
+    },
+    {
+      "code": "UY",
+      "flag": "🇺🇾",
+      "name": "Uruguay",
+      "phoneCode": "+598",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 232
+    },
+    {
+      "code": "UZ",
+      "flag": "🇺🇿",
+      "name": "Uzbekistan",
+      "phoneCode": "+998",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 233
+    },
+    {
+      "code": "VU",
+      "flag": "🇻🇺",
+      "name": "Vanuatu",
+      "phoneCode": "+678",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 234
+    },
+    {
+      "code": "VA",
+      "flag": "🇻🇦",
+      "name": "Vatican City State",
+      "phoneCode": "+379",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 235
+    },
+    {
+      "code": "VE",
+      "flag": "🇻🇪",
+      "name": "Venezuela",
+      "phoneCode": "+58",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 236
+    },
+    {
+      "code": "VN",
+      "flag": "🇻🇳",
+      "name": "Vietnam",
+      "phoneCode": "+84",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 237
+    },
+    {
+      "code": "VG",
+      "flag": "🇻🇬",
+      "name": "Virgin Islands (British)",
+      "phoneCode": "+1284",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 238
+    },
+    {
+      "code": "VI",
+      "flag": "🇻🇮",
+      "name": "Virgin Islands (U.S.)",
+      "phoneCode": "+1340",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 239
+    },
+    {
+      "code": "WF",
+      "flag": "🇼🇫",
+      "name": "Wallis and Futuna Islands",
+      "phoneCode": "+681",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 240
+    },
+    {
+      "code": "EH",
+      "flag": "🇪🇭",
+      "name": "Western Sahara",
+      "phoneCode": "+212",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 241
+    },
+    {
+      "code": "YE",
+      "flag": "🇾🇪",
+      "name": "Yemen",
+      "phoneCode": "+967",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 242
+    },
+    {
+      "code": "ZR",
+      "flag": "🇨🇩",
+      "name": "Zaire",
+      "phoneCode": "",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 243
+    },
+    {
+      "code": "ZM",
+      "flag": "🇿🇲",
+      "name": "Zambia",
+      "phoneCode": "+260",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 244
+    },
+    {
+      "code": "ZW",
+      "flag": "🇿🇼",
+      "name": "Zimbabwe",
+      "phoneCode": "+263",
+      "vatPercent": 0,
+      "isDefault": false,
+      "enabled": true,
+      "order": 245
+    }
+  ],
+  "datingInterests": [
+    {
+      "code": "music",
+      "name": "Music",
+      "icon": "🎵",
+      "order": 1
+    },
+    {
+      "code": "travel",
+      "name": "Travel",
+      "icon": "✈️",
+      "order": 2
+    },
+    {
+      "code": "coffee",
+      "name": "Coffee",
+      "icon": "☕",
+      "order": 3
+    },
+    {
+      "code": "fitness",
+      "name": "Fitness",
+      "icon": "💪",
+      "order": 4
+    },
+    {
+      "code": "foodie",
+      "name": "Foodie",
+      "icon": "🍽️",
+      "order": 5
+    },
+    {
+      "code": "movies",
+      "name": "Movies",
+      "icon": "🎬",
+      "order": 6
+    },
+    {
+      "code": "pets",
+      "name": "Pets",
+      "icon": "🐶",
+      "order": 7
+    },
+    {
+      "code": "books",
+      "name": "Books",
+      "icon": "📚",
+      "order": 8
+    },
+    {
+      "code": "art",
+      "name": "Art",
+      "icon": "🎨",
+      "order": 9
+    },
+    {
+      "code": "gaming",
+      "name": "Gaming",
+      "icon": "🎮",
+      "order": 10
+    },
+    {
+      "code": "nature",
+      "name": "Nature",
+      "icon": "🌿",
+      "order": 11
+    },
+    {
+      "code": "beach",
+      "name": "Beach",
+      "icon": "🏖️",
+      "order": 12
+    },
+    {
+      "code": "photography",
+      "name": "Photography",
+      "icon": "📷",
+      "order": 13
+    },
+    {
+      "code": "cooking",
+      "name": "Cooking",
+      "icon": "🍳",
+      "order": 14
+    },
+    {
+      "code": "dancing",
+      "name": "Dancing",
+      "icon": "💃",
+      "order": 15
+    }
+  ],
+  "gamesGenres": [
+    {
+      "code": "action",
+      "name": "Action",
+      "description": "",
+      "order": 1
+    },
+    {
+      "code": "adventure",
+      "name": "Adventure",
+      "description": "",
+      "order": 2
+    },
+    {
+      "code": "animation",
+      "name": "Animation",
+      "description": "",
+      "order": 3
+    },
+    {
+      "code": "comedy",
+      "name": "Comedy",
+      "description": "",
+      "order": 4
+    },
+    {
+      "code": "crime",
+      "name": "Crime",
+      "description": "",
+      "order": 5
+    },
+    {
+      "code": "documentary",
+      "name": "Documentary",
+      "description": "",
+      "order": 6
+    },
+    {
+      "code": "drama",
+      "name": "Drama",
+      "description": "",
+      "order": 7
+    },
+    {
+      "code": "family",
+      "name": "Family",
+      "description": "",
+      "order": 8
+    },
+    {
+      "code": "fantasy",
+      "name": "Fantasy",
+      "description": "",
+      "order": 9
+    },
+    {
+      "code": "history",
+      "name": "History",
+      "description": "",
+      "order": 10
+    },
+    {
+      "code": "horror",
+      "name": "Horror",
+      "description": "",
+      "order": 11
+    },
+    {
+      "code": "musical",
+      "name": "Musical",
+      "description": "",
+      "order": 12
+    },
+    {
+      "code": "mythological",
+      "name": "Mythological",
+      "description": "",
+      "order": 13
+    },
+    {
+      "code": "romance",
+      "name": "Romance",
+      "description": "",
+      "order": 14
+    },
+    {
+      "code": "sport",
+      "name": "Sport",
+      "description": "",
+      "order": 15
+    },
+    {
+      "code": "tv-show",
+      "name": "TV Show",
+      "description": "",
+      "order": 16
+    },
+    {
+      "code": "thriller",
+      "name": "Thriller",
+      "description": "",
+      "order": 17
+    },
+    {
+      "code": "war",
+      "name": "War",
+      "description": "",
+      "order": 18
+    },
+    {
+      "code": "others",
+      "name": "Others",
+      "description": "",
+      "order": 19
+    },
+    {
+      "code": "multiplayer",
+      "name": "Multiplayer",
+      "description": "Multiplayer games",
+      "order": 20
+    },
+    {
+      "code": "racing",
+      "name": "Racing",
+      "description": "Racing games",
+      "order": 21
+    },
+    {
+      "code": "shooter",
+      "name": "Shooter",
+      "description": "Shooter games",
+      "order": 22
+    },
+    {
+      "code": "puzzle",
+      "name": "Puzzle",
+      "description": "Puzzle games",
+      "order": 23
+    }
+  ],
+  "moviesGenres": [
+    {
+      "code": "action",
+      "name": "Action",
+      "description": "",
+      "order": 1
+    },
+    {
+      "code": "adventure",
+      "name": "Adventure",
+      "description": "",
+      "order": 2
+    },
+    {
+      "code": "animation",
+      "name": "Animation",
+      "description": "",
+      "order": 3
+    },
+    {
+      "code": "comedy",
+      "name": "Comedy",
+      "description": "",
+      "order": 4
+    },
+    {
+      "code": "crime",
+      "name": "Crime",
+      "description": "",
+      "order": 5
+    },
+    {
+      "code": "documentary",
+      "name": "Documentary",
+      "description": "",
+      "order": 6
+    },
+    {
+      "code": "drama",
+      "name": "Drama",
+      "description": "",
+      "order": 7
+    },
+    {
+      "code": "family",
+      "name": "Family",
+      "description": "",
+      "order": 8
+    },
+    {
+      "code": "fantasy",
+      "name": "Fantasy",
+      "description": "",
+      "order": 9
+    },
+    {
+      "code": "history",
+      "name": "History",
+      "description": "",
+      "order": 10
+    },
+    {
+      "code": "horror",
+      "name": "Horror",
+      "description": "",
+      "order": 11
+    },
+    {
+      "code": "musical",
+      "name": "Musical",
+      "description": "",
+      "order": 12
+    },
+    {
+      "code": "mythological",
+      "name": "Mythological",
+      "description": "",
+      "order": 13
+    },
+    {
+      "code": "romance",
+      "name": "Romance",
+      "description": "",
+      "order": 14
+    },
+    {
+      "code": "sport",
+      "name": "Sport",
+      "description": "",
+      "order": 15
+    },
+    {
+      "code": "tv-show",
+      "name": "TV Show",
+      "description": "",
+      "order": 16
+    },
+    {
+      "code": "thriller",
+      "name": "Thriller",
+      "description": "",
+      "order": 17
+    },
+    {
+      "code": "war",
+      "name": "War",
+      "description": "",
+      "order": 18
+    },
+    {
+      "code": "science-fiction",
+      "name": "Science Fiction",
+      "description": "Science Fiction movies",
+      "order": 19
+    },
+    {
+      "code": "mystery",
+      "name": "Mystery",
+      "description": "Mystery movies",
+      "order": 20
+    }
+  ],
+  "meritsCategories": [
+    {
+      "code": "respect",
+      "name": "Respect",
+      "description": "Respect",
+      "image": "/nova/images/merits/Respect.png",
+      "order": 1
+    },
+    {
+      "code": "integrity",
+      "name": "Integrity",
+      "description": "Integrit",
+      "image": "/nova/images/merits/Integrity.png",
+      "order": 2
+    },
+    {
+      "code": "collaboration",
+      "name": "Collaboration",
+      "description": "Collaboration",
+      "image": "/nova/images/merits/Collaboration.png",
+      "order": 3
+    },
+    {
+      "code": "quality",
+      "name": "Quality",
+      "description": "Quality",
+      "image": "/nova/images/merits/Quality.png",
+      "order": 4
+    }
+  ],
+  "photoDeclineReasons": [
+    {
+      "title": "Nudity or sexual content is not allowed.",
+      "order": 1
+    },
+    {
+      "title": "Your photo must clearly show your face.",
+      "order": 2
+    },
+    {
+      "title": "The image is too blurry or low quality.",
+      "order": 3
+    },
+    {
+      "title": "Photos with violence or graphic content are not allowed.",
+      "order": 4
+    },
+    {
+      "title": "The image appears to belong to someone else.",
+      "order": 5
+    },
+    {
+      "title": "Photos of celebrities or public figures are not allowed.",
+      "order": 6
+    },
+    {
+      "title": "The image contains text, logos or advertising.",
+      "order": 7
+    },
+    {
+      "title": "Hate symbols or offensive gestures are not allowed.",
+      "order": 8
+    },
+    {
+      "title": "The image contains contact details or links.",
+      "order": 9
+    },
+    {
+      "title": "Cartoons, memes and stock photos are not accepted.",
+      "order": 10
+    },
+    {
+      "title": "The cover photo is stretched or has the wrong size.",
+      "order": 11
+    },
+    {
+      "title": "The image breaks our community guidelines.",
+      "order": 12
+    }
+  ]
+}

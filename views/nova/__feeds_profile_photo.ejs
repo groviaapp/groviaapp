@@ -1,0 +1,3 @@
+<li>
+  <button type="button" class="pg_photo block aspect-square w-full cursor-pointer overflow-hidden rounded-box bg-base-200 bg-cover bg-center transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary <% if (L._filter == "avatar") { %>js_profile-picture-change<% } else { %>js_profile-cover-change<% } %>" data-id=<%- (L.id) ?? '' %> data-type=<%- (L.type) ?? '' %> data-photo-id="<%- (L.photo?.["photo_id"]) ?? '' %>" data-image="<%- (L.photo?.["source"]) ?? '' %>" style="background-image:url(<%- _mediaUrl(L.system?.["system_uploads"], (L.photo?.["source"])) %>);" aria-label='<%- (__("Select Photo")) ?? '' %>'></button>
+</li>

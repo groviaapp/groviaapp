@@ -1,0 +1,61 @@
+<!-- filters -->
+<% L._shape = ("rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"); %><% L._inner = ("rounded-lg"); %><% L._hover = ("hover:bg-primary/5"); %><% L._on = ("bg-primary/10 text-primary ring-1 ring-inset ring-primary/30"); %>
+<div class="relative z-10 flex flex-wrap items-center gap-2 max-sm:flex-col max-sm:items-stretch" role="group" aria-label='<%- (__("Filters")) ?? '' %>'>
+  <% { const __entries_1 = _each(L.filter_menus); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._menu = __v_1;  L.__loop__menu = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+    <div class="flex h-10 shrink-0 items-stretch overflow-visible <%- (L._shape) ?? '' %> max-sm:relative max-sm:h-11 max-sm:w-full text-sm font-medium transition <% if (L._menu?.["value"]) { %><%- (L._on) ?? '' %><% } else { %>bg-base-100 text-base-content<% } %>">
+      <div class="dropdown relative inline-flex max-sm:static max-sm:min-w-0 max-sm:flex-1 [--placement:bottom-start] max-sm:[--strategy:absolute]">
+        <button id="browse-filter-<%- (L._menu?.["name"]) ?? '' %>" type="button" class="dropdown-toggle flex h-full items-center gap-2 max-sm:w-full <% if (L._menu?.["value"]) { %><%- (L._shape) ?? '' %> ps-3.5 pe-2 hover:bg-primary/10<% } else { %><%- (L._shape) ?? '' %> ps-3.5 pe-3 <%- (L._hover) ?? '' %><% } %>" aria-haspopup="menu" aria-expanded="false">
+          <span class="<%- (L._menu?.["icon"]) ?? '' %> size-4 shrink-0<% if (!L._menu?.["value"]) { %> text-base-content/60<% } %>" aria-hidden="true"></span>
+          <% if (L._menu?.["value"]) { %>
+            <span class="max-w-44 truncate max-sm:max-w-none max-sm:grow max-sm:text-start" title="<%- (L._menu?.["label"]) ?? '' %>: <%- (L._menu?.["value"]) ?? '' %>"><%- (L._menu?.["label"]) ?? '' %>: <span class="font-semibold"><%- (L._menu?.["value"]) ?? '' %></span></span>
+          <% } else { %>
+            <span class="max-sm:grow max-sm:text-start"><%- (L._menu?.["label"]) ?? '' %></span>
+          <% } %>
+          <span class="icon-[tabler--chevron-down] size-4 shrink-0 opacity-60" aria-hidden="true"></span>
+        </button>
+        <div class="dropdown-menu dropdown-open:opacity-100 hidden max-h-80 min-w-52 overflow-y-auto p-1 max-sm:w-full" role="menu" aria-labelledby="browse-filter-<%- (L._menu?.["name"]) ?? '' %>">
+          <% { const __entries_2 = _each(L._menu?.["options"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._option = __v_2;  L.__loop__option = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+            <a class="dropdown-item justify-between<% if (L._option?.["active"]) { %> dropdown-active<% } else { %> text-base-content!<% } %>" role="menuitem" href="<%- (L._option?.["url"]) ?? '' %>" <% if (L._option?.["active"]) { %>aria-current="true"<% } %>>
+              <span class="truncate" title="<%- (L._option?.["label"]) ?? '' %>"><%- (L._option?.["label"]) ?? '' %></span>
+              <% if (L._option?.["active"]) { %><span class="icon-[tabler--check] size-4 shrink-0" aria-hidden="true"></span><% } %>
+            </a>
+          <% } } } %>
+        </div>
+      </div>
+      <% if (L._menu?.["clear"]) { %>
+        <a class="group/remove flex items-center pe-1.5 ps-0.5 text-primary!" href="<%- (L._menu?.["clear"]) ?? '' %>" aria-label='<%- (__("Remove")) ?? '' %>: <%- (L._menu?.["label"]) ?? '' %>' title='<%- (__("Remove")) ?? '' %>'>
+          <span class="flex size-7 items-center justify-center <%- (L._inner) ?? '' %> transition group-hover/remove:bg-primary/15" aria-hidden="true"><span class="icon-[tabler--x] size-4"></span></span>
+        </a>
+      <% } %>
+    </div>
+  <% } } } %>
+
+  <% if (L.filters_active) { %>
+    <span class="mx-1 h-6 w-px shrink-0 bg-base-content/15 max-sm:hidden" aria-hidden="true"></span>
+    <a class="flex h-10 shrink-0 items-center gap-1.5 <%- (L._shape) ?? '' %> px-3 text-sm font-medium text-error! max-sm:h-11 max-sm:justify-center bg-error/10 transition hover:bg-error/20" href="<%- (L.filters_clear_url) ?? '' %>">
+      <span class="icon-[tabler--filter-off] size-4" aria-hidden="true"></span>
+      <%- (__("Clear All")) ?? '' %>
+      <span class="flex size-5 items-center justify-center rounded-full bg-error/15 text-xs font-semibold"><%- (L.filters_active) ?? '' %></span>
+    </a>
+  <% } %>
+
+  <!-- sort -->
+  <div class="dropdown relative ms-auto inline-flex shrink-0 max-sm:order-first max-sm:ms-0 max-sm:w-full [--placement:bottom-end] max-sm:[--strategy:absolute]">
+    <button id="browse-sort" type="button" class="dropdown-toggle flex h-10 items-center gap-2 <%- (L._shape) ?? '' %> max-sm:h-11 max-sm:w-full bg-base-100 ps-3.5 pe-3 text-sm font-medium text-base-content transition <%- (L._hover) ?? '' %>" aria-haspopup="menu" aria-expanded="false">
+      <span class="icon-[tabler--arrows-sort] size-4 shrink-0 text-base-content/60" aria-hidden="true"></span>
+      <span class="max-sm:hidden text-base-content/60"><%- (__("Sort")) ?? '' %>:</span>
+      <span class="max-w-36 truncate max-sm:max-w-none max-sm:grow max-sm:text-start" title="<%- (L.sort_label) ?? '' %>"><%- (L.sort_label) ?? '' %></span>
+      <span class="icon-[tabler--chevron-down] size-4 shrink-0 opacity-60" aria-hidden="true"></span>
+    </button>
+    <div class="dropdown-menu dropdown-open:opacity-100 hidden min-w-48 p-1 max-sm:w-full" role="menu" aria-labelledby="browse-sort">
+      <% { const __entries_3 = _each(L.sort_menu); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L._option = __v_3;  L.__loop__option = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+        <a class="dropdown-item justify-between<% if (L._option?.["active"]) { %> dropdown-active<% } else { %> text-base-content!<% } %>" role="menuitem" href="<%- (L._option?.["url"]) ?? '' %>" <% if (L._option?.["active"]) { %>aria-current="true"<% } %>>
+          <%- (L._option?.["label"]) ?? '' %>
+          <% if (L._option?.["active"]) { %><span class="icon-[tabler--check] size-4 shrink-0" aria-hidden="true"></span><% } %>
+        </a>
+      <% } } } %>
+    </div>
+  </div>
+  <!-- sort -->
+</div>
+<!-- filters -->

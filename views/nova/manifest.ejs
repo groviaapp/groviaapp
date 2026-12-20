@@ -1,0 +1,17 @@
+{
+"name": "<%- (L.system?.["system_title"]) ?? '' %>",
+"start_url": "<%- (L.system?.["system_url"]) ?? '' %>",
+"display": "standalone",
+"icons": [
+{
+"src": <% if (L.system?.["pwa_192_icon"]) { %>"<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["pwa_192_icon"])) %>"<% } else { %>"/content/uploads/pwa/icon-192x192.png"<% } %>,
+"sizes": "192x192",
+"type": "image/png"
+},
+{
+"src": <% if (L.system?.["pwa_512_icon"]) { %>"<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["pwa_512_icon"])) %>"<% } else { %>"/content/uploads/pwa/icon-512x512.png"<% } %>,
+"sizes": "512x512",
+"type": "image/png"
+}
+]
+}

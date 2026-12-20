@@ -1,0 +1,66 @@
+<!-- profile actions -->
+<div class="dropdown relative inline-flex [--placement:bottom-end]">
+  <button type="button" class="dropdown-toggle heroui button button--tertiary button--icon-only size-10 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" aria-haspopup="menu" aria-expanded="false" aria-label='<%- (__("More")) ?? '' %>' id="<%- (L._node_type) ?? '' %>-actions-menu">
+    <span class="icon-[tabler--dots] size-4" aria-hidden="true"></span>
+  </button>
+  <div class="dropdown-menu dropdown-open:opacity-100 z-50 hidden w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-base-300 bg-base-100 p-2 shadow-lg" aria-labelledby="<%- (L._node_type) ?? '' %>-actions-menu">
+    <button type="button" class="js_modal dropdown-close dropdown-item flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-medium" data-url="modules/share.php?node_type=<%- (L._node_type) ?? '' %>&node_username=<%- (L._node_username) ?? '' %>">
+      <span class="icon-[tabler--share-3] mt-px size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+      <span class="min-w-0"><span class="block"><%- (__("Share")) ?? '' %></span><span class="block text-[0.6875rem] leading-4 font-normal whitespace-normal text-base-content/60"><%- (L._share_description) ?? '' %></span></span>
+    </button>
+    <% if (L._can_invite) { %>
+      <button type="button" class="js_modal dropdown-close dropdown-item flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-medium" data-url="modules/invites.php?type=<%- (L._node_type) ?? '' %>&id=<%- (L._node_id) ?? '' %>">
+        <span class="icon-[tabler--user-plus] mt-px size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+        <span class="min-w-0">
+          <span class="block"><% if (L.system?.["friends_enabled"]) { %><%- (__("Invite Friends")) ?? '' %><% } else { %><%- (__("Invite People")) ?? '' %><% } %></span>
+          <span class="block text-[0.6875rem] leading-4 font-normal whitespace-normal text-base-content/60">
+            <% if (L.system?.["friends_enabled"]) { %>
+              <% if (L._node_type == "page") { %><%- (__("Invite your friends to like this page")) ?? '' %><% } else if (L._node_type == "group") { %><%- (__("Invite your friends to join this group")) ?? '' %><% } else { %><%- (__("Invite your friends to this event")) ?? '' %><% } %>
+            <% } else { %>
+              <% if (L._node_type == "page") { %><%- (__("Invite people you follow to like this page")) ?? '' %><% } else if (L._node_type == "group") { %><%- (__("Invite people you follow to join this group")) ?? '' %><% } else { %><%- (__("Invite people you follow to this event")) ?? '' %><% } %>
+            <% } %>
+          </span>
+        </span>
+      </button>
+    <% } %>
+    <% if (L.system?.["packages_enabled"] && L._node_admin) { %>
+      <% if (L._node_boosted) { %>
+        <button type="button" class="dropdown-close dropdown-item flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-medium js_unboost-<%- (L._node_type) ?? '' %>" data-id="<%- (L._node_id) ?? '' %>">
+          <span class="icon-[tabler--bolt] mt-px size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+          <span class="min-w-0"><span class="block"><%- (__("Unboost")) ?? '' %></span><span class="block text-[0.6875rem] leading-4 font-normal whitespace-normal text-base-content/60"><%- (L._boost_description) ?? '' %></span></span>
+        </button>
+      <% } else if (L._can_boost) { %>
+        <button type="button" class="dropdown-close dropdown-item flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-medium js_boost-<%- (L._node_type) ?? '' %>" data-id="<%- (L._node_id) ?? '' %>">
+          <span class="icon-[tabler--bolt] mt-px size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+          <span class="min-w-0"><span class="block"><%- (__("Boost")) ?? '' %></span><span class="block text-[0.6875rem] leading-4 font-normal whitespace-normal text-base-content/60"><%- (L._boost_description) ?? '' %></span></span>
+        </button>
+      <% } else { %>
+        <a class="dropdown-close dropdown-item flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-medium text-base-content!" href="<%- (L.system?.["system_url"]) ?? '' %>/packages">
+          <span class="icon-[tabler--bolt] mt-px size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+          <span class="min-w-0"><span class="block"><%- (L._boost_description) ?? '' %></span><span class="block text-[0.6875rem] leading-4 font-normal whitespace-normal text-base-content/60"><%- (__("Packages")) ?? '' %></span></span>
+        </a>
+      <% } %>
+    <% } %>
+    <% if (L.user?._logged_in) { %>
+      <% if (!L._node_admin) { %>
+        <button type="button" class="js_modal dropdown-close dropdown-item flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-medium" data-url="data/report.php?do=create&handle=<%- (L._node_type) ?? '' %>&id=<%- (L._node_id) ?? '' %>">
+          <span class="icon-[tabler--flag] mt-px size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+          <span class="min-w-0"><span class="block"><%- (__("Report")) ?? '' %></span><span class="block text-[0.6875rem] leading-4 font-normal whitespace-normal text-base-content/60"><%- (__("Report this to admins")) ?? '' %></span></span>
+        </button>
+      <% } %>
+      <% if (L.user?._is_admin || L.user?._is_moderator) { %><div class="my-1 border-t border-base-300"></div><% } %>
+      <% if (L.user?._is_admin) { %>
+        <a class="dropdown-close dropdown-item flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-medium text-base-content!" href="<%- (L._admin_url) ?? '' %>">
+          <span class="icon-[tabler--user-cog] mt-px size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+          <span class="min-w-0"><span class="block"><%- (__("Manage")) ?? '' %></span><span class="block text-[0.6875rem] leading-4 font-normal whitespace-normal text-base-content/60"><%- (__("Edit in Admin Panel")) ?? '' %></span></span>
+        </a>
+      <% } else if (L.user?._is_moderator) { %>
+        <a class="dropdown-close dropdown-item flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-medium text-base-content!" href="<%- (L._moderator_url) ?? '' %>">
+          <span class="icon-[tabler--user-cog] mt-px size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+          <span class="min-w-0"><span class="block"><%- (__("Manage")) ?? '' %></span><span class="block text-[0.6875rem] leading-4 font-normal whitespace-normal text-base-content/60"><%- (__("Edit in Moderator Panel")) ?? '' %></span></span>
+        </a>
+      <% } %>
+    <% } %>
+  </div>
+</div>
+<!-- profile actions -->

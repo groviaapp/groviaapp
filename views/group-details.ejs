@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/dropzone/dist/dropzone.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/glightbox-master/dist/css/glightbox.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/plyr/plyr.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/flatpickr/dist/flatpickr.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/choices.js/public/assets/styles/choices.min.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <%- include('partials/left-sidebar') %>
+            <div class="col-md-8 col-lg-9 vstack gap-4">
+                <% if (!group) { %>
+                <div class="card card-body text-center py-5">
+                    <h5>Group not found</h5>
+                    <a href="/groups" class="btn btn-primary-soft btn-sm mx-auto mt-2">Browse groups</a>
+                </div>
+                <% } else {
+                    const isMember = membership && membership.status === 'active';
+                    const isModerator = isMember && ['owner', 'moderator'].includes(membership.role);
+                    const isOwner = isMember && membership.role === 'owner';
+                    const activeMembers = members || [];
+                    const pendingList = pendingMembers || [];
+                    const inviteContacts = navContacts || [];
+                %>
+                <!-- Header Card START -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-md-flex flex-wrap align-items-start text-center text-md-start">
+                            <div class="mb-2">
+                                <div class="avatar avatar-xl">
+                                    <img alt="<%= group.name %>" class="avatar-img rounded-circle border border-white border-3 bg-white" src="<%= group.avatarUrl || '/images/logo/13.svg' %>"/>
+                                </div>
+                            </div>
+                            <div class="ms-md-4 mt-3">
+                                <h1 class="h5 mb-0">
+                                    <%= group.name %>
+                                    <% if (group.isVerified) { %><i class="bi bi-patch-check-fill text-success small"></i><% } %>
+                                </h1>
+                                <ul class="nav nav-divider justify-content-center justify-content-md-start">
+                                    <li class="nav-item text-capitalize"><i class="bi <%= group.privacy === 'private' ? 'bi-lock' : 'bi-globe' %> pe-1"></i><%= group.privacy === 'private' ? t('privateGroupLabel') : t('publicGroupLabel') %></li>
+                                    <li class="nav-item"><%= formatCompact(group.membersCount || activeMembers.length) %> <%= t('membersLower') %></li>
+                                </ul>
+                            </div>
+                            <div class="d-flex justify-content-center align-items-center mt-3 ms-lg-auto gap-2">
+                                <% if (isMember) { %>
+                                    <% if (!isOwner) { %>
+                                    <button class="btn btn-sm btn-primary-soft js-group-leave" data-group-id="<%= group._id %>" type="button">
+                                        <i class="bi bi-person-check-fill pe-1"></i> <%= t('joinedLabel') %>
+                                    </button>
+                                    <% } else { %>
+                                    <span class="btn btn-sm btn-primary-soft disabled"><i class="bi bi-shield-check pe-1"></i> Admin</span>
+                                    <% } %>
+                                    <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#modalInviteGroup" type="button">
+                                        <i class="fa-solid fa-plus pe-1"></i> <%= t('inviteFriendsBtn') %>
+                                    </button>
+                                <% } else if (currentUser) { %>
+                                    <button class="btn btn-sm btn-success-soft js-group-join" data-group-id="<%= group._id %>" type="button">
+                                        <i class="fa-solid fa-plus pe-1"></i> <%= membership?.status === 'pending' ? t('requested') : t('joinGroupLabel') %>
+                                    </button>
+                                <% } else { %>
+                                    <a class="btn btn-sm btn-success-soft" href="/sign-in?next=/groups/<%= group.slug %>"><i class="fa-solid fa-plus pe-1"></i> <%= t('joinGroupLabel') %></a>
+                                <% } %>
+                                <div class="dropdown">
+                                    <button aria-expanded="false" class="icon-sm btn btn-dark-soft" data-bs-toggle="dropdown" id="groupAction" type="button">
+                                        <i class="bi bi-three-dots"></i>
+                                    </button>
+                                    <ul aria-labelledby="groupAction" class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item js-copy-link" href="#" data-url="/groups/<%= group.slug %>"><i class="bi bi-link-45deg fa-fw pe-2"></i><%= t('copyGroupLink') %></a></li>
+                                        <li><a class="dropdown-item" href="/groups"><i class="bi bi-grid fa-fw pe-2"></i><%= t('groups') %></a></li>
+                                        <% if (isModerator) { %>
+                                        <li><hr class="dropdown-divider"/></li>
+                                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#modalEditGroup"><i class="bi bi-gear fa-fw pe-2"></i><%= t('editGroupSettings') %></a></li>
+                                        <% } %>
+                                        <% if (currentUser && !isOwner) { %>
+                                        <li><a class="dropdown-item js-open-report" href="#" data-target-type="group" data-target-id="<%= group._id %>" data-owner-id="<%= group.creatorId %>"><i class="bi bi-flag fa-fw pe-2"></i><%= t('reportContentTitle') %></a></li>
+                                        <% } %>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Avatar group preview -->
+                        <% if (activeMembers.length) { %>
+                        <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2 mt-3">
+                            <ul class="avatar-group list-unstyled align-items-center mb-0">
+                                <% activeMembers.slice(0, 8).forEach(function(m) { if (!m.userId) return; %>
+                                <li class="avatar avatar-xs" title="<%= m.userId.firstName %> <%= m.userId.lastName %>">
+                                    <a href="/u/<%= m.userId.username %>"><img alt="" class="avatar-img rounded-circle" src="<%= m.userId.avatarUrl || '/images/avatar/placeholder.jpg' %>"/></a>
+                                </li>
+                                <% }) %>
+                            </ul>
+                            <span class="small text-secondary ms-1">
+                                <%= activeMembers[0]?.userId?.firstName %> <%= activeMembers[0]?.userId?.lastName %>
+                                <% if (group.membersCount > 1) { %> <%= t('andOthersJoined', { count: Math.max(1, (group.membersCount || activeMembers.length) - 1), suffix: ((group.membersCount || activeMembers.length) - 1) === 1 ? '' : 's' }) %><% } else { %> <%= t('createdThisGroup') %><% } %>
+                            </span>
+                        </div>
+                        <% } %>
+                    </div>
+                    <div class="card-footer pb-0">
+                        <ul class="nav nav-tabs nav-bottom-line justify-content-center justify-content-md-start mb-0">
+                            <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#group-tab-1"><%= t('feedTab') %></a></li>
+                            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#group-tab-2"><%= t('aboutTab') %></a></li>
+                            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#group-tab-3"><%= t('membersLabel') %> <span class="badge bg-success bg-opacity-10 text-success small"><%= activeMembers.length %></span></a></li>
+                            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#group-tab-4"><%= t('mediaTab') %></a></li>
+                            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#group-tab-5"><%= t('videosTab') %></a></li>
+                            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#group-tab-6"><%= t('eventsTab') %></a></li>
+                        </ul>
+                    </div>
+                </div>
+                <!-- Header Card END -->
+
+                <div class="tab-content pt-0 pb-0 mb-0">
+                    <!-- Tab 1: Feed -->
+                    <div class="tab-pane show active fade" id="group-tab-1">
+                        <div class="row g-4">
+                            <div class="col-lg-8 vstack gap-4">
+                                <% if (isMember) { %>
+                                <div class="card card-body">
+                                    <div class="d-flex mb-3">
+                                        <div class="avatar avatar-xs me-2">
+                                            <img alt="" class="avatar-img rounded-circle" src="<%= currentUser.avatarUrl || '/images/avatar/07.jpg' %>"/>
+                                        </div>
+                                        <form class="w-100 position-relative js-post-create-form" data-form-kind="feed">
+                                            <input type="hidden" name="groupId" value="<%= group._id %>"/>
+                                            <textarea name="content" class="form-control pe-5 border-0" data-autoresize="" placeholder="<%= t('shareWithGroupPlaceholder', { name: group.name }) %>" rows="2" style="resize: none;"></textarea>
+                                            <button class="nav-link bg-transparent px-3 position-absolute top-50 end-0 translate-middle-y border-0 text-primary" type="submit" aria-label="<%= t('postSubmitBtn') %>">
+                                                <i class="bi bi-send-fill"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <ul class="nav nav-pills nav-stack small fw-normal">
+                                        <li class="nav-item"><a class="nav-link bg-light py-1 px-2 mb-0" data-bs-target="#feedActionPhoto" data-bs-toggle="modal" href="#!" title="<%= t('photoLabel') %>" aria-label="<%= t('photoLabel') %>"><i class="bi bi-image-fill text-success pe-sm-2"></i><span class="d-none d-sm-inline"><%= t('photoLabel') %></span></a></li>
+                                        <li class="nav-item"><a class="nav-link bg-light py-1 px-2 mb-0" data-bs-target="#feedActionVideo" data-bs-toggle="modal" href="#!" title="<%= t('videoLabel') %>" aria-label="<%= t('videoLabel') %>"><i class="bi bi-camera-reels-fill text-info pe-sm-2"></i><span class="d-none d-sm-inline"><%= t('videoLabel') %></span></a></li>
+                                        <li class="nav-item"><a class="nav-link bg-light py-1 px-2 mb-0" data-bs-target="#modalCreateEvents" data-bs-toggle="modal" href="#" title="<%= t('eventLabel') %>" aria-label="<%= t('eventLabel') %>"><i class="bi bi-calendar2-event-fill text-danger pe-sm-2"></i><span class="d-none d-sm-inline"><%= t('eventLabel') %></span></a></li>
+                                    </ul>
+                                </div>
+                                <% } %>
+                                <div class="vstack gap-4" id="groupFeedContainer">
+                                <% if (!posts || posts.length === 0) { %>
+                                <div class="card card-body text-center py-5 text-secondary">
+                                    <% if (group.privacy === 'private' && !isMember) { %>
+                                        <i class="bi bi-lock fs-1 mb-2"></i>
+                                        <h6><%= t('privateGroupLabel') %></h6>
+                                        <p class="small mb-0"><%= t('noGroupPostsYet') %></p>
+                                    <% } else { %>
+                                        <%= t('noGroupPostsYet') %>
+                                    <% } %>
+                                </div>
+                                <% } else { %>
+                                    <% posts.forEach(function(post) { %><%- include('partials/post-card', { post }) %><% }) %>
+                                <% } %>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="card">
+                                    <div class="card-header border-0 pb-0">
+                                        <h5 class="card-title mb-0"><%= t('about') %></h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="small"><%= group.description || t('aboutThisGroup') %></p>
+                                        <ul class="list-unstyled small mb-0">
+                                            <li class="mb-2"><i class="bi <%= group.privacy === 'private' ? 'bi-lock' : 'bi-globe' %> fa-fw pe-1"></i> <strong><%= group.privacy === 'private' ? t('privateGroupLabel') : t('publicGroupLabel') %></strong></li>
+                                            <% if (group.category) { %><li class="mb-2"><i class="bi bi-tag fa-fw pe-1"></i> <%= t('categoryLabel') %>: <strong><%= group.category %></strong></li><% } %>
+                                            <% if (group.location) { %><li><i class="bi bi-geo-alt fa-fw pe-1"></i> <%= t('locationLabel') %>: <strong><%= group.location %></strong></li><% } %>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: About -->
+                    <div class="tab-pane fade" id="group-tab-2">
+                        <div class="card card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0"><%= t('aboutThisGroup') %> — <%= group.name %></h5>
+                                <% if (isModerator) { %>
+                                <button class="btn btn-xs btn-primary-soft" data-bs-toggle="modal" data-bs-target="#modalEditGroup" type="button"><i class="bi bi-pencil pe-1"></i><%= t('editLabel') %></button>
+                                <% } %>
+                            </div>
+                            <p><%= group.description || t('notSpecified') %></p>
+                            <div class="row g-3 small text-secondary">
+                                <div class="col-sm-4"><i class="bi bi-shield-check pe-1"></i> <%= t('privacyLabel') %>: <strong class="text-capitalize text-body"><%= group.privacy === 'private' ? t('privateGroupLabel') : t('publicGroupLabel') %></strong></div>
+                                <div class="col-sm-4"><i class="bi bi-tag pe-1"></i> <%= t('categoryLabel') %>: <strong class="text-body"><%= group.category || 'General' %></strong></div>
+                                <div class="col-sm-4"><i class="bi bi-geo-alt pe-1"></i> <%= t('locationLabel') %>: <strong class="text-body"><%= group.location || 'Global' %></strong></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Connections / Members -->
+                    <div class="tab-pane fade" id="group-tab-3">
+                        <% if (isModerator && pendingList.length) { %>
+                        <div class="card card-body mb-4">
+                            <h5 class="mb-3"><%= t('pendingJoinRequests') %> (<%= pendingList.length %>)</h5>
+                            <% pendingList.forEach(function(pm) { if (!pm.userId) return; %>
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="avatar me-2"><img class="avatar-img rounded-circle" src="<%= pm.userId.avatarUrl || '/images/avatar/01.jpg' %>" alt=""/></div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0"><a href="/u/<%= pm.userId.username %>"><%= pm.userId.firstName %> <%= pm.userId.lastName %><% if (isVerifiedUser(pm.userId)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %></a></h6>
+                                    <small class="text-secondary"><%= pm.userId.headline || '@' + pm.userId.username %></small>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-xs btn-success js-group-member-action" data-group-id="<%= group._id %>" data-user-id="<%= pm.userId._id %>" data-action="approve" type="button"><%= t('accept') %></button>
+                                    <button class="btn btn-xs btn-danger-soft js-group-member-action" data-group-id="<%= group._id %>" data-user-id="<%= pm.userId._id %>" data-action="decline" type="button"><%= t('declineLabel') %></button>
+                                </div>
+                            </div>
+                            <% }) %>
+                        </div>
+                        <% } %>
+
+                        <div class="card card-body">
+                            <h5 class="mb-3"><%= t('membersLabel') %> (<%= activeMembers.length %>)</h5>
+                            <% activeMembers.forEach(function(m) { if (!m.userId) return; %>
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="avatar me-2"><a href="/u/<%= m.userId.username %>"><img class="avatar-img rounded-circle" src="<%= m.userId.avatarUrl || '/images/avatar/01.jpg' %>" alt=""/></a></div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0">
+                                        <a href="/u/<%= m.userId.username %>"><%= m.userId.firstName %> <%= m.userId.lastName %></a>
+                                        <% if (isVerifiedUser(m.userId)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %>
+                                    </h6>
+                                    <small class="text-capitalize text-secondary"><%= m.role %><% if (m.userId.headline) { %> &middot; <%= m.userId.headline %><% } %></small>
+                                </div>
+                                <% if (isModerator && m.role !== 'owner' && String(m.userId._id) !== String(currentUser?._id)) { %>
+                                <button class="btn btn-xs btn-danger-soft js-group-member-action" data-group-id="<%= group._id %>" data-user-id="<%= m.userId._id %>" data-action="decline" type="button"><%= t('removeBtn') %></button>
+                                <% } %>
+                            </div>
+                            <% }) %>
+                        </div>
+                    </div>
+
+                    <!-- Tab 4: Media -->
+                    <div class="tab-pane fade" id="group-tab-4">
+                        <div class="card card-body">
+                            <h5 class="mb-3"><%= t('mediaTab') %></h5>
+                            <% if (!groupPhotos || !groupPhotos.length) { %>
+                            <p class="small text-secondary mb-0"><%= t('noGroupMediaYet') %></p>
+                            <% } else { %>
+                            <div class="row g-3">
+                                <% groupPhotos.forEach(function(ph) { %>
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <a href="<%= ph.url %>" data-glightbox="" data-gallery="group-media">
+                                        <img src="<%= ph.thumbUrl || ph.url %>" alt="" class="img-fluid rounded w-100" style="height: 150px; object-fit: cover;"/>
+                                    </a>
+                                </div>
+                                <% }) %>
+                            </div>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <!-- Tab 5: Videos -->
+                    <div class="tab-pane fade" id="group-tab-5">
+                        <div class="card card-body">
+                            <h5 class="mb-3"><%= t('videosTab') %></h5>
+                            <% if (!groupVideos || !groupVideos.length) { %>
+                            <p class="small text-secondary mb-0"><%= t('noGroupVideosYet') %></p>
+                            <% } else { %>
+                            <div class="row g-3">
+                                <% groupVideos.forEach(function(vid) { const vm = vid.media?.[0]; if (!vm) return; %>
+                                <div class="col-md-6">
+                                    <div class="card border h-100">
+                                        <video class="w-100 rounded-top" controls preload="none" playsinline<% if (vm.thumbUrl) { %> poster="<%= vm.thumbUrl %>"<% } %> style="max-height: 220px;"><source src="<%= vm.url %>" type="<%= vm.mimeType || 'video/mp4' %>"/></video>
+                                        <div class="card-body py-2"><a class="small fw-semibold" href="/posts/<%= vid._id %>"><%= vid.title || vid.content || 'Watch video' %></a></div>
+                                    </div>
+                                </div>
+                                <% }) %>
+                            </div>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <!-- Tab 6: Events -->
+                    <div class="tab-pane fade" id="group-tab-6">
+                        <div class="card card-body">
+                            <h5 class="mb-3"><%= t('groupEventsTitle') %></h5>
+                            <% (events || []).forEach(function(ev) { %>
+                            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                                <div>
+                                    <a href="/events/<%= ev._id %>" class="fw-semibold"><%= ev.title %></a>
+                                    <div class="small text-secondary"><%= ev.startDate || '' %> &middot; <%= ev.location || t('onlineTab') %></div>
+                                </div>
+                                <a class="btn btn-xs btn-primary-soft" href="/events/<%= ev._id %>"><%= t('viewLabel') %></a>
+                            </div>
+                            <% }) %>
+                            <% if (!events || events.length === 0) { %><p class="small text-secondary mb-0"><%= t('noGroupEventsYet') %></p><% } %>
+                        </div>
+                    </div>
+                </div>
+
+                <% if (isModerator) { %>
+                <div class="modal fade" id="modalEditGroup" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <form class="modal-content" id="editGroupForm" data-group-id="<%= group._id %>">
+                            <div class="modal-header">
+                                <h5 class="modal-title"><%= t('editGroupModalTitle') %></h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="mb-3"><label class="form-label"><%= t('groupNameLabel') %></label><input name="name" class="form-control" value="<%= group.name %>" required/></div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label"><%= t('categoryLabel') %></label>
+                                        <select name="category" class="form-select">
+                                            <% ((typeof platformCategories !== 'undefined' && platformCategories.group) || ['General', 'Technology', 'Education']).forEach(function(cat) { %>
+                                            <option value="<%= cat %>" <%= group.category === cat ? 'selected' : '' %>><%= cat %></option>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                    <div class="col-6"><label class="form-label"><%= t('locationLabel') %></label><input name="location" class="form-control" placeholder="e.g. Victoria Island, Lagos, Nigeria" value="<%= group.location || '' %>"/></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label"><%= t('privacyLabel') %></label>
+                                    <select name="privacy" class="form-select">
+                                        <option value="public" <%= group.privacy === 'public' ? 'selected' : '' %>><%= t('publicGroupLabel') %></option>
+                                        <option value="private" <%= group.privacy === 'private' ? 'selected' : '' %>><%= t('privateGroupLabel') %></option>
+                                    </select>
+                                </div>
+                                <div class="mb-3"><label class="form-label"><%= t('descriptionLabel') %></label><textarea name="description" class="form-control" rows="3"><%= group.description || '' %></textarea></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-light" data-bs-dismiss="modal"><%= t('cancelBtn') %></button>
+                                <button type="submit" class="btn btn-primary"><%= t('saveChangesBtn') %></button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <% } %>
+
+                <% if (isMember) { %>
+                <div class="modal fade" id="modalInviteGroup" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <form class="modal-content" id="inviteGroupForm" data-group-id="<%= group._id %>">
+                            <div class="modal-header">
+                                <h5 class="modal-title"><%= t('inviteFriendsBtn') %> — <%= group.name %></h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body" style="max-height: 360px; overflow-y: auto;">
+                                <% if (!inviteContacts.length) { %>
+                                <p class="small text-secondary mb-0"><%= t('noSuggestions') %></p>
+                                <% } else { %>
+                                    <% inviteContacts.forEach(function(c) { %>
+                                    <label class="d-flex align-items-center gap-2 py-2 border-bottom">
+                                        <input type="checkbox" class="form-check-input mt-0" name="userIds" value="<%= c._id %>"/>
+                                        <img src="<%= c.avatarUrl || '/images/avatar/01.jpg' %>" alt="" class="avatar-img rounded-circle" style="width:32px;height:32px;object-fit:cover;"/>
+                                        <div>
+                                            <div class="small fw-semibold"><%= c.firstName %> <%= c.lastName %></div>
+                                            <div class="smaller text-secondary"><%= c.headline || '@' + c.username %></div>
+                                        </div>
+                                    </label>
+                                    <% }) %>
+                                <% } %>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-light" data-bs-dismiss="modal"><%= t('cancelBtn') %></button>
+                                <button type="submit" class="btn btn-success-soft"><%= t('inviteFriendsBtn') %></button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <% } %>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</main>
+<%- include('partials/chat-widget') %>
+<%- include('partials/feed-modals') %>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/dropzone/dist/min/dropzone.min.js"></script>
+<script src="/vendor/glightbox-master/dist/js/glightbox.min.js"></script>
+<script src="/vendor/plyr/plyr.js"></script>
+<script src="/vendor/flatpickr/dist/flatpickr.min.js"></script>
+<script src="/vendor/choices.js/public/assets/scripts/choices.min.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+document.querySelector('.js-group-leave')?.addEventListener('click', async function () {
+  try {
+    await window.SocialApp.apiFetch('/api/groups/' + this.dataset.groupId + '/leave', { method: 'POST' });
+    location.reload();
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+
+document.addEventListener('click', async (e) => {
+  const actBtn = e.target.closest('.js-group-member-action');
+  if (!actBtn) return;
+  e.preventDefault();
+  const { groupId, userId, action } = actBtn.dataset;
+  try {
+    await window.SocialApp.apiFetch(`/api/groups/${groupId}/members/${userId}/${action}`, { method: 'POST' });
+    location.reload();
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+
+document.getElementById('editGroupForm')?.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const payload = Object.fromEntries(new FormData(this).entries());
+  try {
+    await window.SocialApp.apiFetch('/api/groups/' + this.dataset.groupId, { method: 'PATCH', body: JSON.stringify(payload) });
+    location.reload();
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+
+document.getElementById('inviteGroupForm')?.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const userIds = Array.from(this.querySelectorAll('input[name="userIds"]:checked')).map((el) => el.value);
+  if (!userIds.length) return window.SocialApp.showToast('Select at least one person to invite.', 'warning');
+  try {
+    const res = await window.SocialApp.apiFetch('/api/groups/' + this.dataset.groupId + '/invite', {
+      method: 'POST',
+      body: JSON.stringify({ userIds }),
+    });
+    bootstrap.Modal.getInstance(document.getElementById('modalInviteGroup'))?.hide();
+    window.SocialApp.showToast(`Sent ${res.sent || userIds.length} invite(s)!`, 'success');
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+</script>
+</body>
+</html>

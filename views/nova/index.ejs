@@ -1,0 +1,5 @@
+<% if (!L.user?._logged_in && !L.system?.["newsfeed_public"]) { %>
+  <%- _inc(_mod(L.system?.["landing_template"], "default", "index.landing.tpl"), {}) %>
+<% } else { %>
+  <%- _inc("index.newsfeed.tpl", {}) %>
+<% } %>

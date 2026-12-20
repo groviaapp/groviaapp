@@ -1,0 +1,20 @@
+<span class="tooltip inline-flex [--placement:top]">
+  <% if (L._mode == "shadow") { %>
+    <span class="tooltip-toggle badge badge-soft badge-primary badge-sm cursor-help rounded-full whitespace-nowrap" tabindex="0"><%- (__("Shadow Ban")) ?? '' %></span>
+  <% } else if (L._mode == "ban") { %>
+    <span class="tooltip-toggle badge badge-soft badge-error badge-sm cursor-help rounded-full whitespace-nowrap" tabindex="0"><%- (__("Ban")) ?? '' %></span>
+  <% } else { %>
+    <span class="tooltip-toggle badge badge-soft badge-info badge-sm cursor-help rounded-full whitespace-nowrap" tabindex="0"><%- (__("Read-only")) ?? '' %></span>
+  <% } %>
+  <span class="tooltip-content tooltip-shown:opacity-100 tooltip-shown:visible" role="tooltip">
+    <span class="tooltip-body block max-w-64 px-2 py-1 text-xs font-medium whitespace-normal">
+      <% if (L._mode == "shadow") { %>
+        <%- (__("Can keep posting, but nobody else sees their posts, comments or messages")) ?? '' %>
+      <% } else if (L._mode == "ban") { %>
+        <%- (__("The account is banned and can't log in")) ?? '' %>
+      <% } else { %>
+        <%- (__("Can browse, but can't post, comment, react or send messages")) ?? '' %>
+      <% } %>
+    </span>
+  </span>
+</span>

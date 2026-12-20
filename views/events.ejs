@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/dropzone/dist/dropzone.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/flatpickr/dist/flatpickr.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/choices.js/public/assets/styles/choices.min.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <%- include('partials/left-sidebar') %>
+            <!-- Main content START -->
+            <div class="col-md-8 col-lg-9 vstack gap-4">
+                <% if (typeof bannerEvent !== 'undefined' && bannerEvent) { %>
+                <!-- Event alert START -->
+                <div class="alert alert-success alert-dismissible fade show mb-0" role="alert">
+                    <strong>Upcoming event:</strong> <%= bannerEvent.title %> on <%= bannerEvent.monthShort %> <%= bannerEvent.dayNum %>
+                    <a class="btn btn-xs btn-success mt-2 mt-md-0 ms-md-4" href="/events/<%= bannerEvent._id %>"><%= t('viewEvent') %></a>
+                    <button aria-label="Close" class="btn-close" data-bs-dismiss="alert" type="button"></button>
+                </div>
+                <!-- Event alert END -->
+                <% } %>
+
+                <!-- Card START -->
+                <div class="card h-100">
+                    <!-- Card header START -->
+                    <div class="card-header d-sm-flex align-items-center text-center justify-content-sm-between border-0 pb-0">
+                        <h1 class="h4 card-title"><%= t('discoverEventsHeading') %></h1>
+                        <% if (currentUser) { %>
+                        <a class="btn btn-primary-soft" data-bs-target="#modalCreateEvents" data-bs-toggle="modal" href="#">
+                            <i class="fa-solid fa-plus pe-1"></i> <%= t('createEventBtn') %>
+                        </a>
+                        <% } else { %>
+                        <a class="btn btn-primary-soft" href="/sign-in?next=/events">
+                            <i class="fa-solid fa-plus pe-1"></i> <%= t('createEventBtn') %>
+                        </a>
+                        <% } %>
+                    </div>
+                    <!-- Card header END -->
+                    <!-- Card body START -->
+                    <div class="card-body">
+                        <!-- Tab nav line -->
+                        <% const curTab = typeof activeTab !== 'undefined' ? activeTab : 'top'; %>
+                        <ul class="nav nav-tabs nav-bottom-line justify-content-center justify-content-md-start mb-4" id="eventsDiscoverTabs">
+                            <li class="nav-item"><a class="nav-link js-event-tab <%= curTab === 'top' ? 'active' : '' %>" data-tab="top" href="/events?tab=top"><%= t('topTab') %></a></li>
+                            <li class="nav-item"><a class="nav-link js-event-tab <%= curTab === 'local' ? 'active' : '' %>" data-tab="local" href="/events?tab=local"><%= t('localTab') %></a></li>
+                            <li class="nav-item"><a class="nav-link js-event-tab <%= curTab === 'this_week' ? 'active' : '' %>" data-tab="this_week" href="/events?tab=this_week"><%= t('thisWeekTab') %></a></li>
+                            <li class="nav-item"><a class="nav-link js-event-tab <%= curTab === 'online' ? 'active' : '' %>" data-tab="online" href="/events?tab=online"><%= t('onlineTab') %></a></li>
+                            <li class="nav-item"><a class="nav-link js-event-tab <%= curTab === 'friends' ? 'active' : '' %>" data-tab="friends" href="/events?tab=friends"><%= t('friendsTab') %></a></li>
+                            <li class="nav-item"><a class="nav-link js-event-tab <%= curTab === 'following' ? 'active' : '' %>" data-tab="following" href="/events?tab=following"><%= t('followingTab') %></a></li>
+                        </ul>
+
+                        <div class="row g-4" id="eventsTabGrid">
+                            <% if (!events || events.length === 0) { %>
+                            <div class="col-12 text-center my-sm-5 py-sm-5">
+                                <i class="display-1 text-body-secondary bi bi-calendar2-event"></i>
+                                <h4 class="mt-2 mb-3 text-body"><%= t('noEventsFound') %></h4>
+                                <% if (currentUser) { %>
+                                <button class="btn btn-primary-soft btn-sm" data-bs-target="#modalCreateEvents" data-bs-toggle="modal" type="button"><%= t('createEventBtn') %></button>
+                                <% } else { %>
+                                <a class="btn btn-primary-soft btn-sm" href="/sign-in?next=/events"><%= t('signIn') %></a>
+                                <% } %>
+                            </div>
+                            <% } else { %>
+                                <% events.forEach(function(ev) { %>
+                                    <%- include('partials/event-card', { ev, idPrefix: 'evt' }) %>
+                                <% }) %>
+                            <% } %>
+                        </div>
+                    </div>
+                    <!-- Card body END -->
+                </div>
+                <!-- Card END -->
+                <% if (typeof discoveryAds !== 'undefined' && discoveryAds && discoveryAds.length > 0) { %>
+                <%- include('partials/sponsored-placement', { placementAds: discoveryAds, placementVariant: 'banner' }) %>
+                <% } %>
+            </div>
+            <!-- Main content END -->
+        </div>
+    </div>
+</main>
+<%- include('partials/chat-widget') %>
+<%- include('partials/feed-modals') %>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/choices.js/public/assets/scripts/choices.min.js"></script>
+<script src="/vendor/dropzone/dist/min/dropzone.min.js"></script>
+<script src="/vendor/flatpickr/dist/flatpickr.min.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+document.addEventListener('click', async (e) => {
+  const tabLink = e.target.closest('.js-event-tab');
+  if (!tabLink) return;
+  e.preventDefault();
+  const tab = tabLink.dataset.tab || 'top';
+  document.querySelectorAll('.js-event-tab').forEach((el) => el.classList.toggle('active', el === tabLink));
+  const grid = document.getElementById('eventsTabGrid');
+  if (!grid) return;
+  grid.innerHTML = '<div class="col-12 text-center py-5"><div class="spinner-border text-primary" role="status"></div></div>';
+  try {
+    const res = await window.SocialApp.apiFetch(`/api/events?tab=${encodeURIComponent(tab)}`);
+    history.replaceState(null, '', `/events?tab=${encodeURIComponent(tab)}`);
+    const list = res.events || [];
+    if (!list.length) {
+      const noEv = window.__I18N__?.noEventsFound || 'No events found';
+      const createEv = window.__I18N__?.createEventBtn || 'Create event';
+      grid.innerHTML = `<div class="col-12 text-center my-sm-5 py-sm-5"><i class="display-1 text-body-secondary bi bi-calendar2-event"></i><h4 class="mt-2 mb-3 text-body">${window.SocialApp.escapeHtml(noEv)}</h4><button class="btn btn-primary-soft btn-sm" data-bs-target="#modalCreateEvents" data-bs-toggle="modal" type="button">${window.SocialApp.escapeHtml(createEv)}</button></div>`;
+      return;
+    }
+    grid.innerHTML = list.map((ev) => window.SocialApp.renderEventCardHtml(ev, 'evt_' + tab)).join('');
+  } catch (err) {
+    window.SocialApp.showToast(err.message, 'danger');
+  }
+});
+</script>
+</body>
+</html>

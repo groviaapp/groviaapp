@@ -1,0 +1,88 @@
+<% if (L.system?.["language"]?.["dir"] == "RTL") { %>
+  <% L.invoice_dir = ("rtl"); %>
+  <% L.invoice_end = ("left"); %>
+<% } else { %>
+  <% L.invoice_dir = ("ltr"); %>
+  <% L.invoice_end = ("right"); %>
+<% } %>
+<div id="invoice-wrapper-<%- (L.order?.["order_id"]) ?? '' %>" style="display: none;">
+  <div id="invoice-<%- (L.order?.["order_hash"]) ?? '' %>" dir="<%- (L.invoice_dir) ?? '' %>" style="width: 100%; background: #ffffff; color: #1a1d2e; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.45;">
+
+    <div style="margin: 0 0 18px; text-align: center; font-size: 22px; font-weight: 700;"><%- (L.system?.["system_title"]) ?? '' %></div>
+
+    <table style="width: 100%; border-collapse: collapse; margin: 0 0 18px;">
+      <tr>
+        <td style="width: 50%; padding: 0 12px 10px 0; border-bottom: 2px solid #1a1d2e; vertical-align: bottom; font-size: 20px; font-weight: 700;"><%- (__("Invoice")) ?? '' %></td>
+        <td style="width: 50%; padding: 0 0 10px 12px; border-bottom: 2px solid #1a1d2e; vertical-align: bottom; text-align: <%- (L.invoice_end) ?? '' %>; font-size: 13px; font-weight: 700;"><%- (_mod(__("Order #%s"), "replace", "%s", L.order?.["order_hash"])) ?? '' %></td>
+      </tr>
+    </table>
+
+    <table style="width: 100%; border-collapse: collapse; margin: 0 0 22px;">
+      <tr>
+        <td style="width: 50%; padding: 0 18px 0 0; vertical-align: top;">
+          <div style="margin: 0 0 4px; font-size: 11px; font-weight: 700; color: #5c6178;"><%- (__("Seller")) ?? '' %></div>
+          <div style="font-weight: 700;"><%- (L.order?.["seller_fullname"]) ?? '' %></div>
+          <div style="margin: 14px 0 4px; font-size: 11px; font-weight: 700; color: #5c6178;"><%- (__("Order Date")) ?? '' %></div>
+          <div><%- (L.order?.["insert_time"]) ?? '' %></div>
+        </td>
+        <td style="width: 50%; padding: 0 0 0 18px; vertical-align: top; text-align: <%- (L.invoice_end) ?? '' %>;">
+          <div style="margin: 0 0 4px; font-size: 11px; font-weight: 700; color: #5c6178;"><%- (__("Billed & Shipped To")) ?? '' %></div>
+          <div style="font-weight: 700;"><%- (L.order?.["buyer_fullname"]) ?? '' %></div>
+          <% if (L.order?.["address_details"]) { %><div><%- (L.order?.["address_details"]) ?? '' %></div><% } %>
+          <% if (L.order?.["address_city"]) { %><div><%- (L.order?.["address_city"]) ?? '' %></div><% } %>
+          <% if (L.order?.["address_country"]) { %><div><%- (L.order?.["address_country"]) ?? '' %></div><% } %>
+          <% if (L.order?.["address_zip_code"]) { %><div><%- (L.order?.["address_zip_code"]) ?? '' %></div><% } %>
+          <% if (L.order?.["address_phone"]) { %><div><%- (L.order?.["address_phone"]) ?? '' %></div><% } %>
+        </td>
+      </tr>
+    </table>
+
+    <div style="margin: 0 0 8px; font-size: 15px; font-weight: 700;"><%- (__("Order summary")) ?? '' %></div>
+
+    <table style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <td style="width: 46%; padding: 8px 10px; background: #f4f5f8; border-bottom: 1px solid #d9dce6; font-size: 11px; font-weight: 700; color: #5c6178;"><%- (__("Item")) ?? '' %></td>
+          <td style="width: 18%; padding: 8px 10px; background: #f4f5f8; border-bottom: 1px solid #d9dce6; text-align: <%- (L.invoice_end) ?? '' %>; font-size: 11px; font-weight: 700; color: #5c6178;"><%- (__("Price")) ?? '' %></td>
+          <td style="width: 16%; padding: 8px 10px; background: #f4f5f8; border-bottom: 1px solid #d9dce6; text-align: center; font-size: 11px; font-weight: 700; color: #5c6178;"><%- (__("Quantity")) ?? '' %></td>
+          <td style="width: 20%; padding: 8px 10px; background: #f4f5f8; border-bottom: 1px solid #d9dce6; text-align: <%- (L.invoice_end) ?? '' %>; font-size: 11px; font-weight: 700; color: #5c6178;"><%- (__("Totals")) ?? '' %></td>
+        </tr>
+      </thead>
+      <tbody>
+        <% { const __entries_1 = _each(L.order?.["items"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.order_item = __v_1;  L.__loop_order_item = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+          <tr>
+            <td style="padding: 10px; border-bottom: 1px solid #e6e8ef; vertical-align: top;"><%- (L.order_item?.["post"]?.["product"]?.["name"]) ?? '' %></td>
+            <td style="padding: 10px; border-bottom: 1px solid #e6e8ef; text-align: <%- (L.invoice_end) ?? '' %>; vertical-align: top; white-space: nowrap;"><%- (print_money(L.order_item?.["price"])) ?? '' %></td>
+            <td style="padding: 10px; border-bottom: 1px solid #e6e8ef; text-align: center; vertical-align: top;"><%- (L.order_item?.["quantity"]) ?? '' %></td>
+            <td style="padding: 10px; border-bottom: 1px solid #e6e8ef; text-align: <%- (L.invoice_end) ?? '' %>; vertical-align: top; font-weight: 700; white-space: nowrap;"><%- (print_money(L.order_item?.["price"] * L.order_item?.["quantity"])) ?? '' %></td>
+          </tr>
+        <% } } } %>
+      </tbody>
+    </table>
+
+    <table style="width: 100%; border-collapse: collapse; margin-top: 12px;">
+      <tr>
+        <td style="width: 58%;"></td>
+        <td style="width: 42%; padding: 0; vertical-align: top;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <% if (L.order?.["seller_id"] == L.user?._data?.["user_id"] && L.order?.["total_commission"] > 0) { %>
+              <tr>
+                <td style="padding: 6px 10px; text-align: <%- (L.invoice_end) ?? '' %>; color: #5c6178;"><%- (__("Subtotal")) ?? '' %></td>
+                <td style="padding: 6px 10px; text-align: <%- (L.invoice_end) ?? '' %>; font-weight: 700; white-space: nowrap;"><%- (print_money(L.order?.["sub_total"])) ?? '' %></td>
+              </tr>
+              <tr>
+                <td style="padding: 6px 10px; text-align: <%- (L.invoice_end) ?? '' %>; color: #5c6178;"><%- (__("Commission")) ?? '' %></td>
+                <td style="padding: 6px 10px; text-align: <%- (L.invoice_end) ?? '' %>; font-weight: 700; white-space: nowrap;">- <%- (print_money(L.order?.["total_commission"])) ?? '' %></td>
+              </tr>
+            <% } %>
+            <tr>
+              <td style="padding: 10px; border-top: 2px solid #1a1d2e; text-align: <%- (L.invoice_end) ?? '' %>; font-weight: 700;"><%- (__("Total")) ?? '' %></td>
+              <td style="padding: 10px; border-top: 2px solid #1a1d2e; text-align: <%- (L.invoice_end) ?? '' %>; font-size: 16px; font-weight: 700; white-space: nowrap;"><% if (L.order?.["seller_id"] == L.user?._data?.["user_id"]) { %><%- (print_money(L.order?.["final_price"])) ?? '' %><% } else { %><%- (print_money(L.order?.["sub_total"])) ?? '' %><% } %></td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+
+  </div>
+</div>

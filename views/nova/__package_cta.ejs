@@ -1,0 +1,15 @@
+<% if (L.user?._logged_in) { %>
+  <% if (L.package?.["price"] == 0) { %>
+    <button type="button" class="<%- (L._class) ?? '' %> js_try-package" data-id='<%- (L.package?.["package_id"]) ?? '' %>'>
+      <%- (__("Try Now")) ?? '' %>
+    </button>
+  <% } else { %>
+    <button type="button" class="<%- (L._class) ?? '' %> js_modal" data-url="#payment" data-options='{ "handle": "packages", "id": "<%- (L.package?.["package_id"]) ?? '' %>", "price": "<%- (L.package?.["price"]) ?? '' %>", "vat": "<%- (get_payment_vat_value(L.package?.["price"])) ?? '' %>", "fees": "<%- (get_payment_fees_value(L.package?.["price"])) ?? '' %>", "total": "<%- (get_payment_total_value(L.package?.["price"])) ?? '' %>", "total_printed": "<%- (get_payment_total_value(L.package?.["price"], true)) ?? '' %>", "name": "<%- (L.package?.["name"]) ?? '' %>", "img": "<%- (L.package?.["icon"]) ?? '' %>", "recurring": "<% if (L.package?.["authorize_net_recurring"]) { %>1<% } %>", "recurring_period": "<%- _inc("__period.tpl", { "_num": (L.package?.["period_num"]), "_period": (L.package?.["period"]) }) %>" }'>
+      <% if (!L.user?._data?.["user_subscribed"]) { %><%- (__("Buy Now")) ?? '' %><% } else { %><%- (__("Upgrade Now")) ?? '' %><% } %>
+    </button>
+  <% } %>
+<% } else { %>
+  <a class="<%- (L._class) ?? '' %>" href="<%- (L.system?.["system_url"]) ?? '' %>/signin">
+    <%- (__("Buy Now")) ?? '' %>
+  </a>
+<% } %>

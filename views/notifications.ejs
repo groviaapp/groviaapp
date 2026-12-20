@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8 mx-auto">
+                <div class="card">
+                    <div class="card-header py-3 border-0 d-flex align-items-center justify-content-between">
+                        <h1 class="h5 mb-0">Notifications</h1>
+                        <div class="dropdown">
+                            <a aria-expanded="false" class="text-secondary btn btn-secondary-soft-hover py-1 px-2" data-bs-toggle="dropdown" href="#" id="cardNotiAction"><i class="bi bi-three-dots"></i></a>
+                            <ul aria-labelledby="cardNotiAction" class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item js-mark-all-read" href="#"><i class="bi bi-check-lg fa-fw pe-2"></i>Mark all read</a></li>
+                                <li><a class="dropdown-item" href="/settings"><i class="bi bi-bell fa-fw pe-2"></i>Notification settings</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="card-body p-2">
+                        <ul class="list-unstyled" id="fullNotifList">
+                            <% if (!notifications || notifications.length === 0) { %>
+                                <li class="p-4 text-center text-secondary small">No notifications yet.</li>
+                            <% } else { %>
+                                <% notifications.forEach(function(n) { %>
+                                <li data-notif-id="<%= n._id %>">
+                                    <div class="rounded <%= !n.isRead ? 'badge-unread' : '' %> d-sm-flex border-0 mb-1 p-3 position-relative">
+                                        <div class="avatar text-center">
+                                            <img alt="" class="avatar-img rounded-circle" src="<%= n.latestActorId?.avatarUrl || '/images/avatar/01.jpg' %>"/>
+                                        </div>
+                                        <div class="mx-sm-3 my-2 my-sm-0 flex-grow-1">
+                                            <p class="small mb-2"><%= n.message %></p>
+                                            <% if (n.type === 'friend_request' && n.targetId) { %>
+                                            <div class="d-flex">
+                                                <button class="btn btn-sm py-1 btn-primary me-2 js-conn-respond" data-id="<%= n.targetId %>" data-action="accept">Accept</button>
+                                                <button class="btn btn-sm py-1 btn-danger-soft js-conn-respond" data-id="<%= n.targetId %>" data-action="decline">Delete</button>
+                                            </div>
+                                            <% } else { %>
+                                            <a class="small" href="<%= n.actionUrl || '/' %>">Open</a>
+                                            <% } %>
+                                        </div>
+                                        <div class="d-flex ms-auto">
+                                            <p class="small me-5 text-nowrap"><%= timeAgo(n.createdAt) %></p>
+                                            <div class="dropdown position-absolute end-0 top-0 mt-3 me-3">
+                                                <a class="z-index-1 text-secondary btn position-relative py-0 px-2" data-bs-toggle="dropdown" href="#"><i class="bi bi-three-dots"></i></a>
+                                                <ul class="dropdown-menu dropdown-menu-end">
+                                                    <li><a class="dropdown-item js-notif-read" href="#" data-id="<%= n._id %>"><i class="bi bi-check-lg fa-fw pe-2"></i>Mark read</a></li>
+                                                    <li><a class="dropdown-item js-notif-delete" href="#" data-id="<%= n._id %>"><i class="bi bi-trash fa-fw pe-2"></i>Delete</a></li>
+                                                    <% if (n.latestActorId?._id) { %>
+                                                    <li><a class="dropdown-item js-notif-mute" href="#" data-user-id="<%= n.latestActorId._id %>"><i class="bi bi-volume-mute fa-fw pe-2"></i>Mute user</a></li>
+                                                    <% } %>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                                <% }) %>
+                            <% } %>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+document.addEventListener('click', async (e) => {
+  const rd = e.target.closest('.js-notif-read');
+  if (rd) {
+    e.preventDefault();
+    await window.SocialApp.apiFetch('/api/notifications/' + rd.dataset.id + '/read', { method: 'POST' });
+    rd.closest('.badge-unread')?.classList.remove('badge-unread');
+  }
+  const del = e.target.closest('.js-notif-delete');
+  if (del) {
+    e.preventDefault();
+    await window.SocialApp.apiFetch('/api/notifications/' + del.dataset.id, { method: 'DELETE' });
+    del.closest('li[data-notif-id]')?.remove();
+  }
+  const mute = e.target.closest('.js-notif-mute');
+  if (mute) {
+    e.preventDefault();
+    await window.SocialApp.apiFetch('/api/users/' + mute.dataset.userId + '/mute', { method: 'POST' });
+    window.SocialApp.showToast('User muted.', 'info');
+  }
+});
+</script>
+</body>
+</html>

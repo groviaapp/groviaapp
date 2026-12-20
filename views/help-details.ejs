@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <% if (!article) { %>
+                <div class="card card-body text-center py-5"><h5>Help article not found</h5><a href="/help" class="btn btn-primary-soft btn-sm mx-auto">Help Center</a></div>
+                <% } else { %>
+                <div class="card card-body">
+                    <h1 class="h3 mb-3"><%= article.title %></h1>
+                    <p class="lead"><%= article.summary %></p>
+                    <div><%- article.bodyHtml %></div>
+                    <hr/>
+                    <div class="d-flex align-items-center justify-content-between">
+                        <span class="small">Was this article helpful?</span>
+                        <div>
+                            <button class="btn btn-sm btn-success-soft js-help-vote" data-id="<%= article._id %>" data-helpful="1">Yes (<%= article.helpfulYes || 0 %>)</button>
+                            <button class="btn btn-sm btn-danger-soft js-help-vote" data-id="<%= article._id %>" data-helpful="0">No (<%= article.helpfulNo || 0 %>)</button>
+                        </div>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</main>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+document.querySelectorAll('.js-help-vote').forEach((b) => {
+  b.addEventListener('click', async function() {
+    await window.SocialApp.apiFetch('/api/help/' + this.dataset.id + '/helpful', {
+      method: 'POST',
+      body: JSON.stringify({ helpful: this.dataset.helpful === '1' }),
+    });
+    window.SocialApp.showToast('Thanks for your feedback!', 'success');
+  });
+});
+</script>
+</body>
+</html>

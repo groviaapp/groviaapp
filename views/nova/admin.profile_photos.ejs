@@ -1,0 +1,247 @@
+<section class="admin-settings-page admin-list-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-profile-photos-title">
+  <% if (L.sub_view == "edit_reason" || L.sub_view == "add_reason") { %>
+    <div class="admin-form-layout mx-auto w-full flex flex-col gap-6">
+  <% } %>
+  <header class="admin-list-heading flex items-start justify-between gap-4">
+    <div class="admin-settings-heading grid gap-1.5">
+      <h1 id="admin-profile-photos-title" class="text-2xl font-semibold">
+        <% if (L.sub_view == "reasons") { %>
+          <%- (__("Decline Messages")) ?? '' %>
+        <% } else if (L.sub_view == "edit_reason") { %>
+          <%- (__("Edit Decline Message")) ?? '' %>
+        <% } else if (L.sub_view == "add_reason") { %>
+          <%- (__("Add Decline Message")) ?? '' %>
+        <% } else { %>
+          <%- (__("Profile Photos")) ?? '' %>
+        <% } %>
+      </h1>
+      <p class="text-base-content/60 text-sm">
+        <% if (L.sub_view == "reasons") { %>
+          <%- (__("Messages you can send to members when you decline their profile picture or cover photo.")) ?? '' %>
+        <% } else if (L.sub_view == "edit_reason" || L.sub_view == "add_reason") { %>
+          <%- (__("This message will be sent to the member with the decline notification.")) ?? '' %>
+        <% } else { %>
+          <%- (__("Review the new profile pictures and cover photos, then approve or decline them.")) ?? '' %>
+        <% } %>
+      </p>
+    </div>
+
+    <% if (L.sub_view == "") { %>
+      <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/uploads?goto=profile_picture_approval" class="btn btn-outline">
+        <span class="icon-[tabler--settings] size-4" aria-hidden="true"></span>
+        <%- (__("Photo Approval Settings")) ?? '' %>
+      </a>
+    <% } else if (L.sub_view == "reasons") { %>
+      <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/profile_photos/add_reason" class="btn btn-primary">
+        <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+        <%- (__("Add Decline Message")) ?? '' %>
+      </a>
+    <% } else if (L.sub_view == "edit_reason" || L.sub_view == "add_reason") { %>
+      <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/profile_photos/reasons" class="btn btn-outline">
+        <span class="icon-[tabler--arrow-left] size-4 rtl:rotate-180" aria-hidden="true"></span>
+        <%- (__("Go Back")) ?? '' %>
+      </a>
+    <% } %>
+  </header>
+
+  <% if (L.sub_view == "") { %>
+
+    <% if (!L.system?.["profile_picture_approval"] && !L.system?.["profile_cover_approval"]) { %>
+      <div class="alert alert-warning" role="status">
+        <%- (__("Profile picture and cover photo approval are disabled")) ?? '' %>, <%- (__("Make sure you have configured")) ?? '' %> <a class="link" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/uploads?goto=profile_picture_approval"><%- (__("Uploads Settings")) ?? '' %></a>
+      </div>
+    <% } %>
+
+    <% if (L.rows) { %>
+      <section class="card admin-list-table-card js_admin-bulk min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none" data-handle="profile_photos" aria-label="<%- (__("Pending Review")) ?? '' %>">
+        <div class="js-flyonui-datatable-toolbar border-base-300 flex items-center justify-end gap-3 border-b px-5 py-3">
+          <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("profile_photos") }) %>
+          <%- (L.pager_sizes) ?? '' %>
+        </div>
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table admin-list-table">
+            <thead>
+              <tr>
+                <th class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+                <th><%- (__("User")) ?? '' %></th>
+                <th><%- (__("Type")) ?? '' %></th>
+                <th><%- (__("Current")) ?? '' %></th>
+                <th><%- (__("New")) ?? '' %></th>
+                <th><%- (__("Time")) ?? '' %></th>
+                <th class="text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_1 = _each(L.rows); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.row = __v_1;  L.__loop_row = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                <tr>
+                  <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["request_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> #<%- (L.row?.["request_id"]) ?? '' %>"></td>
+                  <td>
+                    <a class="admin-list-identity flex min-w-0 items-center gap-3" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["user_name"]) ?? '' %>">
+                      <img class="admin-list-avatar size-[30px] shrink-0 rounded-full border border-base-300 object-cover" src="<%- (L.row?.["user_picture"]) ?? '' %>" alt="" width="30" height="30" loading="lazy">
+                      <span class="admin-list-identity-text grid min-w-32 max-w-md gap-0.5">
+                        <span class="admin-list-name truncate text-sm font-semibold" title="<%- (L.row?.["user_fullname"]) ?? '' %>"><%- (L.row?.["user_fullname"]) ?? '' %></span>
+                        <span class="admin-list-id text-xs">#<%- (L.row?.["user_id"]) ?? '' %></span>
+                      </span>
+                    </a>
+                  </td>
+                  <td>
+                    <% if (L.row?.["photo_type"] == "cover") { %>
+                      <span class="badge badge-soft badge-info badge-sm rounded-full"><%- (__("Cover Photo")) ?? '' %></span>
+                    <% } else { %>
+                      <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (__("Profile Picture")) ?? '' %></span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <% if (L.row?.["photo_type"] == "cover") { %>
+                      <% if (L.row?.["user_cover"]) { %>
+                        <a target="_blank" href="<%- (L.row?.["user_cover"]) ?? '' %>"><img class="h-16 w-48 max-w-none rounded-lg border border-base-300 object-cover" src="<%- (L.row?.["user_cover"]) ?? '' %>" alt="" loading="lazy"></a>
+                      <% } else { %>
+                        <span class="text-base-content/50 text-xs"><%- (__("None")) ?? '' %></span>
+                      <% } %>
+                    <% } else { %>
+                      <a target="_blank" href="<%- (L.row?.["user_picture"]) ?? '' %>"><img class="size-16 max-w-none rounded-lg border border-base-300 object-cover" src="<%- (L.row?.["user_picture"]) ?? '' %>" alt="" loading="lazy"></a>
+                    <% } %>
+                  </td>
+                  <td>
+                    <a target="_blank" href="<%- (L.row?.["image_full"]) ?? '' %>" title="<%- (__("View Full Image")) ?? '' %>">
+                      <img class="<% if (L.row?.["photo_type"] == "cover") { %>h-16 w-48<% } else { %>size-16<% } %> max-w-none rounded-lg border-2 border-warning object-cover" src="<%- (L.row?.["image"]) ?? '' %>" alt="" loading="lazy">
+                    </a>
+                  </td>
+                  <td class="text-base-content/60 text-xs whitespace-nowrap"><%- (_mod(L.row?.["time"], "date_format", "%e %B %Y %H:%M")) ?? '' %></td>
+                  <td>
+                    <div class="flex items-center justify-end gap-2">
+                      <button type="button" class="btn btn-outline btn-error btn-sm js_modal" data-url="admin/profile_photos.php?do=decline_form&id=<%- (L.row?.["request_id"]) ?? '' %>">
+                        <span class="icon-[tabler--x] size-4" aria-hidden="true"></span>
+                        <%- (__("Decline")) ?? '' %>
+                      </button>
+                      <form class="js_ajax-forms inline-flex" data-url="admin/profile_photos.php?do=approve&id=<%- (L.row?.["request_id"]) ?? '' %>">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                          <span class="icon-[tabler--check] size-4" aria-hidden="true"></span>
+                          <%- (__("Approve")) ?? '' %>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (L.pager) { %>
+          <div class="admin-list-pager"><%- (L.pager) ?? '' %></div>
+        <% } %>
+      </section>
+    <% } else { %>
+      <section class="card admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none" aria-labelledby="admin-profile-photos-empty-title">
+        <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+          <span class="icon-[tabler--inbox] size-6" aria-hidden="true"></span>
+        </div>
+        <h2 id="admin-profile-photos-empty-title"><%- (__("No pending photos")) ?? '' %></h2>
+        <p><%- (__("Every profile picture and cover photo has been reviewed.")) ?? '' %></p>
+      </section>
+    <% } %>
+
+  <% } else if (L.sub_view == "reasons") { %>
+
+    <% if (L.rows) { %>
+      <section class="card admin-list-table-card js_admin-bulk min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none" data-handle="profile_photos_reasons" aria-label="<%- (__("Decline Messages")) ?? '' %>">
+        <div class="js-flyonui-datatable-toolbar border-base-300 flex items-center justify-end gap-3 border-b px-5 py-3">
+          <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("profile_photos_reasons") }) %>
+        </div>
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table admin-list-table">
+            <thead>
+              <tr>
+                <th class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+                <th><%- (__("Message")) ?? '' %></th>
+                <th><%- (__("Order")) ?? '' %></th>
+                <th class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_2 = _each(L.rows); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.row = __v_2;  L.__loop_row = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                <tr>
+                  <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["reason_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> #<%- (L.row?.["reason_id"]) ?? '' %>"></td>
+                  <td>
+                    <div class="admin-list-identity-text grid min-w-32 max-w-xl gap-0.5">
+                      <span class="admin-list-name truncate text-sm font-semibold" title="<%- (L.row?.["reason_text"]) ?? '' %>"><%- (L.row?.["reason_text"]) ?? '' %></span>
+                      <span class="admin-list-id text-xs">#<%- (L.row?.["reason_id"]) ?? '' %></span>
+                    </div>
+                  </td>
+                  <td><%- (L.row?.["reason_order"]) ?? '' %></td>
+                  <td class="admin-list-actions-column w-14 text-end">
+                    <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                      <button id="reason-actions-<%- (L.row?.["reason_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Actions")) ?? '' %>">
+                        <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                      </button>
+                      <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="reason-actions-<%- (L.row?.["reason_id"]) ?? '' %>">
+                        <li>
+                          <a class="dropdown-item px-2" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/profile_photos/edit_reason/<%- (L.row?.["reason_id"]) ?? '' %>">
+                            <span class="icon-[tabler--edit] size-4" aria-hidden="true"></span>
+                            <%- (__("Edit")) ?? '' %>
+                          </a>
+                        </li>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="profile_photo_reason" data-id="<%- (L.row?.["reason_id"]) ?? '' %>">
+                            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                            <%- (__("Delete")) ?? '' %>
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    <% } else { %>
+      <section class="card admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none" aria-labelledby="admin-profile-photos-reasons-empty-title">
+        <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+          <span class="icon-[tabler--message] size-6" aria-hidden="true"></span>
+        </div>
+        <h2 id="admin-profile-photos-reasons-empty-title"><%- (__("No decline messages yet")) ?? '' %></h2>
+        <p><%- (__("Add the messages you want to send to members when you decline their photos.")) ?? '' %></p>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/profile_photos/add_reason" class="btn btn-primary btn-sm">
+          <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+          <%- (__("Add Decline Message")) ?? '' %>
+        </a>
+      </section>
+    <% } %>
+
+  <% } else if (L.sub_view == "edit_reason" || L.sub_view == "add_reason") { %>
+      <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/profile_photos.php?do=<% if (L.sub_view == "edit_reason") { %>edit_reason&amp;id=<%- (L.data?.["reason_id"]) ?? '' %><% } else { %>add_reason<% } %>">
+        <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="reason-details-title">
+            <h2 id="reason-details-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Message Details")) ?? '' %></h2>
+
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="reason-text"><%- (__("Message")) ?? '' %></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <textarea class="textarea w-full" name="reason_text" id="reason-text" rows="3" dir="auto"><% if (L.sub_view == "edit_reason") { %><%- (L.data?.["reason_text"]) ?? '' %><% } %></textarea>
+              </div>
+            </div>
+
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="reason-order"><%- (__("Order")) ?? '' %></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <input type="text" class="input w-full" name="reason_order" id="reason-order" value="<% if (L.sub_view == "edit_reason") { %><%- (L.data?.["reason_order"]) ?? '' %><% } else { %><%- (L.next_order) ?? '' %><% } %>" autocomplete="off">
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+            <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+              <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+              <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+            </div>
+            <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+              <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+            </div>
+          </div>
+        </section>
+      </form>
+    </div>
+  <% } %>
+</section>

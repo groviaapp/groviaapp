@@ -1,0 +1,7 @@
+<% L.post = (L.photo?.["post"]); %>
+
+<div class="lightbox-post min-h-0 flex-1 overflow-y-auto" data-id="<% if (L.photo?.["is_single"]) { %><%- (L.post?.["post_id"]) ?? '' %><% } else { %><%- (L.photo?.["photo_id"]) ?? '' %><% } %>">
+  <div class="js_scroller" data-slimScroll-height="100%">
+    <%- _inc("__feeds_post_photo.tpl", { "_lightbox": (true) }) %>
+  </div>
+</div>

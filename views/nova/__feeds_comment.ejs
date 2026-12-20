@@ -1,0 +1,180 @@
+<li>
+  <div class="comment flex items-start gap-2.5 <% if (L._is_reply) { %>reply<% } %>" data-id="<%- (L._comment?.["comment_id"]) ?? '' %>" data-live-signature="<%- (L._comment?.["reaction_like_count"]) ?? '' %>.<%- (L._comment?.["reaction_love_count"]) ?? '' %>.<%- (L._comment?.["reaction_haha_count"]) ?? '' %>.<%- (L._comment?.["reaction_yay_count"]) ?? '' %>.<%- (L._comment?.["reaction_wow_count"]) ?? '' %>.<%- (L._comment?.["reaction_sad_count"]) ?? '' %>.<%- (L._comment?.["reaction_angry_count"]) ?? '' %>" id="comment_<%- (L._comment?.["comment_id"]) ?? '' %>">
+    <!-- comment avatar -->
+    <div class="comment-avatar shrink-0">
+      <a class="comment-avatar-picture block <% if (L._is_reply) { %>size-8<% } else { %>size-10<% } %> rounded-full bg-cover bg-center" href="<%- (L._comment?.["author_url"]) ?? '' %>" style="background-image:url(<%- (L._comment?.["author_picture"]) ?? '' %>);" aria-label="<%- (L._comment?.["author_name"]) ?? '' %>"></a>
+    </div>
+    <!-- comment avatar -->
+
+    <!-- comment body -->
+    <div class="comment-data min-w-0 flex-1 pb-2">
+      <!-- comment menu -->
+      <% if (L.user?._logged_in) { %>
+        <div class="comment-btn dropdown relative float-end inline-flex [--offset:4] [--placement:bottom-end]">
+          <button type="button" class="dropdown-toggle dropdown-toggle-icon inline-flex size-7 items-center justify-center rounded-full text-base-content/40 transition-colors hover:bg-base-300 hover:text-base-content" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Comment Actions")) ?? '' %>"><span class="icon-[tabler--dots] size-4" aria-hidden="true"></span></button>
+          <div class="dropdown-menu dropdown-open:opacity-100 hidden min-w-40" role="menu">
+            <% if (!L._comment?.["edit_comment"] && !L._comment?.["delete_comment"]) { %>
+              <div class="js_modal dropdown-item cursor-pointer" data-url="data/report.php?do=create&handle=comment&id=<%- (L._comment?.["comment_id"]) ?? '' %>"><%- (__("Report")) ?? '' %></div>
+            <% } else if (!L._comment?.["edit_comment"] && L._comment?.["delete_comment"]) { %>
+              <div class="dropdown-item cursor-pointer js_delete-comment"><%- (__("Delete Comment")) ?? '' %></div>
+            <% } else { %>
+              <div class="dropdown-item cursor-pointer js_edit-comment"><%- (__("Edit Comment")) ?? '' %></div>
+              <div class="dropdown-item cursor-pointer js_delete-comment"><%- (__("Delete Comment")) ?? '' %></div>
+            <% } %>
+            <% if ((L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_spam_permission"])) && !(L._comment?.["user_type"] == "user" && L._comment?.["user_id"] == L.user?._data?.["user_id"])) { %>
+              <div class="js_modal dropdown-item cursor-pointer" data-url="admin/spam.php?do=mark_content&type=comment&id=<%- (L._comment?.["comment_id"]) ?? '' %>"><% if (L._comment?.["spam_badge"]) { %><%- (__("Spam Status")) ?? '' %><% } else { %><%- (__("Mark as Spam")) ?? '' %><% } %></div>
+            <% } %>
+            <% if (L._comment?.["live_restrict"]) { %>
+              <div class="js_modal js_live-action dropdown-item cursor-pointer" data-url="live/moderate.php?do=timeout&post_id=<%- (L._comment?.["live_post_id"]) ?? '' %>&user_id=<%- (L._comment?.["user_id"]) ?? '' %>" data-uid="<%- (L._comment?.["user_id"]) ?? '' %>" data-group="restriction" data-action="timeout" data-off="<%- (__("Timeout")) ?? '' %>" data-on="<%- (__("Remove Timeout")) ?? '' %>"><% if (L._comment?.["live_restriction"] == "timeout") { %><%- (__("Remove Timeout")) ?? '' %><% } else { %><%- (__("Timeout")) ?? '' %><% } %></div>
+              <div class="js_modal js_live-action dropdown-item cursor-pointer" data-url="live/moderate.php?do=mute&post_id=<%- (L._comment?.["live_post_id"]) ?? '' %>&user_id=<%- (L._comment?.["user_id"]) ?? '' %>" data-uid="<%- (L._comment?.["user_id"]) ?? '' %>" data-group="restriction" data-action="mute" data-off="<%- (__("Mute")) ?? '' %>" data-on="<%- (__("Unmute")) ?? '' %>"><% if (L._comment?.["live_restriction"] == "mute") { %><%- (__("Unmute")) ?? '' %><% } else { %><%- (__("Mute")) ?? '' %><% } %></div>
+              <div class="js_modal js_live-action dropdown-item cursor-pointer" data-url="live/moderate.php?do=kick&post_id=<%- (L._comment?.["live_post_id"]) ?? '' %>&user_id=<%- (L._comment?.["user_id"]) ?? '' %>" data-uid="<%- (L._comment?.["user_id"]) ?? '' %>" data-group="restriction" data-action="kick" data-off="<%- (__("Kick")) ?? '' %>" data-on="<%- (__("Remove Kick")) ?? '' %>"><% if (L._comment?.["live_restriction"] == "kick") { %><%- (__("Remove Kick")) ?? '' %><% } else { %><%- (__("Kick")) ?? '' %><% } %></div>
+            <% } %>
+            <% if (L._comment?.["live_ban"]) { %>
+              <div class="js_modal js_live-action dropdown-item cursor-pointer" data-url="live/moderate.php?do=ban&post_id=<%- (L._comment?.["live_post_id"]) ?? '' %>&user_id=<%- (L._comment?.["user_id"]) ?? '' %>" data-uid="<%- (L._comment?.["user_id"]) ?? '' %>" data-group="restriction" data-action="ban" data-off="<%- (__("Ban")) ?? '' %>" data-on="<%- (__("Unban")) ?? '' %>"><% if (L._comment?.["live_restriction"] == "ban") { %><%- (__("Unban")) ?? '' %><% } else { %><%- (__("Ban")) ?? '' %><% } %></div>
+            <% } %>
+            <% if (L._comment?.["live_moderators"]) { %>
+              <div class="js_modal js_live-action dropdown-item cursor-pointer" data-url="live/moderate.php?do=moderator&post_id=<%- (L._comment?.["live_post_id"]) ?? '' %>&user_id=<%- (L._comment?.["user_id"]) ?? '' %>" data-uid="<%- (L._comment?.["user_id"]) ?? '' %>" data-group="moderator" data-action="moderator" data-off="<%- (__("Make Moderator")) ?? '' %>" data-on="<%- (__("Remove Moderator")) ?? '' %>"><% if (L._comment?.["live_is_moderator"]) { %><%- (__("Remove Moderator")) ?? '' %><% } else { %><%- (__("Make Moderator")) ?? '' %><% } %></div>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+      <!-- comment menu -->
+
+      <!-- comment author & text  -->
+      <div class="comment-inner-wrapper flex">
+        <div class="comment-inner js_notifier-flasher min-w-0 rounded-2xl bg-base-200/70 px-3.5 py-2">
+          <!-- author -->
+          <div class="comment-author flex flex-wrap items-center gap-1 text-sm font-semibold">
+            <span class="js_user-popover" data-type="<%- (L._comment?.["user_type"]) ?? '' %>" data-uid="<%- (L._comment?.["user_id"]) ?? '' %>">
+              <a class="text-base-content! hover:text-primary!" href="<%- (L._comment?.["author_url"]) ?? '' %>"><%- (L._comment?.["author_name"]) ?? '' %></a>
+            </span>
+            <% if (L._comment?.["author_verified"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("verified"), "_badge_type": ("user"), "_badge_size": (16) }) %>
+            <% } %>
+            <% if (L._comment?.["author_country_name"] || L._comment?.["author_country_flag"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("country"), "_badge_flag": (L._comment?.["author_country_flag"]), "_badge_country_code": (L._comment?.["author_country_code"]), "_badge_country_name": (L._comment?.["author_country_name"]), "_badge_size": (16) }) %>
+            <% } %>
+            <% if (L._comment?.["author_admin"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("admin"), "_badge_size": (16) }) %>
+            <% } %>
+            <% if (L._comment?.["user_subscribed"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("pro"), "_badge_package": (L._comment?.["package_name"]), "_badge_size": (16) }) %>
+            <% } %>
+            <% if (L._comment?.["author_founder"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("founder"), "_badge_size": (16) }) %>
+            <% } %>
+            <% if (L._comment?.["author_trusted"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("trusted"), "_badge_size": (16) }) %>
+            <% } %>
+            <% if (L._comment?.["spam_badge"]) { %>
+              <span class="badge badge-soft <% if (L._comment?.["spam_badge"] == 2) { %>badge-warning<% } else { %>badge-error<% } %> badge-sm rounded-full whitespace-nowrap" title="<%- (__("Only its author and your team can see this")) ?? '' %>"><% if (L._comment?.["spam_badge"] == 2) { %><%- (__("On Hold")) ?? '' %><% } else { %><%- (__("Hidden as Spam")) ?? '' %><% } %></span>
+            <% } %>
+          </div>
+          <!-- author -->
+
+          <!-- text -->
+          <%- _inc("__feeds_comment.text.tpl", {}) %>
+          <!-- text -->
+        </div>
+      </div>
+      <!-- comment author & text  -->
+
+      <!-- comment actions & time  -->
+      <ul class="comment-actions mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 ps-3.5 text-xs font-semibold text-base-content/60">
+        <!-- reactions -->
+        <li>
+          <div class="cursor-pointer unselectable reactions-wrapper <% if (L._comment?.["i_react"]) { %>js_unreact-comment<% } %>" data-reaction="<%- (L._comment?.["i_reaction"]) ?? '' %>">
+            <!-- reaction-btn -->
+            <div class="reaction-btn flex items-center justify-center">
+              <% if (!L._comment?.["i_react"]) { %>
+                <div class="reaction-btn-icon hidden">
+                  <% if (L.system?.["reaction_single"]) { %><div class="inline-emoji no_animation inline-flex size-4 grayscale opacity-60"><%- _inc("__reaction_emojis.tpl", { "_reaction": (L.system?.["reaction_single"]?.["reaction"]) }) %></div><% } else { %><span class="icon-[tabler--mood-smile] size-4" aria-hidden="true"></span><% } %>
+                </div>
+                <span class="reaction-btn-name cursor-pointer transition-colors hover:text-base-content"><% if (L.system?.["reaction_single"]) { %><%- (__(L.system?.["reaction_single"]?.["title"])) ?? '' %><% } else { %><%- (__("React")) ?? '' %><% } %></span>
+              <% } else { %>
+                <div class="reaction-btn-icon hidden">
+                  <div class="inline-emoji no_animation inline-flex size-4">
+                    <%- _inc("__reaction_emojis.tpl", { "_reaction": (L._comment?.["i_reaction"]) }) %>
+                  </div>
+                </div>
+                <span class="reaction-btn-name cursor-pointer" style="color: <%- (L.system?.["reactions"]?.[L._comment?.["i_reaction"]]?.["color"]) ?? '' %>;"><%- (__(L.system?.["reactions"]?.[L._comment?.["i_reaction"]]?.["title"])) ?? '' %></span>
+              <% } %>
+            </div>
+            <!-- reaction-btn -->
+
+            <%- _inc("__reactions_container.tpl", { "_handle": ("comment") }) %>
+          </div>
+        </li>
+        <!-- reactions -->
+
+        <!-- comment -->
+        <% if (!L.user?._logged_in || L.user?._data?.["can_comment"]) { %>
+          <li>
+            <span class="cursor-pointer transition-colors hover:text-base-content js_reply <% if (L._comment?.["comments_disabled"]) { %>hidden<% } %>" data-username="<% if (L.user?._data?.["user_name"] != L._comment?.["author_user_name"]) { %><%- (L._comment?.["author_user_name"]) ?? '' %><% } %>">
+              <%- (__("Reply")) ?? '' %>
+            </span>
+          </li>
+        <% } %>
+        <!-- comment -->
+
+        <!-- time  -->
+        <li>
+          <small class="js_moment font-normal text-base-content/45" data-time="<%- (L._comment?.["time"]) ?? '' %>"><%- (L._comment?.["time"]) ?? '' %></small>
+        </li>
+        <!-- time  -->
+
+        <!-- reactions stats -->
+        <li class="js_comment-reactions-stats ms-1.25 <% if (L._comment?.["reactions_total_count"] == 0) { %>hidden<% } %>">
+          <%- _inc("__feeds_comment.reactions_stats.tpl", {}) %>
+        </li>
+        <!-- reactions stats -->
+      </ul>
+      <!-- comment actions & time  -->
+
+      <!-- comment replies  -->
+      <% if (!L._is_reply) { %>
+        <% if (!L.standalone && L._comment?.["replies"] > 0) { %>
+          <div class="js_replies-toggle pt-1.5 ps-3.5">
+            <span class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-base-content/70 transition-colors hover:text-base-content">
+              <span class="icon-[tabler--corner-down-right] size-4 rtl:-scale-x-100" aria-hidden="true"></span>
+              <%- (L._comment?.["replies"]) ?? '' %> <%- (__("Replies")) ?? '' %>
+            </span>
+          </div>
+        <% } %>
+        <div class="comment-replies mt-2 border-s-2 border-base-content/10 ps-3 <% if (!L.standalone) { %>hidden<% } %>">
+          <!-- previous replies -->
+          <% if (L._comment?.["replies"] >= L.system?.["min_results"]) { %>
+            <div class="js_see-more pb-2 text-center text-xs" data-get="comment_replies" data-id="<%- (L._comment?.["comment_id"]) ?? '' %>" data-remove="true">
+              <span class="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-base-content/70 transition-colors hover:text-base-content">
+                <span class="icon-[tabler--message-circle-up] size-4" aria-hidden="true"></span>
+                <%- (__("View previous replies")) ?? '' %>
+              </span>
+              <div class="loading loading-spinner loading-sm hidden"></div>
+            </div>
+          <% } %>
+          <!-- previous replies -->
+
+          <!-- replies -->
+          <ul class="js_replies flex flex-col gap-1">
+            <% if (L._comment?.["replies"] > 0) { %>
+              <% { const __entries_1 = _each(L._comment?.["comment_replies"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.reply = __v_1;  L.__loop_reply = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                <%- _inc("__feeds_comment.tpl", { "_comment": (L.reply), "_is_reply": (true) }) %>
+              <% } } } %>
+            <% } %>
+          </ul>
+          <!-- replies -->
+
+          <!-- post a reply -->
+          <% if (L.user?._logged_in && L.user?._data?.["can_comment"]) { %>
+            <div class="hidden js_reply-form">
+              <%- _inc("__composer.tpl", { "_context": ("reply"), "_size": ("sm"), "_class": ("comment-form") }) %>
+            </div>
+          <% } %>
+          <!-- post a reply -->
+        </div>
+      <% } %>
+      <!-- comment replies  -->
+    </div>
+    <!-- comment body -->
+  </div>
+</li>

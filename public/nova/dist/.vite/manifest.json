@@ -1,0 +1,44 @@
+{
+  "content/themes/nova/src/css/admin.css": {
+    "file": "assets/admin-KjyQ82_d.css",
+    "name": "admin",
+    "names": [
+      "admin.css"
+    ],
+    "src": "content/themes/nova/src/css/admin.css",
+    "isEntry": true
+  },
+  "content/themes/nova/src/css/app.css": {
+    "file": "assets/app-QhYeJuic.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "content/themes/nova/src/css/app.css",
+    "isEntry": true
+  },
+  "content/themes/nova/src/css/heroui.css": {
+    "file": "assets/heroui-D-310QVN.css",
+    "name": "heroui",
+    "names": [
+      "heroui.css"
+    ],
+    "src": "content/themes/nova/src/css/heroui.css",
+    "isEntry": true
+  },
+  "includes/assets/js/core/emoji-picker.js": {
+    "file": "assets/emoji-picker-Bc8SqR3P.js",
+    "name": "emoji-picker",
+    "src": "includes/assets/js/core/emoji-picker.js",
+    "isDynamicEntry": true
+  },
+  "includes/assets/js/core/emojis.js": {
+    "file": "assets/emojis-DO6epdSi.js",
+    "name": "emojis",
+    "src": "includes/assets/js/core/emojis.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "includes/assets/js/core/emoji-picker.js"
+    ]
+  }
+}

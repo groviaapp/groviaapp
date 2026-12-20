@@ -1,0 +1,113 @@
+<section class="admin-settings-page admin-list-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-monetization-title">
+  <header class="admin-settings-heading grid gap-1.5">
+    <h1 id="admin-monetization-title" class="text-2xl font-semibold">
+      <% if (L.sub_view == "payments") { %><%- (__("Monetization Payment Requests")) ?? '' %>
+      <% } else { %><%- (__("Creator Monetization Settings")) ?? '' %><% } %>
+    </h1>
+    <p class="text-base-content/60 text-sm"><%- (__("Manage creator subscription monetization, platform commission, minimum withdrawals, active creator plans, and payout requests.")) ?? '' %></p>
+  </header>
+
+  <% if (L.sub_view != "payments") { %>
+    <form class="js_ajax-forms card border border-base-300 bg-base-100 p-6 shadow-none flex flex-col gap-5" data-url="admin/monetization.php?do=settings">
+      <label class="flex items-center justify-between gap-4">
+        <div>
+          <div class="text-sm font-semibold"><%- (__("Enable Creator Monetization")) ?? '' %></div>
+          <div class="text-xs text-base-content/60"><%- (__("Allow creators, pages, and groups to offer paid subscription plans and subscriber-only posts.")) ?? '' %></div>
+        </div>
+        <input type="hidden" name="monetization_enabled" value="off">
+        <input type="checkbox" class="switch switch-primary" name="monetization_enabled" value="on" <% if (L.system?.["monetization_enabled"]) { %>checked<% } %>>
+      </label>
+      <label class="flex items-center justify-between gap-4">
+        <div>
+          <div class="text-sm font-semibold"><%- (__("Allow Wallet Transfer from Monetization Earnings")) ?? '' %></div>
+          <div class="text-xs text-base-content/60"><%- (__("Creators can move monetization revenue directly into their Grovia Wallet.")) ?? '' %></div>
+        </div>
+        <input type="hidden" name="monetization_money_transfer_enabled" value="off">
+        <input type="checkbox" class="switch switch-primary" name="monetization_money_transfer_enabled" value="on" <% if (L.system?.["monetization_money_transfer_enabled"] !== false) { %>checked<% } %>>
+      </label>
+      <label class="flex items-center justify-between gap-4">
+        <span class="text-sm font-semibold"><%- (__("Enable Monetization Withdrawals")) ?? '' %></span>
+        <input type="hidden" name="monetization_money_withdraw_enabled" value="off">
+        <input type="checkbox" class="switch switch-primary" name="monetization_money_withdraw_enabled" value="on" <% if (L.system?.["monetization_money_withdraw_enabled"] !== false) { %>checked<% } %>>
+      </label>
+      <div class="grid gap-4 md:grid-cols-2">
+        <div>
+          <label class="label-text mb-1.5 block"><%- (__("Platform Commission (%)")) ?? '' %></label>
+          <input type="number" step="0.5" min="0" max="90" class="input w-full [--border:1px]" name="monetization_commission" value="<%- L.system?.monetization_commission ?? 10 %>">
+        </div>
+        <div>
+          <label class="label-text mb-1.5 block"><%- (__("Minimum Withdrawal")) ?? '' %> (<%- L.system?.system_currency || 'NGN' %>)</label>
+          <input type="number" min="0" class="input w-full [--border:1px]" name="monetization_min_withdrawal" value="<%- L.system?.monetization_min_withdrawal ?? 2500 %>">
+        </div>
+      </div>
+      <div class="alert alert-soft alert-error alert-danger hidden"></div>
+      <div class="alert alert-soft alert-success hidden"></div>
+      <div class="flex justify-end"><button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button></div>
+    </form>
+
+    <section class="card border border-base-300 bg-base-100 shadow-none">
+      <div class="card-header border-b border-base-300 px-6 py-4">
+        <h2 class="text-base font-semibold"><%- (__("Active Creator Plans")) ?? '' %></h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="table admin-list-table">
+          <thead>
+            <tr>
+              <th><%- (__("Plan")) ?? '' %></th>
+              <th><%- (__("Creator")) ?? '' %></th>
+              <th><%- (__("Price")) ?? '' %></th>
+              <th><%- (__("Billing Cycle")) ?? '' %></th>
+              <th class="text-end"><%- (__("Actions")) ?? '' %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% { const __plans = _each(L.plans); if (__plans.length > 0) { for (let i = 0; i < __plans.length; i++) { const p = __plans[i][1]; %>
+              <tr>
+                <td class="font-semibold"><%- p.title %></td>
+                <td><a href="/<%- p.user_name %>" target="_blank"><%- p.user_fullname %></a></td>
+                <td class="tabular-nums font-semibold"><%- print_money(p.price) %></td>
+                <td><%- p.period_num %> <%- p.period %></td>
+                <td class="text-end">
+                  <button type="button" class="btn btn-text btn-sm text-error js_admin-deleter" data-handle="monetization_plan" data-id="<%- p.plan_id %>">
+                    <span class="icon-[tabler--trash] size-4"></span>
+                  </button>
+                </td>
+              </tr>
+            <% } } else { %>
+              <tr><td colspan="5" class="text-center py-8 text-base-content/60"><%- (__("No creator monetization plans yet.")) ?? '' %></td></tr>
+            <% } } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+
+  <section class="card border border-base-300 bg-base-100 shadow-none">
+    <div class="card-header border-b border-base-300 px-6 py-4">
+      <h2 class="text-base font-semibold"><%- (__("Monetization Payout Requests")) ?? '' %></h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="table admin-list-table">
+        <thead>
+          <tr><th><%- (__("Creator")) ?? '' %></th><th><%- (__("Amount")) ?? '' %></th><th><%- (__("Method")) ?? '' %></th><th><%- (__("Status")) ?? '' %></th><th class="text-end"><%- (__("Actions")) ?? '' %></th></tr>
+        </thead>
+        <tbody>
+          <% { const __rows = _each(L.rows); if (__rows.length > 0) { for (let i = 0; i < __rows.length; i++) { const r = __rows[i][1]; %>
+            <tr>
+              <td><a href="/<%- r.user_name %>" target="_blank" class="font-semibold"><%- r.user_fullname %></a></td>
+              <td class="tabular-nums font-semibold"><%- print_money(r.amount) %></td>
+              <td><%- r.method %> · <span class="text-xs text-base-content/60"><%- r.method_value %></span></td>
+              <td><span class="badge badge-soft <% if (r.status == 1) { %>badge-success<% } else if (r.status == -1) { %>badge-error<% } else { %>badge-warning<% } %> badge-sm rounded-full"><%- r.status == 1 ? __('Paid') : (r.status == -1 ? __('Declined') : __('Pending')) %></span></td>
+              <td class="text-end">
+                <button type="button" class="btn btn-success btn-xs js_admin-withdraw" data-type="monetization" data-handle="approve" data-id="<%- r.payment_id %>"><%- (__("Mark Paid")) ?? '' %></button>
+                <button type="button" class="btn btn-error btn-xs js_admin-withdraw" data-type="monetization" data-handle="decline" data-id="<%- r.payment_id %>"><%- (__("Decline")) ?? '' %></button>
+              </td>
+            </tr>
+          <% } } else { %>
+            <tr><td colspan="5" class="text-center py-8 text-base-content/60"><%- (__("No monetization payout requests yet.")) ?? '' %></td></tr>
+          <% } } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

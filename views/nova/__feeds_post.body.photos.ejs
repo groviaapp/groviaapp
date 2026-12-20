@@ -1,0 +1,27 @@
+<div class="mt-2 overflow-hidden bg-base-200">
+  <% if (L._post?.["photos_num"] == 1) { %>
+    <div class="<% if (L._post?.["photos"]?.[0]?.["blur"]) { %>x-blured overflow-hidden<% } %>">
+      <a href="<%- (L.system?.["system_url"]) ?? '' %>/photos/<%- (L._post?.["photos"]?.[0]?.["photo_id"]) ?? '' %>" class="js_lightbox flex max-h-[42rem] w-full items-center justify-center bg-base-200 <% if (L._post?.["photos"]?.[0]?.["blur"]) { %>blur-md<% } %>" data-id="<%- (L._post?.["photos"]?.[0]?.["photo_id"]) ?? '' %>" data-image="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["photos"]?.[0]?.["source"])) %>" data-context="<% if (in_array(L._post?.["post_type"], ["product", "offer"])) { %>post<% } else { %>album<% } %>">
+        <img class="max-h-[42rem] w-full object-contain" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["photos"]?.[0]?.["source"])) %>" alt="">
+      </a>
+    </div>
+  <% } else if (L._post?.["photos_num"] > 1) { %>
+    <% L.photo_grid = (_mod((_mod(L._post?.["photo_layout"], "default", "classic")), "photo_layout", L._post?.["photos_num"])); %>
+    <div class="<%- (L.photo_grid?.["container"]) ?? '' %>">
+      <% { const __entries_1 = _each(L._post?.["photos"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.photo = __v_1;  L.__loop_photo = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <% if ((L.__loop_photo?.index) < L.photo_grid?.["visible"]) { %>
+          <div class="min-h-0 min-w-0 overflow-hidden <% if ((L.__loop_photo?.first)) { %><%- (L.photo_grid?.["first"]) ?? '' %><% } %> <%- (L.photo_grid?.["tile"]) ?? '' %> <% if ((L.__loop_photo?.index) % 2 !== 0) { %><%- (L.photo_grid?.["offset"]) ?? '' %><% } %> <% if (L.photo_grid?.["mobile"] && (L.__loop_photo?.index) >= L.photo_grid?.["mobile"]) { %>max-sm:hidden<% } %> <% if (L.photo?.["blur"]) { %>x-blured<% } %>">
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/photos/<%- (L.photo?.["photo_id"]) ?? '' %>" class="js_lightbox relative block h-full w-full bg-cover bg-center transition-transform duration-200 hover:scale-[1.01] motion-reduce:transition-none <% if (L.photo?.["blur"]) { %>blur-md<% } %>" data-id="<%- (L.photo?.["photo_id"]) ?? '' %>" data-image="<%- _mediaUrl(L.system?.["system_uploads"], (L.photo?.["source"])) %>" data-context="post" style="background-image:url('<%- _mediaUrl(L.system?.["system_uploads"], (L.photo?.["source"])) %>');">
+              <% if ((L.__loop_photo?.index) == L.photo_grid?.["visible"] - 1 && L._post?.["photos_num"] > L.photo_grid?.["visible"]) { %>
+                <span class="more absolute inset-0 flex items-center justify-center bg-black/50 text-3xl font-semibold text-white">+<%- (L._post?.["photos_num"]-L.photo_grid?.["visible"]) ?? '' %></span>
+              <% } %>
+              <% if (L.photo_grid?.["mobile"] && (L.__loop_photo?.index) == L.photo_grid?.["mobile"] - 1 && L._post?.["photos_num"] > L.photo_grid?.["mobile"]) { %>
+                <span class="more absolute inset-0 flex items-center justify-center bg-black/50 text-3xl font-semibold text-white sm:hidden">+<%- (L._post?.["photos_num"]-L.photo_grid?.["mobile"]) ?? '' %></span>
+              <% } %>
+            </a>
+          </div>
+        <% } %>
+      <% } } } %>
+    </div>
+  <% } %>
+</div>

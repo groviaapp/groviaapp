@@ -1,0 +1,93 @@
+<%
+  const __bSize = Math.max(14, Number(L._badge_size) || 18);
+  const __iconMap = {
+    pro: 'pro_badge',
+    admin: 'admin_badge',
+    moderator: 'moderator_badge',
+    founder: 'founder_badge',
+    trusted: 'trusted_badge',
+    email_verified: 'email_verified_badge',
+    verified: 'verified_badge',
+  };
+  const __bType = String(L._badge || 'verified');
+  L._badge_icon = __iconMap[__bType] || 'verified_badge';
+
+  let __label = '';
+  if (__bType === 'pro') {
+    __label = L._badge_package ? (__(L._badge_package) + ' ' + __('Member')) : __('Pro Member');
+  } else if (__bType === 'admin') {
+    __label = __('Administrator');
+  } else if (__bType === 'moderator') {
+    __label = __('Moderator');
+  } else if (__bType === 'founder') {
+    __label = __('Founding Member');
+  } else if (__bType === 'trusted') {
+    __label = __('Trusted Member');
+  } else if (__bType === 'email_verified') {
+    __label = __('Email Verified');
+  } else if (__bType === 'country') {
+    __label = L._badge_country_name || __('Nigeria');
+  } else if (L._badge_type === 'page') {
+    __label = __('Verified Page');
+  } else {
+    __label = __('Verified User');
+  }
+  L.badge_label = __label;
+  if (L.smarty) {
+    L.smarty.capture = L.smarty.capture || {};
+    L.smarty.capture.badge_label = __label;
+  }
+
+  let __isoCode = String(L._badge_country_code || '').trim().toLowerCase();
+  if (!/^[a-z]{2}$/.test(__isoCode) && L._badge_flag) {
+    const __cps = [...String(L._badge_flag).trim()];
+    if (__cps.length === 2) {
+      const __c0 = __cps[0].codePointAt(0) - 127397;
+      const __c1 = __cps[1].codePointAt(0) - 127397;
+      if (__c0 >= 65 && __c0 <= 90 && __c1 >= 65 && __c1 <= 90) {
+        __isoCode = (String.fromCharCode(__c0) + String.fromCharCode(__c1)).toLowerCase();
+      }
+    }
+  }
+  if (!/^[a-z]{2}$/.test(__isoCode) && L._badge_country_name) {
+    const __n = String(L._badge_country_name).trim().toLowerCase();
+    const __quickMap = {
+      nigeria: 'ng', ghana: 'gh', kenya: 'ke', 'south africa': 'za', egypt: 'eg', morocco: 'ma',
+      ethiopia: 'et', tanzania: 'tz', uganda: 'ug', rwanda: 'rw', senegal: 'sn', cameroon: 'cm',
+      "côte d'ivoire": 'ci', 'ivory coast': 'ci', algeria: 'dz', tunisia: 'tn', zimbabwe: 'zw',
+      zambia: 'zm', botswana: 'bw', namibia: 'na', angola: 'ao', mozambique: 'mz', benin: 'bj',
+      togo: 'tg', 'sierra leone': 'sl', liberia: 'lr', gambia: 'gm', malawi: 'mw', mali: 'ml',
+      niger: 'ne', sudan: 'sd', somalia: 'so', 'dr congo': 'cd', congo: 'cg', gabon: 'ga',
+      mauritius: 'mu', 'united states': 'us', usa: 'us', 'united kingdom': 'gb', uk: 'gb',
+      canada: 'ca', france: 'fr', germany: 'de', india: 'in', uae: 'ae', 'united arab emirates': 'ae',
+      'saudi arabia': 'sa', brazil: 'br',
+    };
+    __isoCode = __quickMap[__n] || 'ng';
+  }
+  const __flagSrc = `/images/flags/${/^[a-z]{2}$/.test(__isoCode) ? __isoCode : 'globe'}.svg`;
+  const __flagH = Math.max(12, Math.round(__bSize * 0.74));
+  const __flagW = Math.max(17, Math.round(__flagH * 1.45));
+%>
+<% if (__bType === 'country') { %>
+<span class="tooltip country-badge inline-flex shrink-0 items-center justify-center align-middle leading-none [--placement:top] [--strategy:fixed] <%- (L._badge_class) ?? '' %>" style="height:<%- __bSize %>px;" data-country="<%- (_mod(__label, 'escape')) ?? '' %>" data-flag="<%- (L._badge_flag || '🇳🇬') %>">
+  <span class="tooltip-toggle inline-flex items-center justify-center overflow-hidden rounded-[3px] shadow-2xs ring-1 ring-black/15 dark:ring-white/20" style="width:<%- __flagW %>px;height:<%- __flagH %>px;" tabindex="0" aria-label="<%- (_mod(__label, 'escape')) ?? '' %>">
+    <img src="<%- __flagSrc %>" alt="<%- (_mod(__label, 'escape')) ?? '' %>" class="block size-full object-cover" loading="lazy">
+  </span>
+  <span class="tooltip-content tooltip-shown:opacity-100 tooltip-shown:visible" role="tooltip">
+    <span class="tooltip-body inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium">
+      <img src="<%- __flagSrc %>" alt="" class="inline-block h-3 w-4.5 rounded-[2px] object-cover ring-1 ring-white/20">
+      <span><%- __label %></span>
+      <span class="sr-only"><%- (L._badge_flag || '') %></span>
+    </span>
+  </span>
+</span>
+<% } else { %>
+<span class="tooltip <% if (__bType === 'pro') { %>pro-badge<% } else if (__bType === 'verified') { %>verified-badge<% } else { %>emblem-badge emblem-badge-<%- __bType %><% } %> inline-flex shrink-0 items-center justify-center align-middle leading-none [--placement:top] [--strategy:fixed] <%- (L._badge_class) ?? '' %>" style="width:<%- __bSize %>px;height:<%- __bSize %>px;"<% if (__bType === 'admin') { %> data-permanent="true" data-expires="never"<% } %>>
+  <% if (L._badge_href) { %>
+    <a class="tooltip-toggle inline-flex items-center justify-center leading-none" style="width:<%- __bSize %>px;height:<%- __bSize %>px;" href="<%- (L._badge_href) ?? '' %>" aria-label="<%- (_mod(__label, 'escape')) ?? '' %>"><%- _inc("__svg_icons.tpl", { "icon": (L._badge_icon), "width": (`${__bSize}px`), "height": (`${__bSize}px`) }) %></a>
+  <% } else { %>
+    <span class="tooltip-toggle inline-flex items-center justify-center leading-none" style="width:<%- __bSize %>px;height:<%- __bSize %>px;" tabindex="0" aria-label="<%- (_mod(__label, 'escape')) ?? '' %>"><%- _inc("__svg_icons.tpl", { "icon": (L._badge_icon), "width": (`${__bSize}px`), "height": (`${__bSize}px`) }) %></span>
+  <% } %>
+  <span class="tooltip-content tooltip-shown:opacity-100 tooltip-shown:visible" role="tooltip"><span class="tooltip-body px-2 py-1 text-xs font-medium"><%- __label %></span></span>
+</span>
+<% } %>

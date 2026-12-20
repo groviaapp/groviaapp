@@ -1,0 +1,118 @@
+<%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--users-group]"), "_title": (__("Related Accounts")) }) %>
+<div class="modal__body flex flex-col gap-4 text-base-content js_admin-bulk" data-handle="spam_users">
+  <!-- account -->
+  <div class="grid divide-y divide-base-300 rounded-[12px] border border-base-300 md:grid-cols-3 md:divide-x md:divide-y-0">
+    <div class="flex min-w-0 items-center gap-3 p-4">
+      <img class="size-10 shrink-0 rounded-full border border-base-300 object-cover" src="<%- (L.related?.["user"]?.["user_picture"]) ?? '' %>" alt="" width="40" height="40">
+      <div class="grid min-w-0 gap-1">
+        <a class="truncate text-sm font-semibold text-base-content!" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.related?.["user"]?.["user_name"]) ?? '' %>" title="<%- (L.related?.["user"]?.["user_fullname"]) ?? '' %>"><%- (L.related?.["user"]?.["user_fullname"]) ?? '' %></a>
+        <span><%- _inc("__admin_spam_status.tpl", { "_status": (L.related?.["user"]?.["spam"]?.["status"]), "_mode": (L.related?.["user"]?.["spam"]?.["mode"]) }) %></span>
+      </div>
+    </div>
+    <div class="flex min-w-0 items-center gap-3 p-4">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-[8px] bg-base-200" aria-hidden="true"><span class="icon-[tabler--network] size-5"></span></span>
+      <div class="grid min-w-0 gap-0.5">
+        <span class="text-xs text-base-content/60"><%- (__("Sign-up IP")) ?? '' %></span>
+        <% if (L.related?.["ip"]) { %>
+          <span class="truncate font-mono text-sm font-medium" title="<%- (L.related?.["ip"]) ?? '' %>"><%- (L.related?.["ip"]) ?? '' %></span>
+        <% } else { %>
+          <span class="text-sm text-base-content/50">-</span>
+        <% } %>
+      </div>
+    </div>
+    <div class="flex min-w-0 items-center gap-3 p-4">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-[8px] bg-base-200" aria-hidden="true"><span class="icon-[tabler--world] size-5"></span></span>
+      <div class="grid min-w-0 gap-0.5">
+        <span class="text-xs text-base-content/60"><%- (__("Recent Websites")) ?? '' %></span>
+        <% if (L.related?.["hosts"]) { %>
+          <% { const __entries_1 = _each(L.related?.["hosts"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.host = __v_1;  L.__loop_host = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+            <span class="truncate text-sm font-medium" title="<%- (L.host) ?? '' %>"><%- (L.host) ?? '' %></span>
+          <% } } } %>
+        <% } else { %>
+          <span class="text-sm text-base-content/50">-</span>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  <!-- account -->
+  <% if (L.related?.["rows"]) { %>
+    <!-- related accounts -->
+    <div class="overflow-hidden rounded-[12px] border border-base-300 bg-base-100">
+      <!-- bulk actions -->
+      <div class="flex flex-wrap items-center gap-3 border-b border-base-300 px-4 py-3">
+        <div class="me-auto flex items-center gap-2">
+          <select class="select w-auto min-w-40 [--border:1px] js_admin-bulk-action" aria-label="<%- (__("Bulk Actions")) ?? '' %>">
+            <option value=""><%- (__("Bulk Actions")) ?? '' %></option>
+            <option value="spam_regular"><%- (__("Not Spam")) ?? '' %></option>
+            <option value="spam_trusted"><%- (__("Mark as Trusted")) ?? '' %></option>
+            <option value="spam_suspected"><%- (__("Mark as Suspected")) ?? '' %></option>
+            <option value="spam_spammer" data-danger data-confirm-message="<%- (__("Are you sure you want to mark the selected accounts as spammers?")) ?? '' %>"><%- (__("Mark as Spammer")) ?? '' %></option>
+            <option value="spam_ban" data-danger data-confirm-message="<%- (__("Are you sure you want to ban the selected accounts for spam?")) ?? '' %>"><%- (__("Ban for Spam")) ?? '' %></option>
+          </select>
+          <button type="button" class="button button--secondary js_admin-bulk-apply" disabled><%- (__("Apply")) ?? '' %></button>
+        </div>
+        <span class="flex items-center gap-2 text-sm font-medium"><%- (__("Accounts")) ?? '' %><span class="badge badge-soft badge-sm rounded-full"><%- (_mod(L.related?.["rows"], "count")) ?? '' %></span></span>
+      </div>
+      <!-- bulk actions -->
+      <div class="max-h-[50vh] w-full overflow-auto">
+        <table class="table admin-list-table">
+          <thead class="sticky top-0 z-10 bg-base-100">
+            <tr>
+              <th class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm [--border:1px] js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+              <th><%- (__("Account")) ?? '' %></th>
+              <th><%- (__("In Common")) ?? '' %></th>
+              <th><%- (__("Status")) ?? '' %></th>
+              <th><%- (__("Mode")) ?? '' %></th>
+              <th><%- (__("Joined")) ?? '' %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% { const __entries_2 = _each(L.related?.["rows"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.row = __v_2;  L.__loop_row = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+              <tr>
+                <td class="w-12">
+                  <% if (L.row?.["user_group"] >= 3) { %>
+                    <input type="checkbox" class="checkbox checkbox-primary checkbox-sm [--border:1px] js_admin-bulk-item" value="<%- (L.row?.["user_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> <%- (L.row?.["user_fullname"]) ?? '' %>">
+                  <% } else { %>
+                    <input type="checkbox" class="checkbox checkbox-primary checkbox-sm [--border:1px]" title="<%- (__("You can't mark an admin or moderator as spam")) ?? '' %>" aria-label="<%- (__("You can't mark an admin or moderator as spam")) ?? '' %>" disabled>
+                  <% } %>
+                </td>
+                <td>
+                  <a class="admin-list-identity flex min-w-0 items-center gap-3 text-base-content!" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["user_name"]) ?? '' %>">
+                    <img class="admin-list-avatar size-[30px] shrink-0 rounded-full border border-base-300 object-cover" src="<%- (L.row?.["user_picture"]) ?? '' %>" alt="" width="30" height="30" loading="lazy">
+                    <span class="grid min-w-32 max-w-xs gap-0.5">
+                      <span class="truncate text-sm font-semibold" title="<%- (L.row?.["user_fullname"]) ?? '' %>"><%- (L.row?.["user_fullname"]) ?? '' %></span>
+                      <span class="truncate text-xs text-base-content/60" title="<%- (L.row?.["user_email"]) ?? '' %>"><%- (L.row?.["user_email"]) ?? '' %></span>
+                    </span>
+                  </a>
+                </td>
+                <td>
+                  <div class="flex flex-wrap gap-1">
+                    <% if (in_array("ip", L.row?.["related_by"])) { %>
+                      <span class="badge badge-soft badge-sm gap-1 rounded-full whitespace-nowrap"><span class="icon-[tabler--network] size-3.5" aria-hidden="true"></span><%- (__("IP")) ?? '' %></span>
+                    <% } %>
+                    <% if (in_array("domain", L.row?.["related_by"])) { %>
+                      <span class="badge badge-soft badge-sm gap-1 rounded-full whitespace-nowrap"><span class="icon-[tabler--world] size-3.5" aria-hidden="true"></span><%- (__("Website")) ?? '' %></span>
+                    <% } %>
+                  </div>
+                </td>
+                <td><%- _inc("__admin_spam_status.tpl", { "_status": (L.row?.["spam"]?.["status"]), "_mode": ("") }) %></td>
+                <td><% if (L.row?.["spam"]?.["mode"]) { %><%- _inc("__admin_spam_mode.tpl", { "_mode": (L.row?.["spam"]?.["mode"]) }) %><% } else { %><span class="text-base-content/50">-</span><% } %></td>
+                <td class="whitespace-nowrap"><%- (_mod(L.row?.["user_registered"], "date_format", "%e %B %Y")) ?? '' %></td>
+              </tr>
+            <% } } } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- related accounts -->
+  <% } else { %>
+    <div class="flex flex-col items-center justify-center gap-2 rounded-[12px] border border-base-300 px-4 py-10 text-center text-sm text-base-content/60">
+      <span class="icon-[tabler--users-group] size-8" aria-hidden="true"></span>
+      <%- (__("No related accounts found")) ?? '' %>
+    </div>
+  <% } %>
+  <p class="m-0 text-xs text-base-content/60"><%- (__("Related accounts signed up or logged in from the same IP, or posted links to the same websites")) ?? '' %></p>
+</div>
+<div class="modal__footer justify-end gap-2">
+  <button type="button" class="button button--tertiary" data-overlay="#modal"><%- (__("Close")) ?? '' %></button>
+</div>

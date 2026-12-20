@@ -1,0 +1,63 @@
+<% L._revenue = (L.dashboard?.["widgets"]?.["revenue"]); %>
+<article class="card admin-dashboard-panel min-w-0 overflow-hidden bg-base-100 p-5 shadow-none sm:p-6 xl:col-span-3">
+  <header class="flex min-w-0 items-center justify-between gap-3">
+    <div class="flex min-w-0 items-center gap-3">
+      <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-base-200 text-base-content/70">
+        <span class="icon-[tabler--chart-histogram] size-[18px]" aria-hidden="true"></span>
+      </span>
+      <div class="min-w-0">
+        <h2 class="m-0 truncate text-base font-semibold tracking-tight"><%- (__("Earnings")) ?? '' %></h2>
+        <p class="m-0 text-xs text-base-content/55"><%- (__("Last 12 Months")) ?? '' %></p>
+      </div>
+    </div>
+    <% if (L._revenue?.["state"] == "ok") { %>
+      <a class="btn btn-text btn-sm btn-square hover:bg-base-content/10 shrink-0" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/earnings" title="<%- (__("Earnings")) ?? '' %>" aria-label="<%- (__("Earnings")) ?? '' %>"><span class="icon-[tabler--arrow-up-right] size-4 rtl:-scale-x-100" aria-hidden="true"></span></a>
+    <% } %>
+  </header>
+  <div class="relative mt-5">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_16rem] <% if (L._revenue?.["state"] != "ok") { %>pointer-events-none select-none opacity-50 blur-[3px] [mask-image:radial-gradient(ellipse_at_center,#000_35%,transparent_80%)]<% } %>" <% if (L._revenue?.["state"] != "ok") { %>aria-hidden="true"<% } %>>
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p class="m-0 text-3xl font-semibold tracking-tight tabular-nums"><%- (_mod(L._revenue?.["data"]?.["total"], "print_money")) ?? '' %></p>
+          <% if (L._revenue?.["data"]?.["pct"] !== null) { %>
+            <span class="badge badge-soft badge-sm <% if (L._revenue?.["data"]?.["pct"] >= 0) { %>badge-success<% } else { %>badge-error<% } %> gap-1 rounded-full tabular-nums">
+              <span class="<% if (L._revenue?.["data"]?.["pct"] >= 0) { %>icon-[tabler--trending-up]<% } else { %>icon-[tabler--trending-down]<% } %> size-3.5" aria-hidden="true"></span><% if (L._revenue?.["data"]?.["pct"] >= 0) { %>+<% } %><%- (L._revenue?.["data"]?.["pct"]) ?? '' %>%
+            </span>
+          <% } %>
+        </div>
+        <p class="m-0 mt-1 text-xs text-base-content/55"><%- (_mod(L._revenue?.["data"]?.["month"], "print_money")) ?? '' %> <%- (__("this month")) ?? '' %> · <%- (_mod(L._revenue?.["data"]?.["last_month"], "print_money")) ?? '' %> <%- (__("previous month")) ?? '' %></p>
+        <div id="admin-chart-revenue" class="mt-4 min-h-[260px] w-full" aria-hidden="true"></div>
+        <p class="m-0 py-20 text-center text-sm text-base-content/50" data-chart-empty="admin-chart-revenue" hidden><%- (__("No data to show")) ?? '' %></p>
+      </div>
+      <div class="min-w-0 border-base-300 max-lg:border-t max-lg:pt-5 lg:border-s lg:ps-6">
+        <h3 class="m-0 text-sm font-medium"><%- (__("Earnings by Source")) ?? '' %></h3>
+        <% if (L._revenue?.["data"]?.["rows"]) { %>
+          <ul class="m-0 mt-4 flex list-none flex-col gap-4 p-0">
+            <% { const __entries_1 = _each(L._revenue?.["data"]?.["rows"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.row = __v_1;  L.__loop_row = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+              <li class="min-w-0">
+                <div class="flex min-w-0 items-center justify-between gap-3 text-sm">
+                  <span class="inline-flex min-w-0 items-center gap-2">
+                    <span class="size-2.5 shrink-0 rounded-full <%- (L.row?.["dot"]) ?? '' %>" aria-hidden="true"></span>
+                    <span class="truncate" title="<%- (L.row?.["label"]) ?? '' %>"><%- (L.row?.["label"]) ?? '' %></span>
+                  </span>
+                  <span class="shrink-0 font-medium tabular-nums"><%- (_mod(L.row?.["value"], "print_money")) ?? '' %></span>
+                </div>
+                <div class="mt-2 flex items-center gap-3">
+                  <div class="progress h-1.5 flex-1" role="progressbar" aria-label="<%- (L.row?.["label"]) ?? '' %>" aria-valuenow="<%- (L.row?.["percent"]) ?? '' %>" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar <%- (L.row?.["dot"]) ?? '' %>" style="width: <%- (L.row?.["percent"]) ?? '' %>%"></div>
+                  </div>
+                  <span class="w-12 shrink-0 text-end text-xs text-base-content/55 tabular-nums"><%- (L.row?.["percent"]) ?? '' %>%</span>
+                </div>
+              </li>
+            <% } } } %>
+          </ul>
+        <% } else { %>
+          <p class="m-0 py-10 text-center text-sm text-base-content/50"><%- (__("No data to show")) ?? '' %></p>
+        <% } %>
+      </div>
+    </div>
+    <% if (L._revenue?.["state"] != "ok") { %>
+      <%- _inc("__admin_dashboard_lock.tpl", { "_gate": (L._revenue?.["gate"]) }) %>
+    <% } %>
+  </div>
+</article>

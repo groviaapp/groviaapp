@@ -1,0 +1,43 @@
+<% if (L.featured) { %>
+  <!-- featured -->
+  <div class="js_hero-slider relative isolate" data-speed="7000" role="region" aria-label='<%- (__("Featured")) ?? '' %>' tabindex="0">
+
+    <div class="overflow-hidden">
+      <div class="js_hero-slider-track relative aspect-[4/3] w-full cursor-grab touch-pan-y select-none transition-transform duration-300 ease-out sm:aspect-video lg:aspect-[2.351/1]">
+        <% { const __entries_1 = _each(L.featured); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._game = __v_1;  L.__loop__game = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+          <div class="group/slide absolute inset-y-0 start-full z-0 w-[9.5%] opacity-0 transition-all duration-700 ease-out data-[pos=active]:start-0 data-[pos=active]:z-30 data-[pos=active]:w-full data-[pos=active]:opacity-100 data-[pos=out]:-start-[100%] data-[pos=out]:w-full lg:data-[pos=active]:w-[82.5%] lg:data-[pos=stack1]:inset-y-[7%] lg:data-[pos=stack1]:start-[80%] lg:data-[pos=stack1]:z-20 lg:data-[pos=stack1]:w-[13%] lg:data-[pos=stack1]:opacity-100 lg:data-[pos=stack2]:inset-y-[13%] lg:data-[pos=stack2]:start-[90.5%] lg:data-[pos=stack2]:z-10 lg:data-[pos=stack2]:w-[9.5%] lg:data-[pos=stack2]:opacity-85 lg:data-[pos=out]:-start-[85%] lg:data-[pos=out]:w-[82.5%]" data-pos="<% if ((L.__loop__game?.index) == 0) { %>active<% } else if ((L.__loop__game?.index) == 1) { %>stack1<% } else if ((L.__loop__game?.index) == 2) { %>stack2<% } else { %>off<% } %>">
+            <article class="absolute inset-0 overflow-hidden rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-[2rem] bg-base-300 shadow-xl">
+              <img class="absolute inset-0 size-full object-cover" src="<%- (L._game?.["thumbnail"]) ?? '' %>" alt="" draggable="false" loading="lazy">
+              <span class="pointer-events-none absolute inset-0 bg-linear-to-t from-black/85 via-black/15 to-transparent opacity-0 transition-opacity duration-500 group-data-[pos=active]/slide:opacity-100" aria-hidden="true"></span>
+
+              <div class="absolute inset-x-5 top-5 flex flex-wrap items-center gap-2 opacity-0 transition-opacity duration-500 group-data-[pos=active]/slide:opacity-100 sm:inset-x-6 sm:top-6 sm:gap-2.5 max-lg:pe-[5.5rem] lg:inset-x-7 lg:top-7">
+                <% { const __entries_2 = _each(L._game?.["genres_list"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._genre = __v_2;  L.__loop__genre = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                  <% if ((L.__loop__genre?.iteration) <= 3) { %>
+                    <span class="rounded-2xl bg-black/30 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md sm:px-4 sm:py-2 sm:text-sm"><%- (__(L._genre?.["genre_name"])) ?? '' %></span>
+                  <% } %>
+                <% } } } %>
+              </div>
+
+              <div class="absolute inset-x-5 bottom-5 flex items-center gap-3.5 opacity-0 transition-opacity duration-500 group-data-[pos=active]/slide:opacity-100 sm:inset-x-6 sm:bottom-6 sm:gap-4 lg:inset-x-7 lg:bottom-7">
+                <a class="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-linear-to-r from-accent to-primary px-6 text-sm font-semibold text-white! shadow-lg transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:h-12 sm:px-7 sm:text-base" href="<%- (L.system?.["system_url"]) ?? '' %>/games/<%- (L._game?.["game_id"]) ?? '' %>/<%- (L._game?.["title_url"]) ?? '' %>">
+                  <span class="icon-[tabler--player-play-filled] size-4 sm:size-5" aria-hidden="true"></span>
+                  <%- (__("Play now")) ?? '' %>
+                </a>
+                <div class="min-w-0 flex-1">
+                  <a class="block truncate text-lg font-bold text-white! hover:text-white/80! sm:text-xl lg:text-2xl" href="<%- (L.system?.["system_url"]) ?? '' %>/games/<%- (L._game?.["game_id"]) ?? '' %>/<%- (L._game?.["title_url"]) ?? '' %>" title="<%- (L._game?.["title"]) ?? '' %>"><%- (L._game?.["title"]) ?? '' %></a>
+                  <span class="mt-0.5 flex items-center gap-2 text-sm text-white/60 lg:text-base">
+                    <%- (L._game?.["players_text"]) ?? '' %> <%- (__("Players")) ?? '' %>
+                  </span>
+                </div>
+              </div>
+            </article>
+          </div>
+        <% } } } %>
+      </div>
+    </div>
+
+    <div class="js_hero-slider-dots absolute end-2 top-2 z-40 flex items-center gap-2 empty:hidden max-lg:rounded-full max-lg:bg-black/35 max-lg:px-2.5 max-lg:py-2 max-lg:backdrop-blur-md" data-label='<%- (__("Slide")) ?? '' %>'></div>
+
+  </div>
+  <!-- featured -->
+<% } %>

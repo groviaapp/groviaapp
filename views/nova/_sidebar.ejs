@@ -1,0 +1,76 @@
+<!-- menu -->
+<% L._sidebar = (_mod(L.system?.["sidebar"], "sidebar_items", L.system?.["sidebar_more"])); %>
+<nav aria-label='<%- (__("Menu")) ?? '' %>'>
+  <div class="flex items-center justify-between ps-4 pe-2 pb-1 overlay-minified:justify-center overlay-minified:px-0">
+    <span class="text-[11px] font-medium uppercase tracking-wider text-base-content/40 overlay-minified:hidden"><%- (__("Explore")) ?? '' %></span>
+    <button type="button" class="heroui button button--ghost button--sm button--icon-only size-7.5 rounded-field text-base-content/60" aria-controls="site-sidebar" data-overlay-minifier="#site-sidebar" aria-label='<%- (__("Collapse menu")) ?? '' %>'>
+      <span class="icon-[tabler--layout-sidebar-left-collapse] size-5 overlay-minified:hidden" aria-hidden="true"></span>
+      <span class="icon-[tabler--layout-sidebar-left-expand] hidden size-5 overlay-minified:block" aria-hidden="true"></span>
+    </button>
+  </div>
+  <ul class="menu menu-sm accordion w-full bg-transparent p-0" data-accordion-always-open>
+
+    <%- _inc("__sidebar_link.tpl", { "_url": (L.system?.["system_url"]), "_module": ("newsfeed"), "_icon": ("icon-[tabler--home]"), "_label": (__("News Feed")), "_active": ((L.page == "index" && in_array(L.view, ["", "popular", "discover"]))) }) %>
+
+    <% { const __entries_1 = _each(L._sidebar?.["main"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._item = __v_1; L._key = __k_1; L.__loop__item = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+      <%- _inc("__sidebar_link.tpl", { "_url": (L._item?.["url"]), "_module": (L._item?.["module"]), "_icon": (L._item?.["icon"]), "_label": (L._item?.["label"]), "_active": ((L.page == L._item?.["page"] && (!L._item?.["views"] || in_array(L.view, L._item?.["views"])))) }) %>
+    <% } } } %>
+  </ul>
+
+  <% L._more_open = (false); %>
+  <% { const __entries_2 = _each(L._sidebar?.["more"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._item = __v_2;  L.__loop__item = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+    <% if (L.page == L._item?.["page"] && (!L._item?.["views"] || in_array(L.view, L._item?.["views"]))) { %>
+      <% L._more_open = (true); %>
+    <% } %>
+  <% } } } %>
+  <% L._more_pages = (false); %>
+  <% if (L.static_pages) { %>
+    <% { const __entries_3 = _each(L.static_pages); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.static_page = __v_3;  L.__loop_static_page = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+      <% if (L.static_page?.["page_in_sidebar"]) { %>
+        <% L._more_pages = (true); %>
+      <% } %>
+    <% } } } %>
+  <% } %>
+
+  <% if (L._sidebar?.["more"] || L._more_pages) { %>
+  <!-- see more -->
+  <ul id="site-nav-more" class="menu menu-sm accordion collapse w-full flex-nowrap overflow-hidden bg-transparent p-0 transition-[height] duration-300<% if (L._more_open) { %> open<% } else { %> hidden<% } %>" data-accordion-always-open aria-labelledby="site-nav-more-toggle">
+    <% { const __entries_4 = _each(L._sidebar?.["more"]); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L._item = __v_4; L._key = __k_4; L.__loop__item = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+      <%- _inc("__sidebar_link.tpl", { "_url": (L._item?.["url"]), "_module": (L._item?.["module"]), "_icon": (L._item?.["icon"]), "_label": (L._item?.["label"]), "_active": ((L.page == L._item?.["page"] && (!L._item?.["views"] || in_array(L.view, L._item?.["views"])))) }) %>
+    <% } } } %>
+
+    <% if (L.static_pages) { %>
+      <% { const __entries_5 = _each(L.static_pages); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L.static_page = __v_5;  L.__loop_static_page = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+        <% if (L.static_page?.["page_in_sidebar"]) { %>
+          <%- _inc("__sidebar_link.tpl", { "_url": (L.static_page?.["url"]), "_image": (L.static_page?.["page_icon"]), "_label": (__(L.static_page?.["page_title"])), "_active": ((L.page == "static_page" && L.static_page?.["page_id"] == L.static_page_id)) }) %>
+        <% } %>
+      <% } } } %>
+    <% } %>
+  </ul>
+  <button type="button" id="site-nav-more-toggle" class="collapse-toggle flex w-full items-center gap-2.5 rounded-field px-4 py-2 text-sm font-medium text-base-content hover:bg-base-300 overlay-minified:hidden<% if (L._more_open) { %> open<% } %>" data-collapse="#site-nav-more" aria-controls="site-nav-more" aria-expanded="<% if (L._more_open) { %>true<% } else { %>false<% } %>">
+    <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-base-300">
+      <span class="icon-[tabler--chevron-down] size-4 transition-transform duration-300 collapse-open:rotate-180" aria-hidden="true"></span>
+    </span>
+    <span class="collapse-open:hidden"><%- (__("See More")) ?? '' %></span>
+    <span class="hidden collapse-open:inline"><%- (__("See Less")) ?? '' %></span>
+  </button>
+  <!-- see more -->
+  <% } %>
+
+  <% if (L.user?._logged_in) { %>
+    <!-- shortcuts -->
+    <div class="mx-3 my-2 hidden border-t border-base-300 overlay-minified:block" role="separator"></div>
+    <div class="mt-3 flex items-center justify-between ps-4 pe-2 pb-1 overlay-minified:hidden">
+      <span class="text-[11px] font-medium uppercase tracking-wider text-base-content/40"><%- (__("Shortcuts")) ?? '' %></span>
+      <button type="button" class="js_modal heroui button button--ghost button--sm button--icon-only size-7.5 rounded-field text-base-content/60" data-url="users/shortcuts.php?do=manage" data-size="large" aria-label='<%- (__("Edit your shortcuts")) ?? '' %>'>
+        <span class="icon-[tabler--pencil] size-4" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div id="site-shortcuts">
+      <%- _inc("__sidebar_shortcuts.tpl", {}) %>
+    </div>
+    <!-- shortcuts -->
+  <% } %>
+
+</nav>
+<!-- menu -->

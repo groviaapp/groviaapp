@@ -1,0 +1,24 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<% L.post = (L.photo?.["post"]); %>
+
+<!-- page content -->
+<div class="mx-auto flex w-full max-w-6xl flex-col items-start gap-6 lg:flex-row">
+  <!-- photo -->
+  <div class="post min-w-0 w-full overflow-hidden rounded-box bg-base-100 lg:max-w-3xl" data-id="<% if (L.photo?.["is_single"]) { %><%- (L.post?.["post_id"]) ?? '' %><% } else { %><%- (L.photo?.["photo_id"]) ?? '' %><% } %>">
+    <%- _inc("__feeds_post_photo.tpl", { "standalone": (true) }) %>
+  </div>
+  <!-- photo -->
+
+  <!-- right panel -->
+  <aside class="flex w-full min-w-0 flex-col gap-5 lg:w-80 lg:shrink-0">
+    <%- _inc("_ads_campaigns.tpl", {}) %>
+    <%- _inc("_ads.tpl", {}) %>
+    <%- _inc("_widget.tpl", {}) %>
+  </aside>
+  <!-- right panel -->
+</div>
+<!-- page content -->
+
+<%- _inc("_footer.tpl", {}) %>

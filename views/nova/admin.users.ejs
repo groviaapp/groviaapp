@@ -1,0 +1,1942 @@
+<section class="admin-settings-page admin-list-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-users-title">
+  <% if (L.sub_view == "add" || L.sub_view == "import") { %>
+    <div class="admin-form-layout mx-auto w-full flex max-w-[52rem] flex-col gap-6">
+  <% } %>
+  <% if (L.sub_view != "edit") { %>
+  <header class="admin-list-heading flex items-start justify-between gap-4">
+    <div class="admin-settings-heading grid gap-1.5">
+      <h1 id="admin-users-title" class="text-2xl font-semibold">
+        <% if (L.sub_view == "edit") { %>
+          <%- (L.data?.["user_fullname"]) ?? '' %>
+        <% } else if (L.sub_view == "admins") { %>
+          <%- (__("Admins")) ?? '' %>
+        <% } else if (L.sub_view == "moderators") { %>
+          <%- (__("Moderators")) ?? '' %>
+        <% } else if (L.sub_view == "online") { %>
+          <%- (__("Online")) ?? '' %>
+        <% } else if (L.sub_view == "banned") { %>
+          <%- (__("Banned")) ?? '' %>
+        <% } else if (L.sub_view == "not_activated") { %>
+          <%- (__("Not Activated")) ?? '' %>
+        <% } else if (L.sub_view == "pending") { %>
+          <%- (__("Pending")) ?? '' %>
+        <% } else if (L.sub_view == "find") { %>
+          <%- (__("Find")) ?? '' %>
+        <% } else if (L.sub_view == "stats") { %>
+          <%- (__("Stats")) ?? '' %>
+        <% } else if (L.sub_view == "add") { %>
+          <%- (__("Add New User")) ?? '' %>
+        <% } else if (L.sub_view == "import") { %>
+          <%- (__("Import Users")) ?? '' %>
+        <% } else if (L.sub_view == "" && L.cug) { %>
+          <%- (__(_mod(L.cug?.["user_group_title"], "capitalize"))) ?? '' %>
+        <% } else if (L.sub_view == "" && L.ncug) { %>
+          <%- (__("Default")) ?? '' %>
+        <% } else { %>
+          <%- (__("Users")) ?? '' %>
+        <% } %>
+      </h1>
+      <p class="text-base-content/60 text-sm">
+        <% if (L.sub_view == "edit") { %>
+          <%- (__("Review this account and update profile, privacy, and access settings.")) ?? '' %>
+        <% } else if (L.sub_view == "admins") { %>
+          <%- (__("Administrators who can manage the control panel.")) ?? '' %>
+        <% } else if (L.sub_view == "moderators") { %>
+          <%- (__("Moderators with limited control panel access.")) ?? '' %>
+        <% } else if (L.sub_view == "online") { %>
+          <%- (__("Accounts that are currently online.")) ?? '' %>
+        <% } else if (L.sub_view == "banned") { %>
+          <%- (__("Accounts that are banned from the website.")) ?? '' %>
+        <% } else if (L.sub_view == "not_activated") { %>
+          <%- (__("Accounts waiting to activate their email or phone.")) ?? '' %>
+        <% } else if (L.sub_view == "pending") { %>
+          <%- (__("Accounts waiting for admin approval.")) ?? '' %>
+        <% } else if (L.sub_view == "find") { %>
+          <%- (__("Search results for username, name, email, or phone.")) ?? '' %>
+        <% } else if (L.sub_view == "stats") { %>
+          <%- (__("Compare accounts by posts published in a date range.")) ?? '' %>
+        <% } else if (L.sub_view == "add") { %>
+          <%- (__("Create a new account directly from the control panel.")) ?? '' %>
+        <% } else if (L.sub_view == "import") { %>
+          <%- (__("Create many accounts at once from a CSV file.")) ?? '' %>
+        <% } else if (L.sub_view == "" && (L.cug || L.ncug)) { %>
+          <%- (__("Accounts in this users group.")) ?? '' %>
+        <% } else { %>
+          <%- (__("Manage members, approvals, and account access.")) ?? '' %>
+        <% } %>
+      </p>
+    </div>
+
+    <% if (L.sub_view == "" || L.sub_view == "admins" || L.sub_view == "moderators" || L.sub_view == "banned" || L.sub_view == "stats" || L.sub_view == "find" || L.sub_view == "edit" || L.sub_view == "add" || L.sub_view == "import") { %>
+      <div class="admin-list-heading-actions flex shrink-0 flex-wrap items-center justify-end gap-2">
+        <% if (L.sub_view == "" && (L.cug || L.ncug)) { %>
+          <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users" class="btn btn-outline">
+            <span class="icon-[tabler--arrow-left] size-4 rtl:rotate-180" aria-hidden="true"></span>
+            <%- (__("Go Back")) ?? '' %>
+          </a>
+        <% } %>
+        <% if (L.sub_view == "") { %>
+          <% if (L.user?._is_admin) { %>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/add" class="btn btn-outline">
+              <span class="icon-[tabler--user-plus] size-4" aria-hidden="true"></span>
+              <%- (__("Add New User")) ?? '' %>
+            </a>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/import" class="btn btn-outline">
+              <span class="icon-[tabler--file-import] size-4" aria-hidden="true"></span>
+              <%- (__("Import Users")) ?? '' %>
+            </a>
+          <% } %>
+          <button type="button" class="js_modal btn btn-primary" data-url="#export-csv" data-options='{ "handle": "users" }'>
+            <span class="icon-[tabler--file-spreadsheet] size-4" aria-hidden="true"></span>
+            <%- (__("Export CSV")) ?? '' %>
+          </button>
+        <% } else if (L.sub_view == "admins") { %>
+          <button type="button" class="js_modal btn btn-primary" data-url="#export-csv" data-options='{ "handle": "admins" }'>
+            <span class="icon-[tabler--file-spreadsheet] size-4" aria-hidden="true"></span>
+            <%- (__("Export CSV")) ?? '' %>
+          </button>
+        <% } else if (L.sub_view == "moderators") { %>
+          <button type="button" class="js_modal btn btn-primary" data-url="#export-csv" data-options='{ "handle": "moderators" }'>
+            <span class="icon-[tabler--file-spreadsheet] size-4" aria-hidden="true"></span>
+            <%- (__("Export CSV")) ?? '' %>
+          </button>
+        <% } else if (L.sub_view == "banned") { %>
+          <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/blacklist" class="btn btn-outline">
+            <span class="icon-[tabler--ban] size-4" aria-hidden="true"></span>
+            <%- (__("Manage Banned IPs")) ?? '' %>
+          </a>
+        <% } else if (L.sub_view == "stats") { %>
+          <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/stats" class="btn btn-outline">
+            <span class="icon-[tabler--refresh] size-4" aria-hidden="true"></span>
+            <%- (__("Reset")) ?? '' %>
+          </a>
+          <button type="button" class="js_modal btn btn-primary" data-url="#export-csv" data-options='{ "handle": "users_stats", "from": "<%- (L.from) ?? '' %>", "to": "<%- (L.to) ?? '' %>" }'>
+            <span class="icon-[tabler--file-spreadsheet] size-4" aria-hidden="true"></span>
+            <%- (__("Export CSV")) ?? '' %>
+          </button>
+        <% } else if (L.sub_view == "import") { %>
+          <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users" class="btn btn-outline">
+            <span class="icon-[tabler--arrow-left] size-4 rtl:rotate-180" aria-hidden="true"></span>
+            <%- (__("Go Back")) ?? '' %>
+          </a>
+          <form class="js_ajax-forms" data-url="admin/users.php?do=import_sample">
+            <button type="submit" class="btn btn-primary">
+              <span class="icon-[tabler--download] size-4" aria-hidden="true"></span>
+              <%- (__("Download Sample")) ?? '' %>
+            </button>
+          </form>
+        <% } else if (L.sub_view == "find" || L.sub_view == "edit" || L.sub_view == "add") { %>
+          <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users" class="btn btn-outline">
+            <span class="icon-[tabler--arrow-left] size-4 rtl:rotate-180" aria-hidden="true"></span>
+            <%- (__("Go Back")) ?? '' %>
+          </a>
+        <% } %>
+      </div>
+    <% } %>
+  </header>
+  <% } %>
+
+  <% if (L.sub_view == "" || L.sub_view == "admins" || L.sub_view == "moderators" || L.sub_view == "online" || L.sub_view == "banned" || L.sub_view == "not_activated" || L.sub_view == "pending" || L.sub_view == "find") { %>
+
+    <% if (L.sub_view == "") { %>
+      <div class="admin-stats grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon is-info icon-[tabler--users] size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Users")) ?? '' %>"><%- (__("Users")) ?? '' %></span>
+            <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["users"], "number_format")) ?? '' %></p>
+          </div>
+        </article>
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon is-warning icon-[tabler--clock] size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Pending Users")) ?? '' %>"><%- (__("Pending Users")) ?? '' %></span>
+            <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["pending"], "number_format")) ?? '' %></p>
+          </div>
+        </article>
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon is-neutral icon-[tabler--mail] size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Not Activated")) ?? '' %>"><%- (__("Not Activated")) ?? '' %></span>
+            <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["not_activated"], "number_format")) ?? '' %></p>
+          </div>
+        </article>
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon is-error icon-[tabler--ban] size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Banned")) ?? '' %>"><%- (__("Banned")) ?? '' %></span>
+            <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["banned"], "number_format")) ?? '' %></p>
+          </div>
+        </article>
+      </div>
+    <% } %>
+
+    <% L.bulk = ((L.sub_view != "admins" && L.sub_view != "moderators" && (L.user?._is_admin || L.sub_view == "pending"))); %>
+    <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none<% if (L.bulk) { %> js_admin-bulk<% } %>" aria-label="<%- (__("Users")) ?? '' %>" data-handle="users">
+      <div class="js-flyonui-datatable-toolbar border-base-300 flex items-center justify-between gap-3 border-b px-5 py-3 max-md:flex-wrap">
+        <% if (L.rows && L.bulk) { %>
+          <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("users") }) %>
+        <% } %>
+        <form class="input max-w-60" action="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/find" method="get" role="search">
+          <span class="icon-[tabler--search] text-base-content/80 my-auto me-3 size-4 shrink-0" aria-hidden="true"></span>
+          <input type="search" class="grow" name="query" id="admin-users-query" value="<% if (L.query) { %><%- (L.query) ?? '' %><% } %>" placeholder="<%- (__("Search")) ?? '' %>" title="<%- (__("Search by Username, First Name, Last Name, Email or Phone")) ?? '' %>" aria-label="<%- (__("Search by Username, First Name, Last Name, Email or Phone")) ?? '' %>" autocomplete="off">
+        </form>
+        <% if (L.pager_sizes) { %><%- (L.pager_sizes) ?? '' %><% } %>
+      </div>
+      <% if (L.rows) { %>
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table admin-list-table">
+            <thead>
+              <tr>
+                <% if (L.bulk) { %>
+                  <th class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+                <% } %>
+                <th><%- (__("User")) ?? '' %></th>
+                <th><%- (__("Username")) ?? '' %></th>
+                <th><%- (__("Joined")) ?? '' %></th>
+                <th><%- (__("Activated")) ?? '' %></th>
+                <th><%- (__("Approved")) ?? '' %></th>
+                <th class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_1 = _each(L.rows); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.row = __v_1;  L.__loop_row = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                <tr>
+                  <% if (L.bulk) { %>
+                    <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["user_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> <% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %>"></td>
+                  <% } %>
+                  <td>
+                    <a class="admin-list-identity flex min-w-0 items-center gap-3" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["user_name"]) ?? '' %>">
+                      <img class="admin-list-avatar size-[30px] shrink-0 rounded-full border border-base-300 object-cover" src="<%- (L.row?.["user_picture"]) ?? '' %>" alt="" width="30" height="30" loading="lazy">
+                      <span class="admin-list-identity-text grid min-w-32 max-w-md gap-0.5">
+                        <span class="admin-list-name truncate text-sm font-semibold" title="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %>"><% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %></span>
+                        <span class="admin-list-id flex items-center gap-1.5 text-xs">#<%- (L.row?.["user_id"]) ?? '' %><% if (L.row?.["user_spam_status"] == "suspected" || L.row?.["user_spam_status"] == "spammer") { %> <%- _inc("__admin_spam_status.tpl", { "_status": (L.row?.["user_spam_status"]), "_mode": (_mod(L.row?.["user_spam_mode"], "default", L.system?.["spam_default_mode"])) }) %><% } %></span>
+                      </span>
+                    </a>
+                  </td>
+                  <td>
+                    <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["user_name"]) ?? '' %>" target="_blank"><%- (L.row?.["user_name"]) ?? '' %></a>
+                  </td>
+                  <td><%- (_mod(L.row?.["user_registered"], "date_format", "%e %B %Y")) ?? '' %></td>
+                  <td>
+                    <% if (L.row?.["user_activated"]) { %>
+                      <span class="badge badge-soft badge-success badge-sm rounded-full"><%- (__("Yes")) ?? '' %></span>
+                    <% } else { %>
+                      <span class="badge badge-soft badge-sm rounded-full"><%- (__("No")) ?? '' %></span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <% if (L.row?.["user_approved"]) { %>
+                      <span class="badge badge-soft badge-success badge-sm rounded-full"><%- (__("Yes")) ?? '' %></span>
+                    <% } else { %>
+                      <span class="badge badge-soft badge-sm rounded-full"><%- (__("No")) ?? '' %></span>
+                    <% } %>
+                  </td>
+                  <td class="admin-list-actions-column w-14 text-end">
+                    <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                      <button id="user-actions-<%- (L.row?.["user_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> <% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %>">
+                        <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                      </button>
+                      <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="user-actions-<%- (L.row?.["user_id"]) ?? '' %>">
+                        <% if (L.sub_view == "pending") { %>
+                          <li>
+                            <button type="button" class="dropdown-item px-2 js_user-approve" role="menuitem" data-id="<%- (L.row?.["user_id"]) ?? '' %>">
+                              <span class="icon-[tabler--check] size-4" aria-hidden="true"></span>
+                              <%- (__("Approve")) ?? '' %>
+                            </button>
+                          </li>
+                        <% } %>
+                        <% if (L.row?.["user_group"] == "3" && (L.user?._is_admin || L.system?.["mods_spam_permission"])) { %>
+                          <li>
+                            <button type="button" class="dropdown-item px-2 js_modal" role="menuitem" data-url="admin/spam.php?do=mark_user&id=<%- (L.row?.["user_id"]) ?? '' %>">
+                              <span class="icon-[tabler--shield-x] size-4" aria-hidden="true"></span>
+                              <%- (__("Spam Status")) ?? '' %>
+                            </button>
+                          </li>
+                        <% } %>
+                        <li>
+                          <a class="dropdown-item px-2" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/edit/<%- (L.row?.["user_id"]) ?? '' %>">
+                            <span class="icon-[tabler--edit] size-4" aria-hidden="true"></span>
+                            <%- (__("Edit")) ?? '' %>
+                          </a>
+                        </li>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="user" data-id="<%- (L.row?.["user_id"]) ?? '' %>">
+                            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                            <%- (__("Delete")) ?? '' %>
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (L.pager) { %>
+          <div class="admin-list-pager"><%- (L.pager) ?? '' %></div>
+        <% } %>
+      <% } else { %>
+        <div class="admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none admin-list-empty-inline min-h-60 border-0 bg-transparent" aria-labelledby="admin-users-empty-title">
+          <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+            <span class="icon-[tabler--users] size-6" aria-hidden="true"></span>
+          </div>
+          <h2 id="admin-users-empty-title"><%- (__("No users found")) ?? '' %></h2>
+          <p><%- (__("Try another search or open a different users list.")) ?? '' %></p>
+        </div>
+      <% } %>
+    </section>
+
+  <% } else if (L.sub_view == "stats") { %>
+
+    <% L.bulk = (L.user?._is_admin); %>
+    <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none<% if (L.bulk) { %> js_admin-bulk<% } %>" aria-label="<%- (__("Users Stats")) ?? '' %>" data-handle="users">
+      <div class="js-flyonui-datatable-toolbar border-base-300 flex items-center justify-between gap-3 border-b px-5 py-3 max-md:flex-wrap">
+        <% if (L.rows && L.bulk) { %>
+          <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("users") }) %>
+        <% } %>
+        <form class="input max-w-60 js_search-forms" method="get" role="search">
+          <span class="icon-[tabler--search] text-base-content/80 my-auto me-3 size-4 shrink-0" aria-hidden="true"></span>
+          <input type="search" class="grow" name="query" id="admin-users-stats-query" value="<%- (L.query) ?? '' %>" placeholder="<%- (__("Search")) ?? '' %>" title="<%- (__("Search by Username, First Name, Last Name, Email or Phone")) ?? '' %>" aria-label="<%- (__("Search by Username, First Name, Last Name, Email or Phone")) ?? '' %>" autocomplete="off">
+        </form>
+        <div class="flex flex-wrap items-center gap-3">
+          <form class="admin-list-range-inline flex flex-wrap items-center gap-2" action="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/stats" method="get">
+            <input type="date" class="input" name="from" value="<%- (L.from) ?? '' %>" aria-label="<%- (__("From")) ?? '' %>" required>
+            <input type="date" class="input" name="to" value="<%- (L.to) ?? '' %>" aria-label="<%- (__("To")) ?? '' %>" required>
+            <button type="submit" class="btn btn-outline h-9 min-h-9">
+              <span class="icon-[tabler--filter] size-4" aria-hidden="true"></span>
+              <%- (__("Filter")) ?? '' %>
+            </button>
+          </form>
+          <% if (L.pager_sizes) { %><%- (L.pager_sizes) ?? '' %><% } %>
+        </div>
+      </div>
+      <% if (L.rows) { %>
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table admin-list-table">
+            <thead>
+              <tr>
+                <% if (L.bulk) { %>
+                  <th class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+                <% } %>
+                <th><%- (__("User")) ?? '' %></th>
+                <th><%- (__("Username")) ?? '' %></th>
+                <th><%- (__("Date Range")) ?? '' %></th>
+                <th><%- (__("Posts Count")) ?? '' %></th>
+                <th class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_2 = _each(L.rows); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.row = __v_2;  L.__loop_row = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                <tr>
+                  <% if (L.bulk) { %>
+                    <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["user_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> <% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %>"></td>
+                  <% } %>
+                  <td>
+                    <a class="admin-list-identity flex min-w-0 items-center gap-3" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["user_name"]) ?? '' %>">
+                      <img class="admin-list-avatar size-[30px] shrink-0 rounded-full border border-base-300 object-cover" src="<%- (L.row?.["user_picture"]) ?? '' %>" alt="" width="30" height="30" loading="lazy">
+                      <span class="admin-list-identity-text grid min-w-32 max-w-md gap-0.5">
+                        <span class="admin-list-name truncate text-sm font-semibold" title="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %>"><% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %></span>
+                        <span class="admin-list-id flex items-center gap-1.5 text-xs">#<%- (L.row?.["user_id"]) ?? '' %><% if (L.row?.["user_spam_status"] == "suspected" || L.row?.["user_spam_status"] == "spammer") { %> <%- _inc("__admin_spam_status.tpl", { "_status": (L.row?.["user_spam_status"]), "_mode": (_mod(L.row?.["user_spam_mode"], "default", L.system?.["spam_default_mode"])) }) %><% } %></span>
+                      </span>
+                    </a>
+                  </td>
+                  <td>
+                    <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["user_name"]) ?? '' %>" target="_blank"><%- (L.row?.["user_name"]) ?? '' %></a>
+                  </td>
+                  <td>
+                    <% if (L.from && L.to) { %>
+                      <%- (_mod(L.from, "date_format", "%e %b %Y")) ?? '' %> - <%- (_mod(L.to, "date_format", "%e %b %Y")) ?? '' %>
+                    <% } else { %>
+                      <%- (__("All Time")) ?? '' %>
+                    <% } %>
+                  </td>
+                  <td><%- (L.row?.["posts_count"]) ?? '' %></td>
+                  <td class="admin-list-actions-column w-14 text-end">
+                    <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                      <button id="user-stats-actions-<%- (L.row?.["user_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> <% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %>">
+                        <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                      </button>
+                      <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="user-stats-actions-<%- (L.row?.["user_id"]) ?? '' %>">
+                        <% if (L.row?.["user_group"] == "3" && (L.user?._is_admin || L.system?.["mods_spam_permission"])) { %>
+                          <li>
+                            <button type="button" class="dropdown-item px-2 js_modal" role="menuitem" data-url="admin/spam.php?do=mark_user&id=<%- (L.row?.["user_id"]) ?? '' %>">
+                              <span class="icon-[tabler--shield-x] size-4" aria-hidden="true"></span>
+                              <%- (__("Spam Status")) ?? '' %>
+                            </button>
+                          </li>
+                        <% } %>
+                        <li>
+                          <a class="dropdown-item px-2" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/edit/<%- (L.row?.["user_id"]) ?? '' %>">
+                            <span class="icon-[tabler--edit] size-4" aria-hidden="true"></span>
+                            <%- (__("Edit")) ?? '' %>
+                          </a>
+                        </li>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="user" data-id="<%- (L.row?.["user_id"]) ?? '' %>">
+                            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                            <%- (__("Delete")) ?? '' %>
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (L.pager) { %>
+          <div class="admin-list-pager"><%- (L.pager) ?? '' %></div>
+        <% } %>
+      <% } else { %>
+        <div class="admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none admin-list-empty-inline min-h-60 border-0 bg-transparent" aria-labelledby="admin-users-stats-empty-title">
+          <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+            <span class="icon-[tabler--chart-bar] size-6" aria-hidden="true"></span>
+          </div>
+          <h2 id="admin-users-stats-empty-title"><%- (__("No users found")) ?? '' %></h2>
+          <p><%- (__("Try another search or a different date range.")) ?? '' %></p>
+        </div>
+      <% } %>
+    </section>
+
+  <% } else if (L.sub_view == "add") { %>
+      <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/users.php?do=add" autocomplete="off">
+        <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-add-account-title">
+            <h2 id="user-add-account-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Account")) ?? '' %></h2>
+
+            <% if (!L.system?.["show_usernames_enabled"]) { %>
+              <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="add_first_name"><%- (__("First Name")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input class="input w-full" name="first_name" id="add_first_name" required>
+                  </div>
+                </div>
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="add_last_name"><%- (__("Last Name")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input class="input w-full" name="last_name" id="add_last_name" required>
+                  </div>
+                </div>
+              </div>
+            <% } %>
+
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="add_username"><%- (__("Username")) ?? '' %></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <input class="input w-full" name="username" id="add_username" required>
+              </div>
+            </div>
+
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="add_email"><%- (__("Email")) ?? '' %></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <input type="email" class="input w-full" name="email" id="add_email" required>
+              </div>
+            </div>
+
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="add_password"><%- (__("Password")) ?? '' %></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <input type="password" class="input w-full" name="password" id="add_password" autocomplete="new-password" aria-describedby="add_password-help">
+                <div id="add_password-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Leave it empty to generate a random password, the user can set a new one using forgot password")) ?? '' %></div>
+              </div>
+            </div>
+
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="add_phone"><%- (__("Phone")) ?? '' %></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <input class="input w-full" name="phone" id="add_phone">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <% if (!L.system?.["genders_disabled"]) { %>
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="add_gender"><%- (__("Gender")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <select class="select w-full" name="gender" id="add_gender">
+                      <% { const __entries_3 = _each(L.genders); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.gender = __v_3;  L.__loop_gender = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                        <option value="<%- (L.gender?.["gender_id"]) ?? '' %>"><%- (L.gender?.["gender_name"]) ?? '' %></option>
+                      <% } } } %>
+                    </select>
+                  </div>
+                </div>
+              <% } %>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="add_birth_date"><%- (__("Birthdate")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="date" class="input w-full" name="birth_date" id="add_birth_date">
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="add_user_group"><%- (__("User Group")) ?? '' %></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <select class="select w-full" name="user_group" id="add_user_group">
+                  <option value="3" selected><%- (__("Users")) ?? '' %></option>
+                  <option value="2"><%- (__("Moderators")) ?? '' %></option>
+                  <option value="1"><%- (__("Administrators")) ?? '' %></option>
+                  <% { const __entries_4 = _each(L.user_groups); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L.user_group = __v_4;  L.__loop_user_group = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+                    <option value="cusg_<%- (L.user_group?.["user_group_id"]) ?? '' %>"><%- (L.user_group?.["user_group_title"]) ?? '' %></option>
+                  <% } } } %>
+                </select>
+              </div>
+            </div>
+
+            <% if (L.system?.["activation_enabled"] && L.system?.["activation_type"] == "email") { %>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <span class="icon-[tabler--mail] size-6" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="add_send_activation"><%- (__("Send Activation Email")) ?? '' %></label>
+                  <div id="add_send_activation-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("If enabled the user must activate the account from the email, otherwise the account will be activated directly")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="send_activation" id="add_send_activation" aria-describedby="add_send_activation-help">
+                </div>
+              </div>
+            <% } %>
+          </div>
+
+          <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+            <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+              <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+              <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+            </div>
+            <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+              <button type="submit" class="btn btn-primary"><%- (__("Add User")) ?? '' %></button>
+            </div>
+          </div>
+        </section>
+      </form>
+    </div>
+
+  <% } else if (L.sub_view == "import") { %>
+      <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/users.php?do=import" enctype="multipart/form-data">
+        <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-import-file-title">
+            <h2 id="user-import-file-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+              <span class="icon-[tabler--file-spreadsheet] size-5" aria-hidden="true"></span>
+              <%- (__("CSV File")) ?? '' %>
+            </h2>
+
+            <%- _inc("__admin_file_drop.tpl", { "_name": ("file"), "_id": ("import_file"), "_accept": (".csv,text/csv"), "_icon": ("tabler--file-spreadsheet"), "_help": (__("Maximum 1000 rows and 2 MB per file")) }) %>
+
+            <div class="admin-setting-field flex min-w-0 flex-col gap-3 js_admin-setting-field">
+              <span class="label-text"><%- (__("CSV Columns")) ?? '' %></span>
+              <ul class="grid min-w-0 gap-2 sm:grid-cols-2">
+                <li class="flex min-w-0 items-start justify-between gap-3 rounded-field border border-base-300 px-3.5 py-3">
+                  <code class="font-mono text-sm font-medium" dir="ltr">username</code>
+                  <span class="badge badge-primary badge-sm shrink-0 rounded-full"><%- (__("Required")) ?? '' %></span>
+                </li>
+                <li class="flex min-w-0 items-start justify-between gap-3 rounded-field border border-base-300 px-3.5 py-3">
+                  <code class="font-mono text-sm font-medium" dir="ltr">email</code>
+                  <span class="badge badge-primary badge-sm shrink-0 rounded-full"><%- (__("Required")) ?? '' %></span>
+                </li>
+                <li class="flex min-w-0 items-start justify-between gap-3 rounded-field border border-base-300 px-3.5 py-3">
+                  <span class="flex min-w-0 flex-col gap-0.5">
+                    <code class="font-mono text-sm font-medium" dir="ltr">password</code>
+                    <span class="text-xs leading-relaxed text-base-content/60"><%- (__("A random password is generated when empty")) ?? '' %></span>
+                  </span>
+                  <span class="badge badge-soft badge-sm shrink-0 rounded-full"><%- (__("Optional")) ?? '' %></span>
+                </li>
+                <li class="flex min-w-0 items-start justify-between gap-3 rounded-field border border-base-300 px-3.5 py-3">
+                  <span class="flex min-w-0 flex-col gap-0.5">
+                    <code class="font-mono text-sm font-medium" dir="ltr">gender</code>
+                    <span class="text-xs leading-relaxed text-base-content/60"><%- (__("Gender name or ID, the default gender is used when empty")) ?? '' %></span>
+                  </span>
+                  <span class="badge badge-soft badge-sm shrink-0 rounded-full"><%- (__("Optional")) ?? '' %></span>
+                </li>
+                <li class="flex min-w-0 items-start justify-between gap-3 rounded-field border border-base-300 px-3.5 py-3">
+                  <code class="font-mono text-sm font-medium" dir="ltr">first_name</code>
+                  <span class="badge badge-soft badge-sm shrink-0 rounded-full"><%- (__("Optional")) ?? '' %></span>
+                </li>
+                <li class="flex min-w-0 items-start justify-between gap-3 rounded-field border border-base-300 px-3.5 py-3">
+                  <code class="font-mono text-sm font-medium" dir="ltr">last_name</code>
+                  <span class="badge badge-soft badge-sm shrink-0 rounded-full"><%- (__("Optional")) ?? '' %></span>
+                </li>
+                <li class="flex min-w-0 items-start justify-between gap-3 rounded-field border border-base-300 px-3.5 py-3">
+                  <span class="flex min-w-0 flex-col gap-0.5">
+                    <code class="font-mono text-sm font-medium" dir="ltr">birthdate</code>
+                    <span class="text-xs leading-relaxed text-base-content/60" dir="ltr"><%- (__("YYYY-MM-DD")) ?? '' %></span>
+                  </span>
+                  <span class="badge badge-soft badge-sm shrink-0 rounded-full"><%- (__("Optional")) ?? '' %></span>
+                </li>
+                <li class="flex min-w-0 items-start justify-between gap-3 rounded-field border border-base-300 px-3.5 py-3">
+                  <code class="font-mono text-sm font-medium" dir="ltr">phone</code>
+                  <span class="badge badge-soft badge-sm shrink-0 rounded-full"><%- (__("Optional")) ?? '' %></span>
+                </li>
+              </ul>
+              <ul class="flex flex-col gap-2 text-sm text-base-content/70">
+                <li class="flex items-start gap-2">
+                  <span class="icon-[tabler--table] mt-0.5 size-4 shrink-0" aria-hidden="true"></span>
+                  <span class="min-w-0"><%- (__("The first row must be the columns header, in any order")) ?? '' %></span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="icon-[tabler--user-x] mt-0.5 size-4 shrink-0" aria-hidden="true"></span>
+                  <span class="min-w-0"><%- (__("Rows with an existing username or email are skipped and listed after the import")) ?? '' %></span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-import-options-title">
+            <h2 id="user-import-options-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+              <span class="icon-[tabler--adjustments-horizontal] size-5" aria-hidden="true"></span>
+              <%- (__("Import Options")) ?? '' %>
+            </h2>
+
+            <div class="grid min-w-0 gap-5<% if (!L.system?.["genders_disabled"]) { %> sm:grid-cols-2<% } %>">
+              <% if (!L.system?.["genders_disabled"]) { %>
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="import_gender"><%- (__("Default Gender")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <select class="select w-full" name="gender" id="import_gender" aria-describedby="import_gender-help">
+                      <% { const __entries_5 = _each(L.genders); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L.gender = __v_5;  L.__loop_gender = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+                        <option value="<%- (L.gender?.["gender_id"]) ?? '' %>"><%- (L.gender?.["gender_name"]) ?? '' %></option>
+                      <% } } } %>
+                    </select>
+                    <div id="import_gender-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Used when the gender column is missing or empty")) ?? '' %></div>
+                  </div>
+                </div>
+              <% } %>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="import_user_group"><%- (__("User Group")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="user_group" id="import_user_group" aria-describedby="import_user_group-help">
+                    <option value="3" selected><%- (__("Users")) ?? '' %></option>
+                    <% { const __entries_6 = _each(L.user_groups); if (__entries_6.length > 0) { for (let __idx_6 = 0; __idx_6 < __entries_6.length; __idx_6++) { const [__k_6, __v_6] = __entries_6[__idx_6]; L.user_group = __v_6;  L.__loop_user_group = { index: __idx_6, iteration: __idx_6 + 1, first: __idx_6 === 0, last: __idx_6 === __entries_6.length - 1, total: __entries_6.length, key: __k_6 }; %>
+                      <option value="cusg_<%- (L.user_group?.["user_group_id"]) ?? '' %>"><%- (L.user_group?.["user_group_title"]) ?? '' %></option>
+                    <% } } } %>
+                  </select>
+                  <div id="import_user_group-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("All imported accounts join this group")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+            <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+              <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+              <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+            </div>
+            <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+              <button type="submit" class="btn btn-primary">
+                <span class="icon-[tabler--file-import] size-4" aria-hidden="true"></span>
+                <%- (__("Import Users")) ?? '' %>
+              </button>
+            </div>
+          </div>
+        </section>
+      </form>
+    </div>
+
+  <% } else if (L.sub_view == "edit") { %>
+
+    <header class="admin-user-hero flex min-w-0 flex-col gap-5 border-b border-base-300 pb-5 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="admin-users-title">
+      <div class="admin-user-hero-identity flex min-w-0 items-center gap-4">
+        <a class="admin-user-summary-photo size-16 shrink-0 overflow-hidden rounded-full border border-base-300 bg-base-200 focus-visible:outline-2 focus-visible:outline-offset-2" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.data?.["user_name"]) ?? '' %>" target="_blank" aria-label="<%- (__("View Profile")) ?? '' %>: <%- (L.data?.["user_fullname"]) ?? '' %>">
+          <img src="<%- (L.data?.["user_picture"]) ?? '' %>" alt="<%- (L.data?.["user_fullname"]) ?? '' %>">
+        </a>
+        <div class="min-w-0">
+          <h1 id="admin-users-title" class="m-0 truncate text-2xl font-semibold" title="<%- (L.data?.["user_fullname"]) ?? '' %>">
+            <a class="text-inherit hover:underline focus-visible:underline focus-visible:outline-none" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.data?.["user_name"]) ?? '' %>" target="_blank"><%- (L.data?.["user_fullname"]) ?? '' %></a>
+          </h1>
+          <div class="admin-user-hero-meta mt-1 flex min-w-0 flex-wrap items-center gap-2">
+            <a class="admin-user-summary-handle truncate" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.data?.["user_name"]) ?? '' %>" target="_blank" title="@<%- (L.data?.["user_name"]) ?? '' %>">@<%- (L.data?.["user_name"]) ?? '' %></a>
+            <% if (L.data?.["user_banned"]) { %>
+              <span class="badge badge-soft badge-error badge-sm rounded-full"><%- (__("Banned")) ?? '' %></span>
+            <% } else if (L.data?.["user_activated"]) { %>
+              <span class="badge badge-soft badge-success badge-sm rounded-full admin-user-hero-badge is-active"><%- (__("Active")) ?? '' %></span>
+            <% } else { %>
+              <span class="badge badge-soft badge-warning badge-sm rounded-full"><%- (__("Not Activated")) ?? '' %></span>
+            <% } %>
+            <% if (L.data?.["user_verified"]) { %>
+              <span class="badge badge-soft badge-info badge-sm rounded-full admin-user-hero-badge is-verified">
+                <span class="icon-[tabler--rosette-discount-check] size-3.5" aria-hidden="true"></span>
+                <%- (__("Verified")) ?? '' %>
+              </span>
+            <% } %>
+            <% if (L.data?.["user_group"] == 1) { %>
+              <span class="badge badge-soft badge-error badge-sm rounded-full gap-1"><span class="icon-[tabler--shield-star] size-3.5" aria-hidden="true"></span><%- (__("Administrator")) ?? '' %></span>
+            <% } %>
+            <% if (L.data?.["user_is_founder"]) { %>
+              <span class="badge badge-soft badge-warning badge-sm rounded-full gap-1"><span class="icon-[tabler--crown] size-3.5" aria-hidden="true"></span><%- (__("Founding Member")) ?? '' %></span>
+            <% } %>
+            <% if (L.data?.["user_trusted"]) { %>
+              <span class="badge badge-soft badge-success badge-sm rounded-full gap-1"><span class="icon-[tabler--shield-check] size-3.5" aria-hidden="true"></span><%- (__("Trusted Member")) ?? '' %></span>
+            <% } %>
+            <% if (L.data?.["user_subscribed"]) { %>
+              <span class="badge badge-soft badge-primary badge-sm rounded-full gap-1"><span class="icon-[tabler--bolt] size-3.5" aria-hidden="true"></span><%- (__("Pro Member")) ?? '' %></span>
+            <% } %>
+            <% if (L.data?.["user_country_name"]) { %>
+              <span class="badge badge-soft badge-sm rounded-full gap-1"><span aria-hidden="true"><%- (L.data?.["user_country_flag"] || '🇳🇬') %></span><%- (L.data?.["user_country_name"]) ?? '' %></span>
+            <% } %>
+          </div>
+        </div>
+      </div>
+      <div class="admin-user-hero-actions flex shrink-0 flex-wrap items-center gap-2">
+        <a class="btn btn-outline" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users">
+          <span class="icon-[tabler--arrow-left] size-4 rtl:rotate-180" aria-hidden="true"></span>
+          <%- (__("Go Back")) ?? '' %>
+        </a>
+      </div>
+    </header>
+
+    <div class="admin-user-edit grid w-full gap-6">
+      <div class="admin-user-edit-aside flex min-w-0 flex-col gap-4 lg:sticky lg:top-[5.5rem]">
+      <aside class="admin-user-summary flex min-w-0 flex-col gap-5 border border-base-300 bg-base-100 p-6" aria-label="<%- (__("Account summary")) ?? '' %>">
+        <div class="admin-user-sidebar-heading flex min-w-0 items-center gap-3">
+          <div class="admin-user-sidebar-heading-icon flex size-8 shrink-0 items-center justify-center rounded-md border border-base-300 bg-base-100">
+            <span class="icon-[tabler--address-book] size-4" aria-hidden="true"></span>
+          </div>
+          <h2 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug"><%- (__("Account Details")) ?? '' %></h2>
+        </div>
+        <ul class="admin-user-summary-list grid gap-3">
+          <li>
+            <span class="admin-user-summary-label"><span class="icon-[tabler--id] size-3.5" aria-hidden="true"></span><%- (__("User ID")) ?? '' %></span>
+            <span class="admin-user-summary-value flex items-center justify-end gap-1">
+              <span><%- (L.data?.["user_id"]) ?? '' %></span>
+              <button type="button" class="admin-user-copy-button js_clipboard" data-clipboard-text="<%- (L.data?.["user_id"]) ?? '' %>" title="<%- (__("Copy")) ?? '' %>" aria-label="<%- (__("Copy")) ?? '' %> <%- (__("User ID")) ?? '' %>">
+                <span class="js-clipboard-default icon-[tabler--copy] size-3.5" aria-hidden="true"></span>
+                <span class="js-clipboard-success icon-[tabler--check] hidden size-3.5 text-success" aria-hidden="true"></span>
+              </button>
+            </span>
+          </li>
+          <li>
+            <span class="admin-user-summary-label"><span class="icon-[tabler--calendar] size-3.5" aria-hidden="true"></span><%- (__("Joined")) ?? '' %></span>
+            <span class="admin-user-summary-value"><%- (_mod(L.data?.["user_registered"], "date_format", "%e %B %Y")) ?? '' %></span>
+          </li>
+          <li>
+            <span class="admin-user-summary-label"><span class="icon-[tabler--login] size-3.5" aria-hidden="true"></span><%- (__("Last Login")) ?? '' %></span>
+            <span class="admin-user-summary-value"><%- (_mod(L.data?.["user_last_seen"], "date_format", "%e %B %Y")) ?? '' %></span>
+          </li>
+          <li>
+            <span class="admin-user-summary-label"><span class="icon-[tabler--user-share] size-3.5" aria-hidden="true"></span><%- (__("Referrer")) ?? '' %></span>
+            <% if (L.data?.["user_referrer"]) { %>
+              <span class="admin-user-summary-value">
+                <a class="admin-user-referrer" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.data?.["user_referrer"]?.["user_name"]) ?? '' %>" target="_blank">
+                  <img class="admin-list-avatar size-[22px] shrink-0 rounded-full object-cover" src="<%- (L.data?.["user_referrer"]?.["user_picture"]) ?? '' %>" alt="" width="22" height="22" loading="lazy">
+                  <span><%- (L.data?.["user_referrer"]?.["user_fullname"]) ?? '' %></span>
+                </a>
+              </span>
+            <% } else { %>
+              <span class="admin-user-summary-value"><%- (__("None")) ?? '' %></span>
+            <% } %>
+          </li>
+          <% if (L.system?.["friends_enabled"]) { %>
+            <li>
+              <span class="admin-user-summary-label"><span class="icon-[tabler--users] size-3.5" aria-hidden="true"></span><%- (__("Friends")) ?? '' %></span>
+              <span class="admin-user-summary-value"><%- (_mod(L.data?.["friends"], "number_format")) ?? '' %></span>
+            </li>
+          <% } %>
+          <li>
+            <span class="admin-user-summary-label"><span class="icon-[tabler--user-plus] size-3.5" aria-hidden="true"></span><%- (__("Followings")) ?? '' %></span>
+            <span class="admin-user-summary-value"><%- (_mod(L.data?.["followings"], "number_format")) ?? '' %></span>
+          </li>
+          <li>
+            <span class="admin-user-summary-label"><span class="icon-[tabler--user-check] size-3.5" aria-hidden="true"></span><%- (__("Followers")) ?? '' %></span>
+            <span class="admin-user-summary-value"><%- (_mod(L.data?.["followers"], "number_format")) ?? '' %></span>
+          </li>
+          <li>
+            <span class="admin-user-summary-label"><span class="icon-[tabler--file-text] size-3.5" aria-hidden="true"></span><%- (__("Posts")) ?? '' %></span>
+            <span class="admin-user-summary-value"><%- (_mod(L.data?.["posts_count"], "number_format")) ?? '' %></span>
+          </li>
+        </ul>
+        <div class="admin-user-summary-actions grid gap-2 border-t border-base-300 pt-5">
+          <a class="btn btn-outline w-full" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.data?.["user_name"]) ?? '' %>" target="_blank">
+            <span class="icon-[tabler--arrow-up-right] size-4 rtl:-scale-x-100" aria-hidden="true"></span>
+            <%- (__("View Profile")) ?? '' %>
+          </a>
+          <% if (L.user?._is_admin && L.data?.["user_id"] != L.user?._data?.["user_id"]) { %>
+            <button type="button" class="btn btn-outline w-full js_login-as" data-id="<%- (L.data?.["user_id"]) ?? '' %>" data-handle="connect">
+              <span class="icon-[tabler--login] size-4" aria-hidden="true"></span>
+              <%- (__("Login As")) ?? '' %>
+            </button>
+          <% } %>
+        </div>
+      </aside>
+
+      <section class="admin-user-danger flex min-w-0 flex-col gap-5 border border-base-300 bg-base-100 p-6" aria-labelledby="admin-user-danger-title">
+        <div class="admin-user-sidebar-heading flex min-w-0 items-center gap-3">
+          <div class="admin-user-sidebar-heading-icon is-danger flex size-8 shrink-0 items-center justify-center rounded-md border bg-base-100">
+            <span class="icon-[tabler--alert-triangle] size-4" aria-hidden="true"></span>
+          </div>
+          <h2 id="admin-user-danger-title" class="admin-user-danger-title m-0 text-sm font-semibold leading-snug text-error"><%- (__("Danger Zone")) ?? '' %></h2>
+        </div>
+        <p class="admin-setting-help m-0 text-sm leading-relaxed"><%- (__("Resetting info, deleting posts or this account cannot be undone.")) ?? '' %></p>
+        <div class="admin-user-summary-actions grid gap-2">
+          <button type="button" class="btn w-full text-error admin-user-danger-action js_admin-deleter" data-handle="user_profile" data-id="<%- (L.data?.["user_id"]) ?? '' %>" data-confirm-title="<%- (__("Reset User")) ?? '' %>" data-delete-message="<%- (__("All profile info except name, gender, country and birthdate will be cleared. Are you sure?")) ?? '' %>">
+            <span class="icon-[tabler--restore] size-4" aria-hidden="true"></span>
+            <%- (__("Reset User")) ?? '' %>
+          </button>
+          <button type="button" class="btn w-full text-error admin-user-danger-action js_admin-deleter" data-handle="user_posts" data-id="<%- (L.data?.["user_id"]) ?? '' %>" data-delete-message="<%- (__("Are you sure you want to delete all posts?")) ?? '' %>">
+            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+            <%- (__("Delete Posts")) ?? '' %>
+          </button>
+          <button type="button" class="btn w-full text-error admin-user-danger-action js_admin-deleter" data-handle="user" data-id="<%- (L.data?.["user_id"]) ?? '' %>" data-redirect="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users">
+            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+            <%- (__("Delete User")) ?? '' %>
+          </button>
+        </div>
+      </section>
+      </div>
+
+      <div class="admin-user-edit-main flex min-w-0 flex-col gap-6">
+      <nav class="tabs admin-settings-nav admin-user-edit-nav" role="tablist" aria-label="<%- (__("User Settings")) ?? '' %>" aria-orientation="horizontal">
+        <button type="button" id="users-tab-account" class="tab active-tab:tab-active active" data-tab="#account" aria-controls="account" role="tab" aria-selected="true"><span class="icon-[tabler--settings] size-4" aria-hidden="true"></span><%- (__("Account")) ?? '' %></button>
+        <button type="button" id="users-tab-profile" class="tab active-tab:tab-active" data-tab="#profile" aria-controls="profile" role="tab" aria-selected="false"><span class="icon-[tabler--user] size-4" aria-hidden="true"></span><%- (__("Profile")) ?? '' %></button>
+        <button type="button" id="users-tab-privacy" class="tab active-tab:tab-active" data-tab="#privacy" aria-controls="privacy" role="tab" aria-selected="false"><span class="icon-[tabler--lock] size-4" aria-hidden="true"></span><%- (__("Privacy")) ?? '' %></button>
+        <button type="button" id="users-tab-security" class="tab active-tab:tab-active" data-tab="#security" aria-controls="security" role="tab" aria-selected="false"><span class="icon-[tabler--shield] size-4" aria-hidden="true"></span><%- (__("Security")) ?? '' %></button>
+        <% if (L.system?.["packages_enabled"]) { %>
+          <button type="button" id="users-tab-membership" class="tab active-tab:tab-active" data-tab="#membership" aria-controls="membership" role="tab" aria-selected="false"><span class="icon-[tabler--id] size-4" aria-hidden="true"></span><%- (__("Membership")) ?? '' %></button>
+        <% } %>
+        <% if (L.system?.["wallet_enabled"] || L.system?.["points_enabled"]) { %>
+          <button type="button" id="users-tab-extra" class="tab active-tab:tab-active" data-tab="#extra" aria-controls="extra" role="tab" aria-selected="false"><span class="icon-[tabler--box] size-4" aria-hidden="true"></span><%- (__("Extra")) ?? '' %></button>
+        <% } %>
+      </nav>
+
+      <div id="account" class="admin-settings-panel js_admin-settings-panel" role="tabpanel" aria-labelledby="users-tab-account" tabindex="0">
+        <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/users.php?id=<%- (L.data?.["user_id"]) ?? '' %>&do=edit_account">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-account-status-title">
+              <h2 id="user-account-status-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Account Status")) ?? '' %></h2>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <span class="icon-[tabler--rosette-discount-check] size-6" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="user_verified"><%- (__("Verified User")) ?? '' %></label>
+                  <div id="user_verified-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("If enabled this user will have a verified badge")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="user_verified" id="user_verified" <% if (L.data?.["user_verified"]) { %>checked<% } %> aria-describedby="user_verified-help">
+                </div>
+              </div>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <span class="icon-[tabler--shield-check] size-6" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="user_trusted"><%- (__("Trusted Member")) ?? '' %></label>
+                  <div id="user_trusted-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Trusted accounts receive the Trusted Member badge and are skipped by automated spam filters")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="user_trusted" id="user_trusted" <% if (L.data?.["user_trusted"]) { %>checked<% } %> aria-describedby="user_trusted-help">
+                </div>
+              </div>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <span class="icon-[tabler--crown] size-6" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="user_founder"><%- (__("Founding Member")) ?? '' %></label>
+                  <div id="user_founder-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("If enabled this user displays the Founding Member emblem")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="user_founder" id="user_founder" <% if (L.data?.["user_is_founder"]) { %>checked<% } %> aria-describedby="user_founder-help">
+                </div>
+              </div>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <span class="icon-[tabler--ban] size-6" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="user_banned"><%- (__("Banned")) ?? '' %></label>
+                  <div id="user_banned-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("If enabled this user will not be able to access the website")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="user_banned" id="user_banned" <% if (L.data?.["user_banned"]) { %>checked<% } %> aria-describedby="user_banned-help">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_banned_message"><%- (__("Ban Message")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <textarea class="textarea w-full" name="user_banned_message" id="user_banned_message" rows="3" aria-describedby="user_banned_message-help"><%- (L.data?.["user_banned_message"]) ?? '' %></textarea>
+                  <div id="user_banned_message-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("The message that is presented on this profile, if empty 404 error will be used instead")) ?? '' %></div>
+                </div>
+              </div>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <span class="icon-[tabler--circle-check] size-6" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="user_activated"><%- (__("Account Activated")) ?? '' %></label>
+                  <div id="user_activated-help" class="admin-setting-help text-sm leading-relaxed">
+                    <% if (!L.system?.["activation_enabled"]) { %>
+                      <%- (__("Account activation disabled from your system")) ?? '' %> <a target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/registration"><%- (__("Registration Settings")) ?? '' %></a>
+                    <% } else { %>
+                      <% if (L.system?.["activation_type"] == "email") { %>
+                        <%- (__("Account activation enabled from your system settings by")) ?? '' %> <%- (__("Email")) ?? '' %>
+                      <% } else { %>
+                        <%- (__("Account activation enabled from your system settings by")) ?? '' %> <%- (__("SMS")) ?? '' %>
+                      <% } %>
+                    <% } %>
+                  </div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="user_activated" id="user_activated" <% if (L.data?.["user_activated"]) { %>checked<% } %> aria-describedby="user_activated-help">
+                </div>
+              </div>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <span class="icon-[tabler--flag] size-6" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="user_started"><%- (__("Getting Started")) ?? '' %></label>
+                  <div id="user_started-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("If enabled user will see the getting started page")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="user_started" id="user_started" <% if (L.data?.["user_started"]) { %>checked<% } %> aria-describedby="user_started-help">
+                </div>
+              </div>
+
+              <% if (L.system?.["two_factor_enabled"] && L.data?.["user_two_factor_enabled"]) { %>
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <span class="icon-[tabler--shield-lock] size-6" aria-hidden="true"></span>
+                  </div>
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="user_two_factor_enabled"><%- (__("Two-Factor Authentication")) ?? '' %></label>
+                  </div>
+                  <div class="text-end">
+                    <input type="checkbox" class="switch switch-primary" name="user_two_factor_enabled" id="user_two_factor_enabled" <% if (L.data?.["user_two_factor_enabled"]) { %>checked<% } %>>
+                  </div>
+                </div>
+              <% } %>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <span class="icon-[tabler--device-desktop] size-6" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="user_demo"><%- (__("Demo Account")) ?? '' %></label>
+                  <div id="user_demo-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("If demo mode enabled this user will not be able to do anything")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="user_demo" id="user_demo" <% if (L.data?.["user_demo"]) { %>checked<% } %> aria-describedby="user_demo-help">
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-account-details-title">
+              <div class="admin-settings-section-header flex flex-wrap items-center justify-between gap-3">
+                <h2 id="user-account-details-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Account Details")) ?? '' %></h2>
+                <% if (L.user?._is_admin && L.data?.["user_id"] != L.user?._data?.["user_id"]) { %>
+                  <button type="button" class="btn btn-outline btn-sm js_login-as" data-id="<%- (L.data?.["user_id"]) ?? '' %>" data-handle="connect">
+                    <span class="icon-[tabler--login] size-4" aria-hidden="true"></span>
+                    <%- (__("Login As")) ?? '' %>
+                  </button>
+                <% } %>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_group"><%- (__("User Group")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="user_group" id="user_group" aria-describedby="user_group-help">
+                    <option value="1" <% if (L.data?.["user_group"] == "1") { %>selected<% } %>><%- (__("Administrators")) ?? '' %></option>
+                    <option value="2" <% if (L.data?.["user_group"] == "2") { %>selected<% } %>><%- (__("Moderators")) ?? '' %></option>
+                    <option value="3" <% if (L.data?.["user_group"] == "3" && !L.data?.["user_group_custom"]) { %>selected<% } %>><%- (__("Users")) ?? '' %></option>
+                    <% { const __entries_7 = _each(L.data?.["user_groups"]); if (__entries_7.length > 0) { for (let __idx_7 = 0; __idx_7 < __entries_7.length; __idx_7++) { const [__k_7, __v_7] = __entries_7[__idx_7]; L.user_group = __v_7;  L.__loop_user_group = { index: __idx_7, iteration: __idx_7 + 1, first: __idx_7 === 0, last: __idx_7 === __entries_7.length - 1, total: __entries_7.length, key: __k_7 }; %>
+                      <option value="cusg_<%- (L.user_group?.["user_group_id"]) ?? '' %>" <% if (L.data?.["user_group_custom"] == L.user_group?.["user_group_id"]) { %>selected<% } %>><%- (L.user_group?.["user_group_title"]) ?? '' %></option>
+                    <% } } } %>
+                  </select>
+                  <div id="user_group-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("If user subscribed to a package so this package permissions will be used instead")) ?? '' %></div>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_name"><%- (__("Username")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="user_name" id="user_name" value="<%- (L.data?.["user_name"]) ?? '' %>" autocomplete="off">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_email"><%- (__("Email Address")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="user_email" id="user_email" value="<%- (L.data?.["user_email"]) ?? '' %>" autocomplete="off">
+                </div>
+              </div>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <span class="icon-[tabler--mail-check] size-6" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="user_email_verified"><%- (__("Email Verified")) ?? '' %></label>
+                  <div id="user_email_verified-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("If enabled this email address will be marked as verified")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="user_email_verified" id="user_email_verified" <% if (L.data?.["user_email_verified"]) { %>checked<% } %> aria-describedby="user_email_verified-help">
+                </div>
+              </div>
+
+              <% if ((L.system?.["activation_enabled"] && L.system?.["activation_type"] == "sms") || (L.system?.["two_factor_enabled"] && L.system?.["two_factor_type"] == "sms")) { %>
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="user_phone"><%- (__("Phone Number")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="input w-full" name="user_phone" id="user_phone" value="<%- (L.data?.["user_phone"]) ?? '' %>" aria-describedby="user_phone-help" autocomplete="off">
+                    <div id="user_phone-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Phone number (eg. +905...)")) ?? '' %></div>
+                  </div>
+                </div>
+
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <span class="icon-[tabler--device-mobile-check] size-6" aria-hidden="true"></span>
+                  </div>
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="user_phone_verified"><%- (__("Phone Verified")) ?? '' %></label>
+                  </div>
+                  <div class="text-end">
+                    <input type="checkbox" class="switch switch-primary" name="user_phone_verified" id="user_phone_verified" <% if (L.data?.["user_phone_verified"]) { %>checked<% } %>>
+                  </div>
+                </div>
+              <% } %>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_password"><%- (__("Password")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="password" class="input w-full" name="user_password" id="user_password" autocomplete="new-password">
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </form>
+      </div>
+
+      <div id="profile" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="users-tab-profile" tabindex="0">
+        <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/users.php?id=<%- (L.data?.["user_id"]) ?? '' %>&do=edit_profile">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-profile-basic-title">
+              <h2 id="user-profile-basic-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><span class="icon-[tabler--user] size-5" aria-hidden="true"></span><%- (__("Basic")) ?? '' %></h2>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_firstname"><%- (__("First Name")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input class="input w-full" name="user_firstname" id="user_firstname" value="<%- (L.data?.["user_firstname"]) ?? '' %>" autocomplete="off">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_lastname"><%- (__("Last Name")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input class="input w-full" name="user_lastname" id="user_lastname" value="<%- (L.data?.["user_lastname"]) ?? '' %>" autocomplete="off">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_gender"><%- (__("I am")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="user_gender" id="user_gender">
+                    <option value="none"><%- (__("Select Sex")) ?? '' %>:</option>
+                    <% { const __entries_8 = _each(L.genders); if (__entries_8.length > 0) { for (let __idx_8 = 0; __idx_8 < __entries_8.length; __idx_8++) { const [__k_8, __v_8] = __entries_8[__idx_8]; L.gender = __v_8;  L.__loop_gender = { index: __idx_8, iteration: __idx_8 + 1, first: __idx_8 === 0, last: __idx_8 === __entries_8.length - 1, total: __entries_8.length, key: __k_8 }; %>
+                      <option <% if (L.data?.["user_gender"] == L.gender?.["gender_id"]) { %>selected<% } %> value="<%- (L.gender?.["gender_id"]) ?? '' %>"><%- (L.gender?.["gender_name"]) ?? '' %></option>
+                    <% } } } %>
+                  </select>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_relationship"><%- (__("Relationship Status")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="user_relationship" id="user_relationship">
+                    <option value="none"><%- (__("Select Relationship")) ?? '' %></option>
+                    <option <% if (L.data?.["user_relationship"] == "single") { %>selected<% } %> value="single"><%- (__("Single")) ?? '' %></option>
+                    <option <% if (L.data?.["user_relationship"] == "relationship") { %>selected<% } %> value="relationship"><%- (__("In a relationship")) ?? '' %></option>
+                    <option <% if (L.data?.["user_relationship"] == "married") { %>selected<% } %> value="married"><%- (__("Married")) ?? '' %></option>
+                    <option <% if (L.data?.["user_relationship"] == "complicated") { %>selected<% } %> value="complicated"><%- (__("It's complicated")) ?? '' %></option>
+                    <option <% if (L.data?.["user_relationship"] == "separated") { %>selected<% } %> value="separated"><%- (__("Separated")) ?? '' %></option>
+                    <option <% if (L.data?.["user_relationship"] == "divorced") { %>selected<% } %> value="divorced"><%- (__("Divorced")) ?? '' %></option>
+                    <option <% if (L.data?.["user_relationship"] == "widowed") { %>selected<% } %> value="widowed"><%- (__("Widowed")) ?? '' %></option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_country"><%- (__("Country")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="user_country" id="user_country">
+                    <option value="none"><%- (__("Select Country")) ?? '' %></option>
+                    <% { const __entries_9 = _each(L.countries); if (__entries_9.length > 0) { for (let __idx_9 = 0; __idx_9 < __entries_9.length; __idx_9++) { const [__k_9, __v_9] = __entries_9[__idx_9]; L.country = __v_9;  L.__loop_country = { index: __idx_9, iteration: __idx_9 + 1, first: __idx_9 === 0, last: __idx_9 === __entries_9.length - 1, total: __entries_9.length, key: __k_9 }; %>
+                      <option <% if (L.data?.["user_country"] == L.country?.["country_id"]) { %>selected<% } %> value="<%- (L.country?.["country_id"]) ?? '' %>"><%- (L.country?.["country_name_with_flag"]) ?? '' %></option>
+                    <% } } } %>
+                  </select>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_website"><%- (__("Website")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="user_website" id="user_website" value="<%- (L.data?.["user_website"]) ?? '' %>" autocomplete="off">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <div class="label-text"><%- (__("Birthdate")) ?? '' %></div>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <div class="admin-user-birthdate grid grid-cols-3 gap-2">
+                    <select class="select w-full" name="birth_month" aria-label="<%- (__("Select Month")) ?? '' %>">
+                      <option value="none"><%- (__("Select Month")) ?? '' %></option>
+                      <option <% if (L.data?.["user_birthdate_parsed"]?.["month"] == "1") { %>selected<% } %> value="1"><%- (__("Jan")) ?? '' %></option>
+                      <option <% if (L.data?.["user_birthdate_parsed"]?.["month"] == "2") { %>selected<% } %> value="2"><%- (__("Feb")) ?? '' %></option>
+                      <option <% if (L.data?.["user_birthdate_parsed"]?.["month"] == "3") { %>selected<% } %> value="3"><%- (__("Mar")) ?? '' %></option>
+                      <option <% if (L.data?.["user_birthdate_parsed"]?.["month"] == "4") { %>selected<% } %> value="4"><%- (__("Apr")) ?? '' %></option>
+                      <option <% if (L.data?.["user_birthdate_parsed"]?.["month"] == "5") { %>selected<% } %> value="5"><%- (__("May")) ?? '' %></option>
+                      <option <% if (L.data?.["user_birthdate_parsed"]?.["month"] == "6") { %>selected<% } %> value="6"><%- (__("Jun")) ?? '' %></option>
+                      <option <% if (L.data?.["user_birthdate_parsed"]?.["month"] == "7") { %>selected<% } %> value="7"><%- (__("Jul")) ?? '' %></option>
+                      <option <% if (L.data?.["user_birthdate_parsed"]?.["month"] == "8") { %>selected<% } %> value="8"><%- (__("Aug")) ?? '' %></option>
+                      <option <% if (L.data?.["user_birthdate_parsed"]?.["month"] == "9") { %>selected<% } %> value="9"><%- (__("Sep")) ?? '' %></option>
+                      <option <% if (L.data?.["user_birthdate_parsed"]?.["month"] == "10") { %>selected<% } %> value="10"><%- (__("Oct")) ?? '' %></option>
+                      <option <% if (L.data?.["user_birthdate_parsed"]?.["month"] == "11") { %>selected<% } %> value="11"><%- (__("Nov")) ?? '' %></option>
+                      <option <% if (L.data?.["user_birthdate_parsed"]?.["month"] == "12") { %>selected<% } %> value="12"><%- (__("Dec")) ?? '' %></option>
+                    </select>
+                    <select class="select w-full" name="birth_day" aria-label="<%- (__("Select Day")) ?? '' %>">
+                      <option value="none"><%- (__("Select Day")) ?? '' %></option>
+                      <% { const __fStep_10 = (Number(1) || 1); const __fEnd_10 = (Number(31) || 0); for (L.i = Number(1) || 0; __fStep_10 > 0 ? L.i <= __fEnd_10 : L.i >= __fEnd_10; L.i += __fStep_10) { %>
+                        <option <% if (L.data?.["user_birthdate_parsed"]?.["day"] == L.i) { %>selected<% } %> value="<%- (L.i) ?? '' %>"><%- (L.i) ?? '' %></option>
+                      <% } } %>
+                    </select>
+                    <select class="select w-full" name="birth_year" aria-label="<%- (__("Select Year")) ?? '' %>">
+                      <option value="none"><%- (__("Select Year")) ?? '' %></option>
+                      <% { const __fStep_11 = (Number(1) || 1); const __fEnd_11 = (Number(2015) || 0); for (L.i = Number(1905) || 0; __fStep_11 > 0 ? L.i <= __fEnd_11 : L.i >= __fEnd_11; L.i += __fStep_11) { %>
+                        <option <% if (L.data?.["user_birthdate_parsed"]?.["year"] == L.i) { %>selected<% } %> value="<%- (L.i) ?? '' %>"><%- (L.i) ?? '' %></option>
+                      <% } } %>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <span class="icon-[tabler--cake] size-6" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="user_birthdate_age_only"><%- (__("Show Age Only")) ?? '' %></label>
+                  <div id="user_birthdate_age_only-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("If enabled the birth date will be hidden and only the age will be shown on the profile")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="user_birthdate_age_only" id="user_birthdate_age_only" <% if (L.data?.["user_birthdate_age_only"]) { %>checked<% } %> aria-describedby="user_birthdate_age_only-help">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_biography"><%- (__("About Me")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <textarea class="textarea w-full" name="user_biography" id="user_biography" rows="4"><%- (L.data?.["user_biography"]) ?? '' %></textarea>
+                </div>
+              </div>
+
+              <% if (L.custom_fields?.["basic"]) { %>
+                <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields?.["basic"]), "_registration": (false) }) %>
+              <% } %>
+            </div>
+
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-profile-work-title">
+              <h2 id="user-profile-work-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><span class="icon-[tabler--briefcase] size-5" aria-hidden="true"></span><%- (__("Work")) ?? '' %></h2>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_work_title"><%- (__("Work Title")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="user_work_title" id="user_work_title" value="<%- (L.data?.["user_work_title"]) ?? '' %>" autocomplete="off">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_work_place"><%- (__("Work Place")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="user_work_place" id="user_work_place" value="<%- (L.data?.["user_work_place"]) ?? '' %>" autocomplete="off">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_work_url"><%- (__("Work Website")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="user_work_url" id="user_work_url" value="<%- (L.data?.["user_work_url"]) ?? '' %>" autocomplete="off">
+                </div>
+              </div>
+
+              <% if (L.custom_fields?.["work"]) { %>
+                <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields?.["work"]), "_registration": (false) }) %>
+              <% } %>
+            </div>
+
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-profile-location-title">
+              <h2 id="user-profile-location-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><span class="icon-[tabler--map-pin] size-5" aria-hidden="true"></span><%- (__("Location")) ?? '' %></h2>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_current_city"><%- (__("Current City")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="user_current_city" id="user_current_city" value="<%- (L.data?.["user_current_city"]) ?? '' %>" autocomplete="off">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_hometown"><%- (__("Hometown")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="user_hometown" id="user_hometown" value="<%- (L.data?.["user_hometown"]) ?? '' %>" autocomplete="off">
+                </div>
+              </div>
+
+              <% if (L.custom_fields?.["location"]) { %>
+                <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields?.["location"]), "_registration": (false) }) %>
+              <% } %>
+            </div>
+
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-profile-education-title">
+              <h2 id="user-profile-education-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><span class="icon-[tabler--school] size-5" aria-hidden="true"></span><%- (__("Education")) ?? '' %></h2>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_edu_school"><%- (__("School")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="user_edu_school" id="user_edu_school" value="<%- (L.data?.["user_edu_school"]) ?? '' %>" autocomplete="off">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_edu_major"><%- (__("Major")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="user_edu_major" id="user_edu_major" value="<%- (L.data?.["user_edu_major"]) ?? '' %>" autocomplete="off">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="user_edu_class"><%- (__("Class")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="user_edu_class" id="user_edu_class" value="<%- (L.data?.["user_edu_class"]) ?? '' %>" autocomplete="off">
+                </div>
+              </div>
+
+              <% if (L.custom_fields?.["education"]) { %>
+                <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields?.["education"]), "_registration": (false) }) %>
+              <% } %>
+            </div>
+
+            <% if (L.system?.["social_links_enabled"]) { %>
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-profile-social-title">
+              <h2 id="user-profile-social-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><span class="icon-[tabler--share] size-5" aria-hidden="true"></span><%- (__("Social Links")) ?? '' %></h2>
+
+              <div class="admin-social-fields grid min-w-0 gap-5 md:grid-cols-2">
+                <% { const __entries_12 = _each(L.system?.["social_links_enabled"]); if (__entries_12.length > 0) { for (let __idx_12 = 0; __idx_12 < __entries_12.length; __idx_12++) { const [__k_12, __v_12] = __entries_12[__idx_12]; L._link = __v_12;  L.__loop__link = { index: __idx_12, iteration: __idx_12 + 1, first: __idx_12 === 0, last: __idx_12 === __entries_12.length - 1, total: __entries_12.length, key: __k_12 }; %>
+                  <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                    <label class="label-text" for="social-<%- (L._link?.["link_id"]) ?? '' %>"><%- (L._link?.["title"]) ?? '' %></label>
+                    <div class="admin-setting-control join w-full min-w-0">
+                      <span class="join-item flex min-w-10 shrink-0 items-center justify-center border border-e-0 border-base-300 bg-base-200 w-11 px-0 text-base-content/70 [[data-theme=admin-dark]_&]:border-base-content/30"><%- _inc("__social_link_icon.tpl", { "_link": (L._link), "_class": ("size-4"), "_size": ("16px") }) %></span>
+                      <input type="text" class="input join-item min-w-0 flex-1" name="social[<%- (L._link?.["link_id"]) ?? '' %>]" id="social-<%- (L._link?.["link_id"]) ?? '' %>" value="<%- (L.data?.["social_links_values"]?.[L._link?.["link_id"]]) ?? '' %>" autocomplete="off" dir="ltr">
+                    </div>
+                  </div>
+                <% } } } %>
+              </div>
+            </div>
+            <% } %>
+
+            <% if (L.custom_fields?.["other"]) { %>
+              <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-profile-other-title">
+                <h2 id="user-profile-other-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><span class="icon-[tabler--list-details] size-5" aria-hidden="true"></span><%- (__("Other")) ?? '' %></h2>
+                <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields?.["other"]), "_registration": (false) }) %>
+              </div>
+            <% } %>
+
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </form>
+      </div>
+
+      <div id="privacy" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="users-tab-privacy" tabindex="0">
+        <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/users.php?id=<%- (L.data?.["user_id"]) ?? '' %>&do=edit_privacy">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-privacy-preferences-title">
+              <h2 id="user-privacy-preferences-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><span class="icon-[tabler--adjustments] size-5" aria-hidden="true"></span><%- (__("Preferences")) ?? '' %></h2>
+              <div class="flex flex-col divide-y divide-base-300 overflow-hidden rounded-xl border border-base-300">
+                <% if (L.system?.["chat_enabled"]) { %>
+                  <div class="flex items-center gap-4 p-4 js_admin-setting-switch">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                      <span class="icon-[tabler--message] size-5"></span>
+                    </span>
+                    <div class="min-w-0 grow">
+                      <label class="block text-sm font-medium" for="user_chat_enabled"><%- (__("Chat Enabled")) ?? '' %></label>
+                      <div id="user_chat_enabled-help" class="admin-setting-help mt-0.5 text-sm leading-relaxed"><%- (__("If chat disabled you will appear offline and will no see who is online too")) ?? '' %></div>
+                    </div>
+                    <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="user_chat_enabled" id="user_chat_enabled" <% if (L.data?.["user_chat_enabled"]) { %>checked<% } %> aria-describedby="user_chat_enabled-help">
+                  </div>
+                <% } %>
+                <div class="flex items-center gap-4 p-4 js_admin-setting-switch">
+                  <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--mail] size-5"></span>
+                  </span>
+                  <div class="min-w-0 grow">
+                    <label class="block text-sm font-medium" for="user_newsletter_enabled"><%- (__("Email you with our newsletter")) ?? '' %></label>
+                    <div id="user_newsletter_enabled-help" class="admin-setting-help mt-0.5 text-sm leading-relaxed"><%- (__("From time to time we send newsletter email to all of our members")) ?? '' %></div>
+                  </div>
+                  <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="user_newsletter_enabled" id="user_newsletter_enabled" <% if (L.data?.["user_newsletter_enabled"]) { %>checked<% } %> aria-describedby="user_newsletter_enabled-help">
+                </div>
+                <% if (L.system?.["tips_enabled"]) { %>
+                  <div class="flex items-center gap-4 p-4 js_admin-setting-switch">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                      <span class="icon-[tabler--coin] size-5"></span>
+                    </span>
+                    <div class="min-w-0 grow">
+                      <label class="block text-sm font-medium" for="user_tips_enabled"><%- (__("Tips Enabled")) ?? '' %></label>
+                      <div id="user_tips_enabled-help" class="admin-setting-help mt-0.5 text-sm leading-relaxed"><%- (__("Allow the send tips button on your profile")) ?? '' %></div>
+                    </div>
+                    <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="user_tips_enabled" id="user_tips_enabled" <% if (L.data?.["user_tips_enabled"]) { %>checked<% } %> aria-describedby="user_tips_enabled-help">
+                  </div>
+                <% } %>
+                <div class="flex items-center gap-4 p-4 js_admin-setting-switch">
+                  <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--eye-off] size-5"></span>
+                  </span>
+                  <div class="min-w-0 grow">
+                    <label class="block text-sm font-medium" for="user_suggestions_hidden"><% if (L.system?.["friends_enabled"]) { %><%- (__("Hide from friends suggestions list")) ?? '' %><% } else { %><%- (__("Hide from followings suggestions list")) ?? '' %><% } %></label>
+                    <div id="user_suggestions_hidden-help" class="admin-setting-help mt-0.5 text-sm leading-relaxed"><%- (__("Enable this option to hide your profile from the suggestions list")) ?? '' %></div>
+                  </div>
+                  <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="user_suggestions_hidden" id="user_suggestions_hidden" <% if (L.data?.["user_suggestions_hidden"]) { %>checked<% } %> aria-describedby="user_suggestions_hidden-help">
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-privacy-general-title">
+              <h2 id="user-privacy-general-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><span class="icon-[tabler--adjustments-horizontal] size-5" aria-hidden="true"></span><%- (__("General")) ?? '' %></h2>
+              <div class="flex flex-col divide-y divide-base-300 overflow-hidden rounded-xl border border-base-300">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                  <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--message-circle] size-5"></span>
+                  </span>
+                  <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_chat"><%- (__("Who can message you?")) ?? '' %></label>
+                  <select class="select w-full shrink-0 sm:w-48" name="user_privacy_chat" id="user_privacy_chat">
+                    <option <% if (L.data?.["user_privacy_chat"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                    <option <% if (L.data?.["user_privacy_chat"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                    <option <% if (L.data?.["user_privacy_chat"] == "me") { %>selected<% } %> value="me"><%- (__("No One")) ?? '' %></option>
+                  </select>
+                </div>
+                <% if (L.system?.["pokes_enabled"]) { %>
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                      <span class="icon-[tabler--hand-finger] size-5"></span>
+                    </span>
+                    <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_poke"><%- (__("Who can poke you?")) ?? '' %></label>
+                    <select class="select w-full shrink-0 sm:w-48" name="user_privacy_poke" id="user_privacy_poke">
+                      <option <% if (L.data?.["user_privacy_poke"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                      <option <% if (L.data?.["user_privacy_poke"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                      <option <% if (L.data?.["user_privacy_poke"] == "me") { %>selected<% } %> value="me"><%- (__("No One")) ?? '' %></option>
+                    </select>
+                  </div>
+                <% } %>
+                <% if (L.system?.["gifts_enabled"]) { %>
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                      <span class="icon-[tabler--gift] size-5"></span>
+                    </span>
+                    <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_gifts"><%- (__("Who can send you gifts?")) ?? '' %></label>
+                    <select class="select w-full shrink-0 sm:w-48" name="user_privacy_gifts" id="user_privacy_gifts">
+                      <option <% if (L.data?.["user_privacy_gifts"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                      <option <% if (L.data?.["user_privacy_gifts"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                      <option <% if (L.data?.["user_privacy_gifts"] == "me") { %>selected<% } %> value="me"><%- (__("No One")) ?? '' %></option>
+                    </select>
+                  </div>
+                <% } %>
+                <% if (L.system?.["wall_posts_enabled"]) { %>
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                      <span class="icon-[tabler--layout-list] size-5"></span>
+                    </span>
+                    <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_wall"><%- (__("Who can post on your wall?")) ?? '' %></label>
+                    <select class="select w-full shrink-0 sm:w-48" name="user_privacy_wall" id="user_privacy_wall">
+                      <option <% if (L.data?.["user_privacy_wall"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                      <option <% if (L.data?.["user_privacy_wall"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                      <option <% if (L.data?.["user_privacy_wall"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                    </select>
+                  </div>
+                <% } %>
+                <% if (L.system?.["collaborative_posts_enabled"]) { %>
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                      <span class="icon-[tabler--users-plus] size-5"></span>
+                    </span>
+                    <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_collaborative"><%- (__("Who can tag you in collaborative posts?")) ?? '' %></label>
+                    <select class="select w-full shrink-0 sm:w-48" name="user_privacy_collaborative" id="user_privacy_collaborative">
+                      <option <% if (L.data?.["user_privacy_collaborative"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                      <option <% if (L.data?.["user_privacy_collaborative"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                      <option <% if (L.data?.["user_privacy_collaborative"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                    </select>
+                  </div>
+                <% } %>
+              </div>
+            </div>
+
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-privacy-profile-title">
+              <h2 id="user-privacy-profile-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><span class="icon-[tabler--user-circle] size-5" aria-hidden="true"></span><%- (__("Profile")) ?? '' %></h2>
+              <div class="flex flex-col divide-y divide-base-300 overflow-hidden rounded-xl border border-base-300">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                  <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--gender-bigender] size-5"></span>
+                  </span>
+                  <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_gender"><%- (__("Who can see your gender?")) ?? '' %></label>
+                  <select class="select w-full shrink-0 sm:w-48" name="user_privacy_gender" id="user_privacy_gender">
+                    <option <% if (L.data?.["user_privacy_gender"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                    <option <% if (L.data?.["user_privacy_gender"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                    <option <% if (L.data?.["user_privacy_gender"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                  </select>
+                </div>
+                <% if (L.system?.["relationship_info_enabled"]) { %>
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                      <span class="icon-[tabler--heart] size-5"></span>
+                    </span>
+                    <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_relationship"><%- (__("Who can see your relationship?")) ?? '' %></label>
+                    <select class="select w-full shrink-0 sm:w-48" name="user_privacy_relationship" id="user_privacy_relationship">
+                      <option <% if (L.data?.["user_privacy_relationship"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                      <option <% if (L.data?.["user_privacy_relationship"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                      <option <% if (L.data?.["user_privacy_relationship"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                    </select>
+                  </div>
+                <% } %>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                  <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--cake] size-5"></span>
+                  </span>
+                  <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_birthdate"><%- (__("Who can see your birthdate or age?")) ?? '' %></label>
+                  <select class="select w-full shrink-0 sm:w-48" name="user_privacy_birthdate" id="user_privacy_birthdate">
+                    <option <% if (L.data?.["user_privacy_birthdate"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                    <option <% if (L.data?.["user_privacy_birthdate"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                    <option <% if (L.data?.["user_privacy_birthdate"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                  </select>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                  <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--id-badge-2] size-5"></span>
+                  </span>
+                  <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_basic"><%- (__("Who can see your basic info?")) ?? '' %></label>
+                  <select class="select w-full shrink-0 sm:w-48" name="user_privacy_basic" id="user_privacy_basic">
+                    <option <% if (L.data?.["user_privacy_basic"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                    <option <% if (L.data?.["user_privacy_basic"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                    <option <% if (L.data?.["user_privacy_basic"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                  </select>
+                </div>
+                <% if (L.system?.["work_info_enabled"]) { %>
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                      <span class="icon-[tabler--briefcase] size-5"></span>
+                    </span>
+                    <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_work"><%- (__("Who can see your work info?")) ?? '' %></label>
+                    <select class="select w-full shrink-0 sm:w-48" name="user_privacy_work" id="user_privacy_work">
+                      <option <% if (L.data?.["user_privacy_work"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                      <option <% if (L.data?.["user_privacy_work"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                      <option <% if (L.data?.["user_privacy_work"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                    </select>
+                  </div>
+                <% } %>
+                <% if (L.system?.["location_info_enabled"]) { %>
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                      <span class="icon-[tabler--map-pin] size-5"></span>
+                    </span>
+                    <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_location"><%- (__("Who can see your location info?")) ?? '' %></label>
+                    <select class="select w-full shrink-0 sm:w-48" name="user_privacy_location" id="user_privacy_location">
+                      <option <% if (L.data?.["user_privacy_location"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                      <option <% if (L.data?.["user_privacy_location"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                      <option <% if (L.data?.["user_privacy_location"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                    </select>
+                  </div>
+                <% } %>
+                <% if (L.system?.["education_info_enabled"]) { %>
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                      <span class="icon-[tabler--school] size-5"></span>
+                    </span>
+                    <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_education"><%- (__("Who can see your education info?")) ?? '' %></label>
+                    <select class="select w-full shrink-0 sm:w-48" name="user_privacy_education" id="user_privacy_education">
+                      <option <% if (L.data?.["user_privacy_education"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                      <option <% if (L.data?.["user_privacy_education"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                      <option <% if (L.data?.["user_privacy_education"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                    </select>
+                  </div>
+                <% } %>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                  <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--dots] size-5"></span>
+                  </span>
+                  <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_other"><%- (__("Who can see your other info?")) ?? '' %></label>
+                  <select class="select w-full shrink-0 sm:w-48" name="user_privacy_other" id="user_privacy_other">
+                    <option <% if (L.data?.["user_privacy_other"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                    <option <% if (L.data?.["user_privacy_other"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                    <option <% if (L.data?.["user_privacy_other"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                  </select>
+                </div>
+                <% if (L.system?.["friends_enabled"]) { %>
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                      <span class="icon-[tabler--users] size-5"></span>
+                    </span>
+                    <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_friends"><%- (__("Who can see your friends?")) ?? '' %></label>
+                    <select class="select w-full shrink-0 sm:w-48" name="user_privacy_friends" id="user_privacy_friends">
+                      <option <% if (L.data?.["user_privacy_friends"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                      <option <% if (L.data?.["user_privacy_friends"] == "friends") { %>selected<% } %> value="friends"><%- (__("Friends")) ?? '' %></option>
+                      <option <% if (L.data?.["user_privacy_friends"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                    </select>
+                  </div>
+                <% } %>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                  <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--user-heart] size-5"></span>
+                  </span>
+                  <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_followers"><%- (__("Who can see your followers/followings?")) ?? '' %></label>
+                  <select class="select w-full shrink-0 sm:w-48" name="user_privacy_followers" id="user_privacy_followers">
+                    <option <% if (L.data?.["user_privacy_followers"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                    <option <% if (L.data?.["user_privacy_followers"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                    <option <% if (L.data?.["user_privacy_followers"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                  </select>
+                </div>
+                <% if (L.system?.["monetization_enabled"]) { %>
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                      <span class="icon-[tabler--crown] size-5"></span>
+                    </span>
+                    <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_subscriptions"><%- (__("Who can see your subscriptions?")) ?? '' %></label>
+                    <select class="select w-full shrink-0 sm:w-48" name="user_privacy_subscriptions" id="user_privacy_subscriptions">
+                      <option <% if (L.data?.["user_privacy_subscriptions"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                      <option <% if (L.data?.["user_privacy_subscriptions"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                      <option <% if (L.data?.["user_privacy_subscriptions"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                    </select>
+                  </div>
+                <% } %>
+              </div>
+            </div>
+
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-privacy-content-title">
+              <h2 id="user-privacy-content-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><span class="icon-[tabler--photo] size-5" aria-hidden="true"></span><%- (__("Content")) ?? '' %></h2>
+              <div class="flex flex-col divide-y divide-base-300 overflow-hidden rounded-xl border border-base-300">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                  <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                    <span class="icon-[tabler--photo] size-5"></span>
+                  </span>
+                  <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_photos"><%- (__("Who can see your photos?")) ?? '' %></label>
+                  <select class="select w-full shrink-0 sm:w-48" name="user_privacy_photos" id="user_privacy_photos">
+                    <option <% if (L.data?.["user_privacy_photos"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                    <option <% if (L.data?.["user_privacy_photos"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                    <option <% if (L.data?.["user_privacy_photos"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                  </select>
+                </div>
+                <% if (L.system?.["pages_enabled"]) { %>
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                      <span class="icon-[tabler--flag] size-5"></span>
+                    </span>
+                    <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_pages"><%- (__("Who can see your liked pages?")) ?? '' %></label>
+                    <select class="select w-full shrink-0 sm:w-48" name="user_privacy_pages" id="user_privacy_pages">
+                      <option <% if (L.data?.["user_privacy_pages"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                      <option <% if (L.data?.["user_privacy_pages"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                      <option <% if (L.data?.["user_privacy_pages"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                    </select>
+                  </div>
+                <% } %>
+                <% if (L.system?.["groups_enabled"]) { %>
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                      <span class="icon-[tabler--users-group] size-5"></span>
+                    </span>
+                    <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_groups"><%- (__("Who can see your joined groups?")) ?? '' %></label>
+                    <select class="select w-full shrink-0 sm:w-48" name="user_privacy_groups" id="user_privacy_groups">
+                      <option <% if (L.data?.["user_privacy_groups"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                      <option <% if (L.data?.["user_privacy_groups"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                      <option <% if (L.data?.["user_privacy_groups"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                    </select>
+                  </div>
+                <% } %>
+                <% if (L.system?.["events_enabled"]) { %>
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 js_admin-setting-field">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-primary" aria-hidden="true">
+                      <span class="icon-[tabler--calendar-event] size-5"></span>
+                    </span>
+                    <label class="min-w-0 grow basis-40 text-sm font-medium" for="user_privacy_events"><%- (__("Who can see your joined events?")) ?? '' %></label>
+                    <select class="select w-full shrink-0 sm:w-48" name="user_privacy_events" id="user_privacy_events">
+                      <option <% if (L.data?.["user_privacy_events"] == "public") { %>selected<% } %> value="public"><%- (__("Everyone")) ?? '' %></option>
+                      <option <% if (L.data?.["user_privacy_events"] == "friends") { %>selected<% } %> value="friends"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></option>
+                      <option <% if (L.data?.["user_privacy_events"] == "me") { %>selected<% } %> value="me"><%- (__("Just Me")) ?? '' %></option>
+                    </select>
+                  </div>
+                <% } %>
+              </div>
+            </div>
+
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </form>
+      </div>
+
+      <div id="security" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="users-tab-security" tabindex="0">
+        <% if (!L.user?._data?.["user_demo"] && L.data?.["sessions"]) { %>
+          <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none" aria-labelledby="admin-user-sessions-title">
+            <div class="admin-settings-section-header flex flex-wrap items-center justify-between gap-3 border-b border-base-300 px-6 py-4">
+              <h2 id="admin-user-sessions-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug"><%- (__("Active Sessions")) ?? '' %></h2>
+              <button type="button" class="btn btn-soft btn-error btn-sm js_admin-deleter" data-handle="user_sessions" data-id="<%- (L.data?.["user_id"]) ?? '' %>" data-confirm-title="<%- (__("End All Sessions")) ?? '' %>" data-delete-message="<%- (__("Are you sure you want to end all sessions of this user?")) ?? '' %>">
+                <span class="icon-[tabler--logout] size-4" aria-hidden="true"></span>
+                <%- (__("End All Sessions")) ?? '' %>
+              </button>
+            </div>
+            <div class="admin-list-table-wrap w-full overflow-x-auto">
+              <table class="table js_dataTable admin-list-table">
+                <thead>
+                  <tr>
+                    <th><%- (__("ID")) ?? '' %></th>
+                    <th><%- (__("Browser")) ?? '' %></th>
+                    <th><%- (__("OS")) ?? '' %></th>
+                    <th><%- (__("Date")) ?? '' %></th>
+                    <th><%- (__("IP")) ?? '' %></th>
+                    <th><%- (__("Location")) ?? '' %></th>
+                    <th data-orderable="false" class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% { const __entries_13 = _each(L.data?.["sessions"]); if (__entries_13.length > 0) { for (let __idx_13 = 0; __idx_13 < __entries_13.length; __idx_13++) { const [__k_13, __v_13] = __entries_13[__idx_13]; L.session = __v_13;  L.__loop_session = { index: __idx_13, iteration: __idx_13 + 1, first: __idx_13 === 0, last: __idx_13 === __entries_13.length - 1, total: __entries_13.length, key: __k_13 }; %>
+                    <tr>
+                      <td><%- ((L.__loop_session?.iteration)) ?? '' %></td>
+                      <td><%- (L.session?.["user_browser"]) ?? '' %></td>
+                      <td><%- (L.session?.["user_os"]) ?? '' %></td>
+                      <td><span class="js_moment" data-time="<%- (L.session?.["session_date"]) ?? '' %>"><%- (L.session?.["session_date"]) ?? '' %></span></td>
+                      <td><%- (L.session?.["user_ip"]) ?? '' %></td>
+                      <td><%- (L.session?.["user_location"]) ?? '' %></td>
+                      <td class="admin-list-actions-column w-14 text-end">
+                        <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                          <button id="session-actions-<%- (L.session?.["session_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> <%- (L.session?.["user_browser"]) ?? '' %>">
+                            <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                          </button>
+                          <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="session-actions-<%- (L.session?.["session_id"]) ?? '' %>">
+                            <li>
+                              <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="session" data-id="<%- (L.session?.["session_id"]) ?? '' %>">
+                                <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                                <%- (__("End Session")) ?? '' %>
+                              </button>
+                            </li>
+                          </ul>
+                        </div>
+                      </td>
+                    </tr>
+                  <% } } } %>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        <% } else { %>
+          <section class="card admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none" aria-labelledby="admin-user-sessions-empty-title">
+            <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+              <span class="icon-[tabler--shield] size-6" aria-hidden="true"></span>
+            </div>
+            <h2 id="admin-user-sessions-empty-title"><%- (__("No sessions")) ?? '' %></h2>
+            <p><%- (__("There are no active sessions for this account.")) ?? '' %></p>
+          </section>
+        <% } %>
+      </div>
+
+      <% if (L.system?.["packages_enabled"]) { %>
+        <div id="membership" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="users-tab-membership" tabindex="0">
+          <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/users.php?id=<%- (L.data?.["user_id"]) ?? '' %>&do=edit_membership">
+            <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+              <% if (L.data?.["user_subscribed"]) { %>
+                <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-membership-details-title">
+                  <div class="admin-membership-heading flex flex-wrap items-start justify-between gap-4">
+                    <div class="grid gap-1">
+                      <h2 id="user-membership-details-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                        <span class="icon-[tabler--id] size-5" aria-hidden="true"></span>
+                        <%- (__("Package Details")) ?? '' %>
+                      </h2>
+                      <p class="admin-setting-help m-0 text-sm leading-relaxed"><%- (__("Current membership and included promotion usage.")) ?? '' %></p>
+                    </div>
+                    <% if (L.data?.["period"] == "life" || L.data?.["subscription_timeleft"] > 0) { %>
+                      <span class="badge badge-soft badge-success rounded-full"><%- (__("Active")) ?? '' %></span>
+                    <% } else { %>
+                      <span class="badge badge-soft badge-error rounded-full"><%- (__("Expired")) ?? '' %></span>
+                    <% } %>
+                  </div>
+
+                  <div class="admin-membership-summary" aria-label="<%- (__("Package Details")) ?? '' %>">
+                    <div class="admin-membership-summary-item">
+                      <span class="admin-membership-summary-icon"><span class="icon-[tabler--package] size-4.5" aria-hidden="true"></span></span>
+                      <div class="admin-membership-summary-content">
+                        <span class="admin-user-summary-label"><%- (__("Package")) ?? '' %></span>
+                        <strong><%- (L.data?.["name"]) ?? '' %></strong>
+                        <span class="admin-setting-help text-sm"><%- (print_money(L.data?.["price"])) ?? '' %> <% if (L.data?.["period"] == "life") { %><%- (__("Life Time")) ?? '' %><% } else { %><%- (__("per")) ?? '' %> <%- _inc("__period.tpl", { "_num": (L.data?.["period_num"]), "_period": (L.data?.["period"]) }) %><% } %></span>
+                      </div>
+                    </div>
+                    <div class="admin-membership-summary-item">
+                      <span class="admin-membership-summary-icon"><span class="icon-[tabler--calendar-check] size-4.5" aria-hidden="true"></span></span>
+                      <div class="admin-membership-summary-content">
+                        <span class="admin-user-summary-label"><%- (__("Subscription Date")) ?? '' %></span>
+                        <strong><%- (_mod(L.data?.["user_subscription_date"], "date_format", "%e %B %Y")) ?? '' %></strong>
+                      </div>
+                    </div>
+                    <div class="admin-membership-summary-item">
+                      <span class="admin-membership-summary-icon"><span class="icon-[tabler--calendar-clock] size-4.5" aria-hidden="true"></span></span>
+                      <div class="admin-membership-summary-content">
+                        <span class="admin-user-summary-label"><%- (__("Expiration Date")) ?? '' %></span>
+                        <strong>
+                          <% if (L.data?.["period"] == "life") { %>
+                            <%- (__("Life Time")) ?? '' %>
+                          <% } else { %>
+                            <%- (_mod(L.data?.["subscription_end"], "date_format", "%e %B %Y")) ?? '' %>
+                          <% } %>
+                        </strong>
+                        <% if (L.data?.["period"] != "life") { %>
+                          <span class="admin-setting-help text-sm"><% if (L.data?.["subscription_timeleft"] > 0) { %><%- (__("Remaining")) ?? '' %> <%- (L.data?.["subscription_timeleft"]) ?? '' %> <%- (__("Days")) ?? '' %><% } else { %><%- (__("Expired")) ?? '' %><% } %></span>
+                        <% } %>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="admin-membership-usage grid gap-5" aria-label="<%- (__("Package usage")) ?? '' %>">
+                    <div class="admin-user-progress">
+                      <div class="admin-user-progress-label"><span><%- (__("Boosted Posts")) ?? '' %></span><strong><%- (L.data?.["user_boosted_posts"]) ?? '' %>/<%- (L.data?.["boost_posts"]) ?? '' %></strong></div>
+                      <div class="admin-user-progress-track" role="progressbar" aria-label="<%- (__("Boosted Posts")) ?? '' %>" aria-valuemin="0" aria-valuemax="<% if (L.data?.["boost_posts"] > 0) { %><%- (L.data?.["boost_posts"]) ?? '' %><% } else { %>1<% } %>" aria-valuenow="<%- (L.data?.["user_boosted_posts"]) ?? '' %>">
+                        <span style="width: <% if (L.data?.["boost_posts"] == 0) { %>0<% } else if (L.data?.["user_boosted_posts"] >= L.data?.["boost_posts"]) { %>100<% } else { %>{($data['user_boosted_posts']/$data['boost_posts'])*100}<% } %>%"></span>
+                      </div>
+                    </div>
+                    <div class="admin-user-progress">
+                      <div class="admin-user-progress-label"><span><%- (__("Boosted Pages")) ?? '' %></span><strong><%- (L.data?.["user_boosted_pages"]) ?? '' %>/<%- (L.data?.["boost_pages"]) ?? '' %></strong></div>
+                      <div class="admin-user-progress-track" role="progressbar" aria-label="<%- (__("Boosted Pages")) ?? '' %>" aria-valuemin="0" aria-valuemax="<% if (L.data?.["boost_pages"] > 0) { %><%- (L.data?.["boost_pages"]) ?? '' %><% } else { %>1<% } %>" aria-valuenow="<%- (L.data?.["user_boosted_pages"]) ?? '' %>">
+                        <span style="width: <% if (L.data?.["boost_pages"] == 0) { %>0<% } else if (L.data?.["user_boosted_pages"] >= L.data?.["boost_pages"]) { %>100<% } else { %>{($data['user_boosted_pages']/$data['boost_pages'])*100}<% } %>%"></span>
+                      </div>
+                    </div>
+                    <div class="admin-user-progress">
+                      <div class="admin-user-progress-label"><span><%- (__("Boosted Groups")) ?? '' %></span><strong><%- (L.data?.["user_boosted_groups"]) ?? '' %>/<%- (L.data?.["boost_groups"]) ?? '' %></strong></div>
+                      <div class="admin-user-progress-track" role="progressbar" aria-label="<%- (__("Boosted Groups")) ?? '' %>" aria-valuemin="0" aria-valuemax="<% if (L.data?.["boost_groups"] > 0) { %><%- (L.data?.["boost_groups"]) ?? '' %><% } else { %>1<% } %>" aria-valuenow="<%- (L.data?.["user_boosted_groups"]) ?? '' %>">
+                        <span style="width: <% if (L.data?.["boost_groups"] == 0) { %>0<% } else if (L.data?.["user_boosted_groups"] >= L.data?.["boost_groups"]) { %>100<% } else { %>{($data['user_boosted_groups']/$data['boost_groups'])*100}<% } %>%"></span>
+                      </div>
+                    </div>
+                    <div class="admin-user-progress">
+                      <div class="admin-user-progress-label"><span><%- (__("Boosted Events")) ?? '' %></span><strong><%- (L.data?.["user_boosted_events"]) ?? '' %>/<%- (L.data?.["boost_events"]) ?? '' %></strong></div>
+                      <div class="admin-user-progress-track" role="progressbar" aria-label="<%- (__("Boosted Events")) ?? '' %>" aria-valuemin="0" aria-valuemax="<% if (L.data?.["boost_events"] > 0) { %><%- (L.data?.["boost_events"]) ?? '' %><% } else { %>1<% } %>" aria-valuenow="<%- (L.data?.["user_boosted_events"]) ?? '' %>">
+                        <span style="width: <% if (L.data?.["boost_events"] == 0) { %>0<% } else if (L.data?.["user_boosted_events"] >= L.data?.["boost_events"]) { %>100<% } else { %>{($data['user_boosted_events']/$data['boost_events'])*100}<% } %>%"></span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                    <button type="button" class="btn btn-outline js_admin-deleter" data-handle="user_package" data-id="<%- (L.data?.["user_id"]) ?? '' %>"><%- (__("Unsubscribe")) ?? '' %></button>
+                  </div>
+                </div>
+              <% } else { %>
+                <div class="admin-settings-section flex flex-col gap-4 p-6" aria-labelledby="user-membership-details-title">
+                  <div class="admin-membership-empty-icon flex size-11 items-center justify-center rounded-full bg-base-200">
+                    <span class="icon-[tabler--id-off] size-5" aria-hidden="true"></span>
+                  </div>
+                  <div class="grid gap-1">
+                    <h2 id="user-membership-details-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug"><%- (__("No active membership")) ?? '' %></h2>
+                    <p class="admin-setting-help m-0 text-sm leading-relaxed"><%- (__("Select a package below to add membership benefits to this account.")) ?? '' %></p>
+                  </div>
+                </div>
+              <% } %>
+
+              <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-membership-upgrade-title">
+                <h2 id="user-membership-upgrade-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                  <span class="icon-[tabler--refresh] size-5" aria-hidden="true"></span>
+                  <%- (__("Update Package")) ?? '' %>
+                </h2>
+
+                <% if (L.packages) { %>
+                  <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                    <label class="label-text" for="package"><%- (__("Select Package")) ?? '' %></label>
+                    <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                      <select class="select w-full" name="package" id="package">
+                      <% { const __entries_14 = _each(L.packages); if (__entries_14.length > 0) { for (let __idx_14 = 0; __idx_14 < __entries_14.length; __idx_14++) { const [__k_14, __v_14] = __entries_14[__idx_14]; L.package = __v_14;  L.__loop_package = { index: __idx_14, iteration: __idx_14 + 1, first: __idx_14 === 0, last: __idx_14 === __entries_14.length - 1, total: __entries_14.length, key: __k_14 }; %>
+                        <option value="<%- (L.package?.["package_id"]) ?? '' %>" <% if (L.data?.["user_package"] == L.package?.["package_id"]) { %>selected<% } %>>
+                          <%- (L.package?.["name"]) ?? '' %> (<%- (print_money(L.package?.["price"])) ?? '' %>
+                          <% if (L.package?.["period"] == "life") { %><%- (__("Life Time")) ?? '' %><% } else { %><%- (__("per")) ?? '' %> <%- _inc("__period.tpl", { "_num": (L.package?.["period_num"]), "_period": (L.package?.["period"]) }) %><% } %>)
+                        </option>
+                      <% } } } %>
+                      </select>
+                    </div>
+                  </div>
+                <% } else { %>
+                  <div class="alert alert-warning" role="status"><%- (__("No packages are available.")) ?? '' %></div>
+                <% } %>
+              </div>
+
+              <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+                <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                  <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                  <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+                </div>
+                <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                  <button type="submit" class="btn btn-primary" <% if (!L.packages) { %>disabled<% } %>><%- (__("Save Changes")) ?? '' %></button>
+                </div>
+              </div>
+            </section>
+          </form>
+        </div>
+      <% } %>
+
+      <% if (L.system?.["wallet_enabled"] || L.system?.["points_enabled"]) { %>
+        <div id="extra" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="users-tab-extra" tabindex="0">
+          <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/users.php?id=<%- (L.data?.["user_id"]) ?? '' %>&do=edit_extra">
+            <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+              <% if (L.system?.["affiliates_enabled"]) { %>
+                <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-extra-affiliates-title">
+                  <h2 id="user-extra-affiliates-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Affiliates")) ?? '' %></h2>
+
+                  <div class="admin-setting-switch js_admin-setting-switch">
+                    <div class="admin-setting-icon">
+                      <%- _inc("__svg_icons.tpl", { "icon": ("affiliates"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                    </div>
+                    <div>
+                      <label class="admin-setting-label block text-sm font-medium leading-normal" for="custom_affiliates_system"><%- (__("Custom Affiliates System")) ?? '' %></label>
+                      <div id="custom_affiliates_system-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Enable it to override the default affiliates system")) ?? '' %></div>
+                    </div>
+                    <div class="text-end">
+                      <input type="checkbox" class="switch switch-primary" name="custom_affiliates_system" id="custom_affiliates_system" <% if (L.data?.["custom_affiliates_system"]) { %>checked<% } %> aria-describedby="custom_affiliates_system-help">
+                    </div>
+                  </div>
+
+                  <%- _inc("_affiliates_levels.tpl", { "_affiliate": (L.data), "_editor": (true) }) %>
+                </div>
+              <% } %>
+
+              <% if (L.system?.["points_enabled"]) { %>
+                <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-extra-points-title">
+                  <h2 id="user-extra-points-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Points")) ?? '' %></h2>
+
+                  <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                    <label class="label-text" for="user_points"><%- (__("Points Balance")) ?? '' %></label>
+                    <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                      <input class="input w-full" name="user_points" id="user_points" value="<%- (L.data?.["user_points"]) ?? '' %>" autocomplete="off">
+                    </div>
+                  </div>
+                </div>
+              <% } %>
+
+              <% if (L.system?.["wallet_enabled"]) { %>
+                <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-extra-wallet-title">
+                  <h2 id="user-extra-wallet-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Wallet")) ?? '' %></h2>
+
+                  <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                    <label class="label-text" for="user_wallet_balance"><%- (__("Wallet Balance")) ?? '' %></label>
+                    <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                      <input type="text" class="input w-full" placeholder="0.00" min="1.00" max="1000" name="user_wallet_balance" id="user_wallet_balance" value="<%- (L.data?.["user_wallet_balance"]) ?? '' %>" autocomplete="off">
+                    </div>
+                  </div>
+                </div>
+              <% } %>
+
+              <% if (L.system?.["market_enabled"]) { %>
+                <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-extra-market-title">
+                  <h2 id="user-extra-market-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Marketplace")) ?? '' %></h2>
+
+                  <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                    <div class="label-text"><%- (__("Marketplace Balance")) ?? '' %></div>
+                    <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                      <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (print_money(L.data?.["user_market_balance"])) ?? '' %></span>
+                    </div>
+                  </div>
+                </div>
+              <% } %>
+
+              <% if (L.system?.["funding_enabled"]) { %>
+                <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-extra-funding-title">
+                  <h2 id="user-extra-funding-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Funding")) ?? '' %></h2>
+
+                  <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                    <div class="label-text"><%- (__("Funding Balance")) ?? '' %></div>
+                    <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                      <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (print_money(L.data?.["user_funding_balance"])) ?? '' %></span>
+                    </div>
+                  </div>
+                </div>
+              <% } %>
+
+              <% if (L.system?.["monetization_enabled"]) { %>
+                <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-extra-monetization-title">
+                  <h2 id="user-extra-monetization-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Monetization")) ?? '' %></h2>
+
+                  <% if (L.data?.["can_monetize_content"]) { %>
+                    <div class="admin-setting-switch js_admin-setting-switch">
+                      <div class="admin-setting-icon">
+                        <%- _inc("__svg_icons.tpl", { "icon": ("monetization"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                      </div>
+                      <div>
+                        <label class="admin-setting-label block text-sm font-medium leading-normal" for="user_monetization_enabled"><%- (__("Monetization")) ?? '' %></label>
+                        <div id="user_monetization_enabled-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Enable or disable monetization for your content")) ?? '' %></div>
+                      </div>
+                      <div class="text-end">
+                        <input type="checkbox" class="switch switch-primary" name="user_monetization_enabled" id="user_monetization_enabled" <% if (L.data?.["user_monetization_enabled"]) { %>checked<% } %> aria-describedby="user_monetization_enabled-help">
+                      </div>
+                    </div>
+                    <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                      <div class="label-text"><%- (__("Monetization Balance")) ?? '' %></div>
+                      <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                        <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (print_money(L.data?.["user_monetization_balance"])) ?? '' %></span>
+                      </div>
+                    </div>
+                  <% } else { %>
+                    <div class="alert alert-error alert-danger" role="status"><%- (__("This user is not eligible for monetization")) ?? '' %></div>
+                  <% } %>
+                </div>
+                <% if (L.data?.["can_monetize_content"]) { %>
+                  <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="user-plans-title">
+                    <div class="grid gap-1">
+                      <h2 id="user-plans-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><span class="icon-[tabler--credit-card] size-5" aria-hidden="true"></span><%- (__("Payment Plans")) ?? '' %></h2>
+                      <p class="admin-setting-help m-0 text-sm leading-relaxed"><%- (__("Plans people can choose to support this profile.")) ?? '' %></p>
+                    </div>
+                    <%- _inc("__monetization_plans.tpl", { "_node_id": (L.data?.["user_id"]), "_node_type": ("profile") }) %>
+                  </div>
+                <% } %>
+              <% } %>
+
+              <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+                <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                  <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                  <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+                </div>
+                <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                  <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+                </div>
+              </div>
+            </section>
+          </form>
+        </div>
+      <% } %>
+      </div>
+    </div>
+
+  <% } %>
+</section>

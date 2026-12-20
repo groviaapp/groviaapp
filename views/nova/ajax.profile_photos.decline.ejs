@@ -1,0 +1,27 @@
+<%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--photo-x]"), "_danger": (true), "_title": (__("Decline Photo")) }) %>
+<form class="js_ajax-forms" data-url="admin/profile_photos.php?do=decline&id=<%- (L.request?.["request_id"]) ?? '' %>">
+  <div class="modal__body flex flex-col gap-4">
+    <% if (L.reasons) { %>
+      <!-- reason -->
+      <div class="w-full">
+        <label class="label-text mb-1.5 block" for="reason_id"><%- (__("Decline Message")) ?? '' %></label>
+        <select class="select w-full [--border:1px]" name="reason_id" id="reason_id">
+          <% { const __entries_1 = _each(L.reasons); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.reason = __v_1;  L.__loop_reason = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+            <option value="<%- (L.reason?.["reason_id"]) ?? '' %>"><%- (L.reason?.["reason_text"]) ?? '' %></option>
+          <% } } } %>
+        </select>
+        <p class="mt-1.5 text-xs text-base-content/60"><%- (__("This message will be sent to the member with the decline notification")) ?? '' %></p>
+      </div>
+      <!-- reason -->
+    <% } else { %>
+      <p class="text-sm text-base-content/70"><%- (__("The photo will be deleted and the member will be notified")) ?? '' %>. <a class="link link-animated" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/profile_photos/reasons"><%- (__("Add Decline Message")) ?? '' %></a></p>
+    <% } %>
+    <!-- error -->
+    <div class="alert alert-soft alert-error alert-danger hidden"></div>
+    <!-- error -->
+  </div>
+  <div class="modal__footer justify-end gap-2">
+    <button type="button" class="button button--tertiary" data-overlay="#modal"><%- (__("Cancel")) ?? '' %></button>
+    <button type="submit" class="button button--danger"><%- (__("Decline")) ?? '' %></button>
+  </div>
+</form>

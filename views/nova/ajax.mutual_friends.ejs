@@ -1,0 +1,19 @@
+<% const __capPrev_1 = __append; let __capBuf_1 = ''; __append = (s) => { __capBuf_1 += (s ?? ''); }; %><%- (__("Mutual Friends")) ?? '' %> (<%- (L.total_mutual_friends) ?? '' %>)<% __append = __capPrev_1; L._modal_title = __capBuf_1; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_modal_title"] = __capBuf_1; } %>
+<%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--users]"), "_title": (L._modal_title) }) %>
+<div class="modal__body flex flex-col gap-4">
+  <% if (L.mutual_friends) { %>
+    <ul class="-mx-3 flex flex-col">
+      <% { const __entries_2 = _each(L.mutual_friends); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._user = __v_2;  L.__loop__user = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+        <%- _inc("__feeds_user.tpl", { "_tpl": ("list"), "_connection": ("remove") }) %>
+      <% } } } %>
+    </ul>
+
+    <% if (L.total_mutual_friends >= L.system?.["max_results"]) { %>
+      <!-- see-more -->
+      <%- _inc("__modal_see_more.tpl", { "_get": ("mutual_friends"), "_uid": (L.uid) }) %>
+      <!-- see-more -->
+    <% } %>
+  <% } else { %>
+    <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--users]"), "_empty_title": (__("No mutual friends")) }) %>
+  <% } %>
+</div>

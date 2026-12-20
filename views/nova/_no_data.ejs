@@ -1,0 +1,15 @@
+<!-- no data -->
+<div class="flex flex-col items-center justify-center text-center <% if (L._empty_mini) { %>px-4 py-3<% } else if (L._empty_menu) { %>h-full px-4 py-5<% } else if (L._empty_compact) { %>px-4 py-8<% } else { %>px-6 py-14<% } %>">
+  <div class="relative flex items-center justify-center <% if (L._empty_mini) { %>size-12<% } else if (L._empty_menu) { %>size-16<% } else if (L._empty_compact) { %>size-20<% } else { %>size-28<% } %>" aria-hidden="true">
+    <span class="absolute inset-0 rounded-full bg-primary/5"></span>
+    <span class="absolute rounded-full bg-primary/10 <% if (L._empty_mini) { %>inset-1.5<% } else if (L._empty_menu) { %>inset-2.5<% } else if (L._empty_compact) { %>inset-3<% } else { %>inset-4<% } %>"></span>
+    <span class="relative flex items-center justify-center rounded-box bg-base-100 text-primary shadow-sm ring-1 ring-primary/15 <% if (L._empty_mini) { %>size-8<% } else if (L._empty_menu) { %>size-10<% } else if (L._empty_compact) { %>size-11<% } else { %>size-14<% } %>">
+      <span class="<% if (L._empty_icon) { %><%- (L._empty_icon) ?? '' %><% } else { %>icon-[tabler--inbox]<% } %> <% if (L._empty_mini) { %>size-4<% } else if (L._empty_menu) { %>size-4.5<% } else if (L._empty_compact) { %>size-5<% } else { %>size-7<% } %>"></span>
+    </span>
+  </div>
+  <h3 class="no-data <% if (L._empty_mini) { %>mt-2 text-xs font-normal text-base-content/55<% } else if (L._empty_menu) { %>mt-3 text-sm font-semibold<% } else if (L._empty_compact) { %>mt-4 text-sm font-semibold sm:text-base<% } else { %>mt-5 text-sm font-semibold sm:text-base<% } %>"><% if (L._empty_title) { %><%- (L._empty_title) ?? '' %><% } else { %><%- (__("No data to show")) ?? '' %><% } %></h3>
+  <% if (L._empty_text) { %>
+    <p class="max-w-sm text-base-content/60 <% if (L._empty_mini) { %>mt-0.5 text-[11px]<% } else if (L._empty_menu) { %>mt-1 text-xs<% } else if (L._empty_compact) { %>mt-1 text-xs sm:text-sm<% } else { %>mt-1.5 text-xs sm:text-sm<% } %>"><%- (L._empty_text) ?? '' %></p>
+  <% } %>
+</div>
+<!-- no data -->

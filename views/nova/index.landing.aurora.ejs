@@ -1,0 +1,55 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<% if (L.system?.["system_wallpaper_default"] || !L.system?.["system_wallpaper"]) { %>
+  <% L.landing_wallpaper = (((L.system?.["system_url"]) + "/content/themes/" + (L.system?.["theme"]) + "/images/landing/aurora/welcome.webp")); %>
+<% } else { %>
+  <% L.landing_wallpaper = (((L.system?.["system_uploads"]) + "/" + (L.system?.["system_wallpaper"]))); %>
+<% } %>
+
+<!-- page content -->
+<div class="relative flex min-h-dvh flex-col bg-cover bg-center" style="background-image: url('<%- (L.landing_wallpaper) ?? '' %>');">
+  <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/45 to-black/30 lg:bg-linear-to-r lg:from-black/80 lg:via-black/45 lg:to-black/20 lg:rtl:bg-linear-to-l"></div>
+
+  <div class="relative z-1 flex flex-1 flex-col">
+    <div class="w-full mx-auto px-4 sm:px-6<% if (!L.system?.["fluid_design"]) { %> max-w-7xl<% } %> flex w-full flex-1 flex-col items-center justify-center gap-10 py-12 lg:flex-row lg:justify-between lg:gap-16">
+
+      <!-- welcome -->
+      <div class="w-full max-w-xl text-white lg:w-auto lg:flex-1">
+        <% if (L.system?.["system_logo"]) { %>
+          <img src="<%- (L.system?.["system_uploads"]) ?? '' %>/<% if (L.system?.["system_logo_dark"]) { %><%- (L.system?.["system_logo_dark"]) ?? '' %><% } else { %><%- (L.system?.["system_logo"]) ?? '' %><% } %>" class="mb-8 h-12 w-auto" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
+        <% } else { %>
+          <img src="/images/favicon.svg" class="mb-8 h-12 w-auto" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
+        <% } %>
+        <p class="text-sm font-medium text-white/80"><%- (__("Welcome to")) ?? '' %> <%- (__(L.system?.["system_title"])) ?? '' %></p>
+        <h1 class="mt-3 text-3xl leading-tight font-semibold sm:text-4xl lg:text-5xl"><%- (__(L.system?.["system_description"])) ?? '' %></h1>
+        <p class="mt-5 text-lg text-white/80"><%- (__("Share what's new and life moments with your friends")) ?? '' %></p>
+      </div>
+      <!-- welcome -->
+
+      <!-- sign form -->
+      <div class="w-full max-w-md shrink-0 rounded-box bg-base-100 p-6 shadow-2xl sm:p-8">
+        <%- _inc("__sign_form.aurora.tpl", { "do": (L.do || "in") }) %>
+
+        <% if (L.system?.["play_store_badge_enabled"] || L.system?.["appgallery_badge_enabled"] || L.system?.["app_store_badge_enabled"]) { %>
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
+            <%- _inc("__app_badges.tpl", {}) %>
+          </div>
+        <% } %>
+      </div>
+      <!-- sign form -->
+
+    </div>
+
+    <%- _inc("_footer.links.tpl", { "_overlay": (true) }) %>
+  </div>
+</div>
+<!-- page content -->
+
+<!-- app qr -->
+<% if (L.app_qr) { %>
+  <%- _inc("__app_qr.tpl", { "_float": (true) }) %>
+<% } %>
+<!-- app qr -->
+
+<%- _inc("_footer.tpl", {}) %>

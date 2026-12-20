@@ -1,0 +1,44 @@
+<%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--palette]"), "_title": (__("Themes")) }) %>
+<div class="modal__body flex flex-col gap-8">
+  <!-- themes -->
+  <section class="flex flex-col gap-4" aria-labelledby="themes-demo-themes">
+    <div class="flex items-center gap-2.5">
+      <span class="flex size-8 shrink-0 items-center justify-center rounded-[0.625rem] bg-primary/10 text-primary" aria-hidden="true">
+        <span class="icon-[tabler--brush] size-4.5"></span>
+      </span>
+      <h3 id="themes-demo-themes" class="m-0 text-base font-semibold text-base-content"><%- (__("Themes")) ?? '' %></h3>
+      <span class="rounded-full bg-base-200 px-2 py-0.5 text-xs font-medium text-base-content/70 tabular-nums"><%- (_mod(L.themes, "count")) ?? '' %></span>
+    </div>
+    <div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+      <% { const __entries_1 = _each(L.themes); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.theme = __v_1;  L.__loop_theme = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <%- _inc("__themes_demo_card.tpl", { "_url": (L.theme?.["url"]), "_title": (L.theme?.["title"]), "_title_class": ("capitalize"), "_active": (L.theme?.["active"]), "_locked": (false), "_thumbnail": (L.theme?.["thumbnail_light"]), "_thumbnail_dark": (L.theme?.["thumbnail_dark"]) }) %>
+      <% } } } %>
+    </div>
+  </section>
+  <!-- themes -->
+
+  <% if (!L.system?.["newsfeed_public"] && L.landings) { %>
+    <!-- landings -->
+    <section class="flex flex-col gap-4" aria-labelledby="themes-demo-landings">
+      <div class="flex items-center gap-2.5">
+        <span class="flex size-8 shrink-0 items-center justify-center rounded-[0.625rem] bg-primary/10 text-primary" aria-hidden="true">
+          <span class="icon-[tabler--app-window] size-4.5"></span>
+        </span>
+        <h3 id="themes-demo-landings" class="m-0 text-base font-semibold text-base-content"><%- (__("Landing Pages")) ?? '' %></h3>
+        <span class="rounded-full bg-base-200 px-2 py-0.5 text-xs font-medium text-base-content/70 tabular-nums"><%- (_mod(L.landings, "count")) ?? '' %></span>
+      </div>
+      <% if (L.user?._logged_in) { %>
+        <div class="alert alert-soft alert-primary flex items-start gap-3 text-start" role="status">
+          <span class="icon-[tabler--info-circle] size-5 shrink-0" aria-hidden="true"></span>
+          <p class="min-w-0"><%- (__("Sign out to preview the landing pages")) ?? '' %></p>
+        </div>
+      <% } %>
+      <div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <% { const __entries_2 = _each(L.landings); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.landing = __v_2;  L.__loop_landing = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+          <%- _inc("__themes_demo_card.tpl", { "_url": (L.landing?.["url"]), "_title": (L.landing?.["title"]), "_title_class": (""), "_active": ((L.landing?.["active"] && !L.user?._logged_in)), "_locked": (L.user?._logged_in), "_thumbnail": (L.landing?.["thumbnail"]), "_thumbnail_dark": ("") }) %>
+        <% } } } %>
+      </div>
+    </section>
+    <!-- landings -->
+  <% } %>
+</div>

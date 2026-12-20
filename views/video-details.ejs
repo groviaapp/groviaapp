@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/OverlayScrollbars-master/css/OverlayScrollbars.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/plyr/plyr.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-0">
+            <% if (!video) { %>
+            <div class="col-12 card card-body text-center py-5"><h5>Video not found</h5></div>
+            <% } else { %>
+            <div class="col-xl-8 col-xxl-9">
+                <div class="card card-body p-0 rounded-end-lg-0 position-relative h-100">
+                    <% if (video.media && video.media[0]) { %>
+                    <div class="player-wrapper card-img-top">
+                        <video class="player-html" controls crossorigin="anonymous"><source src="<%= video.media[0].url %>" type="<%= video.media[0].mimeType || 'video/mp4' %>"/></video>
+                    </div>
+                    <% } %>
+                    <div class="card-body">
+                        <div class="d-xxl-flex justify-content-between mb-3">
+                            <div>
+                                <h4><%= video.title || 'Video' %></h4>
+                                <div class="d-flex mt-3 align-items-center">
+                                    <div class="avatar me-2"><img class="avatar-img rounded-circle" src="<%= video.authorId?.avatarUrl || '/images/avatar/01.jpg' %>" alt=""/></div>
+                                    <div>
+                                        <h6 class="mb-0"><a href="/u/<%= video.authorId?.username %>"><%= [video.authorId?.firstName, video.authorId?.lastName].filter(Boolean).join(' ') %><% if (isVerifiedUser(video.authorId)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %></a></h6>
+                                        <nav class="nav nav-divider small">
+                                            <span class="nav-item"><%= formatCompact(video.viewsCount || 0) %> views</span>
+                                            <span class="nav-item"><%= timeAgo(video.createdAt) %></span>
+                                        </nav>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-start gap-2">
+                                <button class="btn btn-outline-light btn-sm js-post-react" data-post-id="<%= video._id %>" data-type="like"><i class="fa-solid fa-thumbs-up me-1"></i><span class="js-like-count"><%= video.likesCount || 0 %></span></button>
+                                <button class="btn btn-outline-light btn-sm js-post-react" data-post-id="<%= video._id %>" data-type="dislike"><%= video.dislikesCount || 0 %> <i class="fa-solid fa-thumbs-down ms-1"></i></button>
+                            </div>
+                        </div>
+                        <p><%= video.content %></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4 col-xxl-3">
+                <div class="card rounded-start-lg-0 border-start-0 h-100">
+                    <div class="card-header border-0 pb-0"><h5><%= video.commentsCount || 0 %> Comments</h5></div>
+                    <div class="card-body pt-0 d-flex flex-column">
+                        <ul class="comment-wrap list-unstyled flex-grow-1 mb-0 js-comment-list" data-post-id="<%= video._id %>" style="min-height: 240px; max-height: none; overflow-y: auto;">
+                            <% (comments || []).forEach(function(c) { %>
+                            <li class="comment-item mb-3">
+                                <div class="d-flex">
+                                    <div class="avatar avatar-xs"><img class="avatar-img rounded-circle" src="<%= c.authorId?.avatarUrl || '/images/avatar/05.jpg' %>" alt=""/></div>
+                                    <div class="ms-2 bg-light p-2 rounded flex-grow-1">
+                                        <h6 class="mb-1 small"><%= [c.authorId?.firstName, c.authorId?.lastName].filter(Boolean).join(' ') %><% if (isVerifiedUser(c.authorId)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %></h6>
+                                        <p class="small mb-0"><%= c.content %></p>
+                                    </div>
+                                </div>
+                            </li>
+                            <% }) %>
+                        </ul>
+                        <% if (currentUser) { %>
+                        <form class="js-comment-form mt-auto pt-3" data-post-id="<%= video._id %>">
+                            <div class="input-group">
+                                <textarea name="content" class="form-control bg-light" data-autoresize="" placeholder="Add a comment..." rows="1" style="resize: none;"></textarea>
+                                <button class="btn btn-primary" type="submit" aria-label="Post comment" title="Send"><i class="bi bi-send-fill"></i></button>
+                            </div>
+                        </form>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            <% } %>
+        </div>
+    </div>
+</main>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/OverlayScrollbars-master/js/OverlayScrollbars.min.js"></script>
+<script src="/vendor/plyr/plyr.js"></script>
+<%- include('partials/footer-script') %>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--user-exclamation]"), "_title": (__("Spam Status")) }) %>
+<form class="js_ajax-forms" data-url="admin/spam.php?do=mark_user&id=<%- (L.spam_user?.["user_id"]) ?? '' %>">
+  <div class="modal__body flex flex-col gap-4">
+    <!-- member -->
+    <div class="flex min-w-0 items-center gap-3">
+      <img class="size-10 shrink-0 rounded-full border border-base-300 object-cover" src="<%- (L.spam_user?.["user_picture"]) ?? '' %>" alt="" width="40" height="40">
+      <div class="grid min-w-0 gap-0.5">
+        <span class="truncate text-sm font-semibold" title="<%- (L.spam_user?.["user_fullname"]) ?? '' %>"><%- (L.spam_user?.["user_fullname"]) ?? '' %></span>
+        <span class="truncate text-xs text-base-content/60" title="@<%- (L.spam_user?.["user_name"]) ?? '' %>">@<%- (L.spam_user?.["user_name"]) ?? '' %></span>
+      </div>
+    </div>
+    <!-- member -->
+    <!-- status -->
+    <div class="w-full">
+      <label class="label-text mb-1.5 block" for="spam_status"><%- (__("Status")) ?? '' %></label>
+      <select class="select w-full [--border:1px]" name="status" id="spam_status">
+        <option value="suspected"<% if (L.spam_preset == "suspected") { %> selected<% } %>><%- (__("Suspected")) ?? '' %></option>
+        <option value="spammer"<% if (L.spam_preset == "spammer") { %> selected<% } %>><%- (__("Spammer")) ?? '' %></option>
+        <option value="trusted"<% if (L.spam_preset == "trusted") { %> selected<% } %>><%- (__("Trusted")) ?? '' %></option>
+        <option value="regular"<% if (L.spam_preset == "regular") { %> selected<% } %>><%- (__("Regular Account")) ?? '' %></option>
+      </select>
+      <p class="mt-1.5 text-xs text-base-content/60"><%- (__("Suspected accounts wait in the review list and their new posts need approval. Trusted accounts are never flagged automatically.")) ?? '' %></p>
+    </div>
+    <!-- status -->
+    <!-- mode -->
+    <div class="w-full">
+      <label class="label-text mb-1.5 block" for="spam_mode"><%- (__("Spammer Mode")) ?? '' %></label>
+      <select class="select w-full [--border:1px]" name="mode" id="spam_mode">
+        <option value=""><%- (__("Site Default")) ?? '' %> (<% if (L.system?.["spam_default_mode"] == "shadow") { %><%- (__("Shadow Ban")) ?? '' %><% } else if (L.system?.["spam_default_mode"] == "ban") { %><%- (__("Ban")) ?? '' %><% } else { %><%- (__("Read-only")) ?? '' %><% } %>)</option>
+        <option value="readonly"<% if (L.spam_preset_mode == "readonly") { %> selected<% } %>><%- (__("Read-only")) ?? '' %></option>
+        <option value="shadow"<% if (L.spam_preset_mode == "shadow") { %> selected<% } %>><%- (__("Shadow Ban")) ?? '' %></option>
+        <option value="ban"<% if (L.spam_preset_mode == "ban") { %> selected<% } %>><%- (__("Ban")) ?? '' %></option>
+      </select>
+      <p class="mt-1.5 text-xs text-base-content/60"><%- (__("Only used when the status is Spammer")) ?? '' %></p>
+    </div>
+    <!-- mode -->
+    <!-- reason -->
+    <div class="w-full">
+      <label class="label-text mb-1.5 block" for="spam_reason"><%- (__("Reason")) ?? '' %></label>
+      <textarea class="textarea w-full [--border:1px]" name="reason" id="spam_reason" rows="2" placeholder="<%- (__("Optional")) ?? '' %>"></textarea>
+      <p class="mt-1.5 text-xs text-base-content/60"><%- (__("Saved in the spam log. With the Ban mode, the member sees it as the ban message.")) ?? '' %></p>
+    </div>
+    <!-- reason -->
+    <!-- content -->
+    <div class="flex items-center justify-between gap-4">
+      <label class="grid min-w-0 gap-0.5" for="spam_hide_content">
+        <span class="text-sm font-medium"><%- (__("Hide Their Content")) ?? '' %></span>
+        <span class="text-xs text-base-content/60"><%- (__("Hide their posts, comments and messages when marked as Spammer")) ?? '' %></span>
+      </label>
+      <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px] [--border:1px]" name="hide_content" id="spam_hide_content" checked>
+    </div>
+    <!-- content -->
+    <!-- error -->
+    <div class="alert alert-soft alert-error alert-danger hidden"></div>
+    <!-- error -->
+  </div>
+  <div class="modal__footer justify-end gap-2">
+    <button type="button" class="button button--tertiary" data-overlay="#modal"><%- (__("Cancel")) ?? '' %></button>
+    <button type="submit" class="button button--primary"><%- (__("Save")) ?? '' %></button>
+  </div>
+</form>

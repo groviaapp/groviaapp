@@ -1,0 +1,65 @@
+<% if (L._registration) { %>
+  <% L._cf_input = (_mod(L._input_class, "default", "input w-full")); %>
+  <% L._cf_select = (_mod(L._select_class, "default", "select w-full")); %>
+  <% L._cf_textarea = (_mod(L._textarea_class, "default", "textarea w-full")); %>
+  <% L._cf_label = (_mod(L._label_class, "default", "label-text")); %>
+  <% { const __entries_1 = _each(L._custom_fields); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.custom_field = __v_1;  L.__loop_custom_field = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+    <div class="flex min-w-0 flex-col gap-2">
+      <label class="<%- (L._cf_label) ?? '' %>"><%- (__(L.custom_field?.["label"])) ?? '' %> <% if (L.custom_field?.["mandatory"] && !L._search) { %>*<% } %></label>
+      <% if (L.custom_field?.["type"] == "textbox") { %>
+        <input class="<%- (L._cf_input) ?? '' %>" name="fld_<%- (L.custom_field?.["field_id"]) ?? '' %>" type="text" <% if (L._search) { %>value="<%- (_mod(_mod(L.custom_field?.["value"], "default", ""), "escape", "html")) ?? '' %>" <% } else { %>placeholder="<%- (__(L.custom_field?.["label"])) ?? '' %>" <% } %> <% if (L.custom_field?.["mandatory"] && !L._search) { %>required<% } %>>
+      <% } else if (L.custom_field?.["type"] == "textarea") { %>
+        <textarea class="<%- (L._cf_textarea) ?? '' %>" name="fld_<%- (L.custom_field?.["field_id"]) ?? '' %>" <% if (!L._search) { %>placeholder="<%- (__(L.custom_field?.["label"])) ?? '' %>" <% } %> <% if (L.custom_field?.["mandatory"] && !L._search) { %>required<% } %>><% if (L._search) { %><%- (_mod(_mod(L.custom_field?.["value"], "default", ""), "escape", "html")) ?? '' %><% } %></textarea>
+      <% } else if (L.custom_field?.["type"] == "selectbox") { %>
+        <select class="<%- (L._cf_select) ?? '' %>" name="fld_<%- (L.custom_field?.["field_id"]) ?? '' %>" <% if (L.custom_field?.["mandatory"] && !L._search) { %>required<% } %>>
+          <% if (L._search) { %>
+            <option <% if (!isset(L.custom_field?.["value"]) || L.custom_field?.["value"] == "any") { %>selected<% } %> value="any"><%- (__("Any")) ?? '' %></option>
+          <% } else { %>
+            <option selected value="none"><%- (__("Select")) ?? '' %> <%- (__(L.custom_field?.["label"])) ?? '' %></option>
+          <% } %>
+          <% { const __entries_2 = _each(L.custom_field?.["options"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.value = __v_2; L.id = __k_2; L.__loop_value = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+            <option <% if (L._search && isset(L.custom_field?.["value"]) && L.custom_field?.["value"] == L.id && L.custom_field?.["value"] != "any") { %>selected<% } %> value="<%- (L.id) ?? '' %>"><%- (__(_mod(L.value, "trim"))) ?? '' %></option>
+          <% } } } %>
+        </select>
+      <% } else if (L.custom_field?.["type"] == "multipleselectbox") { %>
+        <select class="<%- (L._cf_select) ?? '' %>" name="fld_<%- (L.custom_field?.["field_id"]) ?? '' %>[]" multiple <% if (L.custom_field?.["mandatory"] && !L._search) { %>required<% } %>>
+          <% { const __entries_3 = _each(L.custom_field?.["options"]); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.value = __v_3; L.id = __k_3; L.__loop_value = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+            <option <% if (L._search && isset(L.custom_field?.["value"]) && in_array(L.id, L.custom_field?.["value"])) { %>selected<% } %> value="<%- (L.id) ?? '' %>"><%- (__(_mod(L.value, "trim"))) ?? '' %></option>
+          <% } } } %>
+        </select>
+      <% } %>
+      <% if (L.custom_field?.["description"] && !L._search) { %>
+        <div class="text-sm text-base-content/60">
+          <%- (__(L.custom_field?.["description"])) ?? '' %>
+        </div>
+      <% } %>
+    </div>
+  <% } } } %>
+<% } else { %>
+  <% { const __entries_4 = _each(L._custom_fields); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L.custom_field = __v_4;  L.__loop_custom_field = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+    <div class="w-full">
+      <label class="label-text mb-1.5 block" for="fld_<%- (L.custom_field?.["field_id"]) ?? '' %>"><%- (__(L.custom_field?.["label"])) ?? '' %> <% if (L.custom_field?.["mandatory"]) { %><span class="text-error">*</span><% } %></label>
+      <% if (L.custom_field?.["type"] == "textbox") { %>
+        <input class="input w-full" type="text" id="fld_<%- (L.custom_field?.["field_id"]) ?? '' %>" name="fld_<%- (L.custom_field?.["field_id"]) ?? '' %>" value="<%- (L.custom_field?.["value"]) ?? '' %>" <% if (L.custom_field?.["mandatory"]) { %>required<% } %>>
+      <% } else if (L.custom_field?.["type"] == "textarea") { %>
+        <textarea class="textarea w-full" id="fld_<%- (L.custom_field?.["field_id"]) ?? '' %>" name="fld_<%- (L.custom_field?.["field_id"]) ?? '' %>" rows="3" dir="auto" <% if (L.custom_field?.["mandatory"]) { %>required<% } %>><%- (L.custom_field?.["value_string"]) ?? '' %></textarea>
+      <% } else if (L.custom_field?.["type"] == "selectbox") { %>
+        <select class="select w-full" id="fld_<%- (L.custom_field?.["field_id"]) ?? '' %>" name="fld_<%- (L.custom_field?.["field_id"]) ?? '' %>" <% if (L.custom_field?.["mandatory"]) { %>required<% } %>>
+          <option <% if (L.custom_field?.["value"] == "") { %>selected<% } %> value="none"><%- (__("Select")) ?? '' %> <%- (__(L.custom_field?.["label"])) ?? '' %></option>
+          <% { const __entries_5 = _each(L.custom_field?.["options"]); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L.value = __v_5; L.id = __k_5; L.__loop_value = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+            <option <% if (L.custom_field?.["value"] == L.value) { %>selected<% } %> value="<%- (L.id) ?? '' %>"><%- (__(_mod(L.value, "trim"))) ?? '' %></option>
+          <% } } } %>
+        </select>
+      <% } else if (L.custom_field?.["type"] == "multipleselectbox") { %>
+        <select class="select h-auto min-h-28 w-full py-2" id="fld_<%- (L.custom_field?.["field_id"]) ?? '' %>" name="fld_<%- (L.custom_field?.["field_id"]) ?? '' %>[]" multiple <% if (L.custom_field?.["mandatory"]) { %>required<% } %>>
+          <% { const __entries_6 = _each(L.custom_field?.["options"]); if (__entries_6.length > 0) { for (let __idx_6 = 0; __idx_6 < __entries_6.length; __idx_6++) { const [__k_6, __v_6] = __entries_6[__idx_6]; L.value = __v_6; L.id = __k_6; L.__loop_value = { index: __idx_6, iteration: __idx_6 + 1, first: __idx_6 === 0, last: __idx_6 === __entries_6.length - 1, total: __entries_6.length, key: __k_6 }; %>
+            <option <% if (isset(L.custom_field?.["value"]) && in_array(L.id, L.custom_field?.["value"])) { %>selected<% } %> value="<%- (L.id) ?? '' %>"><%- (__(_mod(L.value, "trim"))) ?? '' %></option>
+          <% } } } %>
+        </select>
+      <% } %>
+      <% if (L.custom_field?.["description"]) { %>
+        <p class="helper-text"><%- (__(L.custom_field?.["description"])) ?? '' %></p>
+      <% } %>
+    </div>
+  <% } } } %>
+<% } %>

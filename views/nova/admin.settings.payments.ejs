@@ -1,0 +1,112 @@
+<section class="admin-settings-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-payments-title">
+  <header class="admin-settings-heading grid gap-1.5">
+    <h1 id="admin-payments-title" class="text-2xl font-semibold"><%- (__("Payments Settings")) ?? '' %></h1>
+    <p class="text-base-content/60 text-sm"><%- (__("Configure Paystack keys, platform currency, VAT, transaction fees, bank transfers, and affordable ad billing rates.")) ?? '' %></p>
+  </header>
+
+  <form class="js_ajax-forms flex flex-col gap-6" data-url="admin/settings.php?edit=payments">
+    <!-- Paystack Gateway -->
+    <section class="card border border-base-300 bg-base-100 shadow-none">
+      <div class="card-header border-b border-base-300 px-6 py-4">
+        <h2 class="card-title text-base font-semibold flex items-center gap-2">
+          <span class="icon-[tabler--credit-card] size-5 text-primary" aria-hidden="true"></span>
+          <%- (__("Paystack Payment Gateway")) ?? '' %>
+        </h2>
+      </div>
+      <div class="card-body grid gap-4 p-6">
+        <label class="flex items-center justify-between gap-4">
+          <div>
+            <div class="text-sm font-semibold"><%- (__("Enable Paystack Checkout")) ?? '' %></div>
+            <div class="text-xs text-base-content/60"><%- (__("Accept cards, bank transfers, and USSD for Wallet, Pro Packages, Ads, and Marketplace.")) ?? '' %></div>
+          </div>
+          <input type="hidden" name="paystack_enabled" value="off">
+          <input type="checkbox" class="switch switch-primary" name="paystack_enabled" value="on" <% if (L.system?.["paystack_enabled"]) { %>checked<% } %>>
+        </label>
+
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <label class="label-text mb-1.5 block" for="paystack_key"><%- (__("Paystack Public Key")) ?? '' %></label>
+            <input type="text" class="input w-full [--border:1px]" id="paystack_key" name="paystack_key" value="<%- (L.system?.["paystack_key"]) ?? '' %>" placeholder="pk_live_... or pk_test_...">
+          </div>
+          <div>
+            <label class="label-text mb-1.5 block" for="paystack_secret"><%- (__("Paystack Secret Key")) ?? '' %></label>
+            <input type="password" class="input w-full [--border:1px]" id="paystack_secret" name="paystack_secret" value="" placeholder="sk_live_... (leave blank to keep current)">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fees, VAT & Currency -->
+    <section class="card border border-base-300 bg-base-100 shadow-none">
+      <div class="card-header border-b border-base-300 px-6 py-4">
+        <h2 class="card-title text-base font-semibold flex items-center gap-2">
+          <span class="icon-[tabler--receipt-tax] size-5 text-primary" aria-hidden="true"></span>
+          <%- (__("VAT, Fees & Bank Transfer")) ?? '' %>
+        </h2>
+      </div>
+      <div class="card-body grid gap-4 p-6">
+        <div class="grid gap-4 md:grid-cols-2">
+          <label class="flex items-center justify-between gap-4 rounded-xl border border-base-300 p-4">
+            <span class="text-sm font-semibold"><%- (__("Enable Payment VAT")) ?? '' %></span>
+            <input type="hidden" name="payment_vat_enabled" value="off">
+            <input type="checkbox" class="switch switch-primary" name="payment_vat_enabled" value="on" <% if (L.system?.["payment_vat_enabled"]) { %>checked<% } %>>
+          </label>
+          <div>
+            <label class="label-text mb-1.5 block" for="payment_vat_percentage"><%- (__("VAT Percentage (%)")) ?? '' %></label>
+            <input type="number" step="0.1" min="0" max="50" class="input w-full [--border:1px]" id="payment_vat_percentage" name="payment_vat_percentage" value="<%- (L.system?.["payment_vat_percentage"]) ?? 0 %>">
+          </div>
+          <label class="flex items-center justify-between gap-4 rounded-xl border border-base-300 p-4">
+            <span class="text-sm font-semibold"><%- (__("Enable Processing Fees")) ?? '' %></span>
+            <input type="hidden" name="payment_fees_enabled" value="off">
+            <input type="checkbox" class="switch switch-primary" name="payment_fees_enabled" value="on" <% if (L.system?.["payment_fees_enabled"]) { %>checked<% } %>>
+          </label>
+          <div>
+            <label class="label-text mb-1.5 block" for="payment_fees_percentage"><%- (__("Fee Percentage (%)")) ?? '' %></label>
+            <input type="number" step="0.1" min="0" max="50" class="input w-full [--border:1px]" id="payment_fees_percentage" name="payment_fees_percentage" value="<%- (L.system?.["payment_fees_percentage"]) ?? 0 %>">
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between gap-4 pt-2">
+          <div>
+            <div class="text-sm font-semibold"><%- (__("Enable Bank Transfers")) ?? '' %></div>
+            <div class="text-xs text-base-content/60"><%- (__("Allow members to submit manual bank transfer references for admin verification.")) ?? '' %></div>
+          </div>
+          <input type="hidden" name="bank_transfers_enabled" value="off">
+          <input type="checkbox" class="switch switch-primary" name="bank_transfers_enabled" value="on" <% if (L.system?.["bank_transfers_enabled"] !== false) { %>checked<% } %>>
+        </label>
+
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <label class="label-text mb-1.5 block" for="bank_name"><%- (__("Bank Name")) ?? '' %></label>
+            <input type="text" class="input w-full [--border:1px]" id="bank_name" name="bank_name" value="<%- (L.system?.["bank_name"]) ?? '' %>" placeholder="e.g. GTBank / Access Bank">
+          </div>
+          <div>
+            <label class="label-text mb-1.5 block" for="bank_account_number"><%- (__("Account Number")) ?? '' %></label>
+            <input type="text" class="input w-full [--border:1px]" id="bank_account_number" name="bank_account_number" value="<%- (L.system?.["bank_account_number"]) ?? '' %>" placeholder="0123456789">
+          </div>
+          <div>
+            <label class="label-text mb-1.5 block" for="bank_account_name"><%- (__("Account Name")) ?? '' %></label>
+            <input type="text" class="input w-full [--border:1px]" id="bank_account_name" name="bank_account_name" value="<%- (L.system?.["bank_account_name"]) ?? '' %>" placeholder="Grovia Technologies Ltd">
+          </div>
+          <div>
+            <label class="label-text mb-1.5 block" for="system_currency"><%- (__("Default Platform Currency")) ?? '' %></label>
+            <select class="select w-full [--border:1px]" id="system_currency" name="system_currency">
+              <option value="NGN" <% if (L.system?.["system_currency"] == "NGN") { %>selected<% } %>>NGN (₦)</option>
+              <option value="USD" <% if (L.system?.["system_currency"] == "USD") { %>selected<% } %>>USD ($)</option>
+              <option value="GHS" <% if (L.system?.["system_currency"] == "GHS") { %>selected<% } %>>GHS (₵)</option>
+              <option value="KES" <% if (L.system?.["system_currency"] == "KES") { %>selected<% } %>>KES (KSh)</option>
+              <option value="ZAR" <% if (L.system?.["system_currency"] == "ZAR") { %>selected<% } %>>ZAR (R)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="alert alert-soft alert-error alert-danger hidden"></div>
+    <div class="alert alert-soft alert-success hidden"></div>
+
+    <div class="flex justify-end">
+      <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+    </div>
+  </form>
+</section>

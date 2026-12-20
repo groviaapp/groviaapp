@@ -1,0 +1,38 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- page content -->
+<div class="flex min-h-dvh flex-col bg-base-200">
+  <div class="flex flex-1 flex-col items-center justify-center gap-8 px-4 py-12 sm:px-6 lg:px-8">
+    <!-- sign card -->
+    <div class="relative flex w-full max-w-md flex-col items-center gap-6 overflow-hidden rounded-xl bg-base-100 px-6 py-12 shadow-md shadow-base-300/20 sm:px-8">
+      <div class="absolute top-0 h-52 w-full bg-linear-to-b from-primary/10 to-transparent to-45%"></div>
+      <% if (L.system?.["system_logo"]) { %>
+        <img class="relative z-1 h-9 w-auto object-contain dark:hidden" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["system_logo"])) %>" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
+        <img class="relative z-1 hidden h-9 w-auto object-contain dark:block" src="<%- (L.system?.["system_uploads"]) ?? '' %>/<% if (L.system?.["system_logo_dark"]) { %><%- (L.system?.["system_logo_dark"]) ?? '' %><% } else { %><%- (L.system?.["system_logo"]) ?? '' %><% } %>" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
+      <% } else { %>
+        <img class="relative z-1 size-9 object-contain" src="/images/favicon.svg" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
+      <% } %>
+
+      <%- _inc("__sign_form.minimal.tpl", { "do": (L.do || "in"), "_social_style": ("minimal") }) %>
+    </div>
+    <!-- sign card -->
+
+    <% if (L.system?.["play_store_badge_enabled"] || L.system?.["appgallery_badge_enabled"] || L.system?.["app_store_badge_enabled"]) { %>
+      <div class="flex w-full max-w-md flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
+        <%- _inc("__app_badges.tpl", {}) %>
+      </div>
+    <% } %>
+  </div>
+
+  <%- _inc("_footer.links.tpl", {}) %>
+</div>
+<!-- page content -->
+
+<!-- app qr -->
+<% if (L.app_qr) { %>
+  <%- _inc("__app_qr.tpl", { "_float": (true) }) %>
+<% } %>
+<!-- app qr -->
+
+<%- _inc("_footer.tpl", {}) %>

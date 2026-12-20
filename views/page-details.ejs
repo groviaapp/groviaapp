@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/dropzone/dist/dropzone.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/glightbox-master/dist/css/glightbox.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/plyr/plyr.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/flatpickr/dist/flatpickr.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/choices.js/public/assets/styles/choices.min.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <%- include('partials/left-sidebar') %>
+            <div class="col-md-8 col-lg-9 vstack gap-4">
+                <!-- Page Header Card START -->
+                <div class="card">
+                    <div class="h-150px rounded-top" style="background-image:url(<%= pageDoc.coverUrl || '/images/bg/01.jpg' %>); background-position: center; background-size: cover;"></div>
+                    <div class="card-body">
+                        <div class="d-md-flex flex-wrap align-items-start text-center text-md-start">
+                            <div class="mt-n5 mb-2">
+                                <div class="avatar avatar-xl">
+                                    <img alt="<%= pageDoc.displayName %>" class="avatar-img rounded-circle border border-white border-3 bg-white" src="<%= pageDoc.avatarUrl || '/images/logo/04.svg' %>"/>
+                                </div>
+                            </div>
+                            <div class="ms-md-4 mt-2">
+                                <h1 class="h5 mb-0">
+                                    <%= pageDoc.displayName %>
+                                    <% if (pageDoc.isVerified) { %><i class="bi bi-patch-check-fill text-success small"></i><% } %>
+                                </h1>
+                                <ul class="nav nav-divider justify-content-center justify-content-md-start small text-secondary">
+                                    <li class="nav-item"><%= pageDoc.category %></li>
+                                    <li class="nav-item"><span id="pageFollowersCount"><%= formatCompact(pageDoc.followersCount || 0) %></span> <%= t('followersLower') %></li>
+                                </ul>
+                            </div>
+                            <div class="d-flex justify-content-center align-items-center mt-3 ms-lg-auto gap-2">
+                                <% if (currentUser) { %>
+                                <button class="btn btn-sm <%= pageDoc.viewerFollowing ? 'btn-primary' : 'btn-primary-soft' %> js-page-follow" data-page-id="<%= pageDoc._id %>" type="button">
+                                    <i class="bi <%= pageDoc.viewerFollowing ? 'bi-check2' : 'bi-plus' %> pe-1"></i><%= pageDoc.viewerFollowing ? t('followingBtn') : t('follow') %>
+                                </button>
+                                <% } else { %>
+                                <a class="btn btn-sm btn-primary-soft" href="/sign-in?next=/pages/<%= pageDoc.slug %>"><i class="bi bi-plus pe-1"></i><%= t('follow') %></a>
+                                <% } %>
+                                <% if (pageDoc.isOwner) { %>
+                                <button class="btn btn-sm btn-success-soft" data-bs-toggle="modal" data-bs-target="#modalEditPage" type="button">
+                                    <i class="bi bi-pencil pe-1"></i><%= t('editPageBtn') %>
+                                </button>
+                                <% } %>
+                                <div class="dropdown">
+                                    <button aria-expanded="false" class="icon-sm btn btn-dark-soft" data-bs-toggle="dropdown" id="pageActionMenu" type="button">
+                                        <i class="bi bi-three-dots"></i>
+                                    </button>
+                                    <ul aria-labelledby="pageActionMenu" class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item js-copy-link" href="#" data-url="/pages/<%= pageDoc.slug %>"><i class="bi bi-link-45deg fa-fw pe-2"></i><%= t('copyPostLink') %></a></li>
+                                        <li><a class="dropdown-item" href="/pages"><i class="bi bi-grid fa-fw pe-2"></i><%= t('allPagesTab') %></a></li>
+                                        <% if (currentUser && !pageDoc.isOwner) { %>
+                                        <li><hr class="dropdown-divider"/></li>
+                                        <li><a class="dropdown-item js-open-report" href="#" data-target-type="page" data-target-id="<%= pageDoc._id %>" data-owner-id="<%= pageDoc.ownerId?._id || pageDoc.ownerId %>"><i class="bi bi-flag fa-fw pe-2"></i><%= t('reportContentTitle') %></a></li>
+                                        <% } %>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer pb-0">
+                        <ul class="nav nav-tabs nav-bottom-line justify-content-center justify-content-md-start mb-0">
+                            <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#page-tab-feed"><%= t('postsTab') %></a></li>
+                            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#page-tab-about"><%= t('aboutContactTab') %></a></li>
+                            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#page-tab-followers"><%= t('followersLabel') %> <span class="badge bg-success bg-opacity-10 text-success small"><%= (followers || []).length %></span></a></li>
+                            <% if (pageDoc.isOwner) { %>
+                            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#page-tab-insights"><%= t('insightsTab') %></a></li>
+                            <% } %>
+                        </ul>
+                    </div>
+                </div>
+                <!-- Page Header Card END -->
+
+                <div class="tab-content pt-0 pb-0 mb-0">
+                    <!-- Posts Tab -->
+                    <div class="tab-pane show active fade" id="page-tab-feed">
+                        <div class="row g-4">
+                            <div class="col-lg-8 vstack gap-4">
+                                <% if (pageDoc.isOwner) { %>
+                                <div class="card card-body">
+                                    <div class="d-flex mb-2">
+                                        <div class="avatar avatar-xs me-2">
+                                            <img alt="" class="avatar-img rounded-circle" src="<%= pageDoc.avatarUrl || '/images/logo/04.svg' %>"/>
+                                        </div>
+                                        <form class="w-100 position-relative js-post-create-form" data-form-kind="feed">
+                                            <input type="hidden" name="pageId" value="<%= pageDoc._id %>"/>
+                                            <textarea name="content" class="form-control pe-5 border-0" data-autoresize="" placeholder="<%= t('shareUpdatePagePlaceholder', { name: pageDoc.displayName }) %>" rows="2" style="resize: none;"></textarea>
+                                            <button class="nav-link bg-transparent px-3 position-absolute top-50 end-0 translate-middle-y border-0 text-primary" type="submit" aria-label="Publish">
+                                                <i class="bi bi-send-fill"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <small class="text-secondary">Posts published here appear with <%= pageDoc.displayName %>'s official page identity.</small>
+                                </div>
+                                <% } %>
+
+                                <% if (!posts || !posts.length) { %>
+                                <div class="card card-body text-center py-5 text-secondary"><%= t('noPostsFromPageYet') %></div>
+                                <% } else { %>
+                                    <% posts.forEach(function(post) { %><%- include('partials/post-card', { post }) %><% }) %>
+                                <% } %>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="card">
+                                    <div class="card-header border-0 pb-0"><h5 class="card-title mb-0"><%= t('about') %></h5></div>
+                                    <div class="card-body">
+                                        <p class="small"><%= pageDoc.about || pageDoc.pageName %></p>
+                                        <ul class="list-unstyled small mb-0">
+                                            <% if (pageDoc.websiteUrl) { %><li class="mb-2"><i class="bi bi-globe fa-fw pe-1"></i> <a href="<%= pageDoc.websiteUrl %>" target="_blank" rel="noopener"><%= pageDoc.websiteUrl %></a></li><% } %>
+                                            <% if (pageDoc.email) { %><li class="mb-2"><i class="bi bi-envelope fa-fw pe-1"></i> <%= pageDoc.email %></li><% } %>
+                                            <% if (pageDoc.phone) { %><li class="mb-2"><i class="bi bi-telephone fa-fw pe-1"></i> <%= pageDoc.phone %></li><% } %>
+                                        </ul>
+                                        <div class="d-flex gap-2 mt-3">
+                                            <% if (pageDoc.socialLinks?.facebook) { %><a class="btn btn-xs btn-light" href="<%= pageDoc.socialLinks.facebook %>" target="_blank" rel="noopener"><i class="bi bi-facebook text-facebook"></i></a><% } %>
+                                            <% if (pageDoc.socialLinks?.twitter) { %><a class="btn btn-xs btn-light" href="<%= pageDoc.socialLinks.twitter %>" target="_blank" rel="noopener"><i class="bi bi-twitter text-twitter"></i></a><% } %>
+                                            <% if (pageDoc.socialLinks?.instagram) { %><a class="btn btn-xs btn-light" href="<%= pageDoc.socialLinks.instagram %>" target="_blank" rel="noopener"><i class="bi bi-instagram text-instagram"></i></a><% } %>
+                                            <% if (pageDoc.socialLinks?.pinterest) { %><a class="btn btn-xs btn-light" href="<%= pageDoc.socialLinks.pinterest %>" target="_blank" rel="noopener"><i class="bi bi-pinterest text-pinterest"></i></a><% } %>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- About & Contact Tab -->
+                    <div class="tab-pane fade" id="page-tab-about">
+                        <div class="card card-body">
+                            <h5><%= t('about') %> — <%= pageDoc.displayName %></h5>
+                            <p><%= pageDoc.about || t('noBioYet') %></p>
+                            <hr/>
+                            <div class="row g-3 small">
+                                <div class="col-sm-6"><strong><%= t('categoryLabel') %>:</strong> <%= pageDoc.category %></div>
+                                <div class="col-sm-6"><strong><%= t('emailLabel') %>:</strong> <%= pageDoc.email %></div>
+                                <div class="col-sm-6"><strong><%= t('websiteUrlLabel') %>:</strong> <%= pageDoc.websiteUrl || t('notSpecified') %></div>
+                                <div class="col-sm-6"><strong><%= t('phoneNumberLabel') %>:</strong> <%= pageDoc.phone || t('notSpecified') %></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Followers Tab -->
+                    <div class="tab-pane fade" id="page-tab-followers">
+                        <div class="card card-body">
+                            <h5 class="mb-3"><%= t('followersLabel') %></h5>
+                            <% if (!followers || !followers.length) { %>
+                            <p class="small text-secondary mb-0"><%= t('noFollowersYet') %></p>
+                            <% } else { %>
+                                <% followers.forEach(function(f) { %>
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="avatar me-2"><a href="/u/<%= f.username %>"><img class="avatar-img rounded-circle" src="<%= f.avatarUrl || '/images/avatar/01.jpg' %>" alt=""/></a></div>
+                                    <div>
+                                        <h6 class="mb-0"><a href="/u/<%= f.username %>"><%= f.firstName %> <%= f.lastName %><% if (isVerifiedUser(f)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %></a></h6>
+                                        <small class="text-secondary"><%= f.headline || '@' + f.username %></small>
+                                    </div>
+                                </div>
+                                <% }) %>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <% if (pageDoc.isOwner) { %>
+                    <!-- Insights Tab -->
+                    <div class="tab-pane fade" id="page-tab-insights">
+                        <div class="card card-body">
+                            <h5 class="mb-3"><%= t('pageInsightsTitle') %></h5>
+                            <div class="row g-3 text-center">
+                                <div class="col-sm-3"><div class="border rounded p-3"><h4 class="mb-0"><%= insights.followersCount %></h4><small class="text-secondary"><%= t('followersLabel') %></small></div></div>
+                                <div class="col-sm-3"><div class="border rounded p-3"><h4 class="mb-0"><%= insights.postsCount %></h4><small class="text-secondary"><%= t('postsPublishedMetric') %></small></div></div>
+                                <div class="col-sm-3"><div class="border rounded p-3"><h4 class="mb-0"><%= insights.totalLikes %></h4><small class="text-secondary"><%= t('likeLabel') %></small></div></div>
+                                <div class="col-sm-3"><div class="border rounded p-3"><h4 class="mb-0"><%= insights.totalComments %></h4><small class="text-secondary"><%= t('commentsLabel') %></small></div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <% } %>
+                </div>
+
+                <% if (pageDoc.isOwner) { %>
+                <div class="modal fade" id="modalEditPage" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <form class="modal-content" id="editPageForm" data-page-id="<%= pageDoc._id %>">
+                            <div class="modal-header">
+                                <h5 class="modal-title"><%= t('editPageModalTitle') %>: <%= pageDoc.displayName %></h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row g-3">
+                                    <div class="col-sm-6"><label class="form-label"><%= t('displayNameLabel') %></label><input name="displayName" class="form-control" value="<%= pageDoc.displayName %>" required/></div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label"><%= t('categoryLabel') %></label>
+                                        <select name="category" class="form-select" required>
+                                            <% ((typeof platformCategories !== 'undefined' && platformCategories.page) || ['Technology', 'Comedy', 'Education', 'Business']).forEach(function(cat) { %>
+                                            <option value="<%= cat %>" <%= pageDoc.category === cat ? 'selected' : '' %>><%= cat %></option>
+                                            <% }) %>
+                                            <% if (pageDoc.category && !((typeof platformCategories !== 'undefined' && platformCategories.page) || []).includes(pageDoc.category)) { %>
+                                            <option value="<%= pageDoc.category %>" selected><%= pageDoc.category %></option>
+                                            <% } %>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-6"><label class="form-label"><%= t('emailLabel') %></label><input name="email" class="form-control" type="email" value="<%= pageDoc.email %>" required/></div>
+                                    <div class="col-sm-6"><label class="form-label"><%= t('phoneNumberLabel') %></label><input name="phone" class="form-control" value="<%= pageDoc.phone || '' %>"/></div>
+                                    <div class="col-sm-6"><label class="form-label"><%= t('websiteUrlLabel') %></label><input name="websiteUrl" class="form-control" value="<%= pageDoc.websiteUrl || '' %>"/></div>
+                                    <div class="col-sm-6"><label class="form-label"><%= t('changeLogoBtn') %></label><input id="editPageLogoFile" class="form-control form-control-sm" type="file" accept="image/*"/></div>
+                                    <div class="col-12"><label class="form-label"><%= t('aboutPageLabel') %></label><textarea name="about" class="form-control" rows="3" maxlength="300"><%= pageDoc.about || '' %></textarea></div>
+                                    <div class="col-sm-6"><label class="form-label">Facebook</label><input name="facebook" class="form-control" value="<%= pageDoc.socialLinks?.facebook || '' %>"/></div>
+                                    <div class="col-sm-6"><label class="form-label">Twitter</label><input name="twitter" class="form-control" value="<%= pageDoc.socialLinks?.twitter || '' %>"/></div>
+                                    <div class="col-sm-6"><label class="form-label">Instagram</label><input name="instagram" class="form-control" value="<%= pageDoc.socialLinks?.instagram || '' %>"/></div>
+                                    <div class="col-sm-6"><label class="form-label">Pinterest</label><input name="pinterest" class="form-control" value="<%= pageDoc.socialLinks?.pinterest || '' %>"/></div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-light" data-bs-dismiss="modal"><%= t('cancelBtn') %></button>
+                                <button type="submit" class="btn btn-primary"><%= t('saveChangesBtn') %></button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</main>
+<%- include('partials/chat-widget') %>
+<%- include('partials/feed-modals') %>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/dropzone/dist/min/dropzone.min.js"></script>
+<script src="/vendor/glightbox-master/dist/js/glightbox.min.js"></script>
+<script src="/vendor/plyr/plyr.js"></script>
+<script src="/vendor/flatpickr/dist/flatpickr.min.js"></script>
+<script src="/vendor/choices.js/public/assets/scripts/choices.min.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('.js-page-follow');
+  if (!btn) return;
+  e.preventDefault();
+  try {
+    const res = await window.SocialApp.apiFetch('/api/pages/' + btn.dataset.pageId + '/follow', { method: 'POST' });
+    btn.classList.toggle('btn-primary', res.following);
+    btn.classList.toggle('btn-primary-soft', !res.following);
+    btn.innerHTML = `<i class="bi ${res.following ? 'bi-check2' : 'bi-plus'} pe-1"></i>${res.following ? 'Following' : 'Follow'}`;
+    const fc = document.getElementById('pageFollowersCount');
+    if (fc && typeof res.followersCount === 'number') fc.textContent = String(res.followersCount);
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+
+document.getElementById('editPageForm')?.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const payload = Object.fromEntries(new FormData(this).entries());
+  try {
+    const logoFile = document.getElementById('editPageLogoFile')?.files?.[0];
+    if (logoFile) {
+      const up = await window.SocialApp.uploadFileToR2(logoFile, 'page');
+      payload.avatarUrl = up.url;
+    }
+    await window.SocialApp.apiFetch('/api/pages/' + this.dataset.pageId, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+    location.reload();
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+</script>
+</body>
+</html>

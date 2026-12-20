@@ -1,0 +1,19 @@
+<div class="<% if (L._float) { %>fixed bottom-16 end-16 z-40 hidden flex-col items-center gap-3 rounded-2xl border border-base-300 bg-base-100 p-4 text-center shadow-xl transition duration-700 ease-out delay-500 starting:translate-y-8 starting:scale-95 starting:opacity-0 lg:flex<% } else { %>flex items-center gap-4 rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] border border-base-300 bg-base-100 p-4 text-start<% } %>">
+  <% if (L._float) { %>
+    <span class="text-sm text-base-content/60"><%- (__("Scan to get the app")) ?? '' %></span>
+  <% } %>
+  <div class="relative <% if (L._float) { %>size-40<% } else { %>size-28<% } %> shrink-0 text-base-content [&>svg]:size-full [&>svg]:fill-current" role="img" aria-label='<%- (__("Scan to get the app")) ?? '' %>'>
+    <%- (L.app_qr) ?? '' %>
+    <% if (L.system?.["system_favicon_default"] || !L.system?.["system_favicon"]) { %>
+      <img class="absolute inset-0 m-auto size-[26%] rounded-md object-contain" src="/images/favicon.svg" alt="" aria-hidden="true">
+    <% } else { %>
+      <img class="absolute inset-0 m-auto size-[26%] rounded-md object-contain" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["system_favicon"])) %>" alt="" aria-hidden="true">
+    <% } %>
+  </div>
+  <% if (!L._float) { %>
+    <div class="min-w-0">
+      <div class="font-semibold text-base-content"><%- (__("Scan to get the app")) ?? '' %></div>
+      <p class="mt-1 text-sm leading-relaxed text-base-content/60"><%- (__("Point your phone camera at the code to download our app")) ?? '' %></p>
+    </div>
+  <% } %>
+</div>

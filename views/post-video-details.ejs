@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/tiny-slider/dist/tiny-slider.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/plyr/plyr.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <%- include('partials/left-sidebar') %>
+            <div class="col-md-8 col-lg-9 vstack gap-4">
+                <% if (!video) { %>
+                <div class="card card-body text-center py-5"><h5>No video found</h5><a href="/post-videos" class="btn btn-primary-soft btn-sm mx-auto">Browse videos</a></div>
+                <% } else { %>
+                <div class="card card-body">
+                    <% if (video.media && video.media[0]) { %>
+                    <div class="player-wrapper rounded mb-3">
+                        <video class="player-html" controls crossorigin="anonymous"><source src="<%= video.media[0].url %>" type="<%= video.media[0].mimeType || 'video/mp4' %>"/></video>
+                    </div>
+                    <% } %>
+                    <h1 class="h4"><%= video.title || 'Video' %></h1>
+                    <p><%= video.content %></p>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-primary-soft js-post-react" data-post-id="<%= video._id %>" data-type="like"><i class="bi bi-hand-thumbs-up-fill pe-1"></i>Like (<span class="js-like-count"><%= video.likesCount || 0 %></span>)</button>
+                        <button class="btn btn-sm btn-light js-copy-link" data-url="/videos/<%= video._id %>"><i class="bi bi-link pe-1"></i>Copy link</button>
+                        <button class="btn btn-sm btn-light js-post-save" data-post-id="<%= video._id %>"><i class="bi bi-bookmark pe-1"></i>Save video</button>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</main>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/tiny-slider/dist/tiny-slider.js"></script>
+<script src="/vendor/plyr/plyr.js"></script>
+<%- include('partials/footer-script') %>
+</body>
+</html>

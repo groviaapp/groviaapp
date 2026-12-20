@@ -1,0 +1,167 @@
+<%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--briefcase]"), "_title": (__("Edit Job")) }) %>
+<form class="js_ajax-forms" data-url="posts/edit.php">
+  <div class="modal__body flex flex-col gap-4">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <!-- title -->
+      <div class="w-full">
+        <label class="label-text mb-1.5 block" for="job-editor-title"><%- (__("Job Title")) ?? '' %></label>
+        <input name="title" type="text" class="input w-full [--border:1px]" value="<%- (L.post?.["job"]?.["title"]) ?? '' %>" id="job-editor-title">
+      </div>
+      <!-- title -->
+      <!-- location -->
+      <div class="w-full">
+        <label class="label-text mb-1.5 block" for="job-editor-location"><%- (__("Location")) ?? '' %></label>
+        <input name="location" type="text" class="input w-full [--border:1px]" value="<%- (L.post?.["job"]?.["location"]) ?? '' %>" id="job-editor-location">
+      </div>
+      <!-- location -->
+    </div>
+    <!-- salary range -->
+    <div class="w-full">
+      <span class="label-text mb-1.5 block"><%- (__("Salary Range")) ?? '' %></span>
+      <div>
+        <div class="join w-full">
+          <input name="salary_minimum" type="text" class="input join-item w-full [--border:1px]" placeholder="<%- (__("Minimum")) ?? '' %>" value="<%- (L.post?.["job"]?.["salary_minimum"]) ?? '' %>">
+          <select class="select join-item w-auto shrink-0 ps-2 [--border:1px]" name="salary_minimum_currency">
+            <% { const __entries_1 = _each(L.currencies); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.currency = __v_1;  L.__loop_currency = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+              <option value="<%- (L.currency?.["currency_id"]) ?? '' %>" <% if (L.post?.["job"]?.["salary_minimum_currency"]?.["currency_id"] == L.currency?.["currency_id"]) { %>selected<% } %>><%- (L.currency?.["symbol"]) ?? '' %> (<%- (L.currency?.["code"]) ?? '' %>)</option>
+            <% } } } %>
+          </select>
+        </div>
+      </div>
+      <div class="mt-2">
+        <div class="join w-full">
+          <input name="salary_maximum" type="text" class="input join-item w-full [--border:1px]" placeholder="<%- (__("Maximum")) ?? '' %>" value="<%- (L.post?.["job"]?.["salary_maximum"]) ?? '' %>">
+          <select class="select join-item w-auto shrink-0 ps-2 [--border:1px]" name="salary_maximum_currency">
+            <% { const __entries_2 = _each(L.currencies); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.currency = __v_2;  L.__loop_currency = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+              <option value="<%- (L.currency?.["currency_id"]) ?? '' %>" <% if (L.post?.["job"]?.["salary_maximum_currency"]?.["currency_id"] == L.currency?.["currency_id"]) { %>selected<% } %>><%- (L.currency?.["symbol"]) ?? '' %> (<%- (L.currency?.["code"]) ?? '' %>)</option>
+            <% } } } %>
+          </select>
+        </div>
+      </div>
+      <div class="mt-2">
+        <select class="select w-full min-w-0 [--border:1px]" name="pay_salary_per">
+          <option value="per_hour" <% if (L.post?.["job"]?.["pay_salary_per"] == "per_hour") { %>selected<% } %>><%- (__("Per Hour")) ?? '' %></option>
+          <option value="per_day" <% if (L.post?.["job"]?.["pay_salary_per"] == "per_day") { %>selected<% } %>><%- (__("Per Day")) ?? '' %></option>
+          <option value="per_week" <% if (L.post?.["job"]?.["pay_salary_per"] == "per_week") { %>selected<% } %>><%- (__("Per Week")) ?? '' %></option>
+          <option value="per_month" <% if (L.post?.["job"]?.["pay_salary_per"] == "per_month") { %>selected<% } %>><%- (__("Per Month")) ?? '' %></option>
+          <option value="per_year" <% if (L.post?.["job"]?.["pay_salary_per"] == "per_year") { %>selected<% } %>><%- (__("Per Year")) ?? '' %></option>
+        </select>
+      </div>
+    </div>
+    <!-- salary range -->
+    <div class="grid gap-4 sm:grid-cols-2">
+      <!-- type -->
+      <div class="min-w-0 w-full">
+        <label class="label-text mb-1.5 block px-0" for="job-editor-type"><%- (__("Job Type")) ?? '' %></label>
+        <select class="select w-full min-w-0 [--border:1px]" name="type" id="job-editor-type">
+          <option value="full_time" <% if (L.post?.["job"]?.["type"] == "full_time") { %>selected<% } %>><%- (__("Full Time")) ?? '' %></option>
+          <option value="part_time" <% if (L.post?.["job"]?.["type"] == "part_time") { %>selected<% } %>><%- (__("Part Time")) ?? '' %></option>
+          <option value="internship" <% if (L.post?.["job"]?.["type"] == "internship") { %>selected<% } %>><%- (__("Internship")) ?? '' %></option>
+          <option value="volunteer" <% if (L.post?.["job"]?.["type"] == "volunteer") { %>selected<% } %>><%- (__("Volunteer")) ?? '' %></option>
+          <option value="contract" <% if (L.post?.["job"]?.["type"] == "contract") { %>selected<% } %>><%- (__("Contract")) ?? '' %></option>
+        </select>
+      </div>
+      <!-- type -->
+      <!-- category -->
+      <div class="min-w-0 w-full">
+        <label class="label-text mb-1.5 block px-0" for="job-editor-category"><%- (__("Category")) ?? '' %></label>
+        <select class="select w-full min-w-0 [--border:1px]" name="category" id="job-editor-category">
+          <% { const __entries_3 = _each(L.jobs_categories); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.category = __v_3;  L.__loop_category = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+            <%- _inc("__categories.recursive_options.tpl", { "data_category": (L.post?.["job"]?.["category_id"]) }) %>
+          <% } } } %>
+        </select>
+      </div>
+      <!-- category -->
+    </div>
+    <!-- description -->
+    <div class="w-full">
+      <label class="label-text mb-1.5 block px-0" for="job-editor-description"><%- (__("Description")) ?? '' %></label>
+      <textarea name="description" rows="5" dir="auto" class="textarea w-full px-3 [--border:1px]" id="job-editor-description"><%- (L.post?.["text_plain"]) ?? '' %></textarea>
+      <p class="mt-1.5 text-sm text-base-content/60"><%- (__("Describe the responsibilities and preferred skills for this job")) ?? '' %></p>
+    </div>
+    <!-- description -->
+    <!-- custom fields -->
+    <% if (L.custom_fields?.["basic"]) { %>
+      <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields?.["basic"]), "_registration": (false) }) %>
+    <% } %>
+    <!-- custom fields -->
+    <!-- questions -->
+    <div class="w-full">
+      <span class="label-text mb-1.5 block"><%- (__("Questions")) ?? '' %></span>
+      <div class="flex flex-col gap-3">
+        <!-- question #1 -->
+        <div class="job-question space-y-2 rounded-box border border-base-300 p-4 <% if (!L.post?.["job"]?.["question_1_title"]) { %>hidden<% } %>" data-id="1">
+          <span class="block text-sm font-semibold"><%- (__("Question")) ?? '' %> #1</span>
+          <select class="select w-full min-w-0 [--border:1px] js_question-type" name="question_1_type">
+            <option value="free_text" <% if (L.post?.["job"]?.["question_1_type"] == "free_text") { %>selected<% } %>><%- (__("Free Text Question")) ?? '' %></option>
+            <option value="yes_no_question" <% if (L.post?.["job"]?.["question_1_type"] == "yes_no_question") { %>selected<% } %>><%- (__("Yes/No Question")) ?? '' %></option>
+            <option value="multiple_choice" <% if (L.post?.["job"]?.["question_1_type"] == "multiple_choice") { %>selected<% } %>><%- (__("Multiple Choice Question")) ?? '' %></option>
+          </select>
+          <p class="text-sm text-base-content/60"><%- (__("Select the type of your question")) ?? '' %></p>
+          <input name="question_1_title" type="text" class="input w-full [--border:1px]" value="<%- (L.post?.["job"]?.["question_1_title"]) ?? '' %>">
+          <p class="text-sm text-base-content/60"><%- (__("Ask your question")) ?? '' %></p>
+          <div class="<% if (L.post?.["job"]?.["question_1_type"] !="multiple_choice") { %>hidden<% } %> js_question-choices">
+            <textarea name="question_1_choices" rows="3" dir="auto" class="textarea w-full px-3 [--border:1px]"><%- (L.post?.["job"]?.["question_1_choices"]) ?? '' %></textarea>
+            <p class="mt-1.5 text-sm text-base-content/60"><%- (__("One option per line")) ?? '' %></p>
+          </div>
+        </div>
+        <!-- question #1 -->
+        <!-- question #2 -->
+        <div class="job-question space-y-2 rounded-box border border-base-300 p-4 <% if (!L.post?.["job"]?.["question_2_title"]) { %>hidden<% } %>" data-id="2">
+          <span class="block text-sm font-semibold"><%- (__("Question")) ?? '' %> #2</span>
+          <select class="select w-full min-w-0 [--border:1px] js_question-type" name="question_2_type">
+            <option value="free_text" <% if (L.post?.["job"]?.["question_2_type"] == "free_text") { %>selected<% } %>><%- (__("Free Text Question")) ?? '' %></option>
+            <option value="yes_no_question" <% if (L.post?.["job"]?.["question_2_type"] == "yes_no_question") { %>selected<% } %>><%- (__("Yes/No Question")) ?? '' %></option>
+            <option value="multiple_choice" <% if (L.post?.["job"]?.["question_2_type"] == "multiple_choice") { %>selected<% } %>><%- (__("Multiple Choice Question")) ?? '' %></option>
+          </select>
+          <p class="text-sm text-base-content/60"><%- (__("Select the type of your question")) ?? '' %></p>
+          <input name="question_2_title" type="text" class="input w-full [--border:1px]" value="<%- (L.post?.["job"]?.["question_2_title"]) ?? '' %>">
+          <p class="text-sm text-base-content/60"><%- (__("Ask your question")) ?? '' %></p>
+          <div class="<% if (L.post?.["job"]?.["question_2_type"] !="multiple_choice") { %>hidden<% } %> js_question-choices">
+            <textarea name="question_2_choices" rows="3" dir="auto" class="textarea w-full px-3 [--border:1px]"><%- (L.post?.["job"]?.["question_2_choices"]) ?? '' %></textarea>
+            <p class="mt-1.5 text-sm text-base-content/60"><%- (__("One option per line")) ?? '' %></p>
+          </div>
+        </div>
+        <!-- question #2 -->
+        <!-- question #3 -->
+        <div class="job-question space-y-2 rounded-box border border-base-300 p-4 <% if (!L.post?.["job"]?.["question_3_title"]) { %>hidden<% } %>" data-id="3">
+          <span class="block text-sm font-semibold"><%- (__("Question")) ?? '' %> #3</span>
+          <select class="select w-full min-w-0 [--border:1px] js_question-type" name="question_3_type">
+            <option value="free_text" <% if (L.post?.["job"]?.["question_3_type"] == "free_text") { %>selected<% } %>><%- (__("Free Text Question")) ?? '' %></option>
+            <option value="yes_no_question" <% if (L.post?.["job"]?.["question_3_type"] == "yes_no_question") { %>selected<% } %>><%- (__("Yes/No Question")) ?? '' %></option>
+            <option value="multiple_choice" <% if (L.post?.["job"]?.["question_3_type"] == "multiple_choice") { %>selected<% } %>><%- (__("Multiple Choice Question")) ?? '' %></option>
+          </select>
+          <p class="text-sm text-base-content/60"><%- (__("Select the type of your question")) ?? '' %></p>
+          <input name="question_3_title" type="text" class="input w-full [--border:1px]" value="<%- (L.post?.["job"]?.["question_3_title"]) ?? '' %>">
+          <p class="text-sm text-base-content/60"><%- (__("Ask your question")) ?? '' %></p>
+          <div class="<% if (L.post?.["job"]?.["question_3_type"] !="multiple_choice") { %>hidden<% } %> js_question-choices">
+            <textarea name="question_3_choices" rows="3" dir="auto" class="textarea w-full px-3 [--border:1px]"><%- (L.post?.["job"]?.["question_3_choices"]) ?? '' %></textarea>
+            <p class="mt-1.5 text-sm text-base-content/60"><%- (__("One option per line")) ?? '' %></p>
+          </div>
+        </div>
+        <!-- question #3 -->
+        <!-- add question -->
+        <% if (!L.post?.["job"]?.["question_1_title"] || !L.post?.["job"]?.["question_2_title"] || !L.post?.["job"]?.["question_3_title"]) { %>
+          <button type="button" class="heroui button button--outline button--full-width gap-1.5 border-dashed border-base-300 font-medium text-base-content/70 shadow-none hover:border-primary hover:bg-primary/5 hover:text-primary js_add-job-question"><span class="icon-[tabler--plus] size-4" aria-hidden="true"></span><%- (__("Add Question")) ?? '' %></button>
+        <% } %>
+        <!-- add question -->
+      </div>
+    </div>
+    <!-- questions -->
+    <!-- cover image -->
+    <div class="w-full">
+      <span class="label-text mb-1.5 block"><%- (__("Cover Image")) ?? '' %></span>
+      <%- _inc("__x_image.tpl", { "_x_name": ("cover_image"), "_x_value": (L.post?.["job"]?.["cover_image"]) }) %>
+    </div>
+    <!-- cover image -->
+    <!-- error -->
+    <div class="alert alert-soft alert-error alert-danger hidden"></div>
+    <!-- error -->
+  </div>
+  <div class="modal__footer justify-end gap-2">
+    <input type="hidden" name="handle" value="job">
+    <input type="hidden" name="id" value="<%- (L.post?.["post_id"]) ?? '' %>">
+    <button type="button" class="button button--tertiary" data-overlay="#modal"><%- (__("Cancel")) ?? '' %></button>
+    <button type="submit" class="button button--primary"><%- (__("Save")) ?? '' %></button>
+  </div>
+</form>

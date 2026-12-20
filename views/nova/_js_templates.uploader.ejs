@@ -1,0 +1,12 @@
+
+    <script id="x-uploader" type="text/template">
+      <form class="x-uploader" action="{{url}}" method="post" enctype="multipart/form-data">
+        {{#multiple}}
+        <input name="file[]" type="file" multiple="multiple" accept="{{accept}}">
+        {{/multiple}}
+        {{^multiple}}
+        <input name="file" type="file" accept="{{accept}}">
+        {{/multiple}}
+        <input type="hidden" name="secret" value="{{secret}}">
+      </form>
+    </script>

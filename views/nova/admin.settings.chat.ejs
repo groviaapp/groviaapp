@@ -1,0 +1,328 @@
+<section class="admin-settings-page" aria-labelledby="settings-chat-title">
+  <div class="admin-settings-heading grid gap-1.5">
+    <h1 id="settings-chat-title" class="text-2xl font-semibold"><%- (__("Chat Settings")) ?? '' %></h1>
+    <p class="text-base-content/60 text-sm"><%- (__("Messaging, calls, and chat apps.")) ?? '' %></p>
+  </div>
+  <nav class="tabs admin-settings-nav" role="tablist" aria-label="<%- (__("Chat Settings")) ?? '' %>" aria-orientation="vertical">
+    <button type="button" id="settings-chat-tab-0" class="tab active-tab:tab-active active" data-tab="#General" aria-controls="General" role="tab" aria-selected="true"><span class="icon-[tabler--settings] size-4" aria-hidden="true"></span><%- (__("General")) ?? '' %></button>
+    <button type="button" id="settings-chat-tab-1" class="tab active-tab:tab-active" data-tab="#AudioVideoCalls" aria-controls="AudioVideoCalls" role="tab" aria-selected="false"><span class="icon-[tabler--phone] size-4" aria-hidden="true"></span><%- (__("Audio/Video Calls")) ?? '' %></button>
+    <button type="button" id="settings-chat-tab-2" class="tab active-tab:tab-active" data-tab="#Apps" aria-controls="Apps" role="tab" aria-selected="false"><span class="icon-[tabler--apps] size-4" aria-hidden="true"></span><%- (__("Apps")) ?? '' %></button>
+  </nav>
+  <div class="admin-settings-panel js_admin-settings-panel" id="General" role="tabpanel" tabindex="0">
+    <form class="js_ajax-forms" data-url="admin/settings.php?edit=chat">
+      <div class="admin-settings-layout block">
+<div class="admin-settings-form flex min-w-0 flex-col gap-4">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6 admin-settings-section-plain">
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("chat"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="chat_enabled"><%- (__("Chat Enabled")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="chat_enabled-help"><%- (__("Turn the chat system On and Off")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="chat_enabled" id="chat_enabled" <% if (L.system?.["chat_enabled"]) { %>checked<% } %> aria-describedby="chat_enabled-help">
+                </div>
+              </div>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("voice_notes"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="voice_notes_chat_enabled"><%- (__("Voice Notes")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="voice_notes_chat_enabled-help"><%- (__("Turn the voice notes in chat On and Off")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="voice_notes_chat_enabled" id="voice_notes_chat_enabled" <% if (L.system?.["voice_notes_chat_enabled"]) { %>checked<% } %> aria-describedby="voice_notes_chat_enabled-help">
+                </div>
+              </div>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("chat_status"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="chat_status_enabled"><%- (__("User Status Enabled")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="chat_status_enabled-help"><%- (__("Turn the Last Seen On and Off")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="chat_status_enabled" id="chat_status_enabled" <% if (L.system?.["chat_status_enabled"]) { %>checked<% } %> aria-describedby="chat_status_enabled-help">
+                </div>
+              </div>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("chat_typing"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="chat_typing_enabled"><%- (__("Typing Status Enabled")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="chat_typing_enabled-help"><%- (__("Turn the Typing Status On and Off")) ?? '' %> (<%- (__("Needs a good server to work fine")) ?? '' %>)</div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="chat_typing_enabled" id="chat_typing_enabled" <% if (L.system?.["chat_typing_enabled"]) { %>checked<% } %> aria-describedby="chat_typing_enabled-help">
+                </div>
+              </div>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("chat_seen"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="chat_seen_enabled"><%- (__("Seen Status Enabled")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="chat_seen_enabled-help"><%- (__("Turn the Seen Status On and Off")) ?? '' %> (<%- (__("Needs a good server to work fine")) ?? '' %>)</div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="chat_seen_enabled" id="chat_seen_enabled" <% if (L.system?.["chat_seen_enabled"]) { %>checked<% } %> aria-describedby="chat_seen_enabled-help">
+                </div>
+              </div>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("delete"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="chat_permanently_delete_enabled"><%- (__("Delete For Everyone")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="chat_permanently_delete_enabled-help"><%- (__("Permanently remove the conversation for all chat members when user delete it")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="chat_permanently_delete_enabled" id="chat_permanently_delete_enabled" <% if (L.system?.["chat_permanently_delete_enabled"]) { %>checked<% } %> aria-describedby="chat_permanently_delete_enabled-help">
+                </div>
+              </div>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("language"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="chat_translation_enabled"><%- (__("Chat Translation")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="chat_translation_enabled-help"><%- (__("Turn the chat messages translation On and Off")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="chat_translation_enabled" id="chat_translation_enabled" <% if (L.system?.["chat_translation_enabled"]) { %>checked<% } %> aria-describedby="chat_translation_enabled-help">
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="admin-settings-panel js_admin-settings-panel hidden" id="AudioVideoCalls" role="tabpanel" tabindex="0">
+    <form class="js_ajax-forms" data-url="admin/settings.php?edit=audio_video_calls">
+      <div class="admin-settings-layout block">
+<div class="admin-settings-form flex min-w-0 flex-col gap-4">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6 admin-settings-section-plain">
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("audio_call"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="audio_call_enabled"><%- (__("Audio Call Enabled")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="audio_call_enabled-help"><%- (__("Turn the audio call system On and Off")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="audio_call_enabled" id="audio_call_enabled" <% if (L.system?.["audio_call_enabled"]) { %>checked<% } %> aria-describedby="audio_call_enabled-help">
+                </div>
+              </div>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("video_call"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="video_call_enabled"><%- (__("Video Call Enabled")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="video_call_enabled-help"><%- (__("Turn the video call system On and Off")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="video_call_enabled" id="video_call_enabled" <% if (L.system?.["video_call_enabled"]) { %>checked<% } %> aria-describedby="video_call_enabled-help">
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-section flex flex-col gap-5 p-6">
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field" role="group" aria-labelledby="audio_video_provider-label">
+                <div class="label-text" id="audio_video_provider-label"><%- (__("Calls Provider")) ?? '' %></div>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <div class="admin-settings-provider-group flex flex-wrap items-stretch gap-3">
+                    <label class="admin-settings-provider-card">
+                      <span class="admin-settings-provider-logo">
+                        <%- _inc("__svg_icons.tpl", { "icon": ("twilio"), "width": ("32px"), "height": ("32px") }) %>
+                      </span>
+                      <span class="label-text"><%- (__("Twilio")) ?? '' %></span>
+                      <input type="radio" name="audio_video_provider" value="twilio" id="av_twilio" class="radio radio-primary" <% if (L.system?.["audio_video_provider"] == "twilio") { %>checked<% } %> aria-describedby="audio_video_provider-help">
+                    </label>
+                    <label class="admin-settings-provider-card">
+                      <span class="admin-settings-provider-logo">
+                        <%- _inc("__svg_icons.tpl", { "icon": ("livekit"), "width": ("52px"), "height": ("32px") }) %>
+                      </span>
+                      <span class="label-text"><%- (__("LiveKit")) ?? '' %></span>
+                      <input type="radio" name="audio_video_provider" value="livekit" id="av_livekit" class="radio radio-primary" <% if (L.system?.["audio_video_provider"] == "livekit") { %>checked<% } %> aria-describedby="audio_video_provider-help">
+                    </label>
+                    <label class="admin-settings-provider-card">
+                      <span class="admin-settings-provider-logo">
+                        <%- _inc("__svg_icons.tpl", { "icon": ("agora"), "width": ("32px"), "height": ("32px") }) %>
+                      </span>
+                      <span class="label-text"><%- (__("Agora")) ?? '' %></span>
+                      <input type="radio" name="audio_video_provider" value="agora" id="av_agora" class="radio radio-primary" <% if (L.system?.["audio_video_provider"] == "agora") { %>checked<% } %> aria-describedby="audio_video_provider-help">
+                    </label>
+                  </div>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="audio_video_provider-help"><%- (__("Select your default Audio/Video calls provider")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-section flex flex-col gap-5 p-6">
+              <h3 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Twilio")) ?? '' %></h3>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="twilio_sid"><%- (__("Twilio Account SID")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <% if (!L.user?._data?.["user_demo"]) { %>
+                    <input type="text" class="input w-full" name="twilio_sid" id="twilio_sid" value="<%- (L.system?.["twilio_sid"]) ?? '' %>">
+                  <% } else { %>
+                    <input type="password" class="input w-full" id="twilio_sid" value="*********">
+                  <% } %>
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="twilio_apisid"><%- (__("Twilio API SID")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <% if (!L.user?._data?.["user_demo"]) { %>
+                    <input type="text" class="input w-full" name="twilio_apisid" id="twilio_apisid" value="<%- (L.system?.["twilio_apisid"]) ?? '' %>">
+                  <% } else { %>
+                    <input type="password" class="input w-full" id="twilio_apisid" value="*********">
+                  <% } %>
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="twilio_apisecret"><%- (__("Twilio API SECRET")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <% if (!L.user?._data?.["user_demo"]) { %>
+                    <input type="text" class="input w-full" name="twilio_apisecret" id="twilio_apisecret" value="<%- (L.system?.["twilio_apisecret"]) ?? '' %>">
+                  <% } else { %>
+                    <input type="password" class="input w-full" id="twilio_apisecret" value="*********">
+                  <% } %>
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-section flex flex-col gap-5 p-6">
+              <h3 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("LiveKit")) ?? '' %></h3>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="livekit_api_key"><%- (__("LiveKit API Key")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <% if (!L.user?._data?.["user_demo"]) { %>
+                    <input type="text" class="input w-full" name="livekit_api_key" id="livekit_api_key" value="<%- (L.system?.["livekit_api_key"]) ?? '' %>">
+                  <% } else { %>
+                    <input type="password" class="input w-full" id="livekit_api_key" value="*********">
+                  <% } %>
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="livekit_api_secret"><%- (__("LiveKit API Secret")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <% if (!L.user?._data?.["user_demo"]) { %>
+                    <input type="text" class="input w-full" name="livekit_api_secret" id="livekit_api_secret" value="<%- (L.system?.["livekit_api_secret"]) ?? '' %>">
+                  <% } else { %>
+                    <input type="password" class="input w-full" id="livekit_api_secret" value="*********">
+                  <% } %>
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="livekit_ws_url"><%- (__("LiveKit WebSocket URL")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <% if (!L.user?._data?.["user_demo"]) { %>
+                    <input type="text" class="input w-full" name="livekit_ws_url" id="livekit_ws_url" value="<%- (L.system?.["livekit_ws_url"]) ?? '' %>">
+                  <% } else { %>
+                    <input type="password" class="input w-full" id="livekit_ws_url" value="*********">
+                  <% } %>
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-section flex flex-col gap-5 p-6">
+              <h3 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Agora")) ?? '' %></h3>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="agora_call_app_id"><%- (__("Agora App ID")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <% if (!L.user?._data?.["user_demo"]) { %>
+                    <input type="text" class="input w-full" name="agora_call_app_id" id="agora_call_app_id" value="<%- (L.system?.["agora_call_app_id"]) ?? '' %>">
+                  <% } else { %>
+                    <input type="password" class="input w-full" id="agora_call_app_id" value="*********">
+                  <% } %>
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="agora_call_app_certificate"><%- (__("Agora App Certificate")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <% if (!L.user?._data?.["user_demo"]) { %>
+                    <input type="text" class="input w-full" name="agora_call_app_certificate" id="agora_call_app_certificate" value="<%- (L.system?.["agora_call_app_certificate"]) ?? '' %>">
+                  <% } else { %>
+                    <input type="password" class="input w-full" id="agora_call_app_certificate" value="*********">
+                  <% } %>
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="admin-settings-panel js_admin-settings-panel hidden" id="Apps" role="tabpanel" tabindex="0">
+    <form class="js_ajax-forms" data-url="admin/settings.php?edit=chat_apps">
+      <div class="admin-settings-layout block">
+<div class="admin-settings-form flex min-w-0 flex-col gap-4">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6">
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("mobile"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="redirect_to_mobile_apps"><%- (__("Redirect to Mobile Apps")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="redirect_to_mobile_apps-help"><%- (__("Turn the chat icon off on mobile devices if you have the mobile apps installed")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="redirect_to_mobile_apps" id="redirect_to_mobile_apps" <% if (L.system?.["redirect_to_mobile_apps"]) { %>checked<% } %> aria-describedby="redirect_to_mobile_apps-help">
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="messaging_app_android_link"><%- (__("Google Play Store Link")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="messaging_app_android_link" id="messaging_app_android_link" value="<%- (L.system?.["messaging_app_android_link"]) ?? '' %>" aria-describedby="messaging_app_android_link-help">
+                  <div class="admin-setting-help text-sm leading-relaxed" id="messaging_app_android_link-help"><%- (__("The messaging app link on Google Play Store")) ?? '' %></div>
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="messaging_app_ios_link"><%- (__("Apple App Store Link")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="messaging_app_ios_link" id="messaging_app_ios_link" value="<%- (L.system?.["messaging_app_ios_link"]) ?? '' %>" aria-describedby="messaging_app_ios_link-help">
+                  <div class="admin-setting-help text-sm leading-relaxed" id="messaging_app_ios_link-help"><%- (__("The messaging app link on Apple App Store")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>

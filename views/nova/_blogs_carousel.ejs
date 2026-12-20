@@ -1,0 +1,44 @@
+<div class="card overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none text-sm" data-carousel='{ "loadingClasses": "opacity-0", "isAutoPlay": true, "speed": 13000, "isInfiniteLoop": true, "isRTL": <% if (L.system?.["language"]?.["dir"] == "RTL") { %>true<% } else { %>false<% } %> }'>
+  <%- _inc("__card_header.tpl", { "_card_title": (__("Latest Blogs")), "_card_url": (((L.system?.["system_url"]) + "/blogs")), "_card_arrows": (true), "_card_arrow_class": ("border-transparent bg-black/5 text-base-content shadow-none hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/15") }) %>
+  <div class="card-body rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 p-3">
+    <div class="carousel rounded-none bg-transparent">
+      <div class="carousel-body peer opacity-0 [&.opacity-0]:absolute [&.opacity-0]:inset-x-0 [&.opacity-0]:top-0">
+        <% { const __entries_1 = _each(L.latest_blogs); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.blog = __v_1;  L.__loop_blog = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+          <div class="carousel-slide">
+            <div class="flex h-full flex-col rounded-[1.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[2.25rem] bg-[#F9F9F9] dark:bg-base-200 p-2">
+              <a class="block overflow-hidden rounded-[1.375rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1.875rem] bg-base-200" href="<%- (L.system?.["system_url"]) ?? '' %>/blogs/<%- (L.blog?.["post_id"]) ?? '' %>/<%- (L.blog?.["blog"]?.["title_url"]) ?? '' %>">
+                <img class="aspect-[4/3] w-full object-cover" src="<%- (L.blog?.["blog"]?.["parsed_cover"]) ?? '' %>" alt="<%- (L.blog?.["blog"]?.["title"]) ?? '' %>" loading="lazy">
+              </a>
+              <div class="flex grow flex-col px-3 pt-4">
+                <div class="flex min-w-0 items-center gap-3 text-xs">
+                  <% if (L.blog?.["blog"]?.["category_id"]) { %>
+                    <a class="truncate font-medium text-primary! hover:underline" href="<%- (L.system?.["system_url"]) ?? '' %>/blogs/category/<%- (L.blog?.["blog"]?.["category_id"]) ?? '' %>/<%- (L.blog?.["blog"]?.["category_url"]) ?? '' %>" title="<%- (__(L.blog?.["blog"]?.["category_name"])) ?? '' %>"><%- (__(L.blog?.["blog"]?.["category_name"])) ?? '' %></a>
+                  <% } %>
+                  <span class="js_moment shrink-0 text-base-content/50" data-time="<%- (L.blog?.["time"]) ?? '' %>"><%- (L.blog?.["time"]) ?? '' %></span>
+                </div>
+                <a class="mt-2 line-clamp-2 text-base font-semibold leading-snug text-base-content! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/blogs/<%- (L.blog?.["post_id"]) ?? '' %>/<%- (L.blog?.["blog"]?.["title_url"]) ?? '' %>" title="<%- (L.blog?.["blog"]?.["title"]) ?? '' %>"><%- (L.blog?.["blog"]?.["title"]) ?? '' %></a>
+                <% if (L.blog?.["blog"]?.["text_snippet"]) { %>
+                  <p class="mt-1.5 line-clamp-2 text-sm text-base-content/65" title="<%- (L.blog?.["blog"]?.["text_snippet"]) ?? '' %>"><%- (_mod(L.blog?.["blog"]?.["text_snippet"], "truncate", 140)) ?? '' %></p>
+                <% } %>
+                <div class="mt-auto flex items-center justify-between gap-3 pb-2 pt-4">
+                  <a class="flex min-w-0 items-center gap-2 text-base-content! hover:text-primary!" href="<%- (L.blog?.["post_author_url"]) ?? '' %>">
+                    <img class="size-8 shrink-0 rounded-full object-cover" src="<%- (L.blog?.["post_author_picture"]) ?? '' %>" alt="" loading="lazy">
+                    <span class="js_user-popover truncate text-sm font-medium" data-type="<%- (L.blog?.["user_type"]) ?? '' %>" data-uid="<%- (L.blog?.["user_id"]) ?? '' %>" title="<%- (L.blog?.["post_author_name"]) ?? '' %>"><%- (L.blog?.["post_author_name"]) ?? '' %></span>
+                    <% if (L.blog?.["post_author_verified"]) { %>
+                      <%- _inc("__badge.tpl", { "_badge": ("verified"), "_badge_type": (L.blog?.["user_type"]), "_badge_size": (14) }) %>
+                    <% } %>
+                  </a>
+                  <span class="flex shrink-0 items-center gap-1 text-xs font-medium text-base-content/60" title='<%- (__("Views")) ?? '' %>'>
+                    <span class="icon-[tabler--eye] size-4" aria-hidden="true"></span>
+                    <% if (L.blog?.["views_formatted"]) { %><%- (L.blog?.["views_formatted"]) ?? '' %><% } else { %>0<% } %>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% } } } %>
+      </div>
+      <%- _inc("__carousel_skeleton.tpl", { "_type": ("card"), "_media": ("aspect-[4/3]"), "_footer": ("author") }) %>
+    </div>
+  </div>
+</div>

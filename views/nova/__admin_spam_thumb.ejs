@@ -1,0 +1,5 @@
+<% if (L._image) { %>
+  <img class="size-12 shrink-0 rounded-[8px] border border-base-300 object-cover" src="<%- (_mod(L._image, "escape", "html", "UTF-8", false)) ?? '' %>" alt="" width="48" height="48" loading="lazy">
+<% } else { %>
+  <span class="flex size-12 shrink-0 items-center justify-center rounded-[8px] border border-base-300 bg-base-200 text-base-content/70" aria-hidden="true"><span class="<%- _inc("__admin_spam_icon.tpl", { "_type": (L._type) }) %> size-5"></span></span>
+<% } %>

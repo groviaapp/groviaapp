@@ -1,0 +1,23 @@
+<!-- social links -->
+<% if (L._social_links) { %>
+  <div class="border-t border-base-300 pt-4">
+    <h3 class="mb-2 text-xs font-semibold tracking-wide text-base-content/50 uppercase"><%- (__("Social Links")) ?? '' %></h3>
+    <ul class="-mx-2 space-y-0.5">
+      <% { const __entries_1 = _each(L._social_links); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._link = __v_1;  L.__loop__link = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <li>
+          <a class="group flex items-center gap-3 rounded-xl px-2 py-1.5 text-base-content! transition-colors hover:bg-base-200" target="_blank" rel="nofollow noopener" href="<%- (L._link?.["url"]) ?? '' %>">
+            <span class="flex size-9 shrink-0 items-center justify-center rounded-xl border border-base-300 bg-base-100">
+              <%- _inc("__social_link_icon.tpl", { "_link": (L._link), "_class": ("size-4.5"), "_size": ("18px") }) %>
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-sm font-medium leading-tight" title="<%- (L._link?.["title"]) ?? '' %>"><%- (L._link?.["title"]) ?? '' %></span>
+              <span class="block truncate text-xs text-base-content/50 rtl:text-right" dir="ltr" title='<%- (_mod(_mod(_mod(L._link?.["url"], "regex_replace", "#[?#].*$#", ""), "regex_replace", "#/+$#", ""), "regex_replace", "#^.*/#", "")) ?? '' %>'><%- (_mod(_mod(_mod(L._link?.["url"], "regex_replace", "#[?#].*$#", ""), "regex_replace", "#/+$#", ""), "regex_replace", "#^.*/#", "")) ?? '' %></span>
+            </span>
+            <span class="icon-[tabler--arrow-up-right] size-4 shrink-0 text-base-content/30 transition-colors group-hover:text-base-content/70 rtl:-scale-x-100" aria-hidden="true"></span>
+          </a>
+        </li>
+      <% } } } %>
+    </ul>
+  </div>
+<% } %>
+<!-- social links -->

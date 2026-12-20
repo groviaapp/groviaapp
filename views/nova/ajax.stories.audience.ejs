@@ -1,0 +1,38 @@
+<% if (L.type == "close") { %>
+  <%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--star]"), "_title": (__("Close Friends")) }) %>
+<% } else { %>
+  <%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--eye-off]"), "_title": (__("Hide Story From")) }) %>
+<% } %>
+<div class="js_story-audience modal__body flex flex-col gap-4" data-type="<%- (L.type) ?? '' %>">
+  <p class="text-sm text-base-content/60">
+    <% if (L.type == "close") { %>
+      <%- (__("Only these people see the stories you share with close friends")) ?? '' %>
+    <% } else { %>
+      <%- (__("These people will not see any of your stories")) ?? '' %>
+    <% } %>
+  </p>
+
+  <div class="w-full">
+    <label class="label-text mb-1.5 block" for="story-audience-search"><%- (__("Add People")) ?? '' %></label>
+    <input type="text" class="js_story-audience-search input w-full [--border:1px]" id="story-audience-search" autocomplete="off" dir="auto" placeholder='<%- (__("Search for people")) ?? '' %>'>
+    <div class="js_story-audience-results mt-1 flex flex-col"></div>
+  </div>
+
+  <% if (L.users) { %>
+    <ul class="flex flex-col">
+      <% { const __entries_1 = _each(L.users); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._user = __v_1;  L.__loop__user = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <li class="flex items-center gap-3 rounded-xl p-2">
+          <img class="size-10 shrink-0 rounded-full object-cover" src="<%- (L._user?.["user_picture"]) ?? '' %>" alt="" loading="lazy">
+          <span class="min-w-0 flex-1 truncate text-sm font-semibold" title="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L._user?.["user_name"]) ?? '' %><% } else { %><%- (L._user?.["user_firstname"]) ?? '' %> <%- (L._user?.["user_lastname"]) ?? '' %><% } %>">
+            <% if (L.system?.["show_usernames_enabled"]) { %><%- (L._user?.["user_name"]) ?? '' %><% } else { %><%- (L._user?.["user_firstname"]) ?? '' %> <%- (L._user?.["user_lastname"]) ?? '' %><% } %>
+          </span>
+          <form class="js_ajax-forms contents" data-url="stories/audience.php?do=remove&amp;type=<%- (L.type) ?? '' %>&amp;id=<%- (L._user?.["user_id"]) ?? '' %>">
+            <button type="submit" class="button button--tertiary button--sm shrink-0"><%- (__("Remove")) ?? '' %></button>
+          </form>
+        </li>
+      <% } } } %>
+    </ul>
+  <% } else { %>
+    <%- _inc("_no_data.tpl", { "_empty_compact": (true), "_empty_icon": ("icon-[tabler--users]"), "_empty_title": (__("No people added yet")) }) %>
+  <% } %>
+</div>

@@ -1,0 +1,13 @@
+<ul class="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 lg:grid-cols-7">
+  <% { const __entries_1 = _each(L._birthdays); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._birthday = __v_1;  L.__loop__birthday = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+    <li class="min-w-0">
+      <a class="group flex flex-col items-center gap-2 text-center text-base-content!" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._birthday?.["user_name"]) ?? '' %>" title="<%- (L._birthday?.["user_fullname"]) ?? '' %> · <%- (L._birthday?.["birthday_label"]) ?? '' %>">
+        <img class="size-16 rounded-full object-cover ring-2 ring-transparent transition group-hover:ring-primary sm:size-20" src="<%- (L._birthday?.["user_picture"]) ?? '' %>" alt="" loading="lazy">
+        <span class="w-full min-w-0">
+          <span class="block truncate text-sm font-semibold group-hover:text-primary" title="<%- (L._birthday?.["user_fullname"]) ?? '' %>"><%- (L._birthday?.["user_fullname"]) ?? '' %></span>
+          <span class="block text-xs text-base-content/60"><%- (L._birthday?.["birthday_label"]) ?? '' %><% if (L._birthday?.["birthday_age"]) { %> · <%- (_mod(__("Turns %s"), "replace", "%s", L._birthday?.["birthday_age"])) ?? '' %><% } %></span>
+        </span>
+      </a>
+    </li>
+  <% } } } %>
+</ul>

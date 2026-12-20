@@ -1,0 +1,24 @@
+<article class="card admin-dashboard-panel min-w-0 bg-base-100 p-5 shadow-none sm:p-6 xl:col-span-3">
+  <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+    <div class="flex min-w-0 items-center gap-3">
+      <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-base-200 text-base-content/70">
+        <span class="icon-[tabler--chart-area-line] size-[18px]" aria-hidden="true"></span>
+      </span>
+      <div class="min-w-0">
+        <h2 class="m-0 truncate text-base font-semibold tracking-tight"><%- (__("Users")) ?? '' %> &amp; <%- (__("Posts")) ?? '' %></h2>
+        <p class="m-0 text-xs text-base-content/55"><%- (__("Last 12 Months")) ?? '' %></p>
+      </div>
+    </div>
+    <div class="flex items-center gap-6">
+      <div class="min-w-0">
+        <p class="m-0 inline-flex items-center gap-1.5 text-xs text-base-content/60"><span class="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true"></span><%- (__("Users")) ?? '' %></p>
+        <p class="m-0 text-xl font-semibold tracking-tight tabular-nums">+<%- (_mod(L.dashboard?.["growth"]?.["users"], "number_format")) ?? '' %></p>
+      </div>
+      <div class="min-w-0">
+        <p class="m-0 inline-flex items-center gap-1.5 text-xs text-base-content/60"><span class="size-2 shrink-0 rounded-full bg-info" aria-hidden="true"></span><%- (__("Posts")) ?? '' %></p>
+        <p class="m-0 text-xl font-semibold tracking-tight tabular-nums">+<%- (_mod(L.dashboard?.["growth"]?.["posts"], "number_format")) ?? '' %></p>
+      </div>
+    </div>
+  </header>
+  <div id="admin-chart-growth" class="mt-4 min-h-[300px] w-full" aria-hidden="true"></div>
+</article>

@@ -1,0 +1,54 @@
+<% L.is_default_landing = ((L.theme_landing?.["is_default"] == "1")); %>
+<% L.landing_slug = (_mod(L.theme_landing?.["slug"], "default", "")); %>
+<% L.landing_active = ((L.active_landing == L.landing_slug || (L.is_default_landing && L.active_landing == ""))); %>
+<% L.has_light_thumb = ((L.theme_landing?.["thumbnail_light"] != "")); %>
+<% L.has_dark_thumb = ((L.theme_landing?.["thumbnail_dark"] != "")); %>
+<% L.has_landing_thumbs = ((L.has_light_thumb || L.has_dark_thumb)); %>
+<% if (L.system?.["theme_mode_night"]) { %>
+  <% L.landing_thumb_mode = ("dark"); %>
+<% } else { %>
+  <% L.landing_thumb_mode = ("light"); %>
+<% } %>
+<div class="admin-theme-landing-option js_theme-landing-option group flex flex-col p-0" data-landing-index="<%- (L.landing_index) ?? '' %>"<% if (L.is_default_landing) { %> data-default="1"<% } %>>
+  <span class="admin-theme-landing-option-media js_theme-landing-thumbs" data-thumb-mode="<%- (L.landing_thumb_mode) ?? '' %>">
+    <label class="admin-theme-landing-thumbs-select" for="theme-landing-active-<%- (L.landing_index) ?? '' %>">
+      <% if (L.has_landing_thumbs) { %>
+        <span class="admin-theme-landing-thumbs-track js_theme-landing-thumb-track">
+          <span class="admin-theme-landing-thumb-slide js_theme-landing-thumb-slide" data-mode="light">
+            <% if (L.has_light_thumb) { %>
+              <img src="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.theme_landing?.["thumbnail_light"]) ?? '' %>" alt="<%- (_mod(L.theme_landing?.["title"], "default", L.landing_slug)) ?? '' %> <%- (__("preview")) ?? '' %>" loading="lazy">
+            <% } else { %>
+              <span class="admin-theme-landing-thumb-fallback">
+                <span class="icon-[tabler--photo-off] size-7" aria-hidden="true"></span>
+              </span>
+            <% } %>
+          </span>
+          <span class="admin-theme-landing-thumb-slide js_theme-landing-thumb-slide" data-mode="dark">
+            <% if (L.has_dark_thumb) { %>
+              <img src="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.theme_landing?.["thumbnail_dark"]) ?? '' %>" alt="<%- (_mod(L.theme_landing?.["title"], "default", L.landing_slug)) ?? '' %> <%- (__("preview")) ?? '' %>" loading="lazy">
+            <% } else { %>
+              <span class="admin-theme-landing-thumb-fallback">
+                <span class="icon-[tabler--photo-off] size-7" aria-hidden="true"></span>
+              </span>
+            <% } %>
+          </span>
+        </span>
+      <% } else { %>
+        <span class="admin-theme-landing-thumb-fallback">
+          <span class="icon-[tabler--photo-off] size-7" aria-hidden="true"></span>
+        </span>
+      <% } %>
+    </label>
+    <% if (L.has_landing_thumbs) { %>
+      <button type="button" class="admin-theme-landing-thumb-mode js_theme-landing-thumb-mode" aria-label="<% if (L.landing_thumb_mode == "dark") { %><%- (__("Day Mode")) ?? '' %><% } else { %><%- (__("Night Mode")) ?? '' %><% } %>">
+        <span class="admin-theme-landing-thumb-sun icon-[tabler--sun] size-4" aria-hidden="true"></span>
+        <span class="admin-theme-landing-thumb-moon icon-[tabler--moon] size-4" aria-hidden="true"></span>
+      </button>
+    <% } %>
+  </span>
+  <label class="flex items-center justify-between gap-2 border-t border-base-300 p-3" for="theme-landing-active-<%- (L.landing_index) ?? '' %>">
+    <span class="min-w-0 truncate text-sm font-medium" title="<%- (_mod(L.theme_landing?.["title"], "default", L.landing_slug)) ?? '' %>"><%- (_mod(L.theme_landing?.["title"], "default", L.landing_slug)) ?? '' %></span>
+    <span class="icon-[tabler--circle-check-filled] size-5 shrink-0 text-success opacity-0 group-has-checked:opacity-100" aria-hidden="true"></span>
+  </label>
+  <input id="theme-landing-active-<%- (L.landing_index) ?? '' %>" type="radio" name="landing" value="<%- (L.landing_slug) ?? '' %>" class="radio hidden" <% if (L.landing_active) { %>checked<% } %>>
+</div>

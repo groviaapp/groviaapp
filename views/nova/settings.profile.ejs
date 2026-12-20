@@ -1,0 +1,403 @@
+<% if (L.sub_view == "") { %>
+  <div class="card border border-base-300 bg-base-100 shadow-none">
+    <form class="js_ajax-forms" data-url="users/settings.php?edit=basic">
+      <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--user]"), "_title": (__("Basic")), "_text": (__("Your name, work, location, and how you look")) }) %>
+      <div class="card-body gap-6 pt-6">
+        <% if (!L.system?.["show_usernames_enabled"] && L.user?._data?.["user_verified"]) { %>
+          <div class="alert alert-warning flex items-start gap-3 leading-5" role="alert">
+            <span class="icon-[tabler--alert-triangle] size-5 shrink-0" aria-hidden="true"></span>
+            <div class="min-w-0">
+              <div class="font-medium"><%- (__("Attention")) ?? '' %></div>
+              <p class="mt-0.5 text-sm"><%- (__("Your account is already verified if you changed your name you will lose the verification badge")) ?? '' %></p>
+            </div>
+          </div>
+        <% } %>
+
+        <!-- basic info -->
+        <section class="flex flex-col gap-4">
+          <h3 class="flex items-center gap-2 text-sm font-semibold">
+            <span class="icon-[tabler--id-badge-2] size-5 text-base-content/60" aria-hidden="true"></span>
+            <%- (__("Basic Info")) ?? '' %>
+          </h3>
+          <div class="grid gap-6 sm:grid-cols-2">
+            <% if (!L.system?.["show_usernames_enabled"]) { %>
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="firstname"><%- (__("First Name")) ?? '' %></label>
+                <input type="text" class="input w-full" id="firstname" name="firstname" autocomplete="given-name" value="<%- (L.user?._data?.["user_firstname"]) ?? '' %>">
+              </div>
+
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="lastname"><%- (__("Last Name")) ?? '' %></label>
+                <input type="text" class="input w-full" id="lastname" name="lastname" autocomplete="family-name" value="<%- (L.user?._data?.["user_lastname"]) ?? '' %>">
+              </div>
+            <% } %>
+
+            <% if (!L.system?.["genders_disabled"]) { %>
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="gender"><%- (__("I am")) ?? '' %></label>
+                <select class="select w-full" id="gender" name="gender">
+                  <option value="none"><%- (__("Select Sex")) ?? '' %></option>
+                  <% { const __entries_1 = _each(L.genders); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.gender = __v_1;  L.__loop_gender = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                    <option <% if (L.user?._data?.["user_gender"] == L.gender?.["gender_id"]) { %>selected<% } %> value="<%- (L.gender?.["gender_id"]) ?? '' %>"><%- (L.gender?.["gender_name"]) ?? '' %></option>
+                  <% } } } %>
+                </select>
+              </div>
+            <% } %>
+
+            <% if (L.system?.["relationship_info_enabled"]) { %>
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="relationship"><%- (__("Relationship Status")) ?? '' %></label>
+                <select class="select w-full" id="relationship" name="relationship">
+                  <option value="none"><%- (__("Select Relationship")) ?? '' %></option>
+                  <option <% if (L.user?._data?.["user_relationship"] == "single") { %>selected<% } %> value="single"><%- (__("Single")) ?? '' %></option>
+                  <option <% if (L.user?._data?.["user_relationship"] == "relationship") { %>selected<% } %> value="relationship"><%- (__("In a relationship")) ?? '' %></option>
+                  <option <% if (L.user?._data?.["user_relationship"] == "married") { %>selected<% } %> value="married"><%- (__("Married")) ?? '' %></option>
+                  <option <% if (L.user?._data?.["user_relationship"] == "complicated") { %>selected<% } %> value="complicated"><%- (__("It's complicated")) ?? '' %></option>
+                  <option <% if (L.user?._data?.["user_relationship"] == "separated") { %>selected<% } %> value="separated"><%- (__("Separated")) ?? '' %></option>
+                  <option <% if (L.user?._data?.["user_relationship"] == "divorced") { %>selected<% } %> value="divorced"><%- (__("Divorced")) ?? '' %></option>
+                  <option <% if (L.user?._data?.["user_relationship"] == "widowed") { %>selected<% } %> value="widowed"><%- (__("Widowed")) ?? '' %></option>
+                </select>
+              </div>
+            <% } %>
+
+            <div class="w-full">
+              <label class="label-text mb-1.5 block" for="country"><%- (__("Country")) ?? '' %></label>
+              <select class="select w-full" id="country" name="country">
+                <option value="none"><%- (__("Select Country")) ?? '' %></option>
+                <% { const __entries_2 = _each(L.countries); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.country = __v_2;  L.__loop_country = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                  <option <% if (L.user?._data?.["user_country"] == L.country?.["country_id"]) { %>selected<% } %> value="<%- (L.country?.["country_id"]) ?? '' %>"><%- (L.country?.["country_name_with_flag"]) ?? '' %></option>
+                <% } } } %>
+              </select>
+            </div>
+
+            <% if (L.system?.["website_info_enabled"]) { %>
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="website"><%- (__("Website")) ?? '' %></label>
+                <div class="input w-full items-center gap-2">
+                  <span class="icon-[tabler--link] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+                  <input type="text" class="grow" id="website" name="website" value="<%- (L.user?._data?.["user_website"]) ?? '' %>" placeholder="https://" dir="ltr">
+                </div>
+                <span class="helper-text"><%- (__("Website link must start with http:// or https://")) ?? '' %></span>
+              </div>
+            <% } %>
+          </div>
+        </section>
+        <!-- basic info -->
+
+        <!-- birthdate -->
+        <section class="flex flex-col gap-4 border-t border-base-300 pt-6">
+          <h3 class="flex items-center gap-2 text-sm font-semibold">
+            <span class="icon-[tabler--cake] size-5 text-base-content/60" aria-hidden="true"></span>
+            <%- (__("Birthdate")) ?? '' %>
+          </h3>
+          <div class="w-full">
+            <div class="grid gap-4 sm:grid-cols-3">
+              <select class="select w-full" id="birth_month" name="birth_month" aria-label='<%- (__("Select Month")) ?? '' %>'>
+                <option value="none"><%- (__("Select Month")) ?? '' %></option>
+                <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "1") { %>selected<% } %> value="1"><%- (__("Jan")) ?? '' %></option>
+                <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "2") { %>selected<% } %> value="2"><%- (__("Feb")) ?? '' %></option>
+                <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "3") { %>selected<% } %> value="3"><%- (__("Mar")) ?? '' %></option>
+                <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "4") { %>selected<% } %> value="4"><%- (__("Apr")) ?? '' %></option>
+                <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "5") { %>selected<% } %> value="5"><%- (__("May")) ?? '' %></option>
+                <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "6") { %>selected<% } %> value="6"><%- (__("Jun")) ?? '' %></option>
+                <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "7") { %>selected<% } %> value="7"><%- (__("Jul")) ?? '' %></option>
+                <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "8") { %>selected<% } %> value="8"><%- (__("Aug")) ?? '' %></option>
+                <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "9") { %>selected<% } %> value="9"><%- (__("Sep")) ?? '' %></option>
+                <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "10") { %>selected<% } %> value="10"><%- (__("Oct")) ?? '' %></option>
+                <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "11") { %>selected<% } %> value="11"><%- (__("Nov")) ?? '' %></option>
+                <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "12") { %>selected<% } %> value="12"><%- (__("Dec")) ?? '' %></option>
+              </select>
+              <select class="select w-full" id="birth_day" name="birth_day" aria-label='<%- (__("Select Day")) ?? '' %>'>
+                <option value="none"><%- (__("Select Day")) ?? '' %></option>
+                <% { const __fStep_3 = (Number(1) || 1); const __fEnd_3 = (Number(31) || 0); for (L.i = Number(1) || 0; __fStep_3 > 0 ? L.i <= __fEnd_3 : L.i >= __fEnd_3; L.i += __fStep_3) { %>
+                  <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["day"] == L.i) { %>selected<% } %> value="<%- (L.i) ?? '' %>"><%- (L.i) ?? '' %></option>
+                <% } } %>
+              </select>
+              <select class="select w-full" id="birth_year" name="birth_year" aria-label='<%- (__("Select Year")) ?? '' %>'>
+                <option value="none"><%- (__("Select Year")) ?? '' %></option>
+                <% { const __fStep_4 = (Number(1) || 1); const __fEnd_4 = (Number(_mod(L.smarty?.now, "date_format", "%Y")) || 0); for (L.i = Number(1905) || 0; __fStep_4 > 0 ? L.i <= __fEnd_4 : L.i >= __fEnd_4; L.i += __fStep_4) { %>
+                  <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["year"] == L.i) { %>selected<% } %> value="<%- (L.i) ?? '' %>"><%- (L.i) ?? '' %></option>
+                <% } } %>
+              </select>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <label class="min-w-0 grow" for="birthdate_age_only">
+              <span class="block text-sm font-medium"><%- (__("Show my age only")) ?? '' %></span>
+              <span class="mt-0.5 block text-sm text-base-content/60"><%- (__("Hide your birth date and show only your age on your profile")) ?? '' %></span>
+            </label>
+            <input class="switch switch-primary shrink-0 [--radius-selector:9999px]" type="checkbox" name="birthdate_age_only" id="birthdate_age_only" <% if (L.user?._data?.["user_birthdate_age_only"]) { %>checked<% } %>>
+          </div>
+        </section>
+        <!-- birthdate -->
+
+        <!-- about me -->
+        <% if (L.system?.["biography_info_enabled"]) { %>
+          <section class="flex flex-col gap-4 border-t border-base-300 pt-6">
+            <h3 class="flex items-center gap-2 text-sm font-semibold">
+              <label class="flex items-center gap-2" for="biography">
+                <span class="icon-[tabler--quote] size-5 text-base-content/60" aria-hidden="true"></span>
+                <%- (__("About Me")) ?? '' %>
+              </label>
+            </h3>
+            <textarea class="textarea w-full" id="biography" name="biography" rows="4" dir="auto"><%- (L.user?._data?.["user_biography"]) ?? '' %></textarea>
+          </section>
+        <% } %>
+        <!-- about me -->
+
+        <!-- custom fields -->
+        <% if (L.custom_fields?.["basic"]) { %>
+          <section class="flex flex-col gap-6 border-t border-base-300 pt-6">
+            <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields?.["basic"]), "_registration": (false) }) %>
+          </section>
+        <% } %>
+        <!-- custom fields -->
+
+        <!-- success -->
+        <div class="alert alert-success hidden items-center" role="status"></div>
+        <!-- success -->
+
+        <!-- error -->
+        <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+        <!-- error -->
+      </div>
+      <div class="card-footer flex justify-end gap-3 border-t border-base-300 pt-6">
+        <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Save Changes")) ?? '' %></button>
+      </div>
+    </form>
+  </div>
+
+<% } else if (L.sub_view == "work") { %>
+  <div class="card border border-base-300 bg-base-100 shadow-none">
+    <form class="js_ajax-forms" data-url="users/settings.php?edit=work">
+      <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--briefcase]"), "_title": (__("Work")), "_text": (__("Your name, work, location, and how you look")) }) %>
+      <div class="card-body gap-6 pt-6">
+        <div class="w-full">
+          <label class="label-text mb-1.5 block" for="work_title"><%- (__("Work Title")) ?? '' %></label>
+          <div class="input w-full items-center gap-2">
+            <span class="icon-[tabler--id-badge-2] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+            <input type="text" class="grow" id="work_title" name="work_title" value="<%- (L.user?._data?.["user_work_title"]) ?? '' %>" autocomplete="organization-title">
+          </div>
+        </div>
+
+        <div class="grid gap-6 sm:grid-cols-2">
+          <div class="w-full">
+            <label class="label-text mb-1.5 block" for="work_place"><%- (__("Work Place")) ?? '' %></label>
+            <div class="input w-full items-center gap-2">
+              <span class="icon-[tabler--building] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+              <input type="text" class="grow" id="work_place" name="work_place" value="<%- (L.user?._data?.["user_work_place"]) ?? '' %>" autocomplete="organization">
+            </div>
+          </div>
+
+          <div class="w-full">
+            <label class="label-text mb-1.5 block" for="work_url"><%- (__("Work Website")) ?? '' %></label>
+            <div class="input w-full items-center gap-2">
+              <span class="icon-[tabler--link] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+              <input type="text" class="grow" id="work_url" name="work_url" value="<%- (L.user?._data?.["user_work_url"]) ?? '' %>" placeholder="https://" dir="ltr">
+            </div>
+            <span class="helper-text"><%- (__("Website link must start with http:// or https://")) ?? '' %></span>
+          </div>
+        </div>
+
+        <!-- custom fields -->
+        <% if (L.custom_fields?.["work"]) { %>
+          <section class="flex flex-col gap-6 border-t border-base-300 pt-6">
+            <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields?.["work"]), "_registration": (false) }) %>
+          </section>
+        <% } %>
+        <!-- custom fields -->
+
+        <!-- success -->
+        <div class="alert alert-success hidden items-center" role="status"></div>
+        <!-- success -->
+
+        <!-- error -->
+        <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+        <!-- error -->
+      </div>
+      <div class="card-footer flex justify-end gap-3 border-t border-base-300 pt-6">
+        <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Save Changes")) ?? '' %></button>
+      </div>
+    </form>
+  </div>
+
+<% } else if (L.sub_view == "location") { %>
+  <div class="card border border-base-300 bg-base-100 shadow-none">
+    <form class="js_ajax-forms" data-url="users/settings.php?edit=location">
+      <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--map-pin]"), "_title": (__("Location")), "_text": (__("Your name, work, location, and how you look")) }) %>
+      <div class="card-body gap-6 pt-6">
+        <div class="grid gap-6 sm:grid-cols-2">
+          <div class="w-full">
+            <label class="label-text mb-1.5 block" for="city"><%- (__("Current City")) ?? '' %></label>
+            <div class="input w-full items-center gap-2">
+              <span class="icon-[tabler--map-pin] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+              <input type="text" class="grow js_geocomplete" id="city" name="city" value="<%- (L.user?._data?.["user_current_city"]) ?? '' %>" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="w-full">
+            <label class="label-text mb-1.5 block" for="hometown"><%- (__("Hometown")) ?? '' %></label>
+            <div class="input w-full items-center gap-2">
+              <span class="icon-[tabler--home] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+              <input type="text" class="grow js_geocomplete" id="hometown" name="hometown" value="<%- (L.user?._data?.["user_hometown"]) ?? '' %>" autocomplete="off">
+            </div>
+          </div>
+        </div>
+
+        <!-- custom fields -->
+        <% if (L.custom_fields?.["location"]) { %>
+          <section class="flex flex-col gap-6 border-t border-base-300 pt-6">
+            <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields?.["location"]), "_registration": (false) }) %>
+          </section>
+        <% } %>
+        <!-- custom fields -->
+
+        <!-- success -->
+        <div class="alert alert-success hidden items-center" role="status"></div>
+        <!-- success -->
+
+        <!-- error -->
+        <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+        <!-- error -->
+      </div>
+      <div class="card-footer flex justify-end gap-3 border-t border-base-300 pt-6">
+        <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Save Changes")) ?? '' %></button>
+      </div>
+    </form>
+  </div>
+
+<% } else if (L.sub_view == "education") { %>
+  <div class="card border border-base-300 bg-base-100 shadow-none">
+    <form class="js_ajax-forms" data-url="users/settings.php?edit=education">
+      <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--school]"), "_title": (__("Education")), "_text": (__("Your name, work, location, and how you look")) }) %>
+      <div class="card-body gap-6 pt-6">
+        <div class="w-full">
+          <label class="label-text mb-1.5 block" for="edu_school"><%- (__("School")) ?? '' %></label>
+          <div class="input w-full items-center gap-2">
+            <span class="icon-[tabler--building-community] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+            <input type="text" class="grow" id="edu_school" name="edu_school" value="<%- (L.user?._data?.["user_edu_school"]) ?? '' %>">
+          </div>
+        </div>
+
+        <div class="grid gap-6 sm:grid-cols-2">
+          <div class="w-full">
+            <label class="label-text mb-1.5 block" for="edu_major"><%- (__("Major")) ?? '' %></label>
+            <div class="input w-full items-center gap-2">
+              <span class="icon-[tabler--book] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+              <input type="text" class="grow" id="edu_major" name="edu_major" value="<%- (L.user?._data?.["user_edu_major"]) ?? '' %>">
+            </div>
+          </div>
+
+          <div class="w-full">
+            <label class="label-text mb-1.5 block" for="edu_class"><%- (__("Class")) ?? '' %></label>
+            <div class="input w-full items-center gap-2">
+              <span class="icon-[tabler--calendar] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+              <input type="text" class="grow" id="edu_class" name="edu_class" value="<%- (L.user?._data?.["user_edu_class"]) ?? '' %>">
+            </div>
+          </div>
+        </div>
+
+        <!-- custom fields -->
+        <% if (L.custom_fields?.["education"]) { %>
+          <section class="flex flex-col gap-6 border-t border-base-300 pt-6">
+            <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields?.["education"]), "_registration": (false) }) %>
+          </section>
+        <% } %>
+        <!-- custom fields -->
+
+        <!-- success -->
+        <div class="alert alert-success hidden items-center" role="status"></div>
+        <!-- success -->
+
+        <!-- error -->
+        <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+        <!-- error -->
+      </div>
+      <div class="card-footer flex justify-end gap-3 border-t border-base-300 pt-6">
+        <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Save Changes")) ?? '' %></button>
+      </div>
+    </form>
+  </div>
+
+<% } else if (L.sub_view == "other") { %>
+  <div class="card border border-base-300 bg-base-100 shadow-none">
+    <form class="js_ajax-forms" data-url="users/settings.php?edit=other">
+      <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--dots]"), "_title": (__("Other")), "_text": (__("Your name, work, location, and how you look")) }) %>
+      <div class="card-body gap-6 pt-6">
+        <% if (L.custom_fields?.["other"]) { %>
+          <!-- custom fields -->
+          <div class="grid gap-6 sm:grid-cols-2">
+            <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields?.["other"]), "_registration": (false) }) %>
+          </div>
+          <!-- custom fields -->
+
+          <!-- success -->
+          <div class="alert alert-success hidden items-center" role="status"></div>
+          <!-- success -->
+
+          <!-- error -->
+          <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+          <!-- error -->
+        <% } else { %>
+          <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--forms]") }) %>
+        <% } %>
+      </div>
+      <% if (L.custom_fields?.["other"]) { %>
+        <div class="card-footer flex justify-end gap-3 border-t border-base-300 pt-6">
+          <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Save Changes")) ?? '' %></button>
+        </div>
+      <% } %>
+    </form>
+  </div>
+
+<% } else if (L.sub_view == "social") { %>
+  <div class="card border border-base-300 bg-base-100 shadow-none">
+    <form class="js_ajax-forms" data-url="users/settings.php?edit=social">
+      <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--share]"), "_title": (__("Social Links")), "_text": (__("Your name, work, location, and how you look")) }) %>
+      <div class="card-body gap-6 pt-6">
+        <%- _inc("__social_links_inputs.tpl", { "_values": (L.social_links_values) }) %>
+
+        <!-- success -->
+        <div class="alert alert-success hidden items-center" role="status"></div>
+        <!-- success -->
+
+        <!-- error -->
+        <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+        <!-- error -->
+      </div>
+      <div class="card-footer flex justify-end gap-3 border-t border-base-300 pt-6">
+        <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Save Changes")) ?? '' %></button>
+      </div>
+    </form>
+  </div>
+
+<% } else if (L.sub_view == "design") { %>
+  <div class="card border border-base-300 bg-base-100 shadow-none">
+    <form class="js_ajax-forms" data-url="users/settings.php?edit=design">
+      <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--palette]"), "_title": (__("Design")), "_text": (__("Your name, work, location, and how you look")) }) %>
+      <div class="card-body gap-6 pt-6">
+        <!-- profile background -->
+        <section class="flex flex-col gap-4">
+          <h3 class="flex items-center gap-2 text-sm font-semibold" id="profile-background-label">
+            <span class="icon-[tabler--photo] size-5 text-base-content/60" aria-hidden="true"></span>
+            <%- (__("Profile Background")) ?? '' %>
+          </h3>
+          <%- _inc("__x_image.tpl", { "_x_name": ("user_profile_background"), "_x_value": (L.user?._data?.["user_profile_background"]), "_x_class": ("aspect-[3/1] min-h-40 w-full") }) %>
+        </section>
+        <!-- profile background -->
+
+        <!-- success -->
+        <div class="alert alert-success hidden items-center" role="status"></div>
+        <!-- success -->
+
+        <!-- error -->
+        <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+        <!-- error -->
+      </div>
+      <div class="card-footer flex justify-end gap-3 border-t border-base-300 pt-6">
+        <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Save Changes")) ?? '' %></button>
+      </div>
+    </form>
+  </div>
+
+<% } %>

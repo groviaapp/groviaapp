@@ -1,0 +1,177 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- page content -->
+<div class="pb-8 sm:pb-12">
+
+  <!-- page heading -->
+  <% if (L.view == "category") { %>
+    <%- _inc("__page_header.tpl", { "_title": (__(L.current_category?.["category_name"])), "_text": (__(L.system?.["system_description_watch"])), "_image": ("watch.svg") }) %>
+  <% } else if (L.view == "following") { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("Watch")), "_text": (__("Videos from people you follow")), "_image": ("watch.svg") }) %>
+  <% } else { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("Watch")), "_text": (__(L.system?.["system_description_watch"])), "_image": ("watch.svg") }) %>
+  <% } %>
+  <!-- page heading -->
+
+  <!-- tabs -->
+  <div class="mt-6 border-b border-base-300">
+    <nav class="tabs tabs-bordered gap-2 sm:flex-wrap sm:gap-x-6" aria-label="<%- (__("Watch")) ?? '' %>">
+      <a class="tab -mb-px h-11 min-w-0 flex-1 justify-center gap-1.5 px-0 text-sm font-medium sm:flex-none sm:shrink-0 sm:justify-start<% if (L.view != "following" && L.view != "manage") { %> tab-active border-primary! text-primary!<% } else { %> border-transparent! text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/watch" <% if (L.view != "following" && L.view != "manage") { %>aria-current="page"<% } %>>
+        <span class="icon-[tabler--compass] size-4 shrink-0" aria-hidden="true"></span>
+        <span class="truncate" title="<%- (__("Discover")) ?? '' %>"><%- (__("Discover")) ?? '' %></span>
+      </a>
+      <% if (L.user?._logged_in) { %>
+        <a class="tab -mb-px h-11 min-w-0 flex-1 justify-center gap-1.5 px-0 text-sm font-medium sm:flex-none sm:shrink-0 sm:justify-start<% if (L.view == "following") { %> tab-active border-primary! text-primary!<% } else { %> border-transparent! text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/watch/following" <% if (L.view == "following") { %>aria-current="page"<% } %>>
+          <span class="icon-[tabler--user-check] size-4 shrink-0" aria-hidden="true"></span>
+          <% if (L.system?.["friends_enabled"]) { %>
+            <span class="truncate sm:hidden" title="<%- (__("Following")) ?? '' %>"><%- (__("Following")) ?? '' %></span>
+            <span class="hidden truncate sm:inline" title="<%- (__("Friends & Following")) ?? '' %>"><%- (__("Friends & Following")) ?? '' %></span>
+          <% } else { %>
+            <span class="truncate" title="<%- (__("Following")) ?? '' %>"><%- (__("Following")) ?? '' %></span>
+          <% } %>
+        </a>
+        <a class="tab -mb-px h-11 min-w-0 flex-1 justify-center gap-1.5 px-0 text-sm font-medium sm:flex-none sm:shrink-0 sm:justify-start<% if (L.view == "manage") { %> tab-active border-primary! text-primary!<% } else { %> border-transparent! text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/watch/manage" <% if (L.view == "manage") { %>aria-current="page"<% } %>>
+          <span class="icon-[tabler--video] size-4 shrink-0" aria-hidden="true"></span>
+          <span class="truncate" title="<%- (__("My Videos")) ?? '' %>"><%- (__("My Videos")) ?? '' %></span>
+        </a>
+      <% } %>
+    </nav>
+  </div>
+  <!-- tabs -->
+
+  <!-- toolbar -->
+  <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <form class="js_search-form w-full sm:max-w-sm" data-filter="posts" data-type="video" role="search">
+      <label class="input w-full">
+        <span class="icon-[tabler--search] my-auto me-2 size-4 shrink-0 text-base-content/50" aria-hidden="true"></span>
+        <input type="search" class="grow" name="query" placeholder='<%- (__("Search for videos")) ?? '' %>' aria-label='<%- (__("Search for videos")) ?? '' %>'>
+      </label>
+    </form>
+    <% if (L.system?.["newsfeed_location_filter_enabled"] && L.view != "manage") { %>
+      <div class="dropdown relative z-30 inline-flex [&.open]:z-[34] w-full sm:w-auto [--placement:bottom-start] [--strategy:absolute] sm:[--placement:bottom-end] sm:[--strategy:fixed]">
+        <button id="watch-country-filter" type="button" class="dropdown-toggle heroui button button--tertiary w-full border-base-300 bg-base-100 text-base-content hover:bg-base-200 sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" aria-haspopup="menu" aria-expanded="false">
+          <% if (!L.selected_country) { %><span class="icon-[tabler--world] size-4 shrink-0" aria-hidden="true"></span><% } %>
+          <span class="min-w-0 grow truncate text-start sm:max-w-32 sm:grow-0" title="<% if (L.selected_country) { %><%- (L.selected_country?.["country_name_with_flag"]) ?? '' %><% } else { %><%- (__("All Countries")) ?? '' %><% } %>"><% if (L.selected_country) { %><%- (L.selected_country?.["country_name_with_flag"]) ?? '' %><% } else { %><%- (__("All Countries")) ?? '' %><% } %></span>
+          <span class="icon-[tabler--chevron-down] size-4 shrink-0 opacity-60" aria-hidden="true"></span>
+        </button>
+        <div class="dropdown-menu dropdown-open:opacity-100 hidden max-h-80 w-full min-w-56 overflow-y-auto p-1 sm:w-auto" role="menu" aria-labelledby="watch-country-filter">
+          <a class="dropdown-item<% if (!L.selected_country) { %> dropdown-active<% } else { %> text-inherit!<% } %>" role="menuitem" href="?country=all"><%- (__("All Countries")) ?? '' %></a>
+          <% { const __entries_1 = _each(L.countries); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.country = __v_1;  L.__loop_country = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+            <a class="dropdown-item<% if (L.selected_country && L.selected_country?.["country_id"] == L.country?.["country_id"]) { %> dropdown-active<% } else { %> text-inherit!<% } %>" role="menuitem" href="?country=<%- (L.country?.["country_name_native"]) ?? '' %>"><%- (L.country?.["country_name_with_flag"]) ?? '' %></a>
+          <% } } } %>
+        </div>
+      </div>
+    <% } %>
+  </div>
+  <!-- toolbar -->
+
+  <div class="grid gap-6<% if (L.view != "following" && L.view != "manage") { %> mt-3 lg:mt-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start<% } else { %> mt-6<% } %>">
+
+    <% if (L.view != "following" && L.view != "manage") { %>
+    <!-- categories -->
+    <aside class="lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto [scrollbar-width:thin]">
+      <!-- categories dropdown -->
+      <div class="dropdown relative z-20 flex w-full lg:hidden [--placement:bottom-start] [--strategy:absolute]">
+        <button id="watch-categories-dropdown" type="button" class="dropdown-toggle heroui button button--tertiary w-full border-base-300 bg-base-100 text-base-content hover:border-primary/30 hover:bg-primary/5 rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" aria-haspopup="menu" aria-expanded="false">
+          <span class="icon-[tabler--category-2] size-4 shrink-0 text-base-content/60" aria-hidden="true"></span>
+          <span class="min-w-0 grow truncate text-start" title="<% if (L.view == "category") { %><%- (__(L.current_category?.["category_name"])) ?? '' %><% } else { %><%- (__("Categories")) ?? '' %><% } %>"><% if (L.view == "category") { %><%- (__(L.current_category?.["category_name"])) ?? '' %><% } else { %><%- (__("Categories")) ?? '' %><% } %></span>
+          <span class="icon-[tabler--chevron-down] size-4 shrink-0 opacity-60" aria-hidden="true"></span>
+        </button>
+        <div class="dropdown-menu dropdown-open:opacity-100 hidden max-h-80 w-full overflow-y-auto p-1" role="menu" aria-labelledby="watch-categories-dropdown">
+          <% if (L.view != "category") { %>
+            <a class="dropdown-item dropdown-active" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/watch" aria-current="page"><%- (__("All")) ?? '' %></a>
+          <% } else if (L.current_category?.["parent"]) { %>
+            <a class="dropdown-item text-inherit! hover:bg-primary/5 focus-visible:bg-primary/5" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/watch/category/<%- (L.current_category?.["parent"]?.["category_id"]) ?? '' %>/<%- (L.current_category?.["parent"]?.["category_url"]) ?? '' %>">
+              <span class="icon-[tabler--arrow-left] size-4 shrink-0 rtl:rotate-180" aria-hidden="true"></span>
+              <span class="truncate" title="<%- (__(L.current_category?.["parent"]?.["category_name"])) ?? '' %>"><%- (__(L.current_category?.["parent"]?.["category_name"])) ?? '' %></span>
+            </a>
+          <% } else { %>
+            <a class="dropdown-item text-inherit! hover:bg-primary/5 focus-visible:bg-primary/5" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/watch">
+              <% if (L.current_category?.["sub_categories"]) { %>
+                <span class="icon-[tabler--arrow-left] size-4 shrink-0 rtl:rotate-180" aria-hidden="true"></span>
+              <% } %>
+              <%- (__("All")) ?? '' %>
+            </a>
+          <% } %>
+          <% { const __entries_2 = _each(L.categories); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.category = __v_2;  L.__loop_category = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+            <a class="dropdown-item<% if (L.view == "category" && L.current_category?.["category_id"] == L.category?.["category_id"]) { %> dropdown-active<% } else { %> text-inherit! hover:bg-primary/5 focus-visible:bg-primary/5<% } %>" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/watch/category/<%- (L.category?.["category_id"]) ?? '' %>/<%- (L.category?.["category_url"]) ?? '' %>" <% if (L.view == "category" && L.current_category?.["category_id"] == L.category?.["category_id"]) { %>aria-current="page"<% } %>>
+              <span class="grow truncate" title="<%- (__(L.category?.["category_name"])) ?? '' %>"><%- (__(L.category?.["category_name"])) ?? '' %></span>
+              <% if (L.category?.["sub_categories"]) { %>
+                <span class="icon-[tabler--chevron-right] size-4 shrink-0 opacity-50 rtl:rotate-180" aria-hidden="true"></span>
+              <% } %>
+            </a>
+          <% } } } %>
+        </div>
+      </div>
+      <!-- categories dropdown -->
+
+      <nav class="card hidden border border-base-300 bg-base-100 shadow-none lg:flex" aria-labelledby="watch-categories-title">
+        <div class="flex items-center gap-2 border-b border-base-300 px-4 py-3">
+          <span class="icon-[tabler--category-2] size-4.5 text-base-content/60" aria-hidden="true"></span>
+          <h2 class="text-sm font-semibold" id="watch-categories-title"><%- (__("Categories")) ?? '' %></h2>
+        </div>
+        <ul class="menu menu-sm gap-0.5 p-2">
+          <% if (L.view != "category") { %>
+            <li><a class="menu-active" href="<%- (L.system?.["system_url"]) ?? '' %>/watch" aria-current="page"><%- (__("All")) ?? '' %></a></li>
+          <% } else { %>
+            <li>
+              <% if (L.current_category?.["parent"]) { %>
+                <a class="text-base-content!" href="<%- (L.system?.["system_url"]) ?? '' %>/watch/category/<%- (L.current_category?.["parent"]?.["category_id"]) ?? '' %>/<%- (L.current_category?.["parent"]?.["category_url"]) ?? '' %>">
+                  <span class="icon-[tabler--arrow-left] size-4 shrink-0 rtl:rotate-180" aria-hidden="true"></span>
+                  <span class="truncate" title="<%- (__(L.current_category?.["parent"]?.["category_name"])) ?? '' %>"><%- (__(L.current_category?.["parent"]?.["category_name"])) ?? '' %></span>
+                </a>
+              <% } else { %>
+                <a class="text-base-content!" href="<%- (L.system?.["system_url"]) ?? '' %>/watch">
+                  <% if (L.current_category?.["sub_categories"]) { %>
+                    <span class="icon-[tabler--arrow-left] size-4 shrink-0 rtl:rotate-180" aria-hidden="true"></span>
+                  <% } %>
+                  <%- (__("All")) ?? '' %>
+                </a>
+              <% } %>
+            </li>
+          <% } %>
+          <% { const __entries_3 = _each(L.categories); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.category = __v_3;  L.__loop_category = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+            <li>
+              <a class="<% if (L.view == "category" && L.current_category?.["category_id"] == L.category?.["category_id"]) { %>menu-active<% } else { %>text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/watch/category/<%- (L.category?.["category_id"]) ?? '' %>/<%- (L.category?.["category_url"]) ?? '' %>" <% if (L.view == "category" && L.current_category?.["category_id"] == L.category?.["category_id"]) { %>aria-current="page"<% } %>>
+                <span class="grow truncate" title="<%- (__(L.category?.["category_name"])) ?? '' %>"><%- (__(L.category?.["category_name"])) ?? '' %></span>
+                <% if (L.category?.["sub_categories"]) { %>
+                  <span class="icon-[tabler--chevron-right] size-4 shrink-0 opacity-50 rtl:rotate-180" aria-hidden="true"></span>
+                <% } %>
+              </a>
+            </li>
+          <% } } } %>
+        </ul>
+      </nav>
+    </aside>
+    <!-- categories -->
+    <% } %>
+
+    <!-- videos -->
+    <div class="flex min-w-0 flex-col gap-4">
+      <% if (L.posts) { %>
+        <div>
+          <ul class="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
+            <% { const __entries_4 = _each(L.posts); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L.post = __v_4;  L.__loop_post = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+              <%- _inc("__feeds_video.tpl", {}) %>
+            <% } } } %>
+          </ul>
+          <div class="see-more js_see-more mt-8 flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="<% if (L.view == "following") { %>watch_following<% } else if (L.view == "manage") { %>watch_manage<% } else { %>watch<% } %>" data-filter="video" <% if (L.current_category) { %>data-category="<%- (L.current_category?.["category_id"]) ?? '' %>" <% } %> data-country="<% if (L.selected_country) { %><%- (L.selected_country?.["country_id"]) ?? '' %><% } else { %>all<% } %>">
+            <span><%- (__("See More")) ?? '' %></span>
+            <div class="loading loading-spinner loading-sm hidden"></div>
+          </div>
+        </div>
+      <% } else { %>
+        <div class="card border border-base-300 bg-base-100 shadow-none">
+          <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--video]") }) %>
+        </div>
+      <% } %>
+    </div>
+    <!-- videos -->
+
+  </div>
+
+</div>
+<!-- page content -->
+
+<%- _inc("_footer.tpl", {}) %>

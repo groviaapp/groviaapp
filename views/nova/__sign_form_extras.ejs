@@ -1,0 +1,113 @@
+<% L._menu_class = (_mod(L._select_class, "default", "select w-full")); %>
+<% L._text_class = (_mod(L._label_class, "default", "label-text")); %>
+<% L._box_class = (_mod(L._checkbox_class, "default", "checkbox checkbox-primary")); %>
+<% if (!L.system?.["genders_disabled"]) { %>
+  <!-- genders -->
+  <div class="<% if (L._floating) { %>select-floating<% } else { %>flex min-w-0 flex-col gap-2<% } %>">
+    <% if (!L._floating) { %><label class="<%- (L._text_class) ?? '' %>" for="gender"><%- (__("Gender")) ?? '' %></label><% } %>
+    <select class="<%- (L._menu_class) ?? '' %>" name="gender" id="gender" required>
+      <option value="none"><%- (__("Gender")) ?? '' %>:</option>
+      <% { const __entries_1 = _each(L.genders); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.gender = __v_1;  L.__loop_gender = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <option value="<%- (L.gender?.["gender_id"]) ?? '' %>"><%- (L.gender?.["gender_name"]) ?? '' %></option>
+      <% } } } %>
+    </select>
+    <% if (L._floating) { %><label class="select-floating-label" for="gender"><%- (__("Gender")) ?? '' %></label><% } %>
+  </div>
+  <!-- genders -->
+<% } %>
+<% if (L.system?.["age_restriction"]) { %>
+  <!-- birthdate -->
+  <div class="flex min-w-0 flex-col gap-2">
+    <label class="<%- (L._text_class) ?? '' %>"><%- (__("Birthdate")) ?? '' %></label>
+    <div class="grid grid-cols-3 gap-2">
+      <select class="<%- (L._menu_class) ?? '' %>" name="birth_month" aria-label="<%- (__("Month")) ?? '' %>">
+        <option value="none"><%- (__("Month")) ?? '' %></option>
+        <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "1") { %>selected<% } %> value="1"><%- (__("Jan")) ?? '' %></option>
+        <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "2") { %>selected<% } %> value="2"><%- (__("Feb")) ?? '' %></option>
+        <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "3") { %>selected<% } %> value="3"><%- (__("Mar")) ?? '' %></option>
+        <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "4") { %>selected<% } %> value="4"><%- (__("Apr")) ?? '' %></option>
+        <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "5") { %>selected<% } %> value="5"><%- (__("May")) ?? '' %></option>
+        <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "6") { %>selected<% } %> value="6"><%- (__("Jun")) ?? '' %></option>
+        <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "7") { %>selected<% } %> value="7"><%- (__("Jul")) ?? '' %></option>
+        <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "8") { %>selected<% } %> value="8"><%- (__("Aug")) ?? '' %></option>
+        <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "9") { %>selected<% } %> value="9"><%- (__("Sep")) ?? '' %></option>
+        <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "10") { %>selected<% } %> value="10"><%- (__("Oct")) ?? '' %></option>
+        <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "11") { %>selected<% } %> value="11"><%- (__("Nov")) ?? '' %></option>
+        <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["month"] == "12") { %>selected<% } %> value="12"><%- (__("Dec")) ?? '' %></option>
+      </select>
+      <select class="<%- (L._menu_class) ?? '' %>" name="birth_day" aria-label="<%- (__("Day")) ?? '' %>">
+        <option value="none"><%- (__("Day")) ?? '' %></option>
+        <% { const __fStep_2 = (Number(1) || 1); const __fEnd_2 = (Number(31) || 0); for (L.i = Number(1) || 0; __fStep_2 > 0 ? L.i <= __fEnd_2 : L.i >= __fEnd_2; L.i += __fStep_2) { %>
+          <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["day"] == L.i) { %>selected<% } %> value="<%- (L.i) ?? '' %>"><%- (L.i) ?? '' %></option>
+        <% } } %>
+      </select>
+      <select class="<%- (L._menu_class) ?? '' %>" name="birth_year" aria-label="<%- (__("Year")) ?? '' %>">
+        <option value="none"><%- (__("Year")) ?? '' %></option>
+        <% { const __fStep_3 = (Number(1) || 1); const __fEnd_3 = (Number(2023) || 0); for (L.i = Number(1905) || 0; __fStep_3 > 0 ? L.i <= __fEnd_3 : L.i >= __fEnd_3; L.i += __fStep_3) { %>
+          <option <% if (L.user?._data?.["user_birthdate_parsed"]?.["year"] == L.i) { %>selected<% } %> value="<%- (L.i) ?? '' %>"><%- (L.i) ?? '' %></option>
+        <% } } %>
+      </select>
+    </div>
+  </div>
+  <!-- birthdate -->
+<% } %>
+<% if (L.system?.["select_user_group_enabled"]) { %>
+  <!-- user group -->
+  <div class="<% if (L._floating) { %>select-floating<% } else { %>flex min-w-0 flex-col gap-2<% } %>">
+    <% if (!L._floating) { %><label class="<%- (L._text_class) ?? '' %>" for="signup-user-group"><%- (__("User Group")) ?? '' %></label><% } %>
+    <select class="<%- (L._menu_class) ?? '' %>" name="custom_user_group" id="signup-user-group">
+      <option value="none"><%- (__("User Group")) ?? '' %>:</option>
+      <option value="0"><%- (__("Users")) ?? '' %></option>
+      <% { const __entries_4 = _each(L.user_groups); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L.user_group = __v_4;  L.__loop_user_group = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+        <option value="<%- (L.user_group?.["user_group_id"]) ?? '' %>"><%- (__(L.user_group?.["user_group_title"])) ?? '' %></option>
+      <% } } } %>
+    </select>
+    <% if (L._floating) { %><label class="select-floating-label" for="signup-user-group"><%- (__("User Group")) ?? '' %></label><% } %>
+  </div>
+  <!-- user group -->
+<% } %>
+<% if (L.system?.["captcha_enabled"] && L.system?.["captcha_provider"] == "recaptcha") { %>
+  <div>
+    <!-- reCAPTCHA -->
+    <script src='https://www.google.com/recaptcha/api.js' async defer></script>
+    <div class="g-recaptcha" data-sitekey="<%- (L.system?.["reCAPTCHA_site_key"]) ?? '' %>"></div>
+    <!-- reCAPTCHA -->
+  </div>
+<% } %>
+<% if (L.system?.["captcha_enabled"] && L.system?.["captcha_provider"] == "turnstile") { %>
+  <div>
+    <!-- Turnstile -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <div class="cf-turnstile" data-sitekey="<%- (L.system?.["turnstile_site_key"]) ?? '' %>" data-callback="javascriptCallback"></div>
+    <!-- Turnstile -->
+  </div>
+<% } %>
+<% if (L.system?.["captcha_enabled"] && L.system?.["captcha_provider"] == "hcaptcha") { %>
+  <div>
+    <!-- hCaptcha -->
+    <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+    <div class="h-captcha" data-sitekey="<%- (L.system?.["hcaptcha_site_key"]) ?? '' %>"></div>
+    <!-- hCaptcha -->
+  </div>
+<% } %>
+
+<input type="text" name="field1" style="display:none !important" tabindex="-1" autocomplete="off">
+
+<% if (L.system?.["newsletter_consent"]) { %>
+  <!-- newsletter consent -->
+  <div class="flex items-start gap-2">
+    <input type="checkbox" class="<%- (L._box_class) ?? '' %> mt-0.5" name="newsletter_agree" id="newsletter_agree">
+    <label class="<%- (L._text_class) ?? '' %> text-base-content/80 p-0" for="newsletter_agree">
+      <%- (__("I expressly agree to receive the newsletter")) ?? '' %>
+    </label>
+  </div>
+  <!-- newsletter consent -->
+<% } %>
+<!-- privacy & terms consent -->
+<div class="flex items-start gap-2">
+  <input type="checkbox" class="<%- (L._box_class) ?? '' %> mt-0.5" name="privacy_agree" id="privacy_agree">
+  <label class="<%- (L._text_class) ?? '' %> text-base-content/80 p-0" for="privacy_agree">
+    <%- (__("By creating your account, you agree to our")) ?? '' %> <a href="<%- (L.system?.["system_url"]) ?? '' %>/static/terms" class="link link-primary" target="_blank"><%- (__("Terms")) ?? '' %></a> <%- (__("and")) ?? '' %> <a href="<%- (L.system?.["system_url"]) ?? '' %>/static/privacy" class="link link-primary" target="_blank"><%- (__("Privacy Policy")) ?? '' %></a>
+  </label>
+</div>
+<!-- privacy & terms consent -->

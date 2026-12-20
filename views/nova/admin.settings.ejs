@@ -1,0 +1,41 @@
+<div class="admin-settings-container">
+  <% if (L.sub_view == "") { %>
+    <%- _inc("admin.settings.system.tpl", {}) %>
+  <% } else if (L.sub_view == "posts") { %>
+    <%- _inc("admin.settings.posts.tpl", {}) %>
+  <% } else if (L.sub_view == "ai") { %>
+    <%- _inc("admin.settings.ai.tpl", {}) %>
+  <% } else if (L.sub_view == "registration") { %>
+    <%- _inc("admin.settings.registration.tpl", {}) %>
+  <% } else if (L.sub_view == "accounts") { %>
+    <%- _inc("admin.settings.accounts.tpl", {}) %>
+  <% } else if (L.sub_view == "email") { %>
+    <%- _inc("admin.settings.email.tpl", {}) %>
+  <% } else if (L.sub_view == "sms") { %>
+    <%- _inc("admin.settings.sms.tpl", {}) %>
+  <% } else if (L.sub_view == "notifications") { %>
+    <%- _inc("admin.settings.notifications.tpl", {}) %>
+  <% } else if (L.sub_view == "chat") { %>
+    <%- _inc("admin.settings.chat.tpl", {}) %>
+  <% } else if (L.sub_view == "live") { %>
+    <%- _inc("admin.settings.live.tpl", {}) %>
+  <% } else if (L.sub_view == "uploads") { %>
+    <%- _inc("admin.settings.uploads.tpl", {}) %>
+  <% } else if (L.sub_view == "security") { %>
+    <%- _inc("admin.settings.security.tpl", {}) %>
+  <% } else if (L.sub_view == "payments") { %>
+    <% if (L.licence_monetization && is_file(("content/themes/" + (L.system?.theme) + "/templates/admin.settings.payments.tpl"))) { %>
+      <%- _inc("admin.settings.payments.tpl", {}) %>
+    <% } else { %>
+      <%- _inc("__licence_lock.tpl", {}) %>
+    <% } %>
+  <% } else if (L.sub_view == "limits") { %>
+    <%- _inc("admin.settings.limits.tpl", {}) %>
+  <% } else if (L.sub_view == "socket") { %>
+    <%- _inc("admin.settings.socket.tpl", {}) %>
+  <% } else if (L.sub_view == "redis") { %>
+    <%- _inc("admin.settings.redis.tpl", {}) %>
+  <% } else if (L.sub_view == "analytics") { %>
+    <%- _inc("admin.settings.analytics.tpl", {}) %>
+  <% } %>
+</div>

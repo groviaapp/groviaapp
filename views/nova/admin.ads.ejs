@@ -1,0 +1,255 @@
+
+
+<% if (L.sub_view == "" || L.sub_view == "users_ads") { %>
+  <% if (L.licence_monetization && is_file(("content/themes/" + (L.system?.theme) + "/templates/admin.ads.users.tpl"))) { %>
+    <%- _inc("admin.ads.users.tpl", {}) %>
+  <% } else { %>
+    <section class="admin-settings-page" aria-labelledby="admin-ads-lock-title">
+      <div class="admin-settings-heading grid gap-1.5">
+        <h1 id="admin-ads-lock-title" class="text-2xl font-semibold"><% if (L.sub_view == "users_ads") { %><%- (__("Users Ads")) ?? '' %><% } else { %><%- (__("Ads Settings")) ?? '' %><% } %></h1>
+        <p class="text-base-content/60 text-sm"><%- (__("Campaigns and user ads require a monetization licence.")) ?? '' %></p>
+      </div>
+      <%- _inc("__licence_lock.tpl", {}) %>
+    </section>
+  <% } %>
+
+<% } else if (L.sub_view == "system_ads") { %>
+  <section class="admin-settings-page admin-list-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-ads-system-title">
+    <header class="admin-list-heading flex items-start justify-between gap-4">
+      <div class="admin-settings-heading grid gap-1.5">
+        <h1 id="admin-ads-system-title" class="text-2xl font-semibold"><%- (__("System Ads")) ?? '' %></h1>
+        <p class="text-base-content/60 text-sm"><%- (__("Site-wide ad placements.")) ?? '' %></p>
+      </div>
+      <div class="admin-list-heading-actions flex shrink-0 flex-wrap items-center justify-end gap-2">
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/ads/add" class="btn btn-primary">
+          <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+          <%- (__("Add New Ads")) ?? '' %>
+        </a>
+      </div>
+    </header>
+
+    <% if (L.rows) { %>
+      <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none js_admin-bulk" aria-label="<%- (__("System Ads")) ?? '' %>" data-handle="ads_system">
+        <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("ads_system") }) %>
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table js_dataTable admin-list-table">
+            <thead>
+              <tr>
+                <th data-orderable="false" class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+                <th><%- (__("ID")) ?? '' %></th>
+                <th><%- (__("Title")) ?? '' %></th>
+                <th><%- (__("Place")) ?? '' %></th>
+                <th><%- (__("Active")) ?? '' %></th>
+                <th><%- (__("Date")) ?? '' %></th>
+                <th data-orderable="false" class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_1 = _each(L.rows); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.row = __v_1;  L.__loop_row = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                <tr>
+                  <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["ads_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> #<%- (L.row?.["ads_id"]) ?? '' %>"></td>
+                  <td><span class="admin-list-name text-sm font-semibold">#<%- (L.row?.["ads_id"]) ?? '' %></span></td>
+                  <td><span class="admin-list-name max-w-md truncate text-sm" title="<%- (L.row?.["title"]) ?? '' %>"><%- (L.row?.["title"]) ?? '' %></span></td>
+                  <td>
+                    <span class="badge badge-soft badge-sm rounded-full">
+                      <% if (L.row?.["place"] == "home") { %><%- (__("Home Page")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "search") { %><%- (__("Search Page")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "people") { %><%- (__("Discover People Page")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "notifications") { %><%- (__("Notifications Page")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "post") { %><%- (__("Post (Right Panel)")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "post_footer") { %><%- (__("Post (Footer)")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "photo") { %><%- (__("Photo Page")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "pages") { %><%- (__("Pages")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "groups") { %><%- (__("Groups")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "events") { %><%- (__("Events Page")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "directory") { %><%- (__("Directory Page")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "market") { %><%- (__("Market Page")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "offers") { %><%- (__("Offers Page")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "funding") { %><%- (__("Funding Page")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "jobs") { %><%- (__("Jobs Page")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "courses") { %><%- (__("Courses Page")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "movies") { %><%- (__("Movies Page")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "games") { %><%- (__("Games Page")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "dating") { %><%- (__("Dating Page")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "newfeed_1") { %><%- (__("Posts Feed")) ?? '' %> 1
+                      <% } else if (L.row?.["place"] == "newfeed_2") { %><%- (__("Posts Feed")) ?? '' %> 2
+                      <% } else if (L.row?.["place"] == "newfeed_3") { %><%- (__("Posts Feed")) ?? '' %> 3
+                      <% } else if (L.row?.["place"] == "blogs") { %><%- (__("Blogs Page")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "blog") { %><%- (__("Blog (Right Panel)")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "blog_footer") { %><%- (__("Blog (Footer)")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "header") { %><%- (__("Header")) ?? '' %>
+                      <% } else if (L.row?.["place"] == "footer") { %><%- (__("Footer")) ?? '' %>
+                      <% } else { %><%- (L.row?.["place"]) ?? '' %><% } %>
+                    </span>
+                  </td>
+                  <td>
+                    <% if (L.row?.["active"]) { %>
+                      <span class="badge badge-soft badge-success badge-sm rounded-full"><%- (__("Yes")) ?? '' %></span>
+                    <% } else { %>
+                      <span class="badge badge-soft badge-sm rounded-full"><%- (__("No")) ?? '' %></span>
+                    <% } %>
+                  </td>
+                  <td><%- (_mod(L.row?.["time"], "date_format", "%e %B %Y")) ?? '' %></td>
+                  <td class="admin-list-actions-column w-14 text-end">
+                    <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                      <button id="ads-system-actions-<%- (L.row?.["ads_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> <%- (L.row?.["title"]) ?? '' %>">
+                        <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                      </button>
+                      <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="ads-system-actions-<%- (L.row?.["ads_id"]) ?? '' %>">
+                        <li>
+                          <a class="dropdown-item px-2" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/ads/edit/<%- (L.row?.["ads_id"]) ?? '' %>">
+                            <span class="icon-[tabler--edit] size-4" aria-hidden="true"></span>
+                            <%- (__("Edit")) ?? '' %>
+                          </a>
+                        </li>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="ads_system" data-id="<%- (L.row?.["ads_id"]) ?? '' %>">
+                            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                            <%- (__("Delete")) ?? '' %>
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    <% } else { %>
+      <section class="card admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none" aria-labelledby="admin-ads-system-empty-title">
+        <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+          <span class="icon-[tabler--layout] size-6" aria-hidden="true"></span>
+        </div>
+        <h2 id="admin-ads-system-empty-title"><%- (__("No system ads")) ?? '' %></h2>
+        <p><%- (__("Add a placement to show ads on the site.")) ?? '' %></p>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/ads/add" class="btn btn-primary btn-sm">
+          <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+          <%- (__("Add New Ads")) ?? '' %>
+        </a>
+      </section>
+    <% } %>
+  </section>
+
+<% } else if (L.sub_view == "add" || L.sub_view == "edit") { %>
+  <section class="admin-settings-page admin-list-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-ads-form-title">
+    <div class="admin-form-layout mx-auto flex w-full max-w-[52rem] flex-col gap-6">
+      <header class="admin-list-heading flex items-start justify-between gap-4">
+        <div class="admin-settings-heading grid gap-1.5">
+          <h1 id="admin-ads-form-title" class="text-2xl font-semibold"><% if (L.sub_view == "edit") { %><%- (L.data?.["title"]) ?? '' %><% } else { %><%- (__("Add New Ads")) ?? '' %><% } %></h1>
+          <p class="text-base-content/60 text-sm"><% if (L.sub_view == "edit") { %><%- (__("Update this system ad and its placement.")) ?? '' %><% } else { %><%- (__("Create a system ad placement.")) ?? '' %><% } %></p>
+        </div>
+        <div class="admin-list-heading-actions flex shrink-0 flex-wrap items-center justify-end gap-2">
+          <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/ads/system_ads" class="btn btn-outline">
+            <span class="icon-[tabler--arrow-left] size-4 rtl:rotate-180" aria-hidden="true"></span>
+            <%- (__("Go Back")) ?? '' %>
+          </a>
+        </div>
+      </header>
+
+      <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/ads.php?do=<% if (L.sub_view == "edit") { %>edit&amp;id=<%- (L.data?.["ads_id"]) ?? '' %><% } else { %>add<% } %>">
+        <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="admin-ads-details-title">
+            <h2 id="admin-ads-details-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+              <span class="icon-[tabler--layout] size-5" aria-hidden="true"></span>
+              <%- (__("Ad Details")) ?? '' %>
+            </h2>
+
+            <div class="admin-setting-switch js_admin-setting-switch">
+              <div class="admin-setting-icon">
+                <span class="icon-[tabler--eye] size-6" aria-hidden="true"></span>
+              </div>
+              <div>
+                <label class="admin-setting-label block text-sm font-medium leading-normal" for="ads-active"><%- (__("Active")) ?? '' %></label>
+                <div id="ads-active-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Turn it off to keep this ad saved without showing it on the site")) ?? '' %></div>
+              </div>
+              <div class="text-end">
+                <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="active" id="ads-active" <% if (L.sub_view == "add" || L.data?.["active"]) { %>checked<% } %> aria-describedby="ads-active-help">
+              </div>
+            </div>
+
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="ads-title"><%- (__("Title")) ?? '' %></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <input class="input w-full" name="title" id="ads-title" value="<% if (L.sub_view == "edit") { %><%- (L.data?.["title"]) ?? '' %><% } %>" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="js_ads-place"><%- (__("Place")) ?? '' %></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <select class="select w-full" name="place" id="js_ads-place">
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "home") { %>selected<% } %> value="home"><%- (__("Home")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "search") { %>selected<% } %> value="search"><%- (__("Search")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "people") { %>selected<% } %> value="people"><%- (__("Discover People")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "notifications") { %>selected<% } %> value="notifications"><%- (__("Notifications")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "post") { %>selected<% } %> value="post"><%- (__("Post (Right Panel)")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "post_footer") { %>selected<% } %> value="post_footer"><%- (__("Post (Footer)")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "photo") { %>selected<% } %> value="photo"><%- (__("Photo")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "pages") { %>selected<% } %> value="pages"><%- (__("Pages")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "groups") { %>selected<% } %> value="groups"><%- (__("Groups")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "events") { %>selected<% } %> value="events"><%- (__("Events")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "directory") { %>selected<% } %> value="directory"><%- (__("Directory")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "market") { %>selected<% } %> value="market"><%- (__("Marketplace")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "offers") { %>selected<% } %> value="offers"><%- (__("Offers")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "funding") { %>selected<% } %> value="funding"><%- (__("Funding")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "jobs") { %>selected<% } %> value="jobs"><%- (__("Jobs")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "courses") { %>selected<% } %> value="courses"><%- (__("Courses")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "movies") { %>selected<% } %> value="movies"><%- (__("Movies")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "games") { %>selected<% } %> value="games"><%- (__("Games")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "dating") { %>selected<% } %> value="dating"><%- (__("Dating")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "newfeed_1") { %>selected<% } %> value="newfeed_1"><%- (__("Posts Feed")) ?? '' %> 1</option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "newfeed_2") { %>selected<% } %> value="newfeed_2"><%- (__("Posts Feed")) ?? '' %> 2</option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "newfeed_3") { %>selected<% } %> value="newfeed_3"><%- (__("Posts Feed")) ?? '' %> 3</option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "blogs") { %>selected<% } %> value="blogs"><%- (__("Blogs")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "blog") { %>selected<% } %> value="blog"><%- (__("Blog (Right Panel)")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "blog_footer") { %>selected<% } %> value="blog_footer"><%- (__("Blog (Footer)")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "header") { %>selected<% } %> value="header"><%- (__("Header")) ?? '' %></option>
+                  <option <% if (L.sub_view == "edit" && L.data?.["place"] == "footer") { %>selected<% } %> value="footer"><%- (__("Footer")) ?? '' %></option>
+                </select>
+              </div>
+            </div>
+
+            <div id="js_selected-pages" <% if (L.sub_view == "add" || !L.data?.["ads_pages_ids"]) { %>class="hidden"<% } %>>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="ads_pages_ids"><%- (__("Select Pages")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="js_tagify-ajax hidden" data-handle="pages" name="ads_pages_ids" id="ads_pages_ids" value="<% if (L.sub_view == "edit") { %><%- (L.data?.["ads_pages_ids"]) ?? '' %><% } %>">
+                  <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Search for pages you want to show this ads")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="js_selected-groups" <% if (L.sub_view == "add" || !L.data?.["ads_groups_ids"]) { %>class="hidden"<% } %>>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="ads_groups_ids"><%- (__("Select Groups")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="js_tagify-ajax hidden" data-handle="groups" name="ads_groups_ids" id="ads_groups_ids" value="<% if (L.sub_view == "edit") { %><%- (L.data?.["ads_groups_ids"]) ?? '' %><% } %>">
+                  <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Search for groups you want to show this ads")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="ads-message"><%- (__("HTML")) ?? '' %></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <textarea class="textarea w-full" name="message" id="ads-message" rows="8"><% if (L.sub_view == "edit") { %><%- (L.data?.["code"]) ?? '' %><% } %></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+            <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+              <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+              <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+            </div>
+            <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+              <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+            </div>
+          </div>
+        </section>
+      </form>
+    </div>
+  </section>
+<% } %>

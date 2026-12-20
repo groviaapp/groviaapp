@@ -1,0 +1,86 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- page content -->
+<div class="relative isolate flex min-h-dvh flex-col overflow-hidden bg-white text-black dark:bg-black dark:text-white">
+  <!-- sky -->
+  <svg class="absolute inset-0 -z-10 hidden size-full dark:block" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="comet-tail" x1="-170" y1="0" x2="0" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+        <stop offset="0.75" stop-color="#ffffff" stop-opacity="0.35"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0.9"/>
+      </linearGradient>
+      <radialGradient id="comet-head">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
+        <stop offset="0.4" stop-color="#ffffff" stop-opacity="0.5"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+      </radialGradient>
+      <path id="comet-orbit" d="M -140 1020 C 120 260, 900 20, 1760 300"/>
+    </defs>
+    <rect id="landing-sky" x="-400" y="-400" width="2400" height="1800" fill="transparent" pointer-events="all"/>
+    <g class="motion-reduce:hidden" opacity="0" pointer-events="none">
+      <path d="M -170 0 L 0 0" stroke="url(#comet-tail)" stroke-width="1.6" stroke-linecap="round"/>
+      <circle r="7" fill="url(#comet-head)"/>
+      <circle r="1.6" fill="#ffffff"/>
+      <animateMotion dur="18s" begin="3s" repeatCount="indefinite" rotate="auto" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.18;1">
+        <mpath href="#comet-orbit"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="18s" begin="3s" repeatCount="indefinite" values="0;0.85;0.85;0;0" keyTimes="0;0.03;0.14;0.18;1"/>
+    </g>
+    <g class="motion-reduce:hidden" opacity="0" pointer-events="none">
+      <path d="M -170 0 L 0 0" stroke="url(#comet-tail)" stroke-width="1.6" stroke-linecap="round"/>
+      <circle r="7" fill="url(#comet-head)"/>
+      <circle r="1.6" fill="#ffffff"/>
+      <animateMotion dur="3.4s" begin="landing-sky.click" fill="remove" rotate="auto" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.95;1">
+        <mpath href="#comet-orbit"/>
+      </animateMotion>
+      <animate attributeName="opacity" dur="3.4s" begin="landing-sky.click" fill="remove" values="0;0.85;0.85;0;0" keyTimes="0;0.15;0.75;0.95;1"/>
+    </g>
+  </svg>
+  <!-- sky -->
+
+  <main class="pointer-events-none flex flex-1 items-center">
+    <div class="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-12 sm:px-8 lg:grid-cols-2 lg:gap-16">
+      <!-- welcome -->
+      <div class="flex w-full min-w-0 items-center justify-center lg:order-last">
+        <% if (L.system?.["system_logo"]) { %>
+          <img class="max-h-10 w-auto max-w-40 object-contain dark:hidden lg:max-h-[24rem] lg:w-[min(24rem,80%)] lg:max-w-none" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["system_logo"])) %>" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
+          <img class="hidden max-h-10 w-auto max-w-40 object-contain dark:block lg:max-h-[24rem] lg:w-[min(24rem,80%)] lg:max-w-none" src="<%- (L.system?.["system_uploads"]) ?? '' %>/<% if (L.system?.["system_logo_dark"]) { %><%- (L.system?.["system_logo_dark"]) ?? '' %><% } else { %><%- (L.system?.["system_logo"]) ?? '' %><% } %>" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
+        <% } else { %>
+          <img class="h-auto w-12 dark:hidden lg:w-[min(24rem,80%)]" src="<%- (L.system?.["system_url"]) ?? '' %>/content/themes/<%- (L.system?.["theme"]) ?? '' %>/images/landing/caelus/sngine-light.svg" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
+          <img class="hidden h-auto w-12 dark:block lg:w-[min(24rem,80%)]" src="<%- (L.system?.["system_url"]) ?? '' %>/content/themes/<%- (L.system?.["theme"]) ?? '' %>/images/landing/caelus/sngine-glow.svg" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
+        <% } %>
+        <h1 class="sr-only"><%- (__(L.system?.["system_title"])) ?? '' %></h1>
+      </div>
+      <!-- welcome -->
+
+      <!-- sign form -->
+      <div class="pointer-events-auto mx-auto w-full max-w-sm [&_.button]:h-12 [&_.button]:rounded-full! [&_.button--tertiary]:border-black/5 [&_.button--tertiary]:bg-[#f4f4f4] [&_.button--tertiary]:hover:bg-[#ececec] dark:[&_.button--tertiary]:border-white/10 dark:[&_.button--tertiary]:bg-[#141414] dark:[&_.button--tertiary]:hover:bg-[#1c1c1c] [&_.input]:h-12 [&_.input]:rounded-xl [&_.input]:border-black/10 [&_.input]:bg-[#f4f4f4] dark:[&_.input]:border-white/10 dark:[&_.input]:bg-[#141414] [&_button[type=submit]]:border-0 [&_button[type=submit]]:bg-black! [&_button[type=submit]]:text-white! [&_button[type=submit]]:[--button-fg:#fff] [&_button[type=submit]]:hover:bg-black/85! dark:[&_button[type=submit]]:bg-white! dark:[&_button[type=submit]]:text-black! dark:[&_button[type=submit]]:[--button-fg:#000] dark:[&_button[type=submit]]:hover:bg-white/85! [&_.link-primary]:font-semibold [&_.link-primary]:text-inherit!">
+        <%- _inc("__sign_form.default.tpl", { "do": (L.do || "in"), "_plain_signin": (true), "_plain_signup": (true) }) %>
+
+        <% if (L.system?.["play_store_badge_enabled"] || L.system?.["appgallery_badge_enabled"] || L.system?.["app_store_badge_enabled"]) { %>
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:flex-nowrap lg:gap-2 lg:[&>a]:h-11 lg:[&>a]:w-auto lg:[&>a]:min-w-0 lg:[&>a]:flex-1 lg:[&>a]:gap-1.5 lg:[&>a]:px-2.5 lg:[&>a>span:first-child]:size-5 lg:[&>a>span:last-child>span:first-child]:text-[9px]/3 lg:[&>a>span:last-child>span:last-child]:text-[13px]/4">
+            <%- _inc("__app_badges.tpl", {}) %>
+          </div>
+        <% } %>
+      </div>
+      <!-- sign form -->
+    </div>
+  </main>
+
+  <!-- footer -->
+  <div class="mx-auto w-full max-w-6xl px-5 py-6 sm:px-8 [&_.justify-between]:flex-col-reverse [&_.justify-between]:items-center [&_.justify-between]:justify-center [&_.justify-between>div]:justify-center">
+    <%- _inc("_footer.links.tpl", { "_bare": (true) }) %>
+  </div>
+  <!-- footer -->
+</div>
+<!-- page content -->
+
+<!-- app qr -->
+<% if (L.app_qr) { %>
+  <%- _inc("__app_qr.tpl", { "_float": (true) }) %>
+<% } %>
+<!-- app qr -->
+
+<%- _inc("_footer.tpl", {}) %>

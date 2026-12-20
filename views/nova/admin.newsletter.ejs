@@ -1,0 +1,108 @@
+<section class="admin-settings-page" aria-labelledby="admin-newsletter-title">
+  <div class="admin-settings-heading grid gap-1.5">
+    <h1 id="admin-newsletter-title" class="text-2xl font-semibold"><%- (__("Newsletter")) ?? '' %></h1>
+    <p class="text-base-content/60 text-sm"><%- (__("Send email to opted-in members.")) ?? '' %></p>
+  </div>
+
+  <div class="admin-settings-panel js_admin-settings-panel" role="tabpanel" tabindex="0">
+    <form class="js_ajax-forms group/newsletter" data-url="admin/newsletter.php">
+      <div class="admin-settings-layout block">
+        <div class="admin-settings-form flex min-w-0 flex-col gap-4">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="newsletter-test-title">
+              <h2 id="newsletter-test-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Test Message")) ?? '' %></h2>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("account_activation"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="is_test"><%- (__("Test Message")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="is_test-help"><%- (__("The message will sent to Website Email only")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="is_test" id="is_test" aria-describedby="is_test-help">
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="newsletter-compose-title">
+              <h2 id="newsletter-compose-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Compose")) ?? '' %></h2>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="newsletter-to"><%- (__("Send to")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="to" id="newsletter-to">
+                    <option value="all_users"><%- (__("All Users")) ?? '' %> (<%- (L.insights?.["users_all"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <option value="users_activated"><%- (__("Users who activated their account")) ?? '' %> (<%- (L.insights?.["users_activated"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <option value="users_not_activated"><%- (__("Users who did not activated their account")) ?? '' %> (<%- (L.insights?.["users_not_activated"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <option value="users_not_logged_week"><%- (__("Users who did not login from 1 week")) ?? '' %> (<%- (L.insights?.["users_not_logged_week"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <option value="users_not_logged_month"><%- (__("Users who did not login from 1 month")) ?? '' %> (<%- (L.insights?.["users_not_logged_month"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <option value="users_not_logged_3_months"><%- (__("Users who did not login from 3 months")) ?? '' %> (<%- (L.insights?.["users_not_logged_3_months"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <option value="users_not_logged_6_months"><%- (__("Users who did not login from 6 months")) ?? '' %> (<%- (L.insights?.["users_not_logged_6_months"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <option value="users_not_logged_9_months"><%- (__("Users who did not login from 9 months")) ?? '' %> (<%- (L.insights?.["users_not_logged_9_months"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <option value="users_not_logged_year"><%- (__("Users who did not login from 1 year")) ?? '' %> (<%- (L.insights?.["users_not_logged_year"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <% if (L.audience_packages !== false) { %>
+                      <option value="users_pro"><%- (__("Only Pro Users")) ?? '' %> (<%- (L.insights?.["users_pro"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                      <option value="users_not_pro"><%- (__("Only Non-Pro Users")) ?? '' %> (<%- (L.insights?.["users_not_pro"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <% } %>
+                    <option value="groups" id="newsletter-to-groups"><%- (__("Specific User Groups")) ?? '' %></option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="hidden group-has-[#newsletter-to-groups:checked]/newsletter:block">
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="newsletter-user-groups"><%- (__("User Groups")) ?? '' %> <span class="text-base-content/50 font-normal">(<%- (__("Multiple Select")) ?? '' %>)</span></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <select class="hidden" multiple name="user_groups[]" id="newsletter-user-groups" aria-describedby="newsletter-user-groups-help" data-select='{ "placeholder": "<%- (__("Select User Groups")) ?? '' %>", "toggleTag": "<button type=\"button\" aria-expanded=\"false\"></button>", "toggleClasses": "advance-select-toggle", "dropdownClasses": "advance-select-menu [--color-neutral:var(--color-base-content)] border border-base-content/15 z-50 max-h-60 [clip-path:inset(0_round_var(--radius-box))] overflow-y-auto opacity-0 transition-opacity duration-300 select-opened:opacity-100", "optionClasses": "advance-select-option selected:select-active", "optionTemplate": "<div class=\"flex w-full items-center justify-between\"><span data-title></span><span class=\"icon-[tabler--check] hidden size-4 shrink-0 text-primary selected:block\"></span></div>", "extraMarkup": "<span class=\"icon-[tabler--caret-up-down] pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-base-content/60\"></span>" }'>
+                      <option value="1"><%- (__("Administrators")) ?? '' %></option>
+                      <option value="2"><%- (__("Moderators")) ?? '' %></option>
+                      <option value="3"><%- (__("Users")) ?? '' %></option>
+                      <% { const __entries_1 = _each(L.user_groups); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.user_group = __v_1;  L.__loop_user_group = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                        <option value="cusg_<%- (L.user_group?.["user_group_id"]) ?? '' %>"><%- (L.user_group?.["user_group_title"]) ?? '' %></option>
+                      <% } } } %>
+                      <% if (L.audience_packages) { %>
+                        <% { const __entries_2 = _each(L.audience_packages); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.package = __v_2;  L.__loop_package = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                          <option value="pkg_<%- (L.package?.["package_id"]) ?? '' %>"><%- (__("Pro Package")) ?? '' %>: <%- (L.package?.["name"]) ?? '' %></option>
+                        <% } } } %>
+                      <% } %>
+                    </select>
+                    <div id="newsletter-user-groups-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Users includes members of custom user groups.")) ?? '' %></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="newsletter-subject"><%- (__("Subject")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="subject" id="newsletter-subject" autocomplete="off">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="newsletter-message"><%- (__("Message")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <textarea class="textarea w-full js_wysiwyg-advanced" id="newsletter-message" rows="10" name="message"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary">
+                  <span class="icon-[tabler--send] size-4" aria-hidden="true"></span>
+                  <%- (__("Send")) ?? '' %>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>

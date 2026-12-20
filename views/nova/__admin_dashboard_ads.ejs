@@ -1,0 +1,58 @@
+<% L._ads = (L.dashboard?.["widgets"]?.["ads"]); %>
+<article class="card admin-dashboard-panel min-w-0 overflow-hidden bg-base-100 shadow-none xl:col-span-2">
+  <div class="flex flex-1 flex-col p-5 sm:p-6">
+    <header class="flex min-w-0 items-center gap-3">
+      <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-base-200 text-base-content/70">
+        <span class="icon-[tabler--target] size-[18px]" aria-hidden="true"></span>
+      </span>
+      <div class="min-w-0">
+        <h2 class="m-0 truncate text-base font-semibold tracking-tight"><%- (__("Ads Campaigns")) ?? '' %></h2>
+        <p class="m-0 text-xs text-base-content/55"><%- (__("Last 12 Months")) ?? '' %></p>
+      </div>
+    </header>
+    <div class="relative mt-5 flex-1">
+      <div class="<% if (L._ads?.["state"] != "ok") { %>pointer-events-none select-none opacity-50 blur-[3px] [mask-image:radial-gradient(ellipse_at_center,#000_35%,transparent_80%)]<% } %>" <% if (L._ads?.["state"] != "ok") { %>aria-hidden="true"<% } %>>
+        <div class="grid grid-cols-3 divide-x divide-base-300 rounded-field border border-base-300 rtl:divide-x-reverse">
+          <div class="min-w-0 px-3 py-2.5">
+            <p class="m-0 truncate text-xs text-base-content/55" title="<%- (__("Active Campaigns")) ?? '' %>"><%- (__("Active Campaigns")) ?? '' %></p>
+            <p class="m-0 truncate text-lg font-semibold tabular-nums"><%- (_mod(L._ads?.["data"]?.["active"], "number_format")) ?? '' %></p>
+          </div>
+          <div class="min-w-0 px-3 py-2.5">
+            <p class="m-0 truncate text-xs text-base-content/55" title="<%- (__("Spend")) ?? '' %>"><%- (__("Spend")) ?? '' %></p>
+            <p class="m-0 truncate text-lg font-semibold tabular-nums" title="<%- (_mod(L._ads?.["data"]?.["spend"], "print_money")) ?? '' %>"><%- (_mod(L._ads?.["data"]?.["spend"], "print_money")) ?? '' %></p>
+          </div>
+          <div class="min-w-0 px-3 py-2.5">
+            <p class="m-0 truncate text-xs text-base-content/55" title="<%- (__("CTR")) ?? '' %>"><%- (__("CTR")) ?? '' %></p>
+            <p class="m-0 truncate text-lg font-semibold tabular-nums"><%- (L._ads?.["data"]?.["ctr"]) ?? '' %>%</p>
+          </div>
+        </div>
+        <div id="admin-chart-campaigns" class="mt-5 h-[140px] w-full" aria-hidden="true"></div>
+        <div class="mt-5 flex h-[140px] items-center justify-center text-sm text-base-content/50" data-chart-empty="admin-chart-campaigns" hidden><%- (__("No data to show")) ?? '' %></div>
+        <div class="mt-5 grid grid-cols-2 gap-3 border-t border-base-300 pt-5">
+          <div class="flex min-w-0 items-center gap-4 rounded-field border border-base-300 p-4">
+            <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-field bg-info/10 text-info"><span class="icon-[tabler--eye] size-[22px]" aria-hidden="true"></span></span>
+            <div class="min-w-0">
+              <p class="m-0 truncate text-sm text-base-content/60" title="<%- (__("Views")) ?? '' %>"><%- (__("Views")) ?? '' %></p>
+              <p class="m-0 truncate text-2xl font-semibold tracking-tight tabular-nums" title="<%- (_mod(L._ads?.["data"]?.["views"], "number_format")) ?? '' %>"><%- (_mod(L._ads?.["data"]?.["views"], "number_format")) ?? '' %></p>
+            </div>
+          </div>
+          <div class="flex min-w-0 items-center gap-4 rounded-field border border-base-300 p-4">
+            <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-field bg-success/10 text-success"><span class="icon-[tabler--pointer] size-[22px]" aria-hidden="true"></span></span>
+            <div class="min-w-0">
+              <p class="m-0 truncate text-sm text-base-content/60" title="<%- (__("Clicks")) ?? '' %>"><%- (__("Clicks")) ?? '' %></p>
+              <p class="m-0 truncate text-2xl font-semibold tracking-tight tabular-nums" title="<%- (_mod(L._ads?.["data"]?.["clicks"], "number_format")) ?? '' %>"><%- (_mod(L._ads?.["data"]?.["clicks"], "number_format")) ?? '' %></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <% if (L._ads?.["state"] != "ok") { %>
+        <%- _inc("__admin_dashboard_lock.tpl", { "_gate": (L._ads?.["gate"]) }) %>
+      <% } %>
+    </div>
+  </div>
+  <% if (L._ads?.["state"] == "ok") { %>
+    <footer class="border-t border-base-300">
+      <a class="block px-5 py-3 text-center text-sm font-medium transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/ads"><%- (__("See All")) ?? '' %></a>
+    </footer>
+  <% } %>
+</article>

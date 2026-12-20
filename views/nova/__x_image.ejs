@@ -1,0 +1,28 @@
+<% if (!L._x_handle) { %><% L._x_handle = ("x-image"); %><% } %>
+<% if (L._x_handle == "x-image" && L._x_value) { %><% if (L._x_preview) { %><% L._x_image_preview = (L._x_preview); %><% } else { %><% L._x_image_preview = (((L.system?.["system_uploads"]) + "/" + (L._x_value))); %><% } %><% } else { %><% L._x_image_preview = (""); %><% } %>
+<div class="x-image relative flex shrink-0 items-center justify-center overflow-hidden rounded-box border border-dashed border-base-300 bg-base-200 <% if (L._x_fit == "contain") { %>bg-contain<% } else { %>bg-cover<% } %> bg-center bg-no-repeat transition-colors hover:border-primary/50 focus-within:border-primary <% if (L._x_class) { %><%- (L._x_class) ?? '' %><% } else { %>size-28<% } %> [&>.x-uploader]:absolute [&>.x-uploader]:inset-0 [&>.x-uploader]:z-10 [&>.x-uploader]:flex [&>.x-uploader]:items-center [&>.x-uploader]:justify-center [&>.x-uploader>input[type=file]]:absolute [&>.x-uploader>input[type=file]]:inset-0 [&>.x-uploader>input[type=file]]:size-full [&>.x-uploader>input[type=file]]:cursor-pointer [&>.x-uploader>input[type=file]]:opacity-0" <% if (L._x_label) { %>role="group" aria-label="<%- (L._x_label) ?? '' %>"<% } %> <% if (L._x_image_preview) { %>style="background-image: url('<%- (L._x_image_preview) ?? '' %>');"<% } %>>
+  <span class="js_x-uploader pointer-events-none flex size-10 items-center justify-center rounded-full bg-base-100/90 text-base-content/70 shadow-sm" data-handle="<%- (L._x_handle) ?? '' %>" <% if (L._x_type) { %>data-type="<%- (L._x_type) ?? '' %>"<% } %> <% if (L._x_blur) { %>data-blur="true"<% } %>>
+    <span class="<% if (L._x_handle == "x-image") { %>icon-[tabler--camera-plus]<% } else { %>icon-[tabler--upload]<% } %> size-5" aria-hidden="true"></span>
+  </span>
+  <% if (L._x_handle != "x-image") { %>
+    <span class="x-image-success <% if (!L._x_value) { %>hidden <% } %>pointer-events-none absolute inset-x-2 bottom-2 z-20 [&:not(.hidden)]:inline-flex items-center justify-center gap-1 truncate rounded-full bg-success px-2 py-0.5 text-xs font-medium text-success-content" title='<%- (__("Uploaded Successfully")) ?? '' %>'>
+      <span class="icon-[tabler--circle-check-filled] size-3.5 shrink-0" aria-hidden="true"></span>
+      <span class="truncate"><%- (__("Uploaded Successfully")) ?? '' %></span>
+    </span>
+  <% } %>
+  <div class="x-image-loader absolute inset-0 z-20 hidden items-center justify-center bg-base-100/95 px-3 [&:not(.hidden)]:flex">
+    <div class="flex w-full max-w-48 flex-col gap-1.5">
+      <div class="flex items-center justify-between gap-2 text-xs font-medium">
+        <span class="js_x-image-status min-w-0 truncate animate-shimmer [animation-duration:3s] bg-[linear-gradient(90deg,var(--color-base-content)_0%,var(--color-base-content)_12%,var(--color-base-300)_25%,var(--color-base-content)_38%,var(--color-base-content)_62%,var(--color-base-300)_75%,var(--color-base-content)_88%,var(--color-base-content)_100%)] bg-size-[200%_100%] bg-clip-text text-transparent motion-reduce:animate-none" role="status"></span>
+        <span class="js_x-image-percent shrink-0 tabular-nums text-base-content"></span>
+      </div>
+      <div class="js_x-image-progress progress h-1.5 w-full bg-base-300" role="progressbar" aria-label='<%- (__("Upload progress")) ?? '' %>' aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="js_x-image-bar progress-bar progress-primary transition-[width] duration-200 motion-reduce:transition-none" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+  <button type="button" class="<% if (L._x_handle == "x-video") { %>js_x-video-remover<% } else { %>js_x-image-remover<% } %> heroui button button--tertiary button--sm button--icon-only size-7.5 rounded-full absolute end-1.5 top-1.5 z-30 border-0 bg-base-100/90 text-error shadow-sm hover:bg-base-100 <% if (!L._x_value) { %>hidden<% } %>" title='<%- (__("Remove")) ?? '' %>' aria-label='<%- (__("Remove")) ?? '' %>'>
+    <span class="icon-[tabler--x] size-4" aria-hidden="true"></span>
+  </button>
+  <input type="hidden" class="js_x-uploader-input" name="<%- (L._x_name) ?? '' %>" value="<%- (L._x_value) ?? '' %>" <% if (L._x_input_id) { %>id="<%- (L._x_input_id) ?? '' %>"<% } %>>
+</div>

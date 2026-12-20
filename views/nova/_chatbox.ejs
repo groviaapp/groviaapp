@@ -1,0 +1,18 @@
+<div class="card panel-messages flex min-h-0 flex-col overflow-hidden border border-base-300 bg-base-100 shadow-none" data-cid="<%- (L._node?.["chatbox_conversation"]?.["conversation_id"]) ?? '' %>">
+  <div class="flex items-center gap-3 border-b border-base-300 px-4 py-3">
+    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-base-content" aria-hidden="true">
+      <span class="icon-[tabler--messages] size-5"></span>
+    </span>
+    <h2 class="text-lg font-semibold"><%- (__("Chatbox")) ?? '' %></h2>
+  </div>
+  <% if ((L._node_type == "group" && L._node?.["i_joined"] == "approved") || (L._node_type == "event" && (L.event?.["i_joined"]?.["is_going"] || L.event?.["i_joined"]?.["is_interested"]))) { %>
+    <%- _inc("__chat_pin.tpl", { "conversation": (L._node?.["chatbox_conversation"]) }) %>
+    <div class="chat-conversations js_scroller min-h-0 flex-1 px-4 py-3" data-slimScroll-height="420px" data-slimScroll-start="bottom">
+      <%- _inc("ajax.chat.conversation.messages.tpl", { "conversation": (L._node?.["chatbox_conversation"]) }) %>
+    </div>
+    <%- _inc("__chat_composer.tpl", { "_show_typing": (true) }) %>
+  <% } else { %>
+    <% const __capPrev_1 = __append; let __capBuf_1 = ''; __append = (s) => { __capBuf_1 += (s ?? ''); }; %><%- (__("Join the")) ?? '' %> <%- (__(L._node_type)) ?? '' %> <%- (__("to join the chatbox")) ?? '' %><% __append = __capPrev_1; L._chatbox_locked = __capBuf_1; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_chatbox_locked"] = __capBuf_1; } %>
+    <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--message-circle-off]"), "_empty_title": (L._chatbox_locked) }) %>
+  <% } %>
+</div>

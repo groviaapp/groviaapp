@@ -1,0 +1,25 @@
+<li class="flex items-start gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-base-200">
+  <a class="shrink-0" href="<%- (L._post?.["post_author_url"]) ?? '' %>">
+    <img class="size-10 rounded-full object-cover" src="<%- (L._post?.["post_author_picture"]) ?? '' %>" alt="" loading="lazy">
+  </a>
+  <div class="min-w-0 flex-1">
+    <div class="flex min-w-0 flex-wrap items-center gap-1">
+      <span class="inline-flex min-w-0 <% if (L._post?.["user_type"] == "user") { %>js_user-popover<% } %>" <% if (L._post?.["user_type"] == "user") { %>data-uid="<%- (L._post?.["author_id"]) ?? '' %>"<% } %>>
+        <a class="truncate text-sm font-semibold text-base-content! hover:text-primary!" href="<%- (L._post?.["post_author_url"]) ?? '' %>" title="<%- (L._post?.["post_author_name"]) ?? '' %>"><%- (L._post?.["post_author_name"]) ?? '' %></a>
+      </span>
+      <% if (L._post?.["post_author_verified"]) { %>
+        <%- _inc("__badge.tpl", { "_badge": ("verified"), "_badge_type": (L._post?.["user_type"]), "_badge_size": (16) }) %>
+      <% } %>
+      <% if (L._post?.["user_type"] == "user" && L._post?.["user_subscribed"]) { %>
+        <%- _inc("__badge.tpl", { "_badge": ("pro"), "_badge_package": (L._post?.["package_name"]), "_badge_size": (16) }) %>
+      <% } %>
+    </div>
+    <time class="js_moment block text-xs text-base-content/60" data-time="<%- (L._post?.["time"]) ?? '' %>"><%- (L._post?.["time"]) ?? '' %></time>
+    <% if (L._post?.["text"]) { %>
+      <div class="mt-1.5 line-clamp-3 break-words text-sm text-base-content/80" dir="auto" title="<%- (L._post?.["text_plain"]) ?? '' %>"><%- (L._post?.["text"]) ?? '' %></div>
+    <% } %>
+  </div>
+  <a class="heroui button button--ghost button--sm button--icon-only size-7.5 rounded-full shrink-0" href="<%- (L.system?.["system_url"]) ?? '' %>/posts/<%- (L._post?.["post_id"]) ?? '' %>" title='<%- (__("View Post")) ?? '' %>' aria-label='<%- (__("View Post")) ?? '' %>'>
+    <span class="icon-[tabler--arrow-up-right] size-4.5 rtl:-scale-x-100" aria-hidden="true"></span>
+  </a>
+</li>

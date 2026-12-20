@@ -1,0 +1,33 @@
+<span class="inline-flex flex-wrap items-center gap-1">
+  <span class="tooltip inline-flex [--placement:top]">
+    <% if (L._status == "spammer") { %>
+      <span class="tooltip-toggle badge badge-soft badge-error badge-sm cursor-help rounded-full whitespace-nowrap" tabindex="0"><%- (__("Spammer")) ?? '' %></span>
+    <% } else if (L._status == "suspected") { %>
+      <span class="tooltip-toggle badge badge-soft badge-warning badge-sm cursor-help rounded-full whitespace-nowrap" tabindex="0"><%- (__("Suspected")) ?? '' %></span>
+    <% } else if (L._status == "trusted") { %>
+      <span class="tooltip-toggle badge badge-soft badge-success badge-sm cursor-help rounded-full whitespace-nowrap" tabindex="0"><%- (__("Trusted")) ?? '' %></span>
+    <% } else if (L._status == "new") { %>
+      <span class="tooltip-toggle badge badge-soft badge-info badge-sm cursor-help rounded-full whitespace-nowrap" tabindex="0"><%- (__("New Account")) ?? '' %></span>
+    <% } else { %>
+      <span class="tooltip-toggle badge badge-soft badge-sm cursor-help rounded-full whitespace-nowrap" tabindex="0"><%- (__("Regular Account")) ?? '' %></span>
+    <% } %>
+    <span class="tooltip-content tooltip-shown:opacity-100 tooltip-shown:visible" role="tooltip">
+      <span class="tooltip-body block max-w-64 px-2 py-1 text-xs font-medium whitespace-normal">
+        <% if (L._status == "spammer") { %>
+          <%- (__("Marked as a spammer. The mode decides what this account can still do")) ?? '' %>
+        <% } else if (L._status == "suspected") { %>
+          <%- (__("Flagged for review. New posts wait for approval and comments are held until you decide")) ?? '' %>
+        <% } else if (L._status == "trusted") { %>
+          <%- (__("Skips every spam check and is never flagged automatically")) ?? '' %>
+        <% } else if (L._status == "new") { %>
+          <%- (__("New account on probation. Links and blogs wait for approval and limits are lower")) ?? '' %>
+        <% } else { %>
+          <%- (__("No spam signals. Normal site limits apply")) ?? '' %>
+        <% } %>
+      </span>
+    </span>
+  </span>
+  <% if (L._status == "spammer" && L._mode) { %>
+    <%- _inc("__admin_spam_mode.tpl", { "_mode": (L._mode) }) %>
+  <% } %>
+</span>

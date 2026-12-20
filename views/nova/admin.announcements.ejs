@@ -1,0 +1,423 @@
+<section class="admin-settings-page admin-list-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-announcements-title">
+  <% if (L.sub_view == "add" || L.sub_view == "edit") { %>
+    <div class="admin-form-layout mx-auto flex w-full max-w-[52rem] flex-col gap-6">
+  <% } %>
+
+  <header class="admin-list-heading flex items-start justify-between gap-4">
+    <div class="admin-settings-heading grid gap-1.5">
+      <h1 id="admin-announcements-title" class="text-2xl font-semibold">
+        <% if (L.sub_view == "add") { %>
+          <%- (__("Add Announcement")) ?? '' %>
+        <% } else if (L.sub_view == "edit") { %>
+          <%- (__("Edit Announcement")) ?? '' %>
+        <% } else { %>
+          <%- (__("Announcements")) ?? '' %>
+        <% } %>
+      </h1>
+      <p class="text-base-content/60 text-sm">
+        <% if (L.sub_view == "add") { %>
+          <%- (__("Create a message and choose when it appears on the newsfeed.")) ?? '' %>
+        <% } else if (L.sub_view == "edit") { %>
+          <%- (__("Update the message, appearance, and publishing window.")) ?? '' %>
+        <% } else { %>
+          <%- (__("Create and schedule messages that appear at the top of the newsfeed.")) ?? '' %>
+        <% } %>
+      </p>
+    </div>
+
+    <div class="admin-list-heading-actions flex shrink-0 flex-wrap items-center justify-end gap-2">
+      <% if (L.sub_view == "") { %>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/announcements/add" class="btn btn-primary">
+          <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+          <%- (__("Add Announcement")) ?? '' %>
+        </a>
+      <% } else { %>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/announcements" class="btn btn-outline">
+          <span class="icon-[tabler--arrow-left] size-4 rtl:rotate-180" aria-hidden="true"></span>
+          <%- (__("Go Back")) ?? '' %>
+        </a>
+      <% } %>
+    </div>
+  </header>
+
+  <% if (L.sub_view == "") { %>
+    <div class="admin-stats grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+      <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+        <span class="admin-stat-icon is-neutral icon-[tabler--speakerphone] size-6 shrink-0" aria-hidden="true"></span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Total Announcements")) ?? '' %>"><%- (__("Total Announcements")) ?? '' %></span>
+          <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["total"], "number_format")) ?? '' %></p>
+        </div>
+      </article>
+      <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+        <span class="admin-stat-icon is-success icon-[tabler--broadcast] size-6 shrink-0" aria-hidden="true"></span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Active")) ?? '' %>"><%- (__("Active")) ?? '' %></span>
+          <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["active"], "number_format")) ?? '' %></p>
+        </div>
+      </article>
+      <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+        <span class="admin-stat-icon is-info icon-[tabler--calendar-time] size-6 shrink-0" aria-hidden="true"></span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Scheduled")) ?? '' %>"><%- (__("Scheduled")) ?? '' %></span>
+          <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["scheduled"], "number_format")) ?? '' %></p>
+        </div>
+      </article>
+      <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+        <span class="admin-stat-icon is-warning icon-[tabler--calendar-off] size-6 shrink-0" aria-hidden="true"></span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Expired")) ?? '' %>"><%- (__("Expired")) ?? '' %></span>
+          <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["expired"], "number_format")) ?? '' %></p>
+        </div>
+      </article>
+    </div>
+
+    <% if (L.rows) { %>
+      <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none" aria-label="<%- (__("Announcements")) ?? '' %>">
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table js_dataTable admin-list-table">
+            <thead>
+              <tr>
+                <th><%- (__("Announcement")) ?? '' %></th>
+                <th><%- (__("Type")) ?? '' %></th>
+                <th><%- (__("Audience")) ?? '' %></th>
+                <th><%- (__("Schedule")) ?? '' %></th>
+                <th><%- (__("Status")) ?? '' %></th>
+                <th data-orderable="false" class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_1 = _each(L.rows); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.row = __v_1;  L.__loop_row = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                <tr>
+                  <td data-order="<%- (L.row?.["announcement_id"]) ?? '' %>">
+                    <div class="admin-list-identity flex min-w-0 items-center gap-3">
+                      <span class="flex size-[38px] shrink-0 items-center justify-center rounded-md border border-base-300 bg-base-200">
+                        <% if (L.row?.["type"] == "success") { %>
+                          <span class="icon-[tabler--circle-check] text-success size-5" aria-hidden="true"></span>
+                        <% } else if (L.row?.["type"] == "warning") { %>
+                          <span class="icon-[tabler--alert-triangle] text-warning size-5" aria-hidden="true"></span>
+                        <% } else if (L.row?.["type"] == "danger") { %>
+                          <span class="icon-[tabler--alert-circle] text-error size-5" aria-hidden="true"></span>
+                        <% } else { %>
+                          <span class="icon-[tabler--info-circle] text-info size-5" aria-hidden="true"></span>
+                        <% } %>
+                      </span>
+                      <span class="admin-list-identity-text grid min-w-32 max-w-md gap-0.5">
+                        <a class="admin-list-name truncate text-sm font-semibold" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/announcements/edit/<%- (L.row?.["announcement_id"]) ?? '' %>" title="<%- (_mod(L.row?.["name"], "escape", "html")) ?? '' %>"><%- (_mod(L.row?.["name"], "escape", "html")) ?? '' %></a>
+                        <span class="admin-list-id truncate text-xs" title="<% if (L.row?.["title"]) { %><%- (_mod(L.row?.["title"], "escape", "html")) ?? '' %><% } else { %>#<%- (_mod(L.row?.["announcement_id"], "number_format")) ?? '' %><% } %>"><% if (L.row?.["title"]) { %><%- (_mod(L.row?.["title"], "escape", "html")) ?? '' %><% } else { %>#<%- (_mod(L.row?.["announcement_id"], "number_format")) ?? '' %><% } %></span>
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <% if (L.row?.["type"] == "success") { %>
+                      <span class="badge badge-soft badge-success badge-sm rounded-full"><%- (__("Success")) ?? '' %></span>
+                    <% } else if (L.row?.["type"] == "warning") { %>
+                      <span class="badge badge-soft badge-warning badge-sm rounded-full"><%- (__("Warning")) ?? '' %></span>
+                    <% } else if (L.row?.["type"] == "danger") { %>
+                      <span class="badge badge-soft badge-error badge-sm rounded-full"><%- (__("Danger")) ?? '' %></span>
+                    <% } else { %>
+                      <span class="badge badge-soft badge-info badge-sm rounded-full"><%- (__("Info")) ?? '' %></span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <% if (L.row?.["audience"] == "visitors") { %>
+                        <span class="badge badge-soft badge-sm rounded-full"><%- (__("Visitors")) ?? '' %></span>
+                      <% } else if (L.row?.["audience"] == "members") { %>
+                        <span class="badge badge-soft badge-sm rounded-full"><%- (__("All Members")) ?? '' %></span>
+                      <% } else if (L.row?.["audience"] == "pro") { %>
+                        <span class="badge badge-soft badge-warning badge-sm rounded-full"><%- (__("Only Pro Users")) ?? '' %></span>
+                      <% } else if (L.row?.["audience"] == "not_pro") { %>
+                        <span class="badge badge-soft badge-sm rounded-full"><%- (__("Only Non-Pro Users")) ?? '' %></span>
+                      <% } else if (L.row?.["audience"] == "groups") { %>
+                        <span class="badge badge-soft badge-primary badge-sm max-w-48 rounded-full" title="<%- (_mod(L.row?.["user_groups_titles"], "escape", "html")) ?? '' %>"><span class="truncate"><%- (_mod(L.row?.["user_groups_titles"], "escape", "html")) ?? '' %></span></span>
+                      <% } else { %>
+                        <span class="badge badge-soft badge-sm rounded-full"><%- (__("Everyone")) ?? '' %></span>
+                      <% } %>
+                      <% if (!L.row?.["closable"]) { %>
+                        <span class="icon-[tabler--pin] size-4 text-base-content/50" title="<%- (__("Can't be closed")) ?? '' %>" aria-label="<%- (__("Can't be closed")) ?? '' %>"></span>
+                      <% } %>
+                    </div>
+                  </td>
+                  <td data-order="<%- (L.row?.["start_date"]) ?? '' %>">
+                    <div class="grid gap-1 text-sm">
+                      <span class="admin-list-inline flex items-center gap-1.5 whitespace-nowrap"><span class="icon-[tabler--calendar-event] text-base-content/50 size-4" aria-hidden="true"></span><%- (_mod(L.row?.["start_date"], "date_format", "%e %b %Y, %H:%M")) ?? '' %></span>
+                      <span class="admin-list-inline text-base-content/60 flex items-center gap-1.5 whitespace-nowrap"><span class="icon-[tabler--calendar-check] size-4" aria-hidden="true"></span><%- (_mod(L.row?.["end_date"], "date_format", "%e %b %Y, %H:%M")) ?? '' %></span>
+                    </div>
+                  </td>
+                  <td>
+                    <% if (L.row?.["status"] == "active") { %>
+                      <span class="badge badge-soft badge-success badge-sm gap-1 rounded-full"><span class="icon-[tabler--broadcast] size-3.5" aria-hidden="true"></span><%- (__("Active")) ?? '' %></span>
+                    <% } else if (L.row?.["status"] == "scheduled") { %>
+                      <span class="badge badge-soft badge-info badge-sm gap-1 rounded-full"><span class="icon-[tabler--clock] size-3.5" aria-hidden="true"></span><%- (__("Scheduled")) ?? '' %></span>
+                    <% } else { %>
+                      <span class="badge badge-soft badge-warning badge-sm gap-1 rounded-full"><span class="icon-[tabler--calendar-off] size-3.5" aria-hidden="true"></span><%- (__("Expired")) ?? '' %></span>
+                    <% } %>
+                  </td>
+                  <td class="admin-list-actions-column w-14 text-end">
+                    <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                      <button id="announcement-actions-<%- (L.row?.["announcement_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> <%- (_mod(L.row?.["name"], "escape", "html")) ?? '' %>">
+                        <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                      </button>
+                      <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="announcement-actions-<%- (L.row?.["announcement_id"]) ?? '' %>">
+                        <li>
+                          <a class="dropdown-item px-2" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/announcements/edit/<%- (L.row?.["announcement_id"]) ?? '' %>">
+                            <span class="icon-[tabler--edit] size-4" aria-hidden="true"></span>
+                            <%- (__("Edit")) ?? '' %>
+                          </a>
+                        </li>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="announcement" data-id="<%- (L.row?.["announcement_id"]) ?? '' %>">
+                            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                            <%- (__("Delete")) ?? '' %>
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    <% } else { %>
+      <section class="card admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none" aria-labelledby="admin-announcements-empty-title">
+        <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+          <span class="icon-[tabler--speakerphone] size-6" aria-hidden="true"></span>
+        </div>
+        <h2 id="admin-announcements-empty-title"><%- (__("No announcements yet")) ?? '' %></h2>
+        <p><%- (__("Create an announcement to share an important message on the newsfeed.")) ?? '' %></p>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/announcements/add" class="btn btn-primary btn-sm">
+          <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+          <%- (__("Add Announcement")) ?? '' %>
+        </a>
+      </section>
+    <% } %>
+
+  <% } else if (L.sub_view == "add" || L.sub_view == "edit") { %>
+    <form class="js_ajax-forms admin-settings-form js_announcement-form flex min-w-0 flex-col gap-4" data-url="admin/announcements.php?do=<% if (L.sub_view == "edit") { %>edit&amp;id=<%- (L.data?.["announcement_id"]) ?? '' %><% } else { %>add<% } %>">
+      <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+        <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="announcement-details-title">
+          <h2 id="announcement-details-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+            <span class="icon-[tabler--speakerphone] size-5" aria-hidden="true"></span>
+            <%- (__("Announcement Details")) ?? '' %>
+          </h2>
+
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="announcement-name"><%- (__("Name")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <input type="text" class="input w-full" name="name" id="announcement-name" value="<% if (L.sub_view == "edit") { %><%- (_mod(L.data?.["name"], "escape", "html")) ?? '' %><% } %>" aria-describedby="announcement-name-help" autocomplete="off" required>
+              <div id="announcement-name-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Used only in the admin panel to identify this announcement.")) ?? '' %></div>
+            </div>
+          </div>
+
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="announcement-title"><%- (__("Title")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <input type="text" class="input w-full js_announcement-title" name="title" id="announcement-title" value="<% if (L.sub_view == "edit") { %><%- (_mod(L.data?.["title"], "escape", "html")) ?? '' %><% } %>" aria-describedby="announcement-title-help" autocomplete="off">
+              <div id="announcement-title-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Shown above the announcement message. Leave it empty for a message without a title.")) ?? '' %></div>
+            </div>
+          </div>
+
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="announcement-type"><%- (__("Type")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <select class="select w-full js_announcement-type" name="type" id="announcement-type" aria-describedby="announcement-type-help">
+                <option value="success" <% if (L.sub_view == "edit" && L.data?.["type"] == "success") { %>selected<% } %>><%- (__("Success")) ?? '' %></option>
+                <option value="warning" <% if (L.sub_view == "edit" && L.data?.["type"] == "warning") { %>selected<% } %>><%- (__("Warning")) ?? '' %></option>
+                <option value="danger" <% if (L.sub_view == "edit" && L.data?.["type"] == "danger") { %>selected<% } %>><%- (__("Danger")) ?? '' %></option>
+                <option value="info" <% if (L.sub_view == "edit" && L.data?.["type"] == "info") { %>selected<% } %>><%- (__("Info")) ?? '' %></option>
+              </select>
+              <div id="announcement-type-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Choose the visual tone that matches the message.")) ?? '' %></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="announcement-audience-title">
+          <h2 id="announcement-audience-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+            <span class="icon-[tabler--users] size-5" aria-hidden="true"></span>
+            <%- (__("Audience")) ?? '' %>
+          </h2>
+
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="announcement-audience"><%- (__("Show To")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <select class="select w-full js_announcement-audience" name="audience" id="announcement-audience" aria-describedby="announcement-audience-help">
+                <option value="everyone" <% if (L.sub_view == "edit" && L.data?.["audience"] == "everyone") { %>selected<% } %>><%- (__("Everyone")) ?? '' %></option>
+                <option value="visitors" <% if (L.sub_view == "edit" && L.data?.["audience"] == "visitors") { %>selected<% } %>><%- (__("Only Visitors")) ?? '' %></option>
+                <option value="members" <% if (L.sub_view == "edit" && L.data?.["audience"] == "members") { %>selected<% } %>><%- (__("All Members")) ?? '' %></option>
+                <% if (L.audience_packages !== false) { %>
+                  <option value="pro" <% if (L.sub_view == "edit" && L.data?.["audience"] == "pro") { %>selected<% } %>><%- (__("Only Pro Users")) ?? '' %></option>
+                  <option value="not_pro" <% if (L.sub_view == "edit" && L.data?.["audience"] == "not_pro") { %>selected<% } %>><%- (__("Only Non-Pro Users")) ?? '' %></option>
+                <% } %>
+                <option value="groups" <% if (L.sub_view == "edit" && L.data?.["audience"] == "groups") { %>selected<% } %>><%- (__("Specific User Groups")) ?? '' %></option>
+              </select>
+              <div id="announcement-audience-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Visitors see announcements on the landing page, or on the newsfeed when it is public.")) ?? '' %></div>
+            </div>
+          </div>
+
+          <div class="js_announcement-groups<% if (L.sub_view != "edit" || L.data?.["audience"] != "groups") { %> hidden<% } %>">
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="announcement-user-groups"><%- (__("User Groups")) ?? '' %> <span class="text-base-content/50 font-normal">(<%- (__("Multiple Select")) ?? '' %>)</span></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <select class="hidden" multiple name="user_groups[]" id="announcement-user-groups" aria-describedby="announcement-user-groups-help" data-select='{ "placeholder": "<%- (__("Select User Groups")) ?? '' %>", "toggleTag": "<button type=\"button\" aria-expanded=\"false\"></button>", "toggleClasses": "advance-select-toggle", "dropdownClasses": "advance-select-menu [--color-neutral:var(--color-base-content)] border border-base-content/15 z-50 max-h-60 [clip-path:inset(0_round_var(--radius-box))] overflow-y-auto opacity-0 transition-opacity duration-300 select-opened:opacity-100", "optionClasses": "advance-select-option selected:select-active", "optionTemplate": "<div class=\"flex w-full items-center justify-between\"><span data-title></span><span class=\"icon-[tabler--check] hidden size-4 shrink-0 text-primary selected:block\"></span></div>", "extraMarkup": "<span class=\"icon-[tabler--caret-up-down] pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-base-content/60\"></span>" }'>
+                  <option value="1" <% if (L.sub_view == "edit" && in_array("1", L.data?.["user_groups"])) { %>selected<% } %>><%- (__("Administrators")) ?? '' %></option>
+                  <option value="2" <% if (L.sub_view == "edit" && in_array("2", L.data?.["user_groups"])) { %>selected<% } %>><%- (__("Moderators")) ?? '' %></option>
+                  <option value="3" <% if (L.sub_view == "edit" && in_array("3", L.data?.["user_groups"])) { %>selected<% } %>><%- (__("Users")) ?? '' %></option>
+                  <% { const __entries_2 = _each(L.user_groups); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.user_group = __v_2;  L.__loop_user_group = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                    <option value="cusg_<%- (L.user_group?.["user_group_id"]) ?? '' %>" <% if (L.sub_view == "edit" && in_array(_mod("cusg_", "cat", L.user_group?.["user_group_id"]), L.data?.["user_groups"])) { %>selected<% } %>><%- (L.user_group?.["user_group_title"]) ?? '' %></option>
+                  <% } } } %>
+                  <% if (L.audience_packages) { %>
+                    <% { const __entries_3 = _each(L.audience_packages); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.package = __v_3;  L.__loop_package = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                      <option value="pkg_<%- (L.package?.["package_id"]) ?? '' %>" <% if (L.sub_view == "edit" && in_array(_mod("pkg_", "cat", L.package?.["package_id"]), L.data?.["user_groups"])) { %>selected<% } %>><%- (__("Pro Package")) ?? '' %>: <%- (L.package?.["name"]) ?? '' %></option>
+                    <% } } } %>
+                  <% } %>
+                </select>
+                <div id="announcement-user-groups-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Users includes members of custom user groups.")) ?? '' %></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-setting-switch js_admin-setting-switch">
+            <div class="admin-setting-icon">
+              <span class="icon-[tabler--x] size-6" aria-hidden="true"></span>
+            </div>
+            <div>
+              <label class="admin-setting-label block text-sm font-medium leading-normal" for="announcement-closable"><%- (__("Closable")) ?? '' %></label>
+              <div id="announcement-closable-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Turn it off to keep this announcement visible until it ends")) ?? '' %></div>
+            </div>
+            <div class="text-end">
+              <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px] js_announcement-closable" name="closable" id="announcement-closable" <% if (L.sub_view == "add" || L.data?.["closable"]) { %>checked<% } %> aria-describedby="announcement-closable-help">
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="announcement-content-title">
+          <h2 id="announcement-content-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+            <span class="icon-[tabler--align-left] size-5" aria-hidden="true"></span>
+            <%- (__("Content")) ?? '' %>
+          </h2>
+
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="announcement-content"><%- (__("Message")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <textarea class="textarea w-full js_wysiwyg-advanced js_announcement-content" id="announcement-content" rows="10" name="code"><% if (L.sub_view == "edit") { %><%- (L.data?.["code"]) ?? '' %><% } %></textarea>
+              <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Use the editor Preview command to inspect advanced HTML and embedded content.")) ?? '' %></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="announcement-schedule-title">
+          <h2 id="announcement-schedule-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+            <span class="icon-[tabler--calendar-time] size-5" aria-hidden="true"></span>
+            <%- (__("Schedule")) ?? '' %>
+          </h2>
+
+          <div class="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2">
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="announcement-start-date"><%- (__("Start Date")) ?? '' %></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <input type="datetime-local" class="input w-full" name="start_date" id="announcement-start-date" value="<% if (L.sub_view == "edit") { %><%- (_mod(L.data?.["start_date"], "date_format", "%Y-%m-%dT%H:%M")) ?? '' %><% } %>" aria-describedby="announcement-schedule-help" required>
+              </div>
+            </div>
+
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="announcement-end-date"><%- (__("End Date")) ?? '' %></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <input type="datetime-local" class="input w-full" name="end_date" id="announcement-end-date" value="<% if (L.sub_view == "edit") { %><%- (_mod(L.data?.["end_date"], "date_format", "%Y-%m-%dT%H:%M")) ?? '' %><% } %>" aria-describedby="announcement-schedule-help" required>
+              </div>
+            </div>
+          </div>
+          <div id="announcement-schedule-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Times use the server clock. Your current server datetime is")) ?? '' %>: <%- (L.date) ?? '' %> (UTC)</div>
+        </div>
+
+        <% if (L.sub_view == "add") { %>
+          <div class="admin-settings-section flex flex-col gap-5 p-6 js_announcement-notification-section" aria-labelledby="announcement-notification-title">
+            <h2 id="announcement-notification-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+              <span class="icon-[tabler--bell-ringing] size-5" aria-hidden="true"></span>
+              <%- (__("Mass Notification")) ?? '' %>
+            </h2>
+
+            <div class="admin-setting-switch js_admin-setting-switch">
+              <div class="admin-setting-icon">
+                <span class="icon-[tabler--bell] size-6" aria-hidden="true"></span>
+              </div>
+              <div>
+                <label class="admin-setting-label block text-sm font-medium leading-normal" for="announcement-notification"><%- (__("Send as Mass Notification")) ?? '' %></label>
+                <div id="announcement-notification-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Notify the announcement audience and send a push notification when the announcement starts")) ?? '' %></div>
+              </div>
+              <div class="text-end">
+                <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px] js_announcement-notification" name="notification" id="announcement-notification" aria-describedby="announcement-notification-help">
+              </div>
+            </div>
+
+            <div class="js_announcement-notification-fields hidden">
+              <div class="flex flex-col gap-5">
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <div class="flex min-w-0 items-center justify-between gap-3">
+                    <label class="label-text" for="announcement-notification-message"><%- (__("Notification Message")) ?? '' %></label>
+                    <button type="button" class="btn btn-text btn-sm js_announcement-notification-copy">
+                      <span class="icon-[tabler--copy] size-4" aria-hidden="true"></span>
+                      <%- (__("Copy from Announcement")) ?? '' %>
+                    </button>
+                  </div>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <textarea class="textarea w-full js_announcement-notification-message" rows="3" name="notification_message" id="announcement-notification-message" aria-describedby="announcement-notification-message-help"></textarea>
+                    <div id="announcement-notification-message-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Filled from the announcement while you type. Edit it to send a different text.")) ?? '' %></div>
+                  </div>
+                </div>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="announcement-notification-url"><%- (__("Notification URL")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="input w-full" name="notification_url" id="announcement-notification-url" value="<%- (L.system?.["system_url"]) ?? '' %>" aria-describedby="announcement-notification-url-help" autocomplete="off">
+                    <div id="announcement-notification-url-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Notification link used when user clicks on the notification")) ?? '' %></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="announcement-preview-title">
+          <div class="flex min-w-0 items-center justify-between gap-3">
+            <h2 id="announcement-preview-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+              <span class="icon-[tabler--eye] size-5" aria-hidden="true"></span>
+              <%- (__("Live Preview")) ?? '' %>
+            </h2>
+            <span class="badge badge-soft badge-sm rounded-full"><%- (__("Preview only")) ?? '' %></span>
+          </div>
+
+          <div class="js_announcement-preview flex items-start gap-3 rounded-box border border-success/20 bg-success/10 p-3 sm:p-4" role="presentation">
+            <div class="min-w-0 grow self-center [overflow-wrap:anywhere]">
+              <div class="js_announcement-preview-title font-semibold text-base-content"<% if (L.sub_view != "edit" || !L.data?.["title"]) { %> style="display: none"<% } %>><% if (L.sub_view == "edit") { %><%- (_mod(L.data?.["title"], "escape", "html")) ?? '' %><% } %></div>
+              <div class="js_announcement-preview-body text-sm text-base-content/70 [&_a]:link [&_a]:link-primary"><%- (__("Your announcement message will appear here.")) ?? '' %></div>
+            </div>
+            <span class="js_announcement-preview-close btn btn-text btn-circle btn-sm pointer-events-none shrink-0 text-base-content/60<% if (L.sub_view == "edit" && !L.data?.["closable"]) { %> hidden<% } %>" aria-hidden="true">
+              <span class="icon-[tabler--x] size-4"></span>
+            </span>
+          </div>
+          <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Scripts, embedded styles, and inline actions are removed from this preview only.")) ?? '' %></div>
+        </div>
+
+        <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+          <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+            <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+            <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+          </div>
+          <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+            <button type="submit" class="btn btn-primary">
+              <span class="icon-[tabler--device-floppy] size-4" aria-hidden="true"></span>
+              <% if (L.sub_view == "add") { %><%- (__("Create Announcement")) ?? '' %><% } else { %><%- (__("Save Changes")) ?? '' %><% } %>
+            </button>
+          </div>
+        </div>
+      </section>
+    </form>
+  <% } %>
+
+  <% if (L.sub_view == "add" || L.sub_view == "edit") { %>
+    </div>
+  <% } %>
+</section>

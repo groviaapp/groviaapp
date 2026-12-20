@@ -1,0 +1,96 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- page content -->
+<div class="pb-8 sm:pb-12">
+
+  <!-- page heading -->
+  <% if (L.view == "users") { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("Users")), "_text": (__("Help friends know you better and show them what you have in common")), "_image": ("directory.svg") }) %>
+  <% } else if (L.view == "posts") { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("Posts")), "_text": (__("See what everyone’s up to and what’s on their minds")), "_image": ("directory.svg") }) %>
+  <% } else if (L.view == "pages") { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("Pages")), "_text": (__("Never miss a thing out! Keep in touch with your fans and customers")), "_image": ("directory.svg") }) %>
+  <% } else if (L.view == "groups") { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("Groups")), "_text": (__("Communicate and collaborate with the people who share your interests")), "_image": ("directory.svg") }) %>
+  <% } else if (L.view == "events") { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("Events")), "_text": (__("Members can organize community events for online and offline doings")), "_image": ("directory.svg") }) %>
+  <% } else { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("Directory")), "_text": (__(L.system?.["system_description_directory"])), "_image": ("directory.svg") }) %>
+  <% } %>
+  <!-- page heading -->
+
+  <% if (L.view == "") { %>
+
+    <div class="mt-6">
+      <%- _inc("__directory_nav.tpl", { "_variant": ("tile"), "_view": (L.view) }) %>
+    </div>
+
+  <% } else { %>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start xl:grid-cols-[15rem_minmax(0,1fr)_18rem]">
+
+      <!-- categories -->
+      <aside class="lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto [scrollbar-width:thin]">
+        <%- _inc("__directory_nav.tpl", { "_variant": ("rail"), "_view": (L.view) }) %>
+      </aside>
+      <!-- categories -->
+
+      <!-- listing -->
+      <div class="flex min-w-0 flex-col gap-4">
+        <h2 class="flex items-center gap-2 text-lg font-semibold">
+          <% if (L.view == "users") { %><%- (__("Users")) ?? '' %><% } else if (L.view == "posts") { %><%- (__("Posts")) ?? '' %><% } else if (L.view == "pages") { %><%- (__("Pages")) ?? '' %><% } else if (L.view == "groups") { %><%- (__("Groups")) ?? '' %><% } else if (L.view == "events") { %><%- (__("Events")) ?? '' %><% } %>
+        </h2>
+        <% if (L.rows) { %>
+          <% if (L.view == "posts") { %>
+            <ul class="flex flex-col gap-5">
+              <% { const __entries_1 = _each(L.rows); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.post = __v_1;  L.__loop_post = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                <%- _inc("__feeds_post.tpl", {}) %>
+              <% } } } %>
+            </ul>
+          <% } else { %>
+            <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <% if (L.view == "users") { %>
+                <% { const __entries_2 = _each(L.rows); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._user = __v_2;  L.__loop__user = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                  <%- _inc("__people_card.tpl", { "_connection": (L._user?.["connection"]) }) %>
+                <% } } } %>
+              <% } else if (L.view == "pages") { %>
+                <% { const __entries_3 = _each(L.rows); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L._page = __v_3;  L.__loop__page = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                  <%- _inc("__pages_card.tpl", {}) %>
+                <% } } } %>
+              <% } else if (L.view == "groups") { %>
+                <% { const __entries_4 = _each(L.rows); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L._group = __v_4;  L.__loop__group = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+                  <%- _inc("__groups_card.tpl", {}) %>
+                <% } } } %>
+              <% } else if (L.view == "events") { %>
+                <% { const __entries_5 = _each(L.rows); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L._event = __v_5;  L.__loop__event = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+                  <%- _inc("__feeds_event.tpl", { "_tpl": ("box") }) %>
+                <% } } } %>
+              <% } %>
+            </ul>
+          <% } %>
+          <% if (L.pager) { %><%- (L.pager) ?? '' %><% } %>
+        <% } else { %>
+          <div class="card border border-base-300 bg-base-100 shadow-none">
+            <%- _inc("_no_data.tpl", {}) %>
+          </div>
+        <% } %>
+      </div>
+      <!-- listing -->
+
+      <!-- aside -->
+      <aside class="flex flex-col gap-6 lg:col-span-2 xl:sticky xl:top-24 xl:col-span-1">
+        <%- _inc("_ads_campaigns.tpl", {}) %>
+        <%- _inc("_ads.tpl", {}) %>
+        <%- _inc("_widget.tpl", {}) %>
+      </aside>
+      <!-- aside -->
+
+    </div>
+
+  <% } %>
+
+</div>
+<!-- page content -->
+
+<%- _inc("_footer.tpl", {}) %>

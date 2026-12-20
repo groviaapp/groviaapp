@@ -1,0 +1,303 @@
+<% if (L.sub_view == "") { %>
+  <div class="card border border-base-300 bg-base-100 shadow-none">
+    <div class="card-header flex flex-wrap items-center gap-3 border-b border-base-300">
+      <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-base-content" aria-hidden="true">
+        <span class="icon-[tabler--affiliate] size-5"></span>
+      </span>
+      <div class="min-w-0 grow">
+        <h2 class="card-title text-lg"><%- (__("My Affiliates")) ?? '' %></h2>
+        <p class="text-sm text-base-content/60"><%- (__("Your referral link and payouts")) ?? '' %></p>
+      </div>
+      <% if (L.system?.["affiliates_money_withdraw_enabled"] || L.system?.["affiliates_money_transfer_enabled"]) { %>
+        <div class="flex w-full gap-2 sm:ms-auto sm:w-auto sm:shrink-0 sm:flex-wrap">
+          <% if (L.system?.["affiliates_money_transfer_enabled"]) { %>
+            <a class="heroui button button--outline button--sm flex-1 sm:flex-none rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/wallet">
+              <span class="icon-[tabler--wallet] size-4" aria-hidden="true"></span>
+              <%- (__("Wallet")) ?? '' %>
+            </a>
+          <% } %>
+          <% if (L.system?.["affiliates_money_withdraw_enabled"]) { %>
+            <a class="heroui button button--primary button--sm flex-1 sm:flex-none rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/settings/affiliates/payments">
+              <span class="icon-[tabler--cash] size-4" aria-hidden="true"></span>
+              <%- (__("Make a withdrawal")) ?? '' %>
+            </a>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+    <div class="card-body gap-6 pt-6">
+      <!-- affiliates system -->
+      <div class="alert alert-info flex items-start gap-3 leading-5" role="alert">
+        <span class="icon-[tabler--info-circle] size-5 shrink-0" aria-hidden="true"></span>
+        <div class="min-w-0 grow">
+          <div class="font-medium"><%- (__("Affiliates System")) ?? '' %></div>
+          <p class="mt-0.5 text-sm">
+            <% if (L.system?.["affiliate_type"] == "registration") { %>
+              <%- (__("For each user you will refer")) ?? '' %>. <%- (__("You will be paid when")) ?? '' %> <%- (__("new user registered")) ?? '' %>
+            <% } else { %>
+              <% if (L.system?.["affiliate_payment_type"] == "fixed") { %>
+                <%- (__("For each user you will refer")) ?? '' %>.
+              <% } else { %>
+                <%- (__("From the package or monetized content price of your refered user")) ?? '' %>.
+              <% } %>
+              <%- (__("You will be paid when")) ?? '' %> <%- (__("new user registered & bought a package or monetized content")) ?? '' %>
+            <% } %>
+          </p>
+          <% if (L.system?.["affiliates_money_withdraw_enabled"] || L.system?.["affiliates_money_transfer_enabled"]) { %>
+            <p class="mt-1 text-sm">
+              <% if (L.system?.["affiliates_money_withdraw_enabled"]) { %>
+                <%- (__("You can withdraw your money")) ?? '' %>
+              <% } %>
+              <% if (L.system?.["affiliates_money_transfer_enabled"]) { %>
+                <% if (L.system?.["affiliates_money_withdraw_enabled"]) { %><%- (__("or")) ?? '' %> <% } %>
+                <%- (__("You can transfer your money to your")) ?? '' %> <a class="link link-animated font-medium" href="<%- (L.system?.["system_url"]) ?? '' %>/wallet"><%- (__("wallet")) ?? '' %></a>
+              <% } %>
+            </p>
+          <% } %>
+        </div>
+      </div>
+      <!-- affiliates system -->
+
+      <!-- balance -->
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="flex items-center gap-4 rounded-xl border border-base-300 bg-base-200/40 p-4 sm:p-5">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-100 text-success" aria-hidden="true">
+            <span class="icon-[tabler--coin] size-5"></span>
+          </span>
+          <div class="min-w-0">
+            <div class="text-sm text-base-content/60"><%- (__("Affiliates Money Balance")) ?? '' %></div>
+            <div class="truncate text-xl font-semibold" title="<%- (print_money(L.user?._data?.["user_affiliate_balance"])) ?? '' %>"><%- (print_money(L.user?._data?.["user_affiliate_balance"])) ?? '' %></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-4 rounded-xl border border-base-300 bg-base-200/40 p-4 sm:p-5">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-100 text-primary" aria-hidden="true">
+            <span class="icon-[tabler--users] size-5"></span>
+          </span>
+          <div class="min-w-0">
+            <div class="text-sm text-base-content/60"><%- (__("Affiliates")) ?? '' %></div>
+            <div class="truncate text-xl font-semibold" title="<%- (count(L.affiliates)) ?? '' %><% if (count(L.affiliates) >= L.system?.["max_results"]) { %>+<% } %>"><%- (count(L.affiliates)) ?? '' %><% if (count(L.affiliates) >= L.system?.["max_results"]) { %>+<% } %></div>
+          </div>
+        </div>
+      </div>
+      <!-- balance -->
+
+      <!-- affiliate link -->
+      <div class="flex flex-col gap-5 rounded-xl border border-base-300 p-4 sm:flex-row sm:items-center sm:p-5">
+        <!-- affiliate qr -->
+        <div class="flex shrink-0 flex-col items-center gap-3">
+          <div class="rounded-[1.25rem] corner-squircle supports-[corner-shape:squircle]:rounded-[2rem] border border-base-300 bg-base-100 p-2">
+            <div class="relative size-36 text-base-content [&>svg]:size-full [&>svg]:fill-current" role="img" aria-label='<%- (__("Your QR code")) ?? '' %>'>
+              <%- (L.affiliate_qr) ?? '' %>
+              <% if (L.system?.["system_favicon_default"] || !L.system?.["system_favicon"]) { %>
+                <img class="absolute inset-0 m-auto size-[26%] rounded-md object-contain" src="/images/favicon.svg" alt="" aria-hidden="true">
+              <% } else { %>
+                <img class="absolute inset-0 m-auto size-[26%] rounded-md object-contain" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["system_favicon"])) %>" alt="" aria-hidden="true">
+              <% } %>
+            </div>
+          </div>
+          <a class="heroui button button--outline button--sm w-full rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/settings/affiliates/qr" download>
+            <span class="icon-[tabler--download] size-4" aria-hidden="true"></span>
+            <%- (__("Download")) ?? '' %>
+          </a>
+        </div>
+        <!-- affiliate qr -->
+        <div class="flex min-w-0 grow flex-col gap-4">
+          <div class="w-full">
+            <label class="label-text mb-1.5 block" for="affiliate-link"><%- (__("Your affiliate link is")) ?? '' %></label>
+            <%- _inc("__copy_input.tpl", { "_id": ("affiliate-link"), "_value": (((L.system?.["system_url"]) + "/?ref=" + (L.user?._data?.["user_name"]))) }) %>
+            <p class="mt-2 text-sm text-base-content/60"><%- (__("Anyone who scans your QR code signs up with your affiliate link")) ?? '' %></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 border-t border-base-300 pt-4">
+            <span class="text-sm font-medium"><%- (__("Share")) ?? '' %></span>
+            <div class="flex flex-wrap items-center gap-2">
+              <%- _inc("__social_share.tpl", { "_link": (((L.system?.["system_url"]) + "/?ref=" + (L.user?._data?.["user_name"]))) }) %>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- affiliate link -->
+
+      <!-- levels -->
+      <div class="flex flex-col gap-3">
+        <h3 class="text-sm font-semibold"><%- (__("Earn up to")) ?? '' %></h3>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <% if (L.system?.["affiliates_levels"] > 1) { %><% L.affiliates_levels = (L.system?.["affiliates_levels"]); %><% } else { %><% L.affiliates_levels = (1); %><% } %>
+          <% { const __fStep_1 = (Number(1) || 1); const __fEnd_1 = (Number(L.affiliates_levels) || 0); for (L.level = Number(1) || 0; __fStep_1 > 0 ? L.level <= __fEnd_1 : L.level >= __fEnd_1; L.level += __fStep_1) { %>
+            <div class="flex flex-col gap-1 rounded-xl border border-base-300 p-3<% if (L.level == 1) { %> max-sm:col-span-2<% } %>">
+              <span class="text-xs text-base-content/60"><%- (_mod(__("Level %s"), "replace", "%s", L.level)) ?? '' %></span>
+              <span class="text-base font-semibold">
+                <% if (L.system?.["affiliate_type"] == "registration" || L.system?.["affiliate_payment_type"] == "fixed") { %>
+                  <% if (L.level == 1) { %><%- (print_money(L.system?.["affiliates_per_user"])) ?? '' %><% } else { %><%- (print_money(L.system?.[("affiliates_per_user_" + (L.level))])) ?? '' %><% } %>
+                <% } else { %>
+                  <% if (L.level == 1) { %><%- (L.system?.["affiliates_percentage"]) ?? '' %><% } else { %><%- (L.system?.[("affiliates_percentage_" + (L.level))]) ?? '' %><% } %>%
+                <% } %>
+              </span>
+            </div>
+          <% } } %>
+        </div>
+      </div>
+      <!-- levels -->
+
+      <!-- affiliates -->
+      <div class="flex flex-col gap-3">
+        <h3 class="text-sm font-semibold"><%- (__("My Affiliates")) ?? '' %></h3>
+        <% if (count(L.affiliates) > 0) { %>
+          <ul class="flex flex-col gap-1">
+            <% { const __entries_2 = _each(L.affiliates); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._user = __v_2;  L.__loop__user = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+              <%- _inc("__feeds_user.tpl", { "_tpl": ("list"), "_connection": (L._user?.["connection"]) }) %>
+            <% } } } %>
+          </ul>
+        <% } else { %>
+          <div class="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-base-300 px-6 py-10 text-center">
+            <span class="icon-[tabler--users] size-8 text-base-content/40" aria-hidden="true"></span>
+            <p class="text-sm text-base-content/60"><%- (__("No affiliates")) ?? '' %></p>
+          </div>
+        <% } %>
+
+        <!-- see-more -->
+        <% if (count(L.affiliates) >= L.system?.["max_results"]) { %>
+          <div class="see-more js_see-more flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-uid="<%- (L.user?._data?.["user_id"]) ?? '' %>" data-get="affiliates">
+            <span><%- (__("See More")) ?? '' %></span>
+            <div class="loading loading-spinner loading-sm hidden"></div>
+          </div>
+        <% } %>
+        <!-- see-more -->
+      </div>
+      <!-- affiliates -->
+    </div>
+  </div>
+<% } else if (L.sub_view == "payments") { %>
+  <div class="flex flex-col gap-6">
+    <div class="card border border-base-300 bg-base-100 shadow-none">
+      <form class="js_ajax-forms" data-url="users/withdraw.php?type=affiliates">
+        <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--cash]"), "_title": (__("Withdrawal Request")), "_text": (__("Your referral link and payouts")) }) %>
+        <div class="card-body gap-6 pt-6">
+          <!-- balance -->
+          <div class="flex items-center gap-4 rounded-xl border border-base-300 bg-base-200/40 p-4 sm:p-5">
+            <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-100 text-success" aria-hidden="true">
+              <span class="icon-[tabler--coin] size-5"></span>
+            </span>
+            <div class="min-w-0">
+              <div class="text-sm text-base-content/60"><%- (__("Your Balance")) ?? '' %></div>
+              <div class="truncate text-xl font-semibold" title="<%- (print_money(L.user?._data?.["user_affiliate_balance"])) ?? '' %>"><%- (print_money(L.user?._data?.["user_affiliate_balance"])) ?? '' %></div>
+            </div>
+          </div>
+          <!-- balance -->
+
+          <div class="w-full">
+            <label class="label-text mb-1.5 block" for="affiliates-amount"><%- (__("Amount")) ?? '' %> (<%- (L.system?.["system_currency"]) ?? '' %>)</label>
+            <input type="text" class="input w-full" id="affiliates-amount" name="amount" inputmode="decimal">
+            <p class="helper-text"><%- (__("The minimum withdrawal request amount is")) ?? '' %> <%- (print_money(L.system?.["affiliates_min_withdrawal"])) ?? '' %></p>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <span class="label-text"><%- (__("Payment Method")) ?? '' %></span>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <% if (in_array("paypal", L.system?.["affiliate_payment_method_array"])) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 has-[:checked]:border-primary" for="method_paypal">
+                  <input type="radio" name="method" id="method_paypal" value="paypal" class="radio radio-primary">
+                  <span class="icon-[tabler--brand-paypal] size-5 shrink-0" aria-hidden="true"></span>
+                  <span class="text-sm font-medium"><%- (__("PayPal")) ?? '' %></span>
+                </label>
+              <% } %>
+              <% if (in_array("skrill", L.system?.["affiliate_payment_method_array"])) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 has-[:checked]:border-primary" for="method_skrill">
+                  <input type="radio" name="method" id="method_skrill" value="skrill" class="radio radio-primary">
+                  <span class="icon-[tabler--credit-card] size-5 shrink-0" aria-hidden="true"></span>
+                  <span class="text-sm font-medium"><%- (__("Skrill")) ?? '' %></span>
+                </label>
+              <% } %>
+              <% if (in_array("bank", L.system?.["affiliate_payment_method_array"])) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 has-[:checked]:border-primary" for="method_bank">
+                  <input type="radio" name="method" id="method_bank" value="bank" class="radio radio-primary">
+                  <span class="icon-[tabler--building-bank] size-5 shrink-0" aria-hidden="true"></span>
+                  <span class="text-sm font-medium"><%- (__("Bank Transfer")) ?? '' %></span>
+                </label>
+              <% } %>
+              <% if (in_array("custom", L.system?.["affiliate_payment_method_array"])) { %>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 p-3 has-[:checked]:border-primary" for="method_custom">
+                  <input type="radio" name="method" id="method_custom" value="custom" class="radio radio-primary">
+                  <span class="icon-[tabler--cash] size-5 shrink-0" aria-hidden="true"></span>
+                  <span class="text-sm font-medium"><%- (__(L.system?.["affiliate_payment_method_custom"])) ?? '' %></span>
+                </label>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="w-full">
+            <label class="label-text mb-1.5 block" for="affiliates-method-value"><%- (__("Transfer To")) ?? '' %></label>
+            <input type="text" class="input w-full" id="affiliates-method-value" name="method_value">
+          </div>
+
+          <!-- success -->
+          <div class="alert alert-success hidden items-center" role="status"></div>
+          <!-- success -->
+
+          <!-- error -->
+          <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+          <!-- error -->
+        </div>
+        <div class="card-footer flex justify-end gap-3 border-t border-base-300 pt-6">
+          <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]">
+            <span class="icon-[tabler--send] size-4" aria-hidden="true"></span>
+            <%- (__("Make a withdrawal")) ?? '' %>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card border border-base-300 bg-base-100 shadow-none">
+      <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--history]"), "_title": (__("Withdrawal History")) }) %>
+      <div class="card-body gap-6 pt-6">
+        <% if (L.payments) { %>
+          <div class="overflow-x-auto">
+            <table class="table table-zebra min-w-[720px]">
+              <thead>
+                <tr>
+                  <th><%- (__("ID")) ?? '' %></th>
+                  <th><%- (__("Amount")) ?? '' %></th>
+                  <th><%- (__("Method")) ?? '' %></th>
+                  <th><%- (__("Transfer To")) ?? '' %></th>
+                  <th><%- (__("Time")) ?? '' %></th>
+                  <th class="text-end"><%- (__("Status")) ?? '' %></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% { const __entries_3 = _each(L.payments); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.payment = __v_3;  L.__loop_payment = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                  <tr>
+                    <td><%- ((L.__loop_payment?.iteration)) ?? '' %></td>
+                    <td class="font-medium"><%- (print_money(L.payment?.["amount"])) ?? '' %></td>
+                    <td>
+                      <% if (L.payment?.["method"] == "custom") { %>
+                        <%- (L.system?.["affiliate_payment_method_custom"]) ?? '' %>
+                      <% } else { %>
+                        <%- (_mod(L.payment?.["method"], "ucfirst")) ?? '' %>
+                      <% } %>
+                    </td>
+                    <td class="max-w-56 truncate" title="<%- (L.payment?.["method_value"]) ?? '' %>"><%- (L.payment?.["method_value"]) ?? '' %></td>
+                    <td class="text-base-content/60">
+                      <span class="js_moment" data-time="<%- (L.payment?.["time"]) ?? '' %>"><%- (L.payment?.["time"]) ?? '' %></span>
+                    </td>
+                    <td class="text-end">
+                      <% if (L.payment?.["status"] == "0") { %>
+                        <span class="badge badge-soft rounded-full badge-lg badge-warning"><%- (__("Pending")) ?? '' %></span>
+                      <% } else if (L.payment?.["status"] == "2") { %>
+                        <span class="badge badge-soft rounded-full badge-lg badge-info"><%- (__("Processing")) ?? '' %></span>
+                      <% } else if (L.payment?.["status"] == "1") { %>
+                        <span class="badge badge-soft rounded-full badge-lg badge-success"><%- (__("Approved")) ?? '' %></span>
+                      <% } else { %>
+                        <span class="badge badge-soft rounded-full badge-lg badge-error"><%- (__("Declined")) ?? '' %></span>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% } } } %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <%- _inc("_no_transactions.tpl", {}) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+<% } %>

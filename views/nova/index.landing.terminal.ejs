@@ -1,0 +1,41 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- page content -->
+<div class="flex min-h-dvh flex-col bg-[#f4f1e6] bg-[linear-gradient(rgba(21,128,61,.05)_1px,transparent_1px)] bg-size-[100%_3px] font-mono dark:bg-[#0a0e0a] dark:bg-[linear-gradient(rgba(74,222,128,.04)_1px,transparent_1px)]">
+  <div class="flex flex-1 items-center justify-center p-6">
+    <!-- terminal -->
+    <div class="w-full max-w-[460px] overflow-hidden rounded-xl border border-[#d8d3c0] bg-[#fbfaf4] shadow-[0_0_60px_rgba(21,128,61,.10)] dark:border-[#1d2b1d] dark:bg-[#0d130d] dark:shadow-[0_0_60px_rgba(74,222,128,.12)]">
+      <!-- title bar -->
+      <div class="flex items-center gap-[7px] border-b border-[#d8d3c0] bg-[#efebdf] px-3.5 py-[11px] dark:border-[#1d2b1d] dark:bg-[#111a11]">
+        <span class="size-[11px] shrink-0 rounded-full bg-red-400" aria-hidden="true"></span>
+        <span class="size-[11px] shrink-0 rounded-full bg-amber-400" aria-hidden="true"></span>
+        <span class="size-[11px] shrink-0 rounded-full bg-emerald-400" aria-hidden="true"></span>
+        <span class="ms-2 truncate text-[.75rem] tracking-[.04em] text-[#7d8b6f] dark:text-[#3f513f]" title="guest@<%- (_mod(__(L.system?.["system_title"]), "strtolower")) ?? '' %>: ~/auth">guest@<%- (_mod(__(L.system?.["system_title"]), "strtolower")) ?? '' %>: ~/auth</span>
+      </div>
+      <!-- title bar -->
+
+      <div class="px-[26px] pt-[26px] pb-8">
+        <%- _inc("__sign_form.terminal.tpl", { "do": (L.do || "in") }) %>
+
+        <% if (L.system?.["play_store_badge_enabled"] || L.system?.["appgallery_badge_enabled"] || L.system?.["app_store_badge_enabled"]) { %>
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
+            <%- _inc("__app_badges.tpl", {}) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+    <!-- terminal -->
+  </div>
+
+  <%- _inc("_footer.links.tpl", {}) %>
+</div>
+<!-- page content -->
+
+<!-- app qr -->
+<% if (L.app_qr) { %>
+  <%- _inc("__app_qr.tpl", { "_float": (true) }) %>
+<% } %>
+<!-- app qr -->
+
+<%- _inc("_footer.tpl", {}) %>

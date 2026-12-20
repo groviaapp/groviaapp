@@ -1,0 +1,555 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<% if (L.view == "packages") { %>
+
+  <!-- page content -->
+  <div class="pb-8 sm:pb-12">
+
+    <!-- page heading -->
+    <div class="mb-8">
+      <%- _inc("__page_header.tpl", { "_title": (__("Pro Packages")), "_text": (__("Choose the Plan That's Right for You")), "_image": ("packages.svg") }) %>
+    </div>
+    <!-- page heading -->
+
+    <% if (L.highlight) { %>
+      <div class="alert alert-warning mb-6 flex items-start gap-3" role="alert">
+        <span class="icon-[tabler--lock] size-5 shrink-0" aria-hidden="true"></span>
+        <span><%- (__("To unlock this feature, you need to upgrade to a Pro package")) ?? '' %></span>
+      </div>
+    <% } %>
+
+    <!-- packages -->
+    <div class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+      <div class="grid gap-px bg-base-300 <% if (L.packages_count >= 4) { %>sm:grid-cols-2 xl:grid-cols-4<% } else if (L.packages_count == 3) { %>md:grid-cols-3<% } else if (L.packages_count == 2) { %>md:grid-cols-2<% } %>">
+        <% { const __entries_1 = _each(L.packages); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.package = __v_1;  L.__loop_package = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+          <div class="flex flex-col gap-6 p-6 <% if (L.package?.["package_popular"]) { %>bg-base-100 bg-linear-to-br from-primary/20 via-primary/5 to-secondary/10 shadow-[inset_0_3px_0_0_var(--color-primary)]<% } else { %>bg-base-100<% } %>">
+            <div class="flex items-start justify-between gap-3">
+              <img class="size-10 shrink-0 object-contain" src="<%- (L.package?.["icon"]) ?? '' %>" alt="">
+              <% if (L.package?.["package_popular"]) { %>
+                <span class="badge badge-primary badge-sm rounded-full">
+                  <span class="icon-[tabler--flame] size-3.5" aria-hidden="true"></span><%- (__("Popular")) ?? '' %>
+                </span>
+              <% } %>
+            </div>
+            <div class="space-y-2">
+              <h2 class="text-base font-semibold<% if (L.package?.["package_popular"]) { %> text-primary<% } %>"><%- (__(L.package?.["name"])) ?? '' %></h2>
+              <%- _inc("__package_price.tpl", {}) %>
+              <% if (L.package?.["custom_description"]) { %>
+                <p class="text-sm text-base-content/60"><%- (_mod(__(L.package?.["custom_description"]), "nl2br")) ?? '' %></p>
+              <% } %>
+            </div>
+            <ul class="flex flex-col gap-2.5 text-sm text-base-content *:flex *:items-start *:gap-2">
+              <%- _inc("__package_highlights.tpl", {}) %>
+            </ul>
+            <div class="mt-auto">
+              <% if (L.package?.["package_popular"]) { %>
+                <%- _inc("__package_cta.tpl", { "_class": ("heroui button button--primary w-full rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]") }) %>
+              <% } else { %>
+                <%- _inc("__package_cta.tpl", { "_class": ("heroui button button--tertiary text-base-content w-full rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]") }) %>
+              <% } %>
+            </div>
+          </div>
+        <% } } } %>
+      </div>
+    </div>
+    <!-- packages -->
+
+    <!-- compare -->
+    <section class="mt-8" id="compare">
+      <div class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+        <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--list-check]"), "_title": (__("Compare Packages")), "_text": ("") }) %>
+        <div class="overflow-x-auto">
+          <table class="table w-full text-sm">
+            <thead class="normal-case tracking-normal">
+              <tr>
+                <th class="min-w-48"></th>
+                <% { const __entries_2 = _each(L.packages); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.package = __v_2;  L.__loop_package = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                  <th class="min-w-36 text-center<% if (L.package?.["package_popular"]) { %> bg-linear-to-b from-primary/20 to-primary/5 shadow-[inset_0_3px_0_0_var(--color-primary)]<% } %>">
+                    <div class="font-semibold<% if (L.package?.["package_popular"]) { %> text-primary<% } %>"><%- (__(L.package?.["name"])) ?? '' %></div>
+                    <div class="mt-1 text-xl font-semibold text-base-content"><% if (L.package?.["price"] == 0) { %><%- (__("Free")) ?? '' %><% } else { %><%- (print_money(L.package?.["price"])) ?? '' %><% } %></div>
+                    <div class="text-xs font-normal text-base-content/60"><% if (L.package?.["period"] == "life") { %><%- (__("Life Time")) ?? '' %><% } else { %><%- (__("for")) ?? '' %> <%- _inc("__period.tpl", { "_num": (L.package?.["period_num"]), "_period": (L.package?.["period"]) }) %><% } %></div>
+                  </th>
+                <% } } } %>
+              </tr>
+            </thead>
+            <tbody class="text-base-content">
+              <tr>
+                <td class="font-medium"><%- (__("Featured member")) ?? '' %></td>
+                <% { const __entries_3 = _each(L.packages); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.package = __v_3;  L.__loop_package = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                  <%- _inc("__package_cell.tpl", { "_enabled": (true), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                <% } } } %>
+              </tr>
+              <% if (L.system?.["packages_ads_free_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("No Ads")) ?? '' %></td>
+                  <% { const __entries_4 = _each(L.packages); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L.package = __v_4;  L.__loop_package = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (true), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <tr>
+                <td class="font-medium"><%- (__("Verified Badge")) ?? '' %></td>
+                <% { const __entries_5 = _each(L.packages); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L.package = __v_5;  L.__loop_package = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+                  <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["verification_badge_enabled"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                <% } } } %>
+              </tr>
+              <% if (Array.isArray(L.packages) && L.packages.some((p) => Number(p?.free_points || 0) > 0)) { %>
+              <tr>
+                <td class="font-medium"><%- (__("Free Points")) ?? '' %></td>
+                <% { const __entries_6 = _each(L.packages); if (__entries_6.length > 0) { for (let __idx_6 = 0; __idx_6 < __entries_6.length; __idx_6++) { const [__k_6, __v_6] = __entries_6[__idx_6]; L.package = __v_6;  L.__loop_package = { index: __idx_6, iteration: __idx_6 + 1, first: __idx_6 === 0, last: __idx_6 === __entries_6.length - 1, total: __entries_6.length, key: __k_6 }; %>
+                  <% const __capPrev_7 = __append; let __capBuf_7 = ''; __append = (s) => { __capBuf_7 += (s ?? ''); }; %><% if (L.package?.["free_points"] > 0) { %><%- (L.package?.["free_points"]) ?? '' %><% } %><% __append = __capPrev_7; L._value = __capBuf_7; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_value"] = __capBuf_7; } %>
+                  <%- _inc("__package_cell.tpl", { "_enabled": ((L.package?.["free_points"] > 0)), "_value": (L._value), "_popular": (L.package?.["package_popular"]) }) %>
+                <% } } } %>
+              </tr>
+              <% } %>
+              <tr>
+                <td class="font-medium"><%- (__("Posts Promotion")) ?? '' %></td>
+                <% { const __entries_8 = _each(L.packages); if (__entries_8.length > 0) { for (let __idx_8 = 0; __idx_8 < __entries_8.length; __idx_8++) { const [__k_8, __v_8] = __entries_8[__idx_8]; L.package = __v_8;  L.__loop_package = { index: __idx_8, iteration: __idx_8 + 1, first: __idx_8 === 0, last: __idx_8 === __entries_8.length - 1, total: __entries_8.length, key: __k_8 }; %>
+                  <% const __capPrev_9 = __append; let __capBuf_9 = ''; __append = (s) => { __capBuf_9 += (s ?? ''); }; %><% if (L.package?.["boost_posts_enabled"]) { %><%- (L.package?.["boost_posts"]) ?? '' %> <%- (__("Posts")) ?? '' %><% } %><% __append = __capPrev_9; L._value = __capBuf_9; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_value"] = __capBuf_9; } %>
+                  <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["boost_posts_enabled"]), "_value": (L._value), "_popular": (L.package?.["package_popular"]) }) %>
+                <% } } } %>
+              </tr>
+              <tr>
+                <td class="font-medium"><%- (__("Pages Promotion")) ?? '' %></td>
+                <% { const __entries_10 = _each(L.packages); if (__entries_10.length > 0) { for (let __idx_10 = 0; __idx_10 < __entries_10.length; __idx_10++) { const [__k_10, __v_10] = __entries_10[__idx_10]; L.package = __v_10;  L.__loop_package = { index: __idx_10, iteration: __idx_10 + 1, first: __idx_10 === 0, last: __idx_10 === __entries_10.length - 1, total: __entries_10.length, key: __k_10 }; %>
+                  <% const __capPrev_11 = __append; let __capBuf_11 = ''; __append = (s) => { __capBuf_11 += (s ?? ''); }; %><% if (L.package?.["boost_pages_enabled"]) { %><%- (L.package?.["boost_pages"]) ?? '' %> <%- (__("Pages")) ?? '' %><% } %><% __append = __capPrev_11; L._value = __capBuf_11; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_value"] = __capBuf_11; } %>
+                  <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["boost_pages_enabled"]), "_value": (L._value), "_popular": (L.package?.["package_popular"]) }) %>
+                <% } } } %>
+              </tr>
+              <tr>
+                <td class="font-medium"><%- (__("Groups Promotion")) ?? '' %></td>
+                <% { const __entries_12 = _each(L.packages); if (__entries_12.length > 0) { for (let __idx_12 = 0; __idx_12 < __entries_12.length; __idx_12++) { const [__k_12, __v_12] = __entries_12[__idx_12]; L.package = __v_12;  L.__loop_package = { index: __idx_12, iteration: __idx_12 + 1, first: __idx_12 === 0, last: __idx_12 === __entries_12.length - 1, total: __entries_12.length, key: __k_12 }; %>
+                  <% const __capPrev_13 = __append; let __capBuf_13 = ''; __append = (s) => { __capBuf_13 += (s ?? ''); }; %><% if (L.package?.["boost_groups_enabled"]) { %><%- (L.package?.["boost_groups"]) ?? '' %> <%- (__("Groups")) ?? '' %><% } %><% __append = __capPrev_13; L._value = __capBuf_13; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_value"] = __capBuf_13; } %>
+                  <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["boost_groups_enabled"]), "_value": (L._value), "_popular": (L.package?.["package_popular"]) }) %>
+                <% } } } %>
+              </tr>
+              <tr>
+                <td class="font-medium"><%- (__("Events Promotion")) ?? '' %></td>
+                <% { const __entries_14 = _each(L.packages); if (__entries_14.length > 0) { for (let __idx_14 = 0; __idx_14 < __entries_14.length; __idx_14++) { const [__k_14, __v_14] = __entries_14[__idx_14]; L.package = __v_14;  L.__loop_package = { index: __idx_14, iteration: __idx_14 + 1, first: __idx_14 === 0, last: __idx_14 === __entries_14.length - 1, total: __entries_14.length, key: __k_14 }; %>
+                  <% const __capPrev_15 = __append; let __capBuf_15 = ''; __append = (s) => { __capBuf_15 += (s ?? ''); }; %><% if (L.package?.["boost_events_enabled"]) { %><%- (L.package?.["boost_events"]) ?? '' %> <%- (__("Events")) ?? '' %><% } %><% __append = __capPrev_15; L._value = __capBuf_15; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_value"] = __capBuf_15; } %>
+                  <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["boost_events_enabled"]), "_value": (L._value), "_popular": (L.package?.["package_popular"]) }) %>
+                <% } } } %>
+              </tr>
+              <% if (L.system?.["pages_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Create Pages")) ?? '' %></td>
+                  <% { const __entries_16 = _each(L.packages); if (__entries_16.length > 0) { for (let __idx_16 = 0; __idx_16 < __entries_16.length; __idx_16++) { const [__k_16, __v_16] = __entries_16[__idx_16]; L.package = __v_16;  L.__loop_package = { index: __idx_16, iteration: __idx_16 + 1, first: __idx_16 === 0, last: __idx_16 === __entries_16.length - 1, total: __entries_16.length, key: __k_16 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["pages_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["groups_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Create Groups")) ?? '' %></td>
+                  <% { const __entries_17 = _each(L.packages); if (__entries_17.length > 0) { for (let __idx_17 = 0; __idx_17 < __entries_17.length; __idx_17++) { const [__k_17, __v_17] = __entries_17[__idx_17]; L.package = __v_17;  L.__loop_package = { index: __idx_17, iteration: __idx_17 + 1, first: __idx_17 === 0, last: __idx_17 === __entries_17.length - 1, total: __entries_17.length, key: __k_17 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["groups_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["events_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Create Events")) ?? '' %></td>
+                  <% { const __entries_18 = _each(L.packages); if (__entries_18.length > 0) { for (let __idx_18 = 0; __idx_18 < __entries_18.length; __idx_18++) { const [__k_18, __v_18] = __entries_18[__idx_18]; L.package = __v_18;  L.__loop_package = { index: __idx_18, iteration: __idx_18 + 1, first: __idx_18 === 0, last: __idx_18 === __entries_18.length - 1, total: __entries_18.length, key: __k_18 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["events_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["reels_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Can Add Reels")) ?? '' %></td>
+                  <% { const __entries_19 = _each(L.packages); if (__entries_19.length > 0) { for (let __idx_19 = 0; __idx_19 < __entries_19.length; __idx_19++) { const [__k_19, __v_19] = __entries_19[__idx_19]; L.package = __v_19;  L.__loop_package = { index: __idx_19, iteration: __idx_19 + 1, first: __idx_19 === 0, last: __idx_19 === __entries_19.length - 1, total: __entries_19.length, key: __k_19 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["reels_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <tr>
+                <td class="font-medium"><%- (__("Watch Videos")) ?? '' %></td>
+                <% { const __entries_20 = _each(L.packages); if (__entries_20.length > 0) { for (let __idx_20 = 0; __idx_20 < __entries_20.length; __idx_20++) { const [__k_20, __v_20] = __entries_20[__idx_20]; L.package = __v_20;  L.__loop_package = { index: __idx_20, iteration: __idx_20 + 1, first: __idx_20 === 0, last: __idx_20 === __entries_20.length - 1, total: __entries_20.length, key: __k_20 }; %>
+                  <% const __capPrev_21 = __append; let __capBuf_21 = ''; __append = (s) => { __capBuf_21 += (s ?? ''); }; %><% if (L.package?.["watch_permission"]) { %><% if (L.package?.["allowed_videos_categories"] == "0") { %><%- (__("All")) ?? '' %><% } else { %><%- (L.package?.["allowed_videos_categories"]) ?? '' %><% } %> <%- (__("Categories")) ?? '' %><% } %><% __append = __capPrev_21; L._value = __capBuf_21; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_value"] = __capBuf_21; } %>
+                  <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["watch_permission"]), "_value": (L._value), "_popular": (L.package?.["package_popular"]) }) %>
+                <% } } } %>
+              </tr>
+              <% if (L.system?.["blogs_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Create Blogs")) ?? '' %></td>
+                  <% { const __entries_22 = _each(L.packages); if (__entries_22.length > 0) { for (let __idx_22 = 0; __idx_22 < __entries_22.length; __idx_22++) { const [__k_22, __v_22] = __entries_22[__idx_22]; L.package = __v_22;  L.__loop_package = { index: __idx_22, iteration: __idx_22 + 1, first: __idx_22 === 0, last: __idx_22 === __entries_22.length - 1, total: __entries_22.length, key: __k_22 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["blogs_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["blogs_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Read Blogs")) ?? '' %></td>
+                  <% { const __entries_23 = _each(L.packages); if (__entries_23.length > 0) { for (let __idx_23 = 0; __idx_23 < __entries_23.length; __idx_23++) { const [__k_23, __v_23] = __entries_23[__idx_23]; L.package = __v_23;  L.__loop_package = { index: __idx_23, iteration: __idx_23 + 1, first: __idx_23 === 0, last: __idx_23 === __entries_23.length - 1, total: __entries_23.length, key: __k_23 }; %>
+                    <% const __capPrev_24 = __append; let __capBuf_24 = ''; __append = (s) => { __capBuf_24 += (s ?? ''); }; %><% if (L.package?.["blogs_permission_read"]) { %><% if (L.package?.["allowed_blogs_categories"] == "0") { %><%- (__("All")) ?? '' %><% } else { %><%- (L.package?.["allowed_blogs_categories"]) ?? '' %><% } %> <%- (__("Categories")) ?? '' %><% } %><% __append = __capPrev_24; L._value = __capBuf_24; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_value"] = __capBuf_24; } %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["blogs_permission_read"]), "_value": (L._value), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["market_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Sell Products")) ?? '' %></td>
+                  <% { const __entries_25 = _each(L.packages); if (__entries_25.length > 0) { for (let __idx_25 = 0; __idx_25 < __entries_25.length; __idx_25++) { const [__k_25, __v_25] = __entries_25[__idx_25]; L.package = __v_25;  L.__loop_package = { index: __idx_25, iteration: __idx_25 + 1, first: __idx_25 === 0, last: __idx_25 === __entries_25.length - 1, total: __entries_25.length, key: __k_25 }; %>
+                    <% const __capPrev_26 = __append; let __capBuf_26 = ''; __append = (s) => { __capBuf_26 += (s ?? ''); }; %><% if (L.package?.["market_permission"]) { %><% if (L.package?.["allowed_products"] == "0") { %><%- (__("Unlimited")) ?? '' %><% } else { %><%- (L.package?.["allowed_products"]) ?? '' %> <%- (__("Products")) ?? '' %><% } %><% } %><% __append = __capPrev_26; L._value = __capBuf_26; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_value"] = __capBuf_26; } %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["market_permission"]), "_value": (L._value), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["offers_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Create Offers")) ?? '' %></td>
+                  <% { const __entries_27 = _each(L.packages); if (__entries_27.length > 0) { for (let __idx_27 = 0; __idx_27 < __entries_27.length; __idx_27++) { const [__k_27, __v_27] = __entries_27[__idx_27]; L.package = __v_27;  L.__loop_package = { index: __idx_27, iteration: __idx_27 + 1, first: __idx_27 === 0, last: __idx_27 === __entries_27.length - 1, total: __entries_27.length, key: __k_27 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["offers_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["offers_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Read Offers")) ?? '' %></td>
+                  <% { const __entries_28 = _each(L.packages); if (__entries_28.length > 0) { for (let __idx_28 = 0; __idx_28 < __entries_28.length; __idx_28++) { const [__k_28, __v_28] = __entries_28[__idx_28]; L.package = __v_28;  L.__loop_package = { index: __idx_28, iteration: __idx_28 + 1, first: __idx_28 === 0, last: __idx_28 === __entries_28.length - 1, total: __entries_28.length, key: __k_28 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["offers_permission_read"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["jobs_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Create Jobs")) ?? '' %></td>
+                  <% { const __entries_29 = _each(L.packages); if (__entries_29.length > 0) { for (let __idx_29 = 0; __idx_29 < __entries_29.length; __idx_29++) { const [__k_29, __v_29] = __entries_29[__idx_29]; L.package = __v_29;  L.__loop_package = { index: __idx_29, iteration: __idx_29 + 1, first: __idx_29 === 0, last: __idx_29 === __entries_29.length - 1, total: __entries_29.length, key: __k_29 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["jobs_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["dating_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Dating: Unlimited Swipes")) ?? '' %></td>
+                  <% { const __entries_30 = _each(L.packages); if (__entries_30.length > 0) { for (let __idx_30 = 0; __idx_30 < __entries_30.length; __idx_30++) { const [__k_30, __v_30] = __entries_30[__idx_30]; L.package = __v_30;  L.__loop_package = { index: __idx_30, iteration: __idx_30 + 1, first: __idx_30 === 0, last: __idx_30 === __entries_30.length - 1, total: __entries_30.length, key: __k_30 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["dating_unlimited_swipes_enabled"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+                <tr>
+                  <td class="font-medium"><%- (__("Dating: See Who Liked You")) ?? '' %></td>
+                  <% { const __entries_31 = _each(L.packages); if (__entries_31.length > 0) { for (let __idx_31 = 0; __idx_31 < __entries_31.length; __idx_31++) { const [__k_31, __v_31] = __entries_31[__idx_31]; L.package = __v_31;  L.__loop_package = { index: __idx_31, iteration: __idx_31 + 1, first: __idx_31 === 0, last: __idx_31 === __entries_31.length - 1, total: __entries_31.length, key: __k_31 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["dating_likes_list_enabled"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+                <tr>
+                  <td class="font-medium"><%- (__("Dating: Rewind")) ?? '' %></td>
+                  <% { const __entries_32 = _each(L.packages); if (__entries_32.length > 0) { for (let __idx_32 = 0; __idx_32 < __entries_32.length; __idx_32++) { const [__k_32, __v_32] = __entries_32[__idx_32]; L.package = __v_32;  L.__loop_package = { index: __idx_32, iteration: __idx_32 + 1, first: __idx_32 === 0, last: __idx_32 === __entries_32.length - 1, total: __entries_32.length, key: __k_32 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["dating_rewind_enabled"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+                <tr>
+                  <td class="font-medium"><%- (__("Dating: Incognito Mode")) ?? '' %></td>
+                  <% { const __entries_33 = _each(L.packages); if (__entries_33.length > 0) { for (let __idx_33 = 0; __idx_33 < __entries_33.length; __idx_33++) { const [__k_33, __v_33] = __entries_33[__idx_33]; L.package = __v_33;  L.__loop_package = { index: __idx_33, iteration: __idx_33 + 1, first: __idx_33 === 0, last: __idx_33 === __entries_33.length - 1, total: __entries_33.length, key: __k_33 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["dating_incognito_enabled"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+                <tr>
+                  <td class="font-medium"><%- (__("Dating: Monthly Super Likes")) ?? '' %></td>
+                  <% { const __entries_34 = _each(L.packages); if (__entries_34.length > 0) { for (let __idx_34 = 0; __idx_34 < __entries_34.length; __idx_34++) { const [__k_34, __v_34] = __entries_34[__idx_34]; L.package = __v_34;  L.__loop_package = { index: __idx_34, iteration: __idx_34 + 1, first: __idx_34 === 0, last: __idx_34 === __entries_34.length - 1, total: __entries_34.length, key: __k_34 }; %>
+                    <% const __capPrev_35 = __append; let __capBuf_35 = ''; __append = (s) => { __capBuf_35 += (s ?? ''); }; %><% if (L.package?.["dating_super_likes"]) { %><%- (L.package?.["dating_super_likes"]) ?? '' %><% } %><% __append = __capPrev_35; L._value = __capBuf_35; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_value"] = __capBuf_35; } %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["dating_super_likes"]), "_value": (L._value), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+                <tr>
+                  <td class="font-medium"><%- (__("Dating: Monthly Boosts")) ?? '' %></td>
+                  <% { const __entries_36 = _each(L.packages); if (__entries_36.length > 0) { for (let __idx_36 = 0; __idx_36 < __entries_36.length; __idx_36++) { const [__k_36, __v_36] = __entries_36[__idx_36]; L.package = __v_36;  L.__loop_package = { index: __idx_36, iteration: __idx_36 + 1, first: __idx_36 === 0, last: __idx_36 === __entries_36.length - 1, total: __entries_36.length, key: __k_36 }; %>
+                    <% const __capPrev_37 = __append; let __capBuf_37 = ''; __append = (s) => { __capBuf_37 += (s ?? ''); }; %><% if (L.package?.["dating_boosts"]) { %><%- (L.package?.["dating_boosts"]) ?? '' %><% } %><% __append = __capPrev_37; L._value = __capBuf_37; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_value"] = __capBuf_37; } %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["dating_boosts"]), "_value": (L._value), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["courses_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Create Courses")) ?? '' %></td>
+                  <% { const __entries_38 = _each(L.packages); if (__entries_38.length > 0) { for (let __idx_38 = 0; __idx_38 < __entries_38.length; __idx_38++) { const [__k_38, __v_38] = __entries_38[__idx_38]; L.package = __v_38;  L.__loop_package = { index: __idx_38, iteration: __idx_38 + 1, first: __idx_38 === 0, last: __idx_38 === __entries_38.length - 1, total: __entries_38.length, key: __k_38 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["courses_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["forums_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Add Forums Threads/Replies")) ?? '' %></td>
+                  <% { const __entries_39 = _each(L.packages); if (__entries_39.length > 0) { for (let __idx_39 = 0; __idx_39 < __entries_39.length; __idx_39++) { const [__k_39, __v_39] = __entries_39[__idx_39]; L.package = __v_39;  L.__loop_package = { index: __idx_39, iteration: __idx_39 + 1, first: __idx_39 === 0, last: __idx_39 === __entries_39.length - 1, total: __entries_39.length, key: __k_39 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["forums_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["movies_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Watch Movies")) ?? '' %></td>
+                  <% { const __entries_40 = _each(L.packages); if (__entries_40.length > 0) { for (let __idx_40 = 0; __idx_40 < __entries_40.length; __idx_40++) { const [__k_40, __v_40] = __entries_40[__idx_40]; L.package = __v_40;  L.__loop_package = { index: __idx_40, iteration: __idx_40 + 1, first: __idx_40 === 0, last: __idx_40 === __entries_40.length - 1, total: __entries_40.length, key: __k_40 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["movies_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["games_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Play Games")) ?? '' %></td>
+                  <% { const __entries_41 = _each(L.packages); if (__entries_41.length > 0) { for (let __idx_41 = 0; __idx_41 < __entries_41.length; __idx_41++) { const [__k_41, __v_41] = __entries_41[__idx_41]; L.package = __v_41;  L.__loop_package = { index: __idx_41, iteration: __idx_41 + 1, first: __idx_41 === 0, last: __idx_41 === __entries_41.length - 1, total: __entries_41.length, key: __k_41 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["games_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["gifts_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Send Gifts")) ?? '' %></td>
+                  <% { const __entries_42 = _each(L.packages); if (__entries_42.length > 0) { for (let __idx_42 = 0; __idx_42 < __entries_42.length; __idx_42++) { const [__k_42, __v_42] = __entries_42[__idx_42]; L.package = __v_42;  L.__loop_package = { index: __idx_42, iteration: __idx_42 + 1, first: __idx_42 === 0, last: __idx_42 === __entries_42.length - 1, total: __entries_42.length, key: __k_42 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["gifts_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["stories_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Add Stories")) ?? '' %></td>
+                  <% { const __entries_43 = _each(L.packages); if (__entries_43.length > 0) { for (let __idx_43 = 0; __idx_43 < __entries_43.length; __idx_43++) { const [__k_43, __v_43] = __entries_43[__idx_43]; L.package = __v_43;  L.__loop_package = { index: __idx_43, iteration: __idx_43 + 1, first: __idx_43 === 0, last: __idx_43 === __entries_43.length - 1, total: __entries_43.length, key: __k_43 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["stories_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <tr>
+                <td class="font-medium"><%- (__("Add Posts")) ?? '' %></td>
+                <% { const __entries_44 = _each(L.packages); if (__entries_44.length > 0) { for (let __idx_44 = 0; __idx_44 < __entries_44.length; __idx_44++) { const [__k_44, __v_44] = __entries_44[__idx_44]; L.package = __v_44;  L.__loop_package = { index: __idx_44, iteration: __idx_44 + 1, first: __idx_44 === 0, last: __idx_44 === __entries_44.length - 1, total: __entries_44.length, key: __k_44 }; %>
+                  <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["posts_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                <% } } } %>
+              </tr>
+              <tr>
+                <td class="font-medium"><%- (__("Add Comments")) ?? '' %></td>
+                <% { const __entries_45 = _each(L.packages); if (__entries_45.length > 0) { for (let __idx_45 = 0; __idx_45 < __entries_45.length; __idx_45++) { const [__k_45, __v_45] = __entries_45[__idx_45]; L.package = __v_45;  L.__loop_package = { index: __idx_45, iteration: __idx_45 + 1, first: __idx_45 === 0, last: __idx_45 === __entries_45.length - 1, total: __entries_45.length, key: __k_45 }; %>
+                  <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["comments_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                <% } } } %>
+              </tr>
+              <% if (L.system?.["posts_schedule_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Schedule Posts")) ?? '' %></td>
+                  <% { const __entries_46 = _each(L.packages); if (__entries_46.length > 0) { for (let __idx_46 = 0; __idx_46 < __entries_46.length; __idx_46++) { const [__k_46, __v_46] = __entries_46[__idx_46]; L.package = __v_46;  L.__loop_package = { index: __idx_46, iteration: __idx_46 + 1, first: __idx_46 === 0, last: __idx_46 === __entries_46.length - 1, total: __entries_46.length, key: __k_46 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["schedule_posts_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["anonymous_mode"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Add Anonymous Posts")) ?? '' %></td>
+                  <% { const __entries_47 = _each(L.packages); if (__entries_47.length > 0) { for (let __idx_47 = 0; __idx_47 < __entries_47.length; __idx_47++) { const [__k_47, __v_47] = __entries_47[__idx_47]; L.package = __v_47;  L.__loop_package = { index: __idx_47, iteration: __idx_47 + 1, first: __idx_47 === 0, last: __idx_47 === __entries_47.length - 1, total: __entries_47.length, key: __k_47 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["anonymous_posts_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["collaborative_posts_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Add Collaborative Posts")) ?? '' %></td>
+                  <% { const __entries_48 = _each(L.packages); if (__entries_48.length > 0) { for (let __idx_48 = 0; __idx_48 < __entries_48.length; __idx_48++) { const [__k_48, __v_48] = __entries_48[__idx_48]; L.package = __v_48;  L.__loop_package = { index: __idx_48, iteration: __idx_48 + 1, first: __idx_48 === 0, last: __idx_48 === __entries_48.length - 1, total: __entries_48.length, key: __k_48 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["collaborative_posts_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["rich_text_posts_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Add Rich Text Posts")) ?? '' %></td>
+                  <% { const __entries_49 = _each(L.packages); if (__entries_49.length > 0) { for (let __idx_49 = 0; __idx_49 < __entries_49.length; __idx_49++) { const [__k_49, __v_49] = __entries_49[__idx_49]; L.package = __v_49;  L.__loop_package = { index: __idx_49, iteration: __idx_49 + 1, first: __idx_49 === 0, last: __idx_49 === __entries_49.length - 1, total: __entries_49.length, key: __k_49 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["rich_text_posts_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["colored_posts_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Add Colored Posts")) ?? '' %></td>
+                  <% { const __entries_50 = _each(L.packages); if (__entries_50.length > 0) { for (let __idx_50 = 0; __idx_50 < __entries_50.length; __idx_50++) { const [__k_50, __v_50] = __entries_50[__idx_50]; L.package = __v_50;  L.__loop_package = { index: __idx_50, iteration: __idx_50 + 1, first: __idx_50 === 0, last: __idx_50 === __entries_50.length - 1, total: __entries_50.length, key: __k_50 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["colored_posts_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["activity_posts_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Add Feelings/Activity Posts")) ?? '' %></td>
+                  <% { const __entries_51 = _each(L.packages); if (__entries_51.length > 0) { for (let __idx_51 = 0; __idx_51 < __entries_51.length; __idx_51++) { const [__k_51, __v_51] = __entries_51[__idx_51]; L.package = __v_51;  L.__loop_package = { index: __idx_51, iteration: __idx_51 + 1, first: __idx_51 === 0, last: __idx_51 === __entries_51.length - 1, total: __entries_51.length, key: __k_51 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["activity_posts_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["polls_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Add Polls Posts")) ?? '' %></td>
+                  <% { const __entries_52 = _each(L.packages); if (__entries_52.length > 0) { for (let __idx_52 = 0; __idx_52 < __entries_52.length; __idx_52++) { const [__k_52, __v_52] = __entries_52[__idx_52]; L.package = __v_52;  L.__loop_package = { index: __idx_52, iteration: __idx_52 + 1, first: __idx_52 === 0, last: __idx_52 === __entries_52.length - 1, total: __entries_52.length, key: __k_52 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["polls_posts_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["geolocation_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Add Geolocation Posts")) ?? '' %></td>
+                  <% { const __entries_53 = _each(L.packages); if (__entries_53.length > 0) { for (let __idx_53 = 0; __idx_53 < __entries_53.length; __idx_53++) { const [__k_53, __v_53] = __entries_53[__idx_53]; L.package = __v_53;  L.__loop_package = { index: __idx_53, iteration: __idx_53 + 1, first: __idx_53 === 0, last: __idx_53 === __entries_53.length - 1, total: __entries_53.length, key: __k_53 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["geolocation_posts_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["gif_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Add GIF Posts")) ?? '' %></td>
+                  <% { const __entries_54 = _each(L.packages); if (__entries_54.length > 0) { for (let __idx_54 = 0; __idx_54 < __entries_54.length; __idx_54++) { const [__k_54, __v_54] = __entries_54[__idx_54]; L.package = __v_54;  L.__loop_package = { index: __idx_54, iteration: __idx_54 + 1, first: __idx_54 === 0, last: __idx_54 === __entries_54.length - 1, total: __entries_54.length, key: __k_54 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["gif_posts_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["ai_posts_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Generate AI Posts")) ?? '' %></td>
+                  <% { const __entries_55 = _each(L.packages); if (__entries_55.length > 0) { for (let __idx_55 = 0; __idx_55 < __entries_55.length; __idx_55++) { const [__k_55, __v_55] = __entries_55[__idx_55]; L.package = __v_55;  L.__loop_package = { index: __idx_55, iteration: __idx_55 + 1, first: __idx_55 === 0, last: __idx_55 === __entries_55.length - 1, total: __entries_55.length, key: __k_55 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["ai_posts_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["ai_blogs_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Generate AI Blogs")) ?? '' %></td>
+                  <% { const __entries_56 = _each(L.packages); if (__entries_56.length > 0) { for (let __idx_56 = 0; __idx_56 < __entries_56.length; __idx_56++) { const [__k_56, __v_56] = __entries_56[__idx_56]; L.package = __v_56;  L.__loop_package = { index: __idx_56, iteration: __idx_56 + 1, first: __idx_56 === 0, last: __idx_56 === __entries_56.length - 1, total: __entries_56.length, key: __k_56 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["ai_blogs_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["ai_images_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Generate AI Images")) ?? '' %></td>
+                  <% { const __entries_57 = _each(L.packages); if (__entries_57.length > 0) { for (let __idx_57 = 0; __idx_57 < __entries_57.length; __idx_57++) { const [__k_57, __v_57] = __entries_57[__idx_57]; L.package = __v_57;  L.__loop_package = { index: __idx_57, iteration: __idx_57 + 1, first: __idx_57 === 0, last: __idx_57 === __entries_57.length - 1, total: __entries_57.length, key: __k_57 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["ai_images_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["audio_call_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Make Audio Calls")) ?? '' %></td>
+                  <% { const __entries_58 = _each(L.packages); if (__entries_58.length > 0) { for (let __idx_58 = 0; __idx_58 < __entries_58.length; __idx_58++) { const [__k_58, __v_58] = __entries_58[__idx_58]; L.package = __v_58;  L.__loop_package = { index: __idx_58, iteration: __idx_58 + 1, first: __idx_58 === 0, last: __idx_58 === __entries_58.length - 1, total: __entries_58.length, key: __k_58 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["audio_call_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["video_call_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Make Video Calls")) ?? '' %></td>
+                  <% { const __entries_59 = _each(L.packages); if (__entries_59.length > 0) { for (let __idx_59 = 0; __idx_59 < __entries_59.length; __idx_59++) { const [__k_59, __v_59] = __entries_59[__idx_59]; L.package = __v_59;  L.__loop_package = { index: __idx_59, iteration: __idx_59 + 1, first: __idx_59 === 0, last: __idx_59 === __entries_59.length - 1, total: __entries_59.length, key: __k_59 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["video_call_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["live_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Go Live")) ?? '' %></td>
+                  <% { const __entries_60 = _each(L.packages); if (__entries_60.length > 0) { for (let __idx_60 = 0; __idx_60 < __entries_60.length; __idx_60++) { const [__k_60, __v_60] = __entries_60[__idx_60]; L.package = __v_60;  L.__loop_package = { index: __idx_60, iteration: __idx_60 + 1, first: __idx_60 === 0, last: __idx_60 === __entries_60.length - 1, total: __entries_60.length, key: __k_60 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["live_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["videos_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Upload Videos")) ?? '' %></td>
+                  <% { const __entries_61 = _each(L.packages); if (__entries_61.length > 0) { for (let __idx_61 = 0; __idx_61 < __entries_61.length; __idx_61++) { const [__k_61, __v_61] = __entries_61[__idx_61]; L.package = __v_61;  L.__loop_package = { index: __idx_61, iteration: __idx_61 + 1, first: __idx_61 === 0, last: __idx_61 === __entries_61.length - 1, total: __entries_61.length, key: __k_61 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["videos_upload_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["audio_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Upload Audios")) ?? '' %></td>
+                  <% { const __entries_62 = _each(L.packages); if (__entries_62.length > 0) { for (let __idx_62 = 0; __idx_62 < __entries_62.length; __idx_62++) { const [__k_62, __v_62] = __entries_62[__idx_62]; L.package = __v_62;  L.__loop_package = { index: __idx_62, iteration: __idx_62 + 1, first: __idx_62 === 0, last: __idx_62 === __entries_62.length - 1, total: __entries_62.length, key: __k_62 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["audios_upload_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["file_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Upload Files")) ?? '' %></td>
+                  <% { const __entries_63 = _each(L.packages); if (__entries_63.length > 0) { for (let __idx_63 = 0; __idx_63 < __entries_63.length; __idx_63++) { const [__k_63, __v_63] = __entries_63[__idx_63]; L.package = __v_63;  L.__loop_package = { index: __idx_63, iteration: __idx_63 + 1, first: __idx_63 === 0, last: __idx_63 === __entries_63.length - 1, total: __entries_63.length, key: __k_63 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["files_upload_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["ads_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Create Ads")) ?? '' %></td>
+                  <% { const __entries_64 = _each(L.packages); if (__entries_64.length > 0) { for (let __idx_64 = 0; __idx_64 < __entries_64.length; __idx_64++) { const [__k_64, __v_64] = __entries_64[__idx_64]; L.package = __v_64;  L.__loop_package = { index: __idx_64, iteration: __idx_64 + 1, first: __idx_64 === 0, last: __idx_64 === __entries_64.length - 1, total: __entries_64.length, key: __k_64 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["ads_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["funding_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Raise Funding")) ?? '' %></td>
+                  <% { const __entries_65 = _each(L.packages); if (__entries_65.length > 0) { for (let __idx_65 = 0; __idx_65 < __entries_65.length; __idx_65++) { const [__k_65, __v_65] = __entries_65[__idx_65]; L.package = __v_65;  L.__loop_package = { index: __idx_65, iteration: __idx_65 + 1, first: __idx_65 === 0, last: __idx_65 === __entries_65.length - 1, total: __entries_65.length, key: __k_65 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["funding_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["monetization_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Monetize Content")) ?? '' %></td>
+                  <% { const __entries_66 = _each(L.packages); if (__entries_66.length > 0) { for (let __idx_66 = 0; __idx_66 < __entries_66.length; __idx_66++) { const [__k_66, __v_66] = __entries_66[__idx_66]; L.package = __v_66;  L.__loop_package = { index: __idx_66, iteration: __idx_66 + 1, first: __idx_66 === 0, last: __idx_66 === __entries_66.length - 1, total: __entries_66.length, key: __k_66 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["monetization_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <% if (L.system?.["tips_enabled"]) { %>
+                <tr>
+                  <td class="font-medium"><%- (__("Receive Tips")) ?? '' %></td>
+                  <% { const __entries_67 = _each(L.packages); if (__entries_67.length > 0) { for (let __idx_67 = 0; __idx_67 < __entries_67.length; __idx_67++) { const [__k_67, __v_67] = __entries_67[__idx_67]; L.package = __v_67;  L.__loop_package = { index: __idx_67, iteration: __idx_67 + 1, first: __idx_67 === 0, last: __idx_67 === __entries_67.length - 1, total: __entries_67.length, key: __k_67 }; %>
+                    <%- _inc("__package_cell.tpl", { "_enabled": (L.package?.["tips_permission"]), "_value": (""), "_popular": (L.package?.["package_popular"]) }) %>
+                  <% } } } %>
+                </tr>
+              <% } %>
+              <tr>
+                <td></td>
+                <% { const __entries_68 = _each(L.packages); if (__entries_68.length > 0) { for (let __idx_68 = 0; __idx_68 < __entries_68.length; __idx_68++) { const [__k_68, __v_68] = __entries_68[__idx_68]; L.package = __v_68;  L.__loop_package = { index: __idx_68, iteration: __idx_68 + 1, first: __idx_68 === 0, last: __idx_68 === __entries_68.length - 1, total: __entries_68.length, key: __k_68 }; %>
+                  <td class="text-center<% if (L.package?.["package_popular"]) { %> bg-primary/5<% } %>">
+                    <% if (L.package?.["package_popular"]) { %>
+                      <%- _inc("__package_cta.tpl", { "_class": ("heroui button button--primary button--sm w-full rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]") }) %>
+                    <% } else { %>
+                      <%- _inc("__package_cta.tpl", { "_class": ("heroui button button--tertiary text-base-content button--sm w-full rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]") }) %>
+                    <% } %>
+                  </td>
+                <% } } } %>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <!-- compare -->
+
+  </div>
+  <!-- page content -->
+
+<% } else if (L.view == "upgraded") { %>
+
+  <!-- page content -->
+  <div class="pb-8 sm:pb-12">
+    <div class="card mx-auto max-w-xl border border-base-300 bg-base-100 shadow-none">
+      <div class="card-body items-center gap-4 py-10 text-center">
+        <span class="inline-flex size-16 items-center justify-center rounded-full bg-success/10 text-success" aria-hidden="true">
+          <span class="icon-[tabler--rosette-discount-check] size-9"></span>
+        </span>
+        <h1 class="text-2xl font-semibold"><%- (__("Congratulations")) ?? '' %>!</h1>
+        <p class="text-base-content/70">
+          <%- (__("You are now")) ?? '' %> <span class="badge badge-soft badge-primary rounded-full"><%- (__(L.user?._data?.["package_name"])) ?? '' %></span> <%- (__("member")) ?? '' %>
+        </p>
+        <% if (L.user?._data?.["can_pick_categories"]) { %>
+          <p class="text-sm text-base-content/70"><%- (__("Your package allows you to pick categories that you are interested in")) ?? '' %></p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <% if (L.user?._data?.["allowed_videos_categories"] > 0) { %>
+              <span class="badge badge-soft badge-secondary rounded-full"><%- (L.user?._data?.["allowed_videos_categories"]) ?? '' %> <%- (__("Videos Categories")) ?? '' %></span>
+            <% } %>
+            <% if (L.user?._data?.["allowed_blogs_categories"] > 0) { %>
+              <span class="badge badge-soft badge-secondary rounded-full"><%- (L.user?._data?.["allowed_blogs_categories"]) ?? '' %> <%- (__("Blogs Categories")) ?? '' %></span>
+            <% } %>
+          </div>
+          <a class="heroui button button--primary mt-2 rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/settings/membership"><%- (__("Pick Categories")) ?? '' %></a>
+        <% } else { %>
+          <a class="heroui button button--primary mt-2 rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>"><%- (__("Start Now")) ?? '' %></a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  <!-- page content -->
+
+<% } %>
+
+<%- _inc("_footer.tpl", {}) %>

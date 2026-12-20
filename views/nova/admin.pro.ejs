@@ -1,0 +1,171 @@
+<section class="admin-settings-page admin-list-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-pro-title">
+  <header class="admin-list-heading flex items-start justify-between gap-4">
+    <div class="admin-settings-heading grid gap-1.5">
+      <h1 id="admin-pro-title" class="text-2xl font-semibold">
+        <% if (L.sub_view == "packages") { %><%- (__("Pro Packages")) ?? '' %>
+        <% } else if (L.sub_view == "add") { %><%- (__("Add New Package")) ?? '' %>
+        <% } else if (L.sub_view == "edit") { %><%- (__("Edit Package")) ?? '' %>
+        <% } else if (L.sub_view == "subscribers") { %><%- (__("Pro Subscribers")) ?? '' %>
+        <% } else { %><%- (__("Pro System Settings")) ?? '' %><% } %>
+      </h1>
+      <p class="text-base-content/60 text-sm"><%- (__("Manage membership tiers, verified perks, boost quotas, and active Pro subscribers.")) ?? '' %></p>
+    </div>
+    <div class="flex items-center gap-2">
+      <% if (L.sub_view == "packages" || L.sub_view == "") { %>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/pro/add" class="btn btn-primary">
+          <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span><%- (__("Add New Package")) ?? '' %>
+        </a>
+      <% } else { %>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/pro/packages" class="btn btn-outline">
+          <span class="icon-[tabler--arrow-left] size-4" aria-hidden="true"></span><%- (__("Go Back")) ?? '' %>
+        </a>
+      <% } %>
+    </div>
+  </header>
+
+  <% if (L.sub_view == "" || L.sub_view == "settings") { %>
+    <form class="js_ajax-forms card border border-base-300 bg-base-100 p-6 shadow-none flex flex-col gap-5" data-url="admin/pro.php?do=settings">
+      <label class="flex items-center justify-between gap-4">
+        <div>
+          <div class="text-sm font-semibold"><%- (__("Enable Pro Packages")) ?? '' %></div>
+          <div class="text-xs text-base-content/60"><%- (__("Allow members to subscribe to paid Pro tiers via Paystack or Wallet.")) ?? '' %></div>
+        </div>
+        <input type="hidden" name="packages_enabled" value="off">
+        <input type="checkbox" class="switch switch-primary" name="packages_enabled" value="on" <% if (L.system?.["packages_enabled"]) { %>checked<% } %>>
+      </label>
+      <label class="flex items-center justify-between gap-4">
+        <div>
+          <div class="text-sm font-semibold"><%- (__("Ad-Free Experience for Pro Members")) ?? '' %></div>
+          <div class="text-xs text-base-content/60"><%- (__("Hide sponsored ads for active Pro subscribers.")) ?? '' %></div>
+        </div>
+        <input type="hidden" name="packages_ads_free_enabled" value="off">
+        <input type="checkbox" class="switch switch-primary" name="packages_ads_free_enabled" value="on" <% if (L.system?.["packages_ads_free_enabled"]) { %>checked<% } %>>
+      </label>
+      <div class="alert alert-soft alert-error alert-danger hidden"></div>
+      <div class="alert alert-soft alert-success hidden"></div>
+      <div class="flex justify-end"><button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button></div>
+    </form>
+  <% } %>
+
+  <% if (L.sub_view == "packages" || L.sub_view == "") { %>
+    <section class="card border border-base-300 bg-base-100 shadow-none">
+      <div class="overflow-x-auto">
+        <table class="table admin-list-table">
+          <thead>
+            <tr>
+              <th><%- (__("Name")) ?? '' %></th>
+              <th><%- (__("Price")) ?? '' %></th>
+              <th><%- (__("Period")) ?? '' %></th>
+              <th><%- (__("Order")) ?? '' %></th>
+              <th class="text-end"><%- (__("Actions")) ?? '' %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% { const __rows = _each(L.rows); if (__rows.length > 0) { for (let i = 0; i < __rows.length; i++) { const r = __rows[i][1]; %>
+              <tr>
+                <td class="font-semibold">
+                  <span class="inline-block size-3 rounded-full me-2" style="background:<%- r.color || '#0f6fec' %>"></span>
+                  <%- r.name %>
+                </td>
+                <td class="tabular-nums"><%- print_money(r.price) %></td>
+                <td><%- r.period_num %> <%- r.period %></td>
+                <td><%- r.order %></td>
+                <td class="text-end">
+                  <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/pro/edit/<%- r.package_id %>" class="btn btn-text btn-sm"><span class="icon-[tabler--edit] size-4"></span></a>
+                  <button type="button" class="btn btn-text btn-sm text-error js_admin-deleter" data-handle="package" data-id="<%- r.package_id %>"><span class="icon-[tabler--trash] size-4"></span></button>
+                </td>
+              </tr>
+            <% } } else { %>
+              <tr><td colspan="5" class="text-center py-8 text-base-content/60"><%- (__("No packages configured yet.")) ?? '' %></td></tr>
+            <% } } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } else if (L.sub_view == "add" || L.sub_view == "edit") { %>
+    <form class="js_ajax-forms card border border-base-300 bg-base-100 p-6 shadow-none flex flex-col gap-4 max-w-3xl" data-url="admin/pro.php?do=<%- L.sub_view == 'edit' ? 'edit&id=' + (L.data?.package_id || L.id) : 'add' %>">
+      <div class="grid gap-4 md:grid-cols-2">
+        <div>
+          <label class="label-text mb-1.5 block"><%- (__("Package Name")) ?? '' %></label>
+          <input type="text" class="input w-full [--border:1px]" name="name" value="<%- L.data?.name || '' %>" required>
+        </div>
+        <div>
+          <label class="label-text mb-1.5 block"><%- (__("Price")) ?? '' %> (<%- L.system?.system_currency || 'NGN' %>)</label>
+          <input type="number" step="0.01" min="0" class="input w-full [--border:1px]" name="price" value="<%- L.data?.price ?? 1500 %>" required>
+        </div>
+        <div>
+          <label class="label-text mb-1.5 block"><%- (__("Paid Every (Number)")) ?? '' %></label>
+          <input type="number" min="1" class="input w-full [--border:1px]" name="period_num" value="<%- L.data?.period_num ?? 1 %>" required>
+        </div>
+        <div>
+          <label class="label-text mb-1.5 block"><%- (__("Period Unit")) ?? '' %></label>
+          <select class="select w-full [--border:1px]" name="period">
+            <option value="day" <% if (L.data?.period == 'day') { %>selected<% } %>><%- (__("Day")) ?? '' %></option>
+            <option value="week" <% if (L.data?.period == 'week') { %>selected<% } %>><%- (__("Week")) ?? '' %></option>
+            <option value="month" <% if (!L.data?.period || L.data?.period == 'month') { %>selected<% } %>><%- (__("Month")) ?? '' %></option>
+            <option value="year" <% if (L.data?.period == 'year') { %>selected<% } %>><%- (__("Year")) ?? '' %></option>
+            <option value="life" <% if (L.data?.period == 'life') { %>selected<% } %>><%- (__("Life Time")) ?? '' %></option>
+          </select>
+        </div>
+        <div>
+          <label class="label-text mb-1.5 block"><%- (__("Color")) ?? '' %></label>
+          <input type="color" class="input w-24 h-10 p-1 [--border:1px]" name="color" value="<%- L.data?.color || '#0f6fec' %>">
+        </div>
+        <div>
+          <label class="label-text mb-1.5 block"><%- (__("Display Order")) ?? '' %></label>
+          <input type="number" min="1" class="input w-full [--border:1px]" name="order" value="<%- L.data?.order ?? 1 %>">
+        </div>
+        <div>
+          <label class="label-text mb-1.5 block"><%- (__("Boosted Posts Limit")) ?? '' %></label>
+          <input type="number" min="0" class="input w-full [--border:1px]" name="boost_posts" value="<%- L.data?.boost_posts ?? 5 %>">
+        </div>
+        <div>
+          <label class="label-text mb-1.5 block"><%- (__("Bonus Points")) ?? '' %></label>
+          <input type="number" min="0" class="input w-full [--border:1px]" name="free_points" value="<%- L.data?.free_points ?? 250 %>">
+        </div>
+      </div>
+      <label class="flex items-center justify-between gap-4 pt-2">
+        <span class="text-sm font-semibold"><%- (__("Include Verified Badge")) ?? '' %></span>
+        <input type="hidden" name="verification_badge_enabled" value="off">
+        <input type="checkbox" class="switch switch-primary" name="verification_badge_enabled" value="on" <% if (L.data?.verification_badge_enabled !== false) { %>checked<% } %>>
+      </label>
+      <div>
+        <label class="label-text mb-1.5 block"><%- (__("Description")) ?? '' %></label>
+        <textarea class="textarea w-full [--border:1px]" name="custom_description" rows="3"><%- L.data?.custom_description || '' %></textarea>
+      </div>
+      <div class="alert alert-soft alert-error alert-danger hidden"></div>
+      <div class="alert alert-soft alert-success hidden"></div>
+      <div class="flex justify-end"><button type="submit" class="btn btn-primary"><%- (__("Save Package")) ?? '' %></button></div>
+    </form>
+  <% } else if (L.sub_view == "subscribers") { %>
+    <section class="card border border-base-300 bg-base-100 shadow-none">
+      <div class="overflow-x-auto">
+        <table class="table admin-list-table">
+          <thead>
+            <tr>
+              <th><%- (__("User")) ?? '' %></th>
+              <th><%- (__("Package")) ?? '' %></th>
+              <th><%- (__("Email")) ?? '' %></th>
+              <th class="text-end"><%- (__("Actions")) ?? '' %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% { const __rows = _each(L.rows); if (__rows.length > 0) { for (let i = 0; i < __rows.length; i++) { const r = __rows[i][1]; %>
+              <tr>
+                <td class="flex items-center gap-3">
+                  <img class="size-9 rounded-full object-cover" src="<%- r.user_picture %>" alt="">
+                  <a href="/<%- r.user_name %>" target="_blank" class="font-semibold"><%- r.user_fullname %></a>
+                </td>
+                <td><span class="badge badge-soft badge-primary rounded-full"><%- r.package_name %></span></td>
+                <td><%- r.user_email %></td>
+                <td class="text-end"><a href="/admincp/users/edit/<%- r.user_id %>" class="btn btn-text btn-sm"><%- (__("Edit")) ?? '' %></a></td>
+              </tr>
+            <% } } else { %>
+              <tr><td colspan="4" class="text-center py-8 text-base-content/60"><%- (__("No active Pro subscribers yet.")) ?? '' %></td></tr>
+            <% } } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+</section>

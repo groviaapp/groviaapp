@@ -1,0 +1,32 @@
+<!-- Plyr -->
+<link rel="stylesheet" href="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/plyr/dist/plyr.css">
+<!-- Plyr -->
+
+<% if (L.user?._logged_in) { %>
+  <!-- Quill.js -->
+  <link rel="stylesheet" href="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/quill/dist/quill.bubble.css">
+  <link rel="stylesheet" href="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/quill-mention/dist/quill.mention.min.css">
+  <!-- Quill.js -->
+
+  <!-- Tagify -->
+  <link rel="stylesheet" href="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/@yaireo/tagify/dist/tagify.css">
+  <!-- Tagify -->
+
+  <!-- Crop Profile Picture -->
+  <% if (in_array(L.page, ["started", "profile", "page", "group", "event"])) { %>
+    <link rel="stylesheet" href="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/rcrop/dist/rcrop.min.css">
+  <% } %>
+  <!-- Crop Profile Picture -->
+<% } %>
+
+<!-- CodeMirror -->
+<% if (L.page == "admin" && (L.view == "design" || (L.view == "themes" && (L.sub_view == "add" || L.sub_view == "edit")) || (L.view == "settings" && L.sub_view == "uploads"))) { %>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/codemirror.min.css" integrity="sha512-yAvYFCgl0jKssk1XXo079Ec7sVXfN3OIotWiUP7zTrHhcRxMgRnEFjYhesnBZSfYPkd3sX7BmVTaWQLXvITMnQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<% } %>
+<!-- CodeMirror -->
+
+<!-- Cookies Consent -->
+<% if (L.system?.["cookie_consent_enabled"]) { %>
+  <link rel="stylesheet" href="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/vanilla-cookieconsent/dist/cookieconsent.css">
+<% } %>
+<!-- Cookies Consent -->

@@ -1,0 +1,13 @@
+<% if (!L._post?.["is_anonymous"] && !L._post?.["i_follow_author"] && (!L.user?._logged_in || (L._post?.["author_id"] != L.user?._data?.["user_id"] && !(L._post?.["user_type"] == "page" && L._post?.["is_page_admin"])))) { %>
+  <% if (L._variant == "reel") { %>
+    <% L._f_class = ("pointer-events-auto shrink-0 cursor-pointer rounded-full border border-white/80 px-3 py-0.5 text-xs font-semibold text-white transition-colors hover:bg-white/15"); %>
+  <% } else { %>
+    <% L._f_class = ("cursor-pointer text-sm font-semibold text-primary hover:underline"); %>
+  <% } %>
+  <% if (L._variant != "reel") { %><span class="js_follow-author text-sm text-base-content/50" data-author="<%- (L._post?.["user_type"]) ?? '' %>-<%- (L._post?.["user_id"]) ?? '' %>" aria-hidden="true">·</span><% } %>
+  <% if (L._post?.["user_type"] == "page") { %>
+    <button type="button" class="js_like-page js_follow-author <%- (L._f_class) ?? '' %>" data-id="<%- (L._post?.["user_id"]) ?? '' %>" data-author="page-<%- (L._post?.["user_id"]) ?? '' %>"><%- (__("Like")) ?? '' %></button>
+  <% } else { %>
+    <button type="button" class="js_follow js_follow-author <%- (L._f_class) ?? '' %>" data-uid="<%- (L._post?.["user_id"]) ?? '' %>" data-author="user-<%- (L._post?.["user_id"]) ?? '' %>"><%- (__("Follow")) ?? '' %></button>
+  <% } %>
+<% } %>

@@ -1,0 +1,54 @@
+<section class="admin-settings-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-paid-modules-title">
+  <header class="admin-settings-heading grid gap-1.5">
+    <h1 id="admin-paid-modules-title" class="text-2xl font-semibold"><%- (__("Paid Modules")) ?? '' %></h1>
+    <p class="text-base-content/60 text-sm"><%- (__("Control pay-per-view posts, paid movies, paid marketplace listings, paid courses, and platform commission shares.")) ?? '' %></p>
+  </header>
+
+  <form class="js_ajax-forms card border border-base-300 bg-base-100 p-6 shadow-none flex flex-col gap-5 max-w-4xl" data-url="admin/paid_modules.php">
+    <label class="flex items-center justify-between gap-4">
+      <div>
+        <div class="text-sm font-semibold"><%- (__("Paid Posts Enabled")) ?? '' %></div>
+        <div class="text-xs text-base-content/60"><%- (__("Allow creators to gate premium posts behind a one-time unlock price.")) ?? '' %></div>
+      </div>
+      <input type="hidden" name="paid_posts_enabled" value="off">
+      <input type="checkbox" class="switch switch-primary" name="paid_posts_enabled" value="on" <% if (L.system?.["paid_posts_enabled"]) { %>checked<% } %>>
+    </label>
+    <label class="flex items-center justify-between gap-4">
+      <div>
+        <div class="text-sm font-semibold"><%- (__("Paid Movies Enabled")) ?? '' %></div>
+        <div class="text-xs text-base-content/60"><%- (__("Charge a one-time rental/purchase fee for premium cinema releases.")) ?? '' %></div>
+      </div>
+      <input type="hidden" name="paid_movies_enabled" value="off">
+      <input type="checkbox" class="switch switch-primary" name="paid_movies_enabled" value="on" <% if (L.system?.["paid_movies_enabled"] !== false) { %>checked<% } %>>
+    </label>
+    <label class="flex items-center justify-between gap-4">
+      <div>
+        <div class="text-sm font-semibold"><%- (__("Paid Blogs Enabled")) ?? '' %></div>
+        <div class="text-xs text-base-content/60"><%- (__("Allow writers to publish paid long-form articles.")) ?? '' %></div>
+      </div>
+      <input type="hidden" name="paid_blogs_enabled" value="off">
+      <input type="checkbox" class="switch switch-primary" name="paid_blogs_enabled" value="on" <% if (L.system?.["paid_blogs_enabled"]) { %>checked<% } %>>
+    </label>
+    <label class="flex items-center justify-between gap-4">
+      <div>
+        <div class="text-sm font-semibold"><%- (__("Paid Courses Enabled")) ?? '' %></div>
+        <div class="text-xs text-base-content/60"><%- (__("Allow educators to monetize course enrollments through Grovia Wallet or Paystack.")) ?? '' %></div>
+      </div>
+      <input type="hidden" name="paid_courses_enabled" value="off">
+      <input type="checkbox" class="switch switch-primary" name="paid_courses_enabled" value="on" <% if (L.system?.["paid_courses_enabled"] !== false) { %>checked<% } %>>
+    </label>
+    <div class="grid gap-4 md:grid-cols-2 pt-2 border-t border-base-300">
+      <div>
+        <label class="label-text mb-1.5 block"><%- (__("Marketplace Sales Commission (%)")) ?? '' %></label>
+        <input type="number" step="0.5" min="0" max="50" class="input w-full [--border:1px]" name="market_commission" value="<%- L.system?.market_commission ?? 5 %>">
+      </div>
+      <div>
+        <label class="label-text mb-1.5 block"><%- (__("Paid Posts Commission (%)")) ?? '' %></label>
+        <input type="number" step="0.5" min="0" max="50" class="input w-full [--border:1px]" name="paid_posts_commission" value="<%- L.system?.paid_posts_commission ?? 10 %>">
+      </div>
+    </div>
+    <div class="alert alert-soft alert-error alert-danger hidden"></div>
+    <div class="alert alert-soft alert-success hidden"></div>
+    <div class="flex justify-end"><button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button></div>
+  </form>
+</section>

@@ -1,0 +1,61 @@
+<nav class="breadcrumbs <% if (!L._flush) { %>mt-6 <% } %>py-0 text-sm" aria-label="<%- (__("Breadcrumb")) ?? '' %>">
+  <ul>
+    <li class="shrink-0">
+      <a class="text-base-content/60! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/forums" title="<%- (__("Forums")) ?? '' %>" aria-label="<%- (__("Forums")) ?? '' %>">
+        <span class="icon-[tabler--home] size-4" aria-hidden="true"></span>
+        <span class="hidden sm:inline"><%- (__("Forums")) ?? '' %></span>
+      </a>
+    </li>
+    <li class="breadcrumbs-separator rtl:rotate-180"><span class="icon-[tabler--chevron-right] size-4" aria-hidden="true"></span></li>
+    <% if ((L._parents && (L._forum || L._thread || count(L._parents) > 1)) || (L._forum && L._thread)) { %>
+      <!-- collapsed -->
+      <li class="dropdown relative inline-flex shrink-0 sm:hidden [--placement:bottom-start]">
+        <button id="forum-breadcrumb-more" type="button" class="dropdown-toggle heroui button button--ghost button--sm button--icon-only size-7 rounded-[0.5rem] text-base-content/60" aria-haspopup="menu" aria-expanded="false" title="<%- (__("More")) ?? '' %>" aria-label="<%- (__("More")) ?? '' %>">
+          <span class="icon-[tabler--dots] size-4" aria-hidden="true"></span>
+        </button>
+        <div class="dropdown-menu dropdown-open:opacity-100 hidden min-w-48 max-w-72 p-1" role="menu" aria-labelledby="forum-breadcrumb-more">
+          <% if (L._parents) { %>
+            <% { const __entries_1 = _each(array_reverse(L._parents)); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._parent = __v_1;  L.__loop__parent = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+              <% if (L._forum || L._thread || !(L.__loop__parent?.last)) { %>
+                <a class="dropdown-item text-inherit! hover:bg-primary/5 focus-visible:bg-primary/5" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/forums/<%- (L._parent?.["forum_id"]) ?? '' %>/<%- (L._parent?.["title_url"]) ?? '' %>">
+                  <span class="truncate" title="<%- (__(L._parent?.["forum_name"])) ?? '' %>"><%- (__(L._parent?.["forum_name"])) ?? '' %></span>
+                </a>
+              <% } %>
+            <% } } } %>
+          <% } %>
+          <% if (L._forum && L._thread) { %>
+            <a class="dropdown-item text-inherit! hover:bg-primary/5 focus-visible:bg-primary/5" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/forums/<%- (L._forum?.["forum_id"]) ?? '' %>/<%- (L._forum?.["title_url"]) ?? '' %>">
+              <span class="truncate" title="<%- (__(L._forum?.["forum_name"])) ?? '' %>"><%- (__(L._forum?.["forum_name"])) ?? '' %></span>
+            </a>
+          <% } %>
+        </div>
+      </li>
+      <li class="breadcrumbs-separator rtl:rotate-180 sm:hidden"><span class="icon-[tabler--chevron-right] size-4" aria-hidden="true"></span></li>
+      <!-- collapsed -->
+    <% } %>
+    <% if (L._parents) { %>
+      <% { const __entries_2 = _each(array_reverse(L._parents)); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._parent = __v_2;  L.__loop__parent = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+        <% L._crumb_collapsed = ((L._forum || L._thread || !(L.__loop__parent?.last))); %>
+        <li class="<% if (L._crumb_collapsed) { %>max-sm:hidden<% } else { %>min-w-0<% } %>"><a class="min-w-0 text-base-content/60! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/forums/<%- (L._parent?.["forum_id"]) ?? '' %>/<%- (L._parent?.["title_url"]) ?? '' %>"><span class="truncate" title="<%- (__(L._parent?.["forum_name"])) ?? '' %>"><%- (__(L._parent?.["forum_name"])) ?? '' %></span></a></li>
+        <% if (L._forum || L._thread || L._current || !(L.__loop__parent?.last)) { %>
+          <li class="breadcrumbs-separator rtl:rotate-180<% if (L._crumb_collapsed) { %> max-sm:hidden<% } %>"><span class="icon-[tabler--chevron-right] size-4" aria-hidden="true"></span></li>
+        <% } %>
+      <% } } } %>
+    <% } %>
+    <% if (L._forum) { %>
+      <li class="<% if (L._thread) { %>max-sm:hidden<% } else { %>min-w-0<% } %>"><a class="min-w-0 text-base-content/60! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/forums/<%- (L._forum?.["forum_id"]) ?? '' %>/<%- (L._forum?.["title_url"]) ?? '' %>"><span class="truncate" title="<%- (__(L._forum?.["forum_name"])) ?? '' %>"><%- (__(L._forum?.["forum_name"])) ?? '' %></span></a></li>
+      <% if (L._thread || L._current) { %>
+        <li class="breadcrumbs-separator rtl:rotate-180<% if (L._thread) { %> max-sm:hidden<% } %>"><span class="icon-[tabler--chevron-right] size-4" aria-hidden="true"></span></li>
+      <% } %>
+    <% } %>
+    <% if (L._thread) { %>
+      <li class="min-w-0"><a class="min-w-0 text-base-content/60! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/forums/thread/<%- (L._thread?.["thread_id"]) ?? '' %>/<%- (L._thread?.["title_url"]) ?? '' %>"><span class="truncate sm:max-w-60" title="<%- (L._thread?.["title"]) ?? '' %>"><%- (L._thread?.["title"]) ?? '' %></span></a></li>
+      <% if (L._current) { %>
+        <li class="breadcrumbs-separator rtl:rotate-180"><span class="icon-[tabler--chevron-right] size-4" aria-hidden="true"></span></li>
+      <% } %>
+    <% } %>
+    <% if (L._current) { %>
+      <li aria-current="page" class="min-w-0 font-medium text-base-content"><span class="block max-w-72 truncate" title="<%- (L._current) ?? '' %>"><%- (L._current) ?? '' %></span></li>
+    <% } %>
+  </ul>
+</nav>

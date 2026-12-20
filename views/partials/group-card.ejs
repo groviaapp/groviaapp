@@ -1,0 +1,63 @@
+<div class="col-sm-6 col-lg-4">
+    <!-- Card START -->
+    <div class="card h-100">
+        <div class="h-80px rounded-top" style="background-image:url(<%= g.coverUrl || '/images/bg/01.jpg' %>); background-position: center; background-size: cover; background-repeat: no-repeat;"></div>
+        <!-- Card body START -->
+        <div class="card-body text-center pt-0 d-flex flex-column">
+            <div>
+                <div class="avatar avatar-lg mt-n5 mb-3">
+                    <a href="/groups/<%= g.slug %>">
+                        <img alt="<%= g.name %>" class="avatar-img rounded-circle border border-white border-3 bg-white" src="<%= g.avatarUrl || '/images/logo/13.svg' %>"/>
+                    </a>
+                </div>
+                <h5 class="mb-0">
+                    <a href="/groups/<%= g.slug %>"><%= g.name %></a>
+                    <% if (g.isVerified) { %><i class="bi bi-patch-check-fill text-success small"></i><% } %>
+                </h5>
+                <small><i class="bi <%= g.privacy === 'private' ? 'bi-lock' : 'bi-globe' %> pe-1"></i> <%= g.privacy === 'private' ? t('privateGroupLabel') : t('publicGroupLabel') %></small>
+            </div>
+            <!-- Group stat START -->
+            <div class="hstack gap-2 gap-xl-3 justify-content-center mt-3">
+                <div>
+                    <h6 class="mb-0"><%= formatCompact(g.membersCount || 1) %></h6>
+                    <small><%= t('membersLabel') %></small>
+                </div>
+                <div class="vr"></div>
+                <div>
+                    <h6 class="mb-0"><%= formatCompact(g.postsCount || 0) %></h6>
+                    <small><%= t('postCountLabel') %></small>
+                </div>
+            </div>
+            <!-- Group stat END -->
+            <!-- Avatar group START -->
+            <% if (g.memberAvatars && g.memberAvatars.length) { %>
+            <ul class="avatar-group list-unstyled align-items-center justify-content-center mb-0 mt-3">
+                <% g.memberAvatars.forEach(function(att) { %>
+                <li class="avatar avatar-xs" title="<%= att.fullName %>">
+                    <img alt="<%= att.fullName %>" class="avatar-img rounded-circle" src="<%= att.avatarUrl %>"/>
+                </li>
+                <% }) %>
+                <% if ((g.extraMembersCount || 0) > 0) { %>
+                <li class="avatar avatar-xs">
+                    <div class="avatar-img rounded-circle bg-primary"><span class="smaller text-white position-absolute top-50 start-50 translate-middle">+<%= g.extraMembersCount %></span></div>
+                </li>
+                <% } %>
+            </ul>
+            <% } %>
+            <!-- Avatar group END -->
+        </div>
+        <!-- Card body END -->
+        <div class="card-footer text-center border-0 pt-0">
+            <% if (g.viewerStatus === 'active') { %>
+                <a class="btn btn-primary-soft btn-sm w-100" href="/groups/<%= g.slug %>"><i class="bi bi-person-check-fill pe-1"></i> <%= t('joinedLabel') %></a>
+            <% } else if (g.viewerStatus === 'pending') { %>
+                <button class="btn btn-light btn-sm w-100" type="button" disabled><i class="bi bi-hourglass-split pe-1"></i> <%= t('requested') %></button>
+            <% } else if (currentUser) { %>
+                <button class="btn btn-success-soft btn-sm w-100 js-group-join" data-group-id="<%= g._id %>"><%= t('joinGroupLabel') %></button>
+            <% } else { %>
+                <a class="btn btn-success-soft btn-sm w-100" href="/groups/<%= g.slug %>"><%= t('viewGroupLabel') %></a>
+            <% } %>
+        </div>
+    </div>
+    <!-- Card END -->
+</div>

@@ -1,0 +1,592 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- page content -->
+<div class="flex min-w-0 flex-col gap-6 pb-8 sm:pb-12">
+  <%- _inc("__profile_header.tpl", {}) %>
+  <%- _inc("__profile_nav.tpl", {}) %>
+
+  <!-- profile-content -->
+  <div class="grid min-w-0 items-start gap-6<% if (L.view == "" || L.view == "search") { %> lg:grid-cols-[23rem_minmax(0,1fr)]<% } %>">
+
+    <!-- left panel -->
+    <% if (L.view == "" || L.view == "search") { %>
+      <aside class="min-w-0 lg:sticky lg:top-22 lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto [scrollbar-color:transparent_transparent]! hover:[scrollbar-color:var(--scrollbar-thumb)_transparent]!">
+        <!-- about -->
+        <div class="accordion">
+          <div class="accordion-item" id="profile-details">
+            <button type="button" id="profile-details-toggle" class="accordion-toggle flex w-full items-center justify-between rounded-3xl bg-base-100 px-4 py-3 text-sm font-medium lg:hidden" aria-controls="profile-details-content" aria-expanded="false">
+              <span class="flex items-center gap-2">
+                <span class="icon-[tabler--info-circle] size-5 text-base-content/60" aria-hidden="true"></span>
+                <%- (__("About")) ?? '' %>
+              </span>
+              <span class="icon-[tabler--chevron-down] size-4 accordion-item-active:rotate-180" aria-hidden="true"></span>
+            </button>
+            <div id="profile-details-content" class="accordion-content hidden overflow-hidden transition-[height] duration-300 motion-reduce:transition-none lg:block! lg:h-auto! lg:overflow-visible" role="region" aria-label='<%- (__("About")) ?? '' %>'>
+              <div class="space-y-5 pt-5 lg:pt-0">
+                <%- _inc("__profile_completion.tpl", {}) %>
+                <%- _inc("__profile_details.tpl", {}) %>
+                <%- _inc("__profile_intro.tpl", {}) %>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- about -->
+      </aside>
+    <% } %>
+    <!-- left panel -->
+
+    <!-- center panel -->
+    <div class="min-w-0 space-y-5">
+      <!-- view content -->
+      <% if (L.view == "") { %>
+
+          <!-- profile locked -->
+          <% if (L.profile?.["locked_to_me"] || (L.profile?.["profile_lock_active"] && L.user?._logged_in && L.user?._data?.["user_id"] == L.profile?.["user_id"])) { %>
+            <%- _inc("__profile_locked.tpl", {}) %>
+          <% } %>
+          <!-- profile locked -->
+
+          <% if (!L.profile?.["locked_to_me"]) { %>
+          <!-- publisher -->
+          <% if (L.user?._logged_in) { %>
+            <% if (L.user?._data?.["user_id"] == L.profile?.["user_id"]) { %>
+              <%- _inc("__publisher_trigger.tpl", { "_handle": ("me"), "_id": (""), "_name": (L.user?._data?.["user_fullname"]), "_avatar": (L.user?._data?.["user_picture"]), "_target": ("") }) %>
+            <% } else if (L.system?.["wall_posts_enabled"] && (L.profile?.["user_privacy_wall"] == "friends" && L.profile?.["we_friends"] || L.profile?.["user_privacy_wall"] == "public")) { %>
+              <%- _inc("__publisher_trigger.tpl", { "_handle": ("user"), "_id": (L.profile?.["user_id"]), "_name": (L.user?._data?.["user_fullname"]), "_avatar": (L.user?._data?.["user_picture"]), "_target": (L.profile?.["name"]) }) %>
+            <% } %>
+          <% } %>
+          <!-- publisher -->
+
+          <!-- pinned post -->
+          <% if (L.pinned_post) { %>
+            <%- _inc("_pinned_post.tpl", { "post": (L.pinned_post) }) %>
+          <% } %>
+          <!-- pinned post -->
+
+          <!-- posts -->
+          <%- _inc("_posts.tpl", { "_get": ("posts_profile"), "_id": (L.profile?.["user_id"]) }) %>
+          <!-- posts -->
+          <% } %>
+
+      <% } else if (L.view == "about") { %>
+        <%- _inc("__profile_details.tpl", {}) %>
+
+      <% } else if (L.view == "friends") { %>
+        <!-- friends -->
+        <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--users]"), "_title": (__("Friends")), "_group": ("connections"), "_panel": (true) }) %>
+          <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5">
+            <% if (L.profile?.["friends"]) { %>
+              <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <% { const __entries_1 = _each(L.profile?.["friends"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._user = __v_1;  L.__loop__user = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                  <%- _inc("__feeds_user.tpl", { "_tpl": ("box"), "_connection": (L._user?.["connection"]), "_top_friends": (true), "_darker": (true) }) %>
+                <% } } } %>
+              </ul>
+              <% if (L.profile?.["friends_count"] >= L.system?.["max_results_even"]) { %>
+                <!-- see-more -->
+                <button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="friends" data-uid="<%- (L.profile?.["user_id"]) ?? '' %>">
+                  <span><%- (__("See More")) ?? '' %></span>
+                  <i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i>
+                </button>
+                <!-- see-more -->
+              <% } %>
+            <% } else { %>
+              <% const __capPrev_2 = __append; let __capBuf_2 = ''; __append = (s) => { __capBuf_2 += (s ?? ''); }; %><%- (L.profile?.["name"]) ?? '' %> <%- (__("doesn't have friends")) ?? '' %><% __append = __capPrev_2; L.empty_text = __capBuf_2; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["empty_text"] = __capBuf_2; } %>
+              <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--users]"), "_empty_title": (L.smarty?.capture?.empty_text) }) %>
+            <% } %>
+          </div>
+        </section>
+        <!-- friends -->
+
+      <% } else if (L.view == "followers") { %>
+        <!-- followers -->
+        <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--users]"), "_title": (__("Followers")), "_group": ("connections"), "_panel": (true) }) %>
+          <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5">
+            <% if (L.profile?.["followers"]) { %>
+              <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <% { const __entries_3 = _each(L.profile?.["followers"]); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L._user = __v_3;  L.__loop__user = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                  <%- _inc("__feeds_user.tpl", { "_tpl": ("box"), "_connection": (L._user?.["connection"]), "_darker": (true) }) %>
+                <% } } } %>
+              </ul>
+              <% if (L.profile?.["followers_count"] >= L.system?.["max_results_even"]) { %>
+                <!-- see-more -->
+                <button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="followers" data-uid="<%- (L.profile?.["user_id"]) ?? '' %>">
+                  <span><%- (__("See More")) ?? '' %></span>
+                  <i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i>
+                </button>
+                <!-- see-more -->
+              <% } %>
+            <% } else { %>
+              <% const __capPrev_4 = __append; let __capBuf_4 = ''; __append = (s) => { __capBuf_4 += (s ?? ''); }; %><%- (L.profile?.["name"]) ?? '' %> <%- (__("doesn't have followers")) ?? '' %><% __append = __capPrev_4; L.empty_text = __capBuf_4; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["empty_text"] = __capBuf_4; } %>
+              <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--users]"), "_empty_title": (L.smarty?.capture?.empty_text) }) %>
+            <% } %>
+          </div>
+        </section>
+        <!-- followers -->
+
+      <% } else if (L.view == "followings") { %>
+        <!-- followings -->
+        <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--users]"), "_title": (__("Followings")), "_group": ("connections"), "_panel": (true) }) %>
+          <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5">
+            <% if (L.profile?.["followings"]) { %>
+              <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <% { const __entries_5 = _each(L.profile?.["followings"]); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L._user = __v_5;  L.__loop__user = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+                  <%- _inc("__feeds_user.tpl", { "_tpl": ("box"), "_connection": (L._user?.["connection"]), "_darker": (true) }) %>
+                <% } } } %>
+              </ul>
+              <% if (L.profile?.["followings_count"] >= L.system?.["max_results_even"]) { %>
+                <!-- see-more -->
+                <button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="followings" data-uid="<%- (L.profile?.["user_id"]) ?? '' %>">
+                  <span><%- (__("See More")) ?? '' %></span>
+                  <i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i>
+                </button>
+                <!-- see-more -->
+              <% } %>
+            <% } else { %>
+              <% const __capPrev_6 = __append; let __capBuf_6 = ''; __append = (s) => { __capBuf_6 += (s ?? ''); }; %><%- (L.profile?.["name"]) ?? '' %> <%- (__("doesn't have followings")) ?? '' %><% __append = __capPrev_6; L.empty_text = __capBuf_6; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["empty_text"] = __capBuf_6; } %>
+              <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--users]"), "_empty_title": (L.smarty?.capture?.empty_text) }) %>
+            <% } %>
+          </div>
+        </section>
+        <!-- followings -->
+
+      <% } else if (L.view == "subscribers") { %>
+        <!-- subscribers -->
+        <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--user-star]"), "_title": (__("Subscribers")), "_group": ("connections"), "_panel": (true) }) %>
+          <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5">
+            <% if (L.profile?.["subscribers"]) { %>
+              <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <% { const __entries_7 = _each(L.profile?.["subscribers"]); if (__entries_7.length > 0) { for (let __idx_7 = 0; __idx_7 < __entries_7.length; __idx_7++) { const [__k_7, __v_7] = __entries_7[__idx_7]; L._user = __v_7;  L.__loop__user = { index: __idx_7, iteration: __idx_7 + 1, first: __idx_7 === 0, last: __idx_7 === __entries_7.length - 1, total: __entries_7.length, key: __k_7 }; %>
+                  <%- _inc("__feeds_user.tpl", { "_tpl": ("box"), "_connection": (L._user?.["connection"]), "_darker": (true) }) %>
+                <% } } } %>
+              </ul>
+              <% if (L.profile?.["subscribers_count"] >= L.system?.["max_results_even"]) { %>
+                <!-- see-more -->
+                <button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="subscribers" data-uid="<%- (L.profile?.["user_id"]) ?? '' %>" data-type="user">
+                  <span><%- (__("See More")) ?? '' %></span>
+                  <i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i>
+                </button>
+                <!-- see-more -->
+              <% } %>
+            <% } else { %>
+              <% const __capPrev_8 = __append; let __capBuf_8 = ''; __append = (s) => { __capBuf_8 += (s ?? ''); }; %><%- (L.profile?.["name"]) ?? '' %> <%- (__("doesn't have subscribers")) ?? '' %><% __append = __capPrev_8; L.empty_text = __capBuf_8; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["empty_text"] = __capBuf_8; } %>
+              <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--user-star]"), "_empty_title": (L.smarty?.capture?.empty_text) }) %>
+            <% } %>
+          </div>
+        </section>
+        <!-- subscribers -->
+
+      <% } else if (L.view == "subscriptions") { %>
+        <!-- subscriptions -->
+        <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--user-star]"), "_title": (__("Subscriptions")), "_group": ("connections"), "_panel": (true) }) %>
+          <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5">
+            <% if (L.profile?.["subscriptions"]) { %>
+              <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <% { const __entries_9 = _each(L.profile?.["subscriptions"]); if (__entries_9.length > 0) { for (let __idx_9 = 0; __idx_9 < __entries_9.length; __idx_9++) { const [__k_9, __v_9] = __entries_9[__idx_9]; L._subscription = __v_9;  L.__loop__subscription = { index: __idx_9, iteration: __idx_9 + 1, first: __idx_9 === 0, last: __idx_9 === __entries_9.length - 1, total: __entries_9.length, key: __k_9 }; %>
+                  <% if (L._subscription?.["node_type"] == "profile") { %>
+                    <%- _inc("__people_card.tpl", { "_user": (L._subscription), "_connection": ("unsubscribe"), "_darker": (true) }) %>
+                  <% } else if (L._subscription?.["node_type"] == "page") { %>
+                    <%- _inc("__pages_card.tpl", { "_page": (L._subscription), "_connection": ("unsubscribe"), "_darker": (true) }) %>
+                  <% } else if (L._subscription?.["node_type"] == "group") { %>
+                    <%- _inc("__groups_card.tpl", { "_group": (L._subscription), "_connection": ("unsubscribe"), "_darker": (true) }) %>
+                  <% } %>
+                <% } } } %>
+              </ul>
+              <% if (L.profile?.["subscriptions_count"] >= L.system?.["max_results_even"]) { %>
+                <!-- see-more -->
+                <button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="subscriptions" data-uid="<%- (L.profile?.["user_id"]) ?? '' %>">
+                  <span><%- (__("See More")) ?? '' %></span>
+                  <i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i>
+                </button>
+                <!-- see-more -->
+              <% } %>
+            <% } else { %>
+              <% const __capPrev_10 = __append; let __capBuf_10 = ''; __append = (s) => { __capBuf_10 += (s ?? ''); }; %><%- (L.profile?.["name"]) ?? '' %> <%- (__("doesn't have subscriptions")) ?? '' %><% __append = __capPrev_10; L.empty_text = __capBuf_10; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["empty_text"] = __capBuf_10; } %>
+              <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--user-star]"), "_empty_title": (L.smarty?.capture?.empty_text) }) %>
+            <% } %>
+          </div>
+        </section>
+        <!-- subscriptions -->
+
+      <% } else if (L.view == "photos") { %>
+        <!-- photos -->
+        <% if (L.profile?.["needs_subscription"]) { %>
+          <div class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <%- _inc("_need_subscription.tpl", { "node_type": ("profile"), "node_id": (L.profile?.["user_id"]), "price": (L.profile?.["user_monetization_min_price"]), "discount_enabled": (L.profile?.["user_monetization_discount_enabled"]), "discount_percent": (L.profile?.["user_monetization_discount_percent"]) }) %>
+          </div>
+        <% } else { %>
+          <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+            <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--photo]"), "_title": (__("Photos")), "_group": ("photos"), "_panel": (true) }) %>
+            <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5">
+              <% if (L.profile?.["photos"]) { %>
+                <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  <% { const __entries_11 = _each(L.profile?.["photos"]); if (__entries_11.length > 0) { for (let __idx_11 = 0; __idx_11 < __entries_11.length; __idx_11++) { const [__k_11, __v_11] = __entries_11[__idx_11]; L.photo = __v_11;  L.__loop_photo = { index: __idx_11, iteration: __idx_11 + 1, first: __idx_11 === 0, last: __idx_11 === __entries_11.length - 1, total: __entries_11.length, key: __k_11 }; %>
+                    <%- _inc("__profile_media.tpl", { "_kind": ("photo"), "_context": ("photos"), "_can_pin": (true) }) %>
+                  <% } } } %>
+                </ul>
+                <!-- see-more -->
+                <button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="photos" data-tpl="list" data-id="<%- (L.profile?.["user_id"]) ?? '' %>" data-type='user'>
+                  <span><%- (__("See More")) ?? '' %></span>
+                  <i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i>
+                </button>
+                <!-- see-more -->
+              <% } else { %>
+                <% const __capPrev_12 = __append; let __capBuf_12 = ''; __append = (s) => { __capBuf_12 += (s ?? ''); }; %><%- (L.profile?.["name"]) ?? '' %> <%- (__("doesn't have photos")) ?? '' %><% __append = __capPrev_12; L.empty_text = __capBuf_12; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["empty_text"] = __capBuf_12; } %>
+                <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--photo]"), "_empty_title": (L.smarty?.capture?.empty_text) }) %>
+              <% } %>
+            </div>
+          </section>
+        <% } %>
+        <!-- photos -->
+
+      <% } else if (L.view == "albums") { %>
+        <!-- albums -->
+        <% if (L.profile?.["needs_subscription"]) { %>
+          <div class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <%- _inc("_need_subscription.tpl", { "node_type": ("profile"), "node_id": (L.profile?.["user_id"]), "price": (L.profile?.["user_monetization_min_price"]), "discount_enabled": (L.profile?.["user_monetization_discount_enabled"]), "discount_percent": (L.profile?.["user_monetization_discount_percent"]) }) %>
+          </div>
+        <% } else { %>
+          <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+            <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--photo]"), "_title": (__("Photos")), "_group": ("photos"), "_panel": (true) }) %>
+            <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5">
+              <% if (L.profile?.["albums"]) { %>
+                <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+                  <% { const __entries_13 = _each(L.profile?.["albums"]); if (__entries_13.length > 0) { for (let __idx_13 = 0; __idx_13 < __entries_13.length; __idx_13++) { const [__k_13, __v_13] = __entries_13[__idx_13]; L.album = __v_13;  L.__loop_album = { index: __idx_13, iteration: __idx_13 + 1, first: __idx_13 === 0, last: __idx_13 === __entries_13.length - 1, total: __entries_13.length, key: __k_13 }; %>
+                    <%- _inc("__profile_media.tpl", { "_kind": ("album") }) %>
+                  <% } } } %>
+                </ul>
+                <% if (count(L.profile?.["albums"]) >= L.system?.["max_results_even"]) { %>
+                  <!-- see-more -->
+                  <button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="albums" data-tpl="list" data-id="<%- (L.profile?.["user_id"]) ?? '' %>" data-type='user'>
+                    <span><%- (__("See More")) ?? '' %></span>
+                    <i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i>
+                  </button>
+                  <!-- see-more -->
+                <% } %>
+              <% } else { %>
+                <% const __capPrev_14 = __append; let __capBuf_14 = ''; __append = (s) => { __capBuf_14 += (s ?? ''); }; %><%- (L.profile?.["name"]) ?? '' %> <%- (__("doesn't have albums")) ?? '' %><% __append = __capPrev_14; L.empty_text = __capBuf_14; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["empty_text"] = __capBuf_14; } %>
+                <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--library-photo]"), "_empty_title": (L.smarty?.capture?.empty_text) }) %>
+              <% } %>
+            </div>
+          </section>
+        <% } %>
+        <!-- albums -->
+
+      <% } else if (L.view == "album") { %>
+        <!-- album -->
+        <% if (L.profile?.["needs_subscription"]) { %>
+          <div class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <%- _inc("_need_subscription.tpl", { "node_type": ("profile"), "node_id": (L.profile?.["user_id"]), "price": (L.profile?.["user_monetization_min_price"]), "discount_enabled": (L.profile?.["user_monetization_discount_enabled"]), "discount_percent": (L.profile?.["user_monetization_discount_percent"]) }) %>
+          </div>
+        <% } else { %>
+          <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+            <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--photo]"), "_title": (__("Photos")), "_group": ("photos"), "_panel": (true) }) %>
+            <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5">
+              <%- _inc("__profile_album.tpl", {}) %>
+            </div>
+          </section>
+        <% } %>
+        <!-- album -->
+
+      <% } else if (L.view == "videos") { %>
+        <!-- videos -->
+        <% if (L.profile?.["needs_subscription"]) { %>
+          <div class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <%- _inc("_need_subscription.tpl", { "node_type": ("profile"), "node_id": (L.profile?.["user_id"]), "price": (L.profile?.["user_monetization_min_price"]), "discount_enabled": (L.profile?.["user_monetization_discount_enabled"]), "discount_percent": (L.profile?.["user_monetization_discount_percent"]) }) %>
+          </div>
+        <% } else { %>
+          <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+            <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--movie]"), "_title": (__("Videos")), "_group": ("videos"), "_panel": (true) }) %>
+            <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5">
+              <% if (L.profile?.["videos"]) { %>
+                <ul class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <% { const __entries_15 = _each(L.profile?.["videos"]); if (__entries_15.length > 0) { for (let __idx_15 = 0; __idx_15 < __entries_15.length; __idx_15++) { const [__k_15, __v_15] = __entries_15[__idx_15]; L.video = __v_15;  L.__loop_video = { index: __idx_15, iteration: __idx_15 + 1, first: __idx_15 === 0, last: __idx_15 === __entries_15.length - 1, total: __entries_15.length, key: __k_15 }; %>
+                    <%- _inc("__profile_media.tpl", { "_kind": ("video") }) %>
+                  <% } } } %>
+                </ul>
+                <% if (L.profile?.["videos_count"] > count(L.profile?.["videos"])) { %>
+                  <!-- see-more -->
+                  <button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="videos" data-tpl="list" data-id="<%- (L.profile?.["user_id"]) ?? '' %>" data-type='user'>
+                    <span><%- (__("See More")) ?? '' %></span>
+                    <i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i>
+                  </button>
+                  <!-- see-more -->
+                <% } %>
+              <% } else { %>
+                <% const __capPrev_16 = __append; let __capBuf_16 = ''; __append = (s) => { __capBuf_16 += (s ?? ''); }; %><%- (L.profile?.["name"]) ?? '' %> <%- (__("doesn't have videos")) ?? '' %><% __append = __capPrev_16; L.empty_text = __capBuf_16; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["empty_text"] = __capBuf_16; } %>
+                <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--movie]"), "_empty_title": (L.smarty?.capture?.empty_text) }) %>
+              <% } %>
+            </div>
+          </section>
+        <% } %>
+        <!-- videos -->
+
+      <% } else if (L.view == "reels") { %>
+        <!-- reels -->
+        <% if (L.profile?.["needs_subscription"]) { %>
+          <div class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <%- _inc("_need_subscription.tpl", { "node_type": ("profile"), "node_id": (L.profile?.["user_id"]), "price": (L.profile?.["user_monetization_min_price"]), "discount_enabled": (L.profile?.["user_monetization_discount_enabled"]), "discount_percent": (L.profile?.["user_monetization_discount_percent"]) }) %>
+          </div>
+        <% } else { %>
+          <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+            <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--brand-tiktok]"), "_title": (__("Reels")), "_group": ("videos"), "_panel": (true) }) %>
+            <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5">
+              <% if (L.profile?.["reels"]) { %>
+                <ul class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <% { const __entries_17 = _each(L.profile?.["reels"]); if (__entries_17.length > 0) { for (let __idx_17 = 0; __idx_17 < __entries_17.length; __idx_17++) { const [__k_17, __v_17] = __entries_17[__idx_17]; L.video = __v_17;  L.__loop_video = { index: __idx_17, iteration: __idx_17 + 1, first: __idx_17 === 0, last: __idx_17 === __entries_17.length - 1, total: __entries_17.length, key: __k_17 }; %>
+                    <%- _inc("__profile_media.tpl", { "_kind": ("video"), "_is_reel": (true) }) %>
+                  <% } } } %>
+                </ul>
+                <% if (L.profile?.["reels_count"] > count(L.profile?.["reels"])) { %>
+                  <!-- see-more -->
+                  <button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="videos_reels" data-tpl="list" data-id="<%- (L.profile?.["user_id"]) ?? '' %>" data-type='user'>
+                    <span><%- (__("See More")) ?? '' %></span>
+                    <i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i>
+                  </button>
+                  <!-- see-more -->
+                <% } %>
+              <% } else { %>
+                <% const __capPrev_18 = __append; let __capBuf_18 = ''; __append = (s) => { __capBuf_18 += (s ?? ''); }; %><%- (L.profile?.["name"]) ?? '' %> <%- (__("doesn't have reels")) ?? '' %><% __append = __capPrev_18; L.empty_text = __capBuf_18; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["empty_text"] = __capBuf_18; } %>
+                <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--brand-tiktok]"), "_empty_title": (L.smarty?.capture?.empty_text) }) %>
+              <% } %>
+            </div>
+          </section>
+        <% } %>
+        <!-- reels -->
+
+      <% } else if (L.view == "blogs") { %>
+        <!-- blogs -->
+        <div class="min-w-0 space-y-5">
+          <% if (L.profile?.["needs_subscription"]) { %>
+            <div class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+              <%- _inc("_need_subscription.tpl", { "node_type": ("profile"), "node_id": (L.profile?.["user_id"]), "price": (L.profile?.["user_monetization_min_price"]), "discount_enabled": (L.profile?.["user_monetization_discount_enabled"]), "discount_percent": (L.profile?.["user_monetization_discount_percent"]) }) %>
+            </div>
+          <% } else { %>
+            <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+              <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+                <h2 class="text-sm font-semibold"><%- (__("Blogs")) ?? '' %></h2>
+                <!-- search -->
+                <form class="relative w-full sm:w-72" action="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.profile?.["user_name"]) ?? '' %>/search" method="get">
+                  <span class="icon-[tabler--search] pointer-events-none absolute start-3.5 top-1/2 size-4.5 -translate-y-1/2 text-base-content/50" aria-hidden="true"></span>
+                  <input type="text" name="query" class="h-10 w-full rounded-full bg-base-content/5 ps-10 pe-4 text-sm outline-none transition-shadow placeholder:text-base-content/50 focus:ring-2 focus:ring-primary/30 max-md:text-base" aria-label='<%- (__("Search")) ?? '' %>' placeholder="<%- (__("Search")) ?? '' %>">
+                  <input type="hidden" name="filter" value="article">
+                </form>
+                <!-- search -->
+              </div>
+              <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5">
+                <% if (L.posts) { %>
+                  <ul class="blogs-grid grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    <% { const __entries_19 = _each(L.posts); if (__entries_19.length > 0) { for (let __idx_19 = 0; __idx_19 < __entries_19.length; __idx_19++) { const [__k_19, __v_19] = __entries_19[__idx_19]; L.blog = __v_19;  L.__loop_blog = { index: __idx_19, iteration: __idx_19 + 1, first: __idx_19 === 0, last: __idx_19 === __entries_19.length - 1, total: __entries_19.length, key: __k_19 }; %>
+                      <%- _inc("__feeds_blog.tpl", {}) %>
+                    <% } } } %>
+                  </ul>
+
+                  <!-- see-more -->
+                  <button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="blogs_profile" data-target-stream=".blogs-grid" data-id="<%- (L.profile?.["user_id"]) ?? '' %>">
+                    <span><%- (__("See More")) ?? '' %></span>
+                    <i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i>
+                  </button>
+                  <!-- see-more -->
+                <% } else { %>
+                  <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--article]") }) %>
+                <% } %>
+              </div>
+            </section>
+          <% } %>
+        </div>
+        <!-- blogs -->
+
+      <% } else if (L.view == "listings") { %>
+        <!-- products -->
+        <div class="min-w-0 space-y-5">
+          <% if (L.profile?.["needs_subscription"]) { %>
+            <div class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+              <%- _inc("_need_subscription.tpl", { "node_type": ("profile"), "node_id": (L.profile?.["user_id"]), "price": (L.profile?.["user_monetization_min_price"]), "discount_enabled": (L.profile?.["user_monetization_discount_enabled"]), "discount_percent": (L.profile?.["user_monetization_discount_percent"]) }) %>
+            </div>
+          <% } else { %>
+            <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+              <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+                <h2 class="text-sm font-semibold"><%- (__("Listings")) ?? '' %></h2>
+                <!-- search -->
+                <form class="relative w-full sm:w-72" action="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.profile?.["user_name"]) ?? '' %>/search" method="get">
+                  <span class="icon-[tabler--search] pointer-events-none absolute start-3.5 top-1/2 size-4.5 -translate-y-1/2 text-base-content/50" aria-hidden="true"></span>
+                  <input type="text" name="query" class="h-10 w-full rounded-full bg-base-content/5 ps-10 pe-4 text-sm outline-none transition-shadow placeholder:text-base-content/50 focus:ring-2 focus:ring-primary/30 max-md:text-base" aria-label='<%- (__("Search")) ?? '' %>' placeholder="<%- (__("Search")) ?? '' %>">
+                  <input type="hidden" name="filter" value="product">
+                </form>
+                <!-- search -->
+              </div>
+              <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5">
+                <% if (L.posts) { %>
+                  <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    <% { const __entries_20 = _each(L.posts); if (__entries_20.length > 0) { for (let __idx_20 = 0; __idx_20 < __entries_20.length; __idx_20++) { const [__k_20, __v_20] = __entries_20[__idx_20]; L.post = __v_20;  L.__loop_post = { index: __idx_20, iteration: __idx_20 + 1, first: __idx_20 === 0, last: __idx_20 === __entries_20.length - 1, total: __entries_20.length, key: __k_20 }; %>
+                      <%- _inc("__feeds_product.tpl", {}) %>
+                    <% } } } %>
+                  </ul>
+
+                  <!-- see-more -->
+                  <button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="products_profile" data-id="<%- (L.profile?.["user_id"]) ?? '' %>">
+                    <span><%- (__("See More")) ?? '' %></span>
+                    <i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i>
+                  </button>
+                  <!-- see-more -->
+                <% } else { %>
+                  <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--building-store]") }) %>
+                <% } %>
+              </div>
+            </section>
+          <% } %>
+        </div>
+        <!-- products -->
+
+      <% } else if (L.view == "pages") { %>
+        <!-- pages -->
+        <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--flag]"), "_title": (__("Pages")), "_panel": (true) }) %>
+          <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5">
+            <% if ((L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.["user_privacy_pages"] == "public" || (L.profile?.["user_privacy_pages"] == "friends" && L.profile?.["we_friends"])) && count(L.profile?.["pages"]) > 0) { %>
+              <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <% { const __entries_21 = _each(L.profile?.["pages"]); if (__entries_21.length > 0) { for (let __idx_21 = 0; __idx_21 < __entries_21.length; __idx_21++) { const [__k_21, __v_21] = __entries_21[__idx_21]; L._page = __v_21;  L.__loop__page = { index: __idx_21, iteration: __idx_21 + 1, first: __idx_21 === 0, last: __idx_21 === __entries_21.length - 1, total: __entries_21.length, key: __k_21 }; %>
+                  <%- _inc("__pages_card.tpl", {}) %>
+                <% } } } %>
+              </ul>
+              <% if (count(L.profile?.["pages"]) >= L.system?.["max_results_even"]) { %>
+                <!-- see-more -->
+                <button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="profile_pages" data-uid="<%- (L.profile?.["user_id"]) ?? '' %>">
+                  <span><%- (__("See More")) ?? '' %></span>
+                  <i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i>
+                </button>
+                <!-- see-more -->
+              <% } %>
+            <% } else { %>
+              <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--flag]") }) %>
+            <% } %>
+          </div>
+        </section>
+        <!-- pages -->
+
+      <% } else if (L.view == "groups") { %>
+        <!-- groups -->
+        <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--users-group]"), "_title": (__("Groups")), "_panel": (true) }) %>
+          <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5">
+            <% if ((L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.["user_privacy_groups"] == "public" || (L.profile?.["user_privacy_groups"] == "friends" && L.profile?.["we_friends"])) && count(L.profile?.["groups"]) > 0) { %>
+              <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <% { const __entries_22 = _each(L.profile?.["groups"]); if (__entries_22.length > 0) { for (let __idx_22 = 0; __idx_22 < __entries_22.length; __idx_22++) { const [__k_22, __v_22] = __entries_22[__idx_22]; L._group = __v_22;  L.__loop__group = { index: __idx_22, iteration: __idx_22 + 1, first: __idx_22 === 0, last: __idx_22 === __entries_22.length - 1, total: __entries_22.length, key: __k_22 }; %>
+                  <%- _inc("__groups_card.tpl", {}) %>
+                <% } } } %>
+              </ul>
+              <% if (count(L.profile?.["groups"]) >= L.system?.["max_results_even"]) { %>
+                <!-- see-more -->
+                <button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="profile_groups" data-uid="<%- (L.profile?.["user_id"]) ?? '' %>">
+                  <span><%- (__("See More")) ?? '' %></span>
+                  <i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i>
+                </button>
+                <!-- see-more -->
+              <% } %>
+            <% } else { %>
+              <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--users-group]") }) %>
+            <% } %>
+          </div>
+        </section>
+        <!-- groups -->
+
+      <% } else if (L.view == "events") { %>
+        <!-- events -->
+        <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--calendar-event]"), "_title": (__("Events")), "_panel": (true) }) %>
+          <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-5">
+            <% if ((L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.["user_privacy_events"] == "public" || (L.profile?.["user_privacy_events"] == "friends" && L.profile?.["we_friends"])) && count(L.profile?.["events"]) > 0) { %>
+              <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <% { const __entries_23 = _each(L.profile?.["events"]); if (__entries_23.length > 0) { for (let __idx_23 = 0; __idx_23 < __entries_23.length; __idx_23++) { const [__k_23, __v_23] = __entries_23[__idx_23]; L._event = __v_23;  L.__loop__event = { index: __idx_23, iteration: __idx_23 + 1, first: __idx_23 === 0, last: __idx_23 === __entries_23.length - 1, total: __entries_23.length, key: __k_23 }; %>
+                  <%- _inc("__feeds_event.tpl", { "_tpl": ("box") }) %>
+                <% } } } %>
+              </ul>
+              <% if (count(L.profile?.["events"]) >= L.system?.["max_results_even"]) { %>
+                <!-- see-more -->
+                <button type="button" class="see-more js_see-more mt-5 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="profile_events" data-uid="<%- (L.profile?.["user_id"]) ?? '' %>">
+                  <span><%- (__("See More")) ?? '' %></span>
+                  <i class="loading loading-spinner loading-sm hidden" aria-hidden="true"></i>
+                </button>
+                <!-- see-more -->
+              <% } %>
+            <% } else { %>
+              <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--calendar-event]") }) %>
+            <% } %>
+          </div>
+        </section>
+        <!-- events -->
+
+      <% } else if (L.view == "search") { %>
+        <% if (L.query) { %>
+          <!-- search bar -->
+          <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+              <h2 class="flex min-w-0 items-center gap-2 text-base font-semibold max-sm:w-full">
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-field bg-primary/10 text-primary">
+                  <span class="icon-[tabler--search] size-5" aria-hidden="true"></span>
+                </span>
+                <span class="min-w-0 truncate" title="<%- (L.query) ?? '' %>"><%- (__("Results for")) ?? '' %> "<%- (L.query) ?? '' %>"</span>
+                <%- _inc("__search_filter.tpl", { "_base": (((L.system?.["system_url"]) + "/" + (L.profile?.["user_name"]) + "/search")) }) %>
+              </h2>
+              <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto">
+                <button type="button" class="js_modal heroui button button--tertiary button--sm flex-1 sm:flex-none" data-url="users/search.php?id=<%- (L.profile?.["user_id"]) ?? '' %>&query=<%- (_mod(L.query, "escape", "url")) ?? '' %>">
+                  <span class="icon-[tabler--search] size-4" aria-hidden="true"></span><%- (__("Search Again")) ?? '' %>
+                </button>
+                <a class="heroui button button--tertiary button--sm button--icon-only" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.profile?.["user_name"]) ?? '' %>" aria-label='<%- (__("Clear")) ?? '' %>' title='<%- (__("Clear")) ?? '' %>'>
+                  <span class="icon-[tabler--x] size-4" aria-hidden="true"></span>
+                </a>
+              </div>
+            </div>
+          </section>
+          <!-- search bar -->
+
+          <!-- posts -->
+          <%- _inc("_posts.tpl", { "_get": ("posts_profile"), "_id": (L.profile?.["user_id"]), "_title": (__("Search Results")), "_query": (L.query), "_filter": (L.filter), "_no_filter": (true) }) %>
+          <!-- posts -->
+        <% } else { %>
+          <!-- search empty -->
+          <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--search]"), "_empty_title": (__("Search this profile")), "_empty_text": (__("Type a word or a phrase to find posts")) }) %>
+            <div class="flex justify-center px-6 pb-10">
+              <button type="button" class="js_modal heroui button button--primary" data-url="users/search.php?id=<%- (L.profile?.["user_id"]) ?? '' %>">
+                <span class="icon-[tabler--search] size-4.5" aria-hidden="true"></span><%- (__("Search")) ?? '' %>
+              </button>
+            </div>
+          </section>
+          <!-- search empty -->
+        <% } %>
+
+      <% } %>
+      <!-- view content -->
+
+      <!-- footer links -->
+      <% if (L.view != "") { %>
+        <%- _inc("_footer.links.tpl", {}) %>
+      <% } else { %>
+        <div class="lg:hidden">
+          <%- _inc("_footer.links.tpl", {}) %>
+        </div>
+      <% } %>
+      <!-- footer links -->
+    </div>
+    <!-- center panel -->
+
+  </div>
+  <!-- profile-content -->
+</div>
+<!-- page content -->
+
+<%- _inc("_footer.tpl", {}) %>
+
+<% if (L.gift) { %>
+  <script>
+    $(function() {
+      modal('#gift');
+    });
+  </script>
+<% } %>

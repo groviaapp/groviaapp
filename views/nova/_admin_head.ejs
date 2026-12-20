@@ -1,0 +1,59 @@
+<!doctype html>
+
+<html data-lang="<%- (L.system?.["language"]?.["code"]) ?? '' %>" <% if (L.system?.["language"]?.["dir"] == "RTL") { %>dir="rtl" <% } %>data-theme="admin<% if (L.system?.["theme_mode_night"]) { %>-dark<% } %>">
+
+  <head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="<%- L.csrfToken || '' %>">
+    <meta name="current-user-id" content="<%- L.user?._data?.user_id || '' %>">
+    <script>(function(){var t=<%- JSON.stringify(L.csrfToken || "") %>;window.__GROVIA_CSRF__=t;if(!t)return;var oOpen=XMLHttpRequest.prototype.open,oSet=XMLHttpRequest.prototype.setRequestHeader,oSend=XMLHttpRequest.prototype.send;XMLHttpRequest.prototype.open=function(m,u){this.__gm=m;this.__gu=u;this.__ghCsrf=false;return oOpen.apply(this,arguments);};XMLHttpRequest.prototype.setRequestHeader=function(k,v){var kl=String(k||"").toLowerCase();if(kl==="x-csrf-token"){if(this.__ghCsrf)return;this.__ghCsrf=true;}return oSet.apply(this,arguments);};XMLHttpRequest.prototype.send=function(){try{var s=this;if(!s.__ghCsrf&&s.__gm&&!/^(GET|HEAD|OPTIONS)$/i.test(s.__gm)&&(!s.__gu||s.__gu.indexOf("http")!==0||s.__gu.indexOf(location.origin)===0)){s.setRequestHeader("X-CSRF-Token",t);}}catch(e){}return oSend.apply(this,arguments);};})();</script>
+    <meta name="generator" content="Grovia">
+    <meta name="version" content="<%- (L.system?.["system_version"]) ?? '' %>">
+
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="same-origin">
+
+    <title><%- (_mod(L.page_title, "truncate", 70)) ?? '' %></title>
+
+    <!-- Favicon -->
+    <% if (L.system?.["system_favicon_default"]) { %>
+      <link rel="shortcut icon" href="/images/favicon.svg" />
+    <% } else if (L.system?.["system_favicon"]) { %>
+      <link rel="shortcut icon" href="<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["system_favicon"])) %>" />
+    <% } %>
+    <!-- Favicon -->
+
+    <%- _inc("_head.fonts.tpl", { "_mono": (true) }) %>
+
+    <script>
+      try {
+        if (localStorage.getItem('sngine.admin.sidebar') === 'collapsed') {
+          document.documentElement.dataset.adminSidebar = 'collapsed';
+        }
+      } catch (error) { /* Storage may be unavailable; use the expanded sidebar. */ }
+    </script>
+
+    <!-- CSS (Vite) -->
+    <%- theme_assets("admin", 'nova') %>
+    <%- theme_assets("heroui", 'nova') %>
+    <!-- CSS (Vite) -->
+
+    <!-- CSS Plugins -->
+    <%- _inc("_css_files.tpl", {}) %>
+    <!-- CSS Plugins -->
+
+    <!-- Header Custom JavaScript -->
+    <% if (L.system?.["custome_js_header"]) { %>
+      <script>
+        <%- (html_entity_decode(L.system?.["custome_js_header"], ENT_QUOTES)) ?? '' %>
+      </script>
+    <% } %>
+    <!-- Header Custom JavaScript -->
+
+    <!-- Plugins -->
+    <%- hook("head", "admin") %>
+    <!-- Plugins -->
+
+  </head>

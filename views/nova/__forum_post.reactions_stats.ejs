@@ -1,0 +1,20 @@
+<% if (L._post?.["reactions_total_count"] > 0) { %>
+  <div class="js_modal" data-url="posts/who_reacts.php?forum_<%- (L._handle) ?? '' %>_id=<%- (L._post_id) ?? '' %>">
+    <div class="reactions-stats group/reactions flex cursor-pointer items-center rounded-full px-1.5 py-1 text-sm text-base-content/60 transition-colors hover:bg-base-200">
+      <% { const __entries_1 = _each(L._post?.["reactions"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.reaction_count = __v_1; L.reaction_type = __k_1; L.__loop_reaction_count = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <% if (L.reaction_count > 0) { %>
+          <div class="reactions-stats-item relative -ms-1 flex rounded-full bg-base-100 p-0.5 transition-colors first:ms-0 group-hover/reactions:bg-base-200" style="z-index: {10 - $reaction_count@iteration};">
+            <div class="inline-emoji no_animation inline-flex size-4">
+              <%- _inc("__reaction_emojis.tpl", { "_reaction": (L.reaction_type) }) %>
+            </div>
+          </div>
+        <% } %>
+      <% } } } %>
+      <!-- reactions count -->
+      <span class="ms-1.5 transition-colors group-hover/reactions:text-base-content">
+        <%- (L._post?.["reactions_total_count_formatted"]) ?? '' %>
+      </span>
+      <!-- reactions count -->
+    </div>
+  </div>
+<% } %>

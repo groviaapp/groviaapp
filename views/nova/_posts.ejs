@@ -1,0 +1,140 @@
+<!-- posts-filter -->
+<% if (!L._no_filter) { %>
+  <div class="posts-filter mb-4 flex flex-wrap items-center gap-3 border-b border-base-300 pb-3 text-sm font-semibold">
+    <% if (in_array(L._get, ["newsfeed", "popular", "discover"])) { %>
+      <% if (!L.system?.["popular_posts_enabled"] && !L.system?.["discover_posts_enabled"]) { %>
+        <span><% if (L._title) { %><%- (L._title) ?? '' %><% } else { %><%- (__("Recent Updates")) ?? '' %><% } %></span>
+      <% } else { %>
+        <select class="select select-sm js_newsfeed-nav h-9 min-h-9 w-auto py-0" aria-label="<% if (L._title) { %><%- (L._title) ?? '' %><% } else { %><%- (__("Recent Updates")) ?? '' %><% } %>">
+          <option value="<%- (L.system?.["system_url"]) ?? '' %>"<% if (L._get == "newsfeed") { %> selected<% } %>><%- (__("Recent Updates")) ?? '' %></option>
+          <% if (L.system?.["popular_posts_enabled"]) { %>
+            <option value="<%- (L.system?.["system_url"]) ?? '' %>/popular"<% if (L._get == "popular") { %> selected<% } %>><%- (__("Popular Posts")) ?? '' %></option>
+          <% } %>
+          <% if (L.system?.["discover_posts_enabled"]) { %>
+            <option value="<%- (L.system?.["system_url"]) ?? '' %>/discover"<% if (L._get == "discover") { %> selected<% } %>><%- (__("Discover Posts")) ?? '' %></option>
+          <% } %>
+        </select>
+      <% } %>
+    <% } else { %>
+      <span><% if (L._title) { %><%- (L._title) ?? '' %><% } else { %><%- (__("Recent Updates")) ?? '' %><% } %></span>
+    <% } %>
+
+    <div class="ms-auto flex flex-wrap items-center gap-2">
+
+      <!-- newsfeed location filter -->
+      <% if (L.system?.["newsfeed_location_filter_enabled"] && in_array(L.page, ["index", "group", "event"]) && !in_array(L.view, ["scheduled", "boosted_posts"]) && !L._filter) { %>
+        <%- _inc("__countries_filter.tpl", {}) %>
+      <% } %>
+      <!-- newsfeed location filter -->
+
+      <% if (L.user?._logged_in && !L._filter && !L._query) { %>
+        <%- _inc("__posts_filter.tpl", {}) %>
+      <% } else if (L._filter == "article") { %>
+        <% if (L.system?.["blogs_enabled"]) { %>
+          <a href="<%- (L.system?.["system_url"]) ?? '' %>/blogs/new" class="heroui button button--primary button--sm">
+            <%- (__("Create Blog")) ?? '' %>
+          </a>
+        <% } %>
+      <% } else if (L._filter == "product" && !L._query) { %>
+        <% if (L.system?.["market_enabled"] && !in_array(L._get, ["posts_page", "posts_group", "posts_event"])) { %>
+          <button type="button" class="js_modal heroui button button--primary button--sm" data-url="posts/product.php?do=create">
+            <%- (__("Create Product")) ?? '' %>
+          </button>
+        <% } %>
+      <% } else if (L._filter == "funding") { %>
+        <% if (L.system?.["funding_enabled"] && !in_array(L._get, ["posts_page", "posts_group", "posts_event"])) { %>
+          <button type="button" class="js_modal heroui button button--primary button--sm" data-url="posts/funding.php?do=create">
+            <%- (__("Create Funding")) ?? '' %>
+          </button>
+        <% } %>
+
+      <% } else if (L._filter == "offer") { %>
+        <% if (L.system?.["offers_enabled"] && !in_array(L._get, ["posts_page", "posts_group", "posts_event"])) { %>
+          <button type="button" class="js_modal heroui button button--primary button--sm" data-url="posts/offer.php?do=create">
+            <%- (__("Create Offer")) ?? '' %>
+          </button>
+        <% } %>
+
+      <% } else if (L._filter == "job") { %>
+        <% if (L.system?.["jobs_enabled"] && !in_array(L._get, ["posts_page", "posts_group", "posts_event"])) { %>
+          <button type="button" class="js_modal heroui button button--primary button--sm" data-url="posts/job.php?do=create">
+            <%- (__("Create Job")) ?? '' %>
+          </button>
+        <% } %>
+
+      <% } else if (L._filter == "course") { %>
+        <% if (L.system?.["courses_enabled"] && !in_array(L._get, ["posts_page", "posts_group", "posts_event"])) { %>
+          <button type="button" class="js_modal heroui button button--primary button--sm" data-url="posts/course.php?do=create">
+            <%- (__("Create Course")) ?? '' %>
+          </button>
+        <% } %>
+      <% } %>
+
+    </div>
+  </div>
+<% } %>
+<!-- posts-filter -->
+
+<!-- posts-loader -->
+<div class="post hidden js_posts_loader overflow-hidden rounded-box bg-base-100 p-4" aria-hidden="true">
+  <div class="post-body with-loader animate-pulse">
+    <div class="flex items-center gap-3">
+      <div class="size-14 shrink-0 rounded-box bg-base-200"></div>
+      <div class="min-w-0 grow space-y-2">
+        <div class="h-3 w-2/5 rounded-full bg-base-200"></div>
+        <div class="h-2.5 w-1/4 rounded-full bg-base-200"></div>
+      </div>
+    </div>
+    <div class="mt-4 space-y-2">
+      <div class="h-3 w-full rounded-full bg-base-200"></div>
+      <div class="h-3 w-4/5 rounded-full bg-base-200"></div>
+    </div>
+    <div class="mt-5 flex gap-2 border-t border-base-300 pt-3">
+      <div class="h-10 flex-1 rounded-field bg-base-200"></div>
+      <div class="h-10 flex-1 rounded-field bg-base-200"></div>
+      <div class="h-10 flex-1 rounded-field bg-base-200"></div>
+    </div>
+  </div>
+</div>
+<!-- posts-loader -->
+
+<!-- posts staging -->
+<button class="posts-staging-btn js_view-staging-posts heroui button button--primary fixed bottom-24 start-1/2 z-30 hidden -translate-x-1/2 rounded-full shadow-lg md:bottom-6">
+  <%- (__("View")) ?? '' %> <span>0</span> <%- (__("New Posts")) ?? '' %>
+</button>
+
+<div class="js_posts_stream_staging" style="display: none;"></div>
+<!-- posts staging -->
+
+<!-- posts stream -->
+<div class="js_posts_stream" data-get="<%- (L._get) ?? '' %>" data-filter="<% if (L._filter) { %><%- (L._filter) ?? '' %><% } else { %>all<% } %>" <% if (L._category) { %>data-category="<%- (L._category) ?? '' %>" <% } %> data-country="<% if (L.selected_country) { %><%- (L.selected_country?.["country_id"]) ?? '' %><% } else { %>all<% } %>" <% if (L._id) { %>data-id="<%- (L._id) ?? '' %>" <% } %> <% if (L._query) { %>data-query="<%- (L._query) ?? '' %>" <% } %>>
+  <% if (L.posts) { %>
+    <ul class="flex flex-col gap-5">
+      <!-- posts -->
+      <% { const __entries_1 = _each(L.posts); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.post = __v_1;  L.__loop_post = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <%- _inc("__feeds_post.tpl", { "_get": (L._get) }) %>
+      <% } } } %>
+      <!-- posts -->
+    </ul>
+
+    <!-- see-more -->
+    <div class="see-more js_see-more js_see-more-infinite mt-5 flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="<% if (L._load_more) { %><%- (L._load_more) ?? '' %><% } else { %><%- (L._get) ?? '' %><% } %>" data-filter="<% if (L._filter) { %><%- (L._filter) ?? '' %><% } else { %>all<% } %>" <% if (L._category) { %>data-category="<%- (L._category) ?? '' %>" <% } %> data-country="<% if (L.selected_country) { %><%- (L.selected_country?.["country_id"]) ?? '' %><% } else { %>all<% } %>" <% if (L._id) { %>data-id="<%- (L._id) ?? '' %>" <% } %> <% if (L._query) { %>data-query="<%- (L._query) ?? '' %>" <% } %>>
+      <span><%- (__("More Stories")) ?? '' %></span>
+      <div class="loading loading-spinner loading-sm hidden"></div>
+    </div>
+    <!-- see-more -->
+  <% } else { %>
+    <ul>
+      <li class="rounded-box bg-base-100 p-4">
+        <% if (L._get == "memories") { %>
+          <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--history]"), "_empty_title": (__("No memories today")), "_empty_text": (__("Posts you shared on this day in previous years will show up here")) }) %>
+        <% } else if (L._query) { %>
+          <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--search-off]"), "_empty_title": (__("No result found")) }) %>
+        <% } else { %>
+          <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--news]"), "_empty_title": (__("No posts yet")), "_empty_text": (__("Follow people and pages to see their posts here")) }) %>
+        <% } %>
+      </li>
+    </ul>
+  <% } %>
+</div>
+<!-- posts stream -->

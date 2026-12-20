@@ -1,0 +1,13 @@
+<%
+  const __allowedLandings = ['nova', 'aurora', 'caelus', 'liquid', 'minimal', 'orbit', 'retro', 'studio', 'summit', 'terminal', 'vega'];
+  const __activeLanding = __allowedLandings.includes(String(L.system?.["landing"] || '').toLowerCase())
+    ? String(L.system["landing"]).toLowerCase()
+    : 'nova';
+%>
+<% if (__activeLanding == "summit") { %>
+  <%- _inc("index.landing.summit.tpl", { "_summit_do": (L.do || "in") }) %>
+<% } else if (__activeLanding == "studio") { %>
+  <%- _inc("index.landing.studio.tpl", { "_studio_do": (L.do || "in") }) %>
+<% } else { %>
+  <%- _inc(`index.landing.${__activeLanding}.tpl`, { "do": (L.do || "in") }) %>
+<% } %>

@@ -1,0 +1,42 @@
+<!-- footer links -->
+<div class="<% if (L._bare) { %>text-[0.8125rem] text-base-content/60<% } else if (L._overlay) { %>mt-auto py-5 pb-6 text-[0.8125rem] text-white/75<% } else { %>mt-auto border-t border-base-300 pt-5 pb-6 text-[0.8125rem] text-base-content/60<% } %>">
+  <div class="<% if (!L._bare && !L._site_shell) { %>w-full mx-auto px-4 sm:px-6<% if (!L.system?.["fluid_design"]) { %> max-w-7xl<% } %><% } %>">
+    <div class="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+      <div class="inline-flex flex-wrap items-center gap-3">
+        <span>&copy; <%- (date("Y")) ?? '' %> <%- (__(L.system?.["system_title"])) ?? '' %></span>
+        <% if (L.system?.["languages"]) { %>
+          <%- _inc("__language_selector.tpl", { "_overlay": (L._overlay) }) %>
+        <% } %>
+        <%- _inc("__theme_switcher.tpl", { "_overlay": (L._overlay) }) %>
+      </div>
+
+      <div class="flex flex-wrap gap-x-4 gap-y-3">
+        <% if (L.static_pages) { %>
+          <% { const __entries_1 = _each(L.static_pages); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.static_page = __v_1;  L.__loop_static_page = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+            <% if (L.static_page?.["page_in_footer"]) { %>
+              <a class="text-inherit! <% if (L._overlay) { %>hover:text-white!<% } else { %>hover:text-primary!<% } %>" href="<%- (L.static_page?.["url"]) ?? '' %>">
+                <%- (__(L.static_page?.["page_title"])) ?? '' %>
+              </a>
+            <% } %>
+          <% } } } %>
+        <% } %>
+        <% if (L.system?.["contact_enabled"]) { %>
+          <a class="text-inherit! <% if (L._overlay) { %>hover:text-white!<% } else { %>hover:text-primary!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/contacts">
+            <%- (__("Contact Us")) ?? '' %>
+          </a>
+        <% } %>
+        <% if (L.system?.["support_center_enabled"]) { %>
+          <a class="text-inherit! <% if (L._overlay) { %>hover:text-white!<% } else { %>hover:text-primary!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/support">
+            <%- (__("Support Center")) ?? '' %>
+          </a>
+        <% } %>
+        <% if (L.system?.["directory_enabled"]) { %>
+          <a class="text-inherit! <% if (L._overlay) { %>hover:text-white!<% } else { %>hover:text-primary!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/directory">
+            <%- (__("Directory")) ?? '' %>
+          </a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- footer links -->

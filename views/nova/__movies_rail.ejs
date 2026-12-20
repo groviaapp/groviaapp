@@ -1,0 +1,57 @@
+<!-- browse -->
+<div class="flex flex-col gap-7">
+
+  <nav class="flex flex-col gap-1 max-lg:flex-row max-lg:flex-nowrap max-lg:gap-2 max-lg:overflow-x-auto max-lg:pb-1 max-lg:[scrollbar-width:none] max-lg:[&::-webkit-scrollbar]:hidden max-sm:grid max-sm:grid-flow-col max-sm:auto-cols-[minmax(min-content,auto)] max-sm:gap-1" aria-label='<%- (__("Browse")) ?? '' %>'>
+    <a class="flex h-11 shrink-0 items-center gap-3 rounded-2xl px-3.5 text-sm transition max-sm:h-auto max-sm:min-w-0 max-sm:flex-col max-sm:justify-start max-sm:gap-1 max-sm:px-1 max-sm:py-2.5 max-sm:text-xs <% if (L.browse_rail == "discover") { %>bg-primary/10 font-semibold text-primary! hover:bg-primary/15<% } else { %>font-medium text-base-content! hover:bg-base-300<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/movies" <% if (L.browse_rail == "discover") { %>aria-current="page"<% } %>>
+      <span class="icon-[tabler--home] size-5 shrink-0<% if (L.browse_rail != "discover") { %> text-base-content/60<% } %>" aria-hidden="true"></span>
+      <span class="max-w-full truncate max-sm:text-center max-sm:leading-tight max-sm:whitespace-normal" title="<%- (__("Discover")) ?? '' %>"><%- (__("Discover")) ?? '' %></span>
+    </a>
+    <a class="flex h-11 shrink-0 items-center gap-3 rounded-2xl px-3.5 text-sm transition max-sm:h-auto max-sm:min-w-0 max-sm:flex-col max-sm:justify-start max-sm:gap-1 max-sm:px-1 max-sm:py-2.5 max-sm:text-xs <% if (L.browse_rail == "all") { %>bg-primary/10 font-semibold text-primary! hover:bg-primary/15<% } else { %>font-medium text-base-content! hover:bg-base-300<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/movies?sort=recent" <% if (L.browse_rail == "all") { %>aria-current="page"<% } %>>
+      <span class="icon-[tabler--movie] size-5 shrink-0<% if (L.browse_rail != "all") { %> text-base-content/60<% } %>" aria-hidden="true"></span>
+      <span class="max-w-full truncate max-sm:text-center max-sm:leading-tight max-sm:whitespace-normal" title="<%- (__("All Movies")) ?? '' %>"><%- (__("All Movies")) ?? '' %></span>
+    </a>
+    <a class="flex h-11 shrink-0 items-center gap-3 rounded-2xl px-3.5 text-sm transition max-sm:h-auto max-sm:min-w-0 max-sm:flex-col max-sm:justify-start max-sm:gap-1 max-sm:px-1 max-sm:py-2.5 max-sm:text-xs <% if (L.browse_rail == "trending") { %>bg-primary/10 font-semibold text-primary! hover:bg-primary/15<% } else { %>font-medium text-base-content! hover:bg-base-300<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/movies?sort=trending" <% if (L.browse_rail == "trending") { %>aria-current="page"<% } %>>
+      <span class="icon-[tabler--flame] size-5 shrink-0<% if (L.browse_rail != "trending") { %> text-base-content/60<% } %>" aria-hidden="true"></span>
+      <span class="max-w-full truncate max-sm:text-center max-sm:leading-tight max-sm:whitespace-normal" title="<%- (__("Trending")) ?? '' %>"><%- (__("Trending")) ?? '' %></span>
+    </a>
+    <a class="max-lg:hidden flex h-11 shrink-0 items-center gap-3 rounded-2xl px-3.5 text-sm transition max-sm:h-auto max-sm:min-w-0 max-sm:flex-col max-sm:justify-start max-sm:gap-1 max-sm:px-1 max-sm:py-2.5 max-sm:text-xs <% if (L.browse_rail == "free") { %>bg-primary/10 font-semibold text-primary! hover:bg-primary/15<% } else { %>font-medium text-base-content! hover:bg-base-300<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/movies?price=free" <% if (L.browse_rail == "free") { %>aria-current="page"<% } %>>
+      <span class="icon-[tabler--gift] size-5 shrink-0<% if (L.browse_rail != "free") { %> text-base-content/60<% } %>" aria-hidden="true"></span>
+      <span class="max-w-full truncate max-sm:text-center max-sm:leading-tight max-sm:whitespace-normal" title="<%- (__("Free")) ?? '' %>"><%- (__("Free")) ?? '' %></span>
+    </a>
+    <a class="max-lg:hidden flex h-11 shrink-0 items-center gap-3 rounded-2xl px-3.5 text-sm transition max-sm:h-auto max-sm:min-w-0 max-sm:flex-col max-sm:justify-start max-sm:gap-1 max-sm:px-1 max-sm:py-2.5 max-sm:text-xs <% if (L.browse_rail == "paid") { %>bg-primary/10 font-semibold text-primary! hover:bg-primary/15<% } else { %>font-medium text-base-content! hover:bg-base-300<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/movies?price=paid" <% if (L.browse_rail == "paid") { %>aria-current="page"<% } %>>
+      <span class="icon-[tabler--lock] size-5 shrink-0<% if (L.browse_rail != "paid") { %> text-base-content/60<% } %>" aria-hidden="true"></span>
+      <span class="max-w-full truncate max-sm:text-center max-sm:leading-tight max-sm:whitespace-normal" title="<%- (__("Paid")) ?? '' %>"><%- (__("Paid")) ?? '' %></span>
+    </a>
+  </nav>
+
+  <% if (L.rail_movies) { %>
+    <!-- most viewed -->
+    <section class="flex flex-col gap-3 max-lg:hidden" aria-labelledby="movies-rail-title">
+      <h2 class="flex items-center gap-2.5 px-1 text-sm font-semibold text-base-content/70" id="movies-rail-title">
+        <span class="icon-[tabler--device-tv] size-5 shrink-0" aria-hidden="true"></span>
+        <%- (__("Most Viewed")) ?? '' %>
+      </h2>
+      <% { const __entries_1 = _each(L.rail_movies); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._movie = __v_1;  L.__loop__movie = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <a class="group/rail relative block aspect-[16/10] overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[3rem] bg-base-300" href="<%- (L.system?.["system_url"]) ?? '' %>/movie/<%- (L._movie?.["movie_id"]) ?? '' %>/<%- (L._movie?.["movie_url"]) ?? '' %>" aria-label="<%- (L._movie?.["title"]) ?? '' %>">
+          <img class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover/rail:scale-105" src="<%- (L._movie?.["cover"]) ?? '' %>" alt="" loading="lazy">
+          <span class="pointer-events-none absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-black/45" aria-hidden="true"></span>
+          <span class="absolute inset-x-3 top-3 line-clamp-2 text-sm font-semibold text-white" title="<%- (L._movie?.["title"]) ?? '' %>"><%- (L._movie?.["title"]) ?? '' %></span>
+          <span class="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
+            <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-black/20 text-white backdrop-blur-sm transition group-hover/rail:bg-black/25" aria-hidden="true">
+              <span class="icon-[tabler--player-play-filled] size-3"></span>
+            </span>
+            <span class="flex min-w-0 items-center overflow-hidden rounded-full text-[11px] font-medium text-white backdrop-blur-md">
+              <% if (L._movie?.["duration_text"]) { %>
+                <span class="bg-white/15 px-2.5 py-1"><%- (L._movie?.["duration_text"]) ?? '' %></span>
+              <% } %>
+              <span class="bg-white/25 px-2.5 py-1"><%- (L._movie?.["views_text"]) ?? '' %></span>
+            </span>
+          </span>
+        </a>
+      <% } } } %>
+    </section>
+    <!-- most viewed -->
+  <% } %>
+
+</div>
+<!-- browse -->

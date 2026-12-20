@@ -1,0 +1,143 @@
+<li class="flex items-center gap-3 px-5 py-3.5 sm:px-6">
+  <% if (L.transaction?.["node_type"] == "user" || L.transaction?.["node_type"] == "tip") { %>
+    <img class="size-10 shrink-0 rounded-full object-cover" src="<%- (L.transaction?.["user_picture"]) ?? '' %>" alt="" loading="lazy">
+  <% } else { %>
+    <div class="inline-flex size-10 shrink-0 items-center justify-center rounded-full <% if (L.transaction?.["type"] == "out") { %>bg-error/10 text-error<% } else { %>bg-success/10 text-success<% } %>">
+      <% if (L.transaction?.["node_type"] == "recharge") { %>
+        <span class="icon-[tabler--plus] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "withdraw_wallet") { %>
+        <span class="icon-[tabler--arrow-down] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "withdraw_affiliates") { %>
+        <span class="icon-[tabler--users] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "withdraw_points") { %>
+        <span class="icon-[tabler--coin] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "withdraw_market") { %>
+        <span class="icon-[tabler--shopping-bag] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "withdraw_funding") { %>
+        <span class="icon-[tabler--heart-handshake] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "withdraw_monetization") { %>
+        <span class="icon-[tabler--currency-dollar] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "package_payment") { %>
+        <span class="icon-[tabler--crown] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "subscribe_profile" || L.transaction?.["node_type"] == "subscribe_user" || L.transaction?.["node_type"] == "subscribe_page" || L.transaction?.["node_type"] == "subscribe_group") { %>
+        <span class="icon-[tabler--star] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "paid_post") { %>
+        <span class="icon-[tabler--file-text] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "donate") { %>
+        <span class="icon-[tabler--heart] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "market" || L.transaction?.["node_type"] == "market_payment") { %>
+        <span class="icon-[tabler--shopping-cart] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "paid_chat_message") { %>
+        <span class="icon-[tabler--message] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "paid_call") { %>
+        <span class="icon-[tabler--phone] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "blogs_module_payment") { %>
+        <span class="icon-[tabler--news] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "products_module_payment") { %>
+        <span class="icon-[tabler--package] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "funding_module_payment") { %>
+        <span class="icon-[tabler--heart-handshake] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "offers_module_payment") { %>
+        <span class="icon-[tabler--tag] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "jobs_module_payment") { %>
+        <span class="icon-[tabler--briefcase] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "courses_module_payment") { %>
+        <span class="icon-[tabler--school] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "ai_credits_payment") { %>
+        <span class="icon-[tabler--sparkles] size-5" aria-hidden="true"></span>
+      <% } else if (L.transaction?.["node_type"] == "dating_super_likes" || L.transaction?.["node_type"] == "dating_boost" || L.transaction?.["node_type"] == "dating_priority_message") { %>
+        <span class="icon-[tabler--heart] size-5" aria-hidden="true"></span>
+      <% } else { %>
+        <span class="icon-[tabler--wallet] size-5" aria-hidden="true"></span>
+      <% } %>
+    </div>
+  <% } %>
+
+  <div class="min-w-0 grow">
+    <p class="truncate font-medium" title="<% if (L.transaction?.["node_type"] == "user" || L.transaction?.["node_type"] == "tip") { %> <% if (L.system?.["show_usernames_enabled"]) { %> <%- (L.transaction?.["user_name"]) ?? '' %> <% } else { %> <%- (L.transaction?.["user_firstname"]) ?? '' %> <%- (L.transaction?.["user_lastname"]) ?? '' %> <% } %> <% } else if (L.transaction?.["node_type"] == "recharge") { %> <%- (__("Add Funds")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "withdraw_wallet") { %> <%- (__("Wallet Withdrawal")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "withdraw_affiliates") { %> <%- (__("Affiliates Credit")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "withdraw_points") { %> <%- (__("Points Credit")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "withdraw_market") { %> <%- (__("Market Credit")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "withdraw_funding") { %> <%- (__("Funding Credit")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "withdraw_monetization") { %> <%- (__("Monetization Credit")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "package_payment") { %> <%- (__("Buy Pro Package")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "subscribe_profile" || L.transaction?.["node_type"] == "subscribe_user") { %> <%- (__("Subscribe to Profile")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "subscribe_page") { %> <%- (__("Subscribe to Page")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "subscribe_group") { %> <%- (__("Subscribe to Group")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "paid_post") { %> <%- (__("Paid Post")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "donate") { %> <%- (__("Donate")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "market" || L.transaction?.["node_type"] == "market_payment") { %> <%- (__("Market Purchase")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "paid_chat_message") { %> <%- (__("Paid Chat Message")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "paid_call") { %> <%- (__("Paid Call")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "blogs_module_payment") { %> <%- (__("Paid Blogs")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "products_module_payment") { %> <%- (__("Paid Products")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "funding_module_payment") { %> <%- (__("Paid Funding")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "offers_module_payment") { %> <%- (__("Paid Offers")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "jobs_module_payment") { %> <%- (__("Paid Jobs")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "courses_module_payment") { %> <%- (__("Paid Courses")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "ai_credits_payment") { %> <%- (__("AI Credits Payment")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "dating_super_likes") { %> <%- (__("Dating Super Likes")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "dating_boost") { %> <%- (__("Dating Boost")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "dating_priority_message") { %> <%- (__("Dating Message With a Like")) ?? '' %> <% } else if (L.transaction?.["node_type"] == "plugin") { %> <%- (__("Purchase")) ?? '' %> <% } %>">
+      <% if (L.transaction?.["node_type"] == "user" || L.transaction?.["node_type"] == "tip") { %>
+        <a class="text-base-content! hover:text-primary!" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.transaction?.["user_name"]) ?? '' %>">
+          <% if (L.system?.["show_usernames_enabled"]) { %>
+            <%- (L.transaction?.["user_name"]) ?? '' %>
+          <% } else { %>
+            <%- (L.transaction?.["user_firstname"]) ?? '' %> <%- (L.transaction?.["user_lastname"]) ?? '' %>
+          <% } %>
+        </a>
+      <% } else if (L.transaction?.["node_type"] == "recharge") { %>
+        <%- (__("Add Funds")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "withdraw_wallet") { %>
+        <%- (__("Wallet Withdrawal")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "withdraw_affiliates") { %>
+        <%- (__("Affiliates Credit")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "withdraw_points") { %>
+        <%- (__("Points Credit")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "withdraw_market") { %>
+        <%- (__("Market Credit")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "withdraw_funding") { %>
+        <%- (__("Funding Credit")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "withdraw_monetization") { %>
+        <%- (__("Monetization Credit")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "package_payment") { %>
+        <%- (__("Buy Pro Package")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "subscribe_profile" || L.transaction?.["node_type"] == "subscribe_user") { %>
+        <%- (__("Subscribe to Profile")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "subscribe_page") { %>
+        <%- (__("Subscribe to Page")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "subscribe_group") { %>
+        <%- (__("Subscribe to Group")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "paid_post") { %>
+        <%- (__("Paid Post")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "donate") { %>
+        <%- (__("Donate")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "market" || L.transaction?.["node_type"] == "market_payment") { %>
+        <%- (__("Market Purchase")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "paid_chat_message") { %>
+        <%- (__("Paid Chat Message")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "paid_call") { %>
+        <%- (__("Paid Call")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "blogs_module_payment") { %>
+        <%- (__("Paid Blogs")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "products_module_payment") { %>
+        <%- (__("Paid Products")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "funding_module_payment") { %>
+        <%- (__("Paid Funding")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "offers_module_payment") { %>
+        <%- (__("Paid Offers")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "jobs_module_payment") { %>
+        <%- (__("Paid Jobs")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "courses_module_payment") { %>
+        <%- (__("Paid Courses")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "ai_credits_payment") { %>
+        <%- (__("AI Credits Payment")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "dating_super_likes") { %>
+        <%- (__("Dating Super Likes")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "dating_boost") { %>
+        <%- (__("Dating Boost")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "dating_priority_message") { %>
+        <%- (__("Dating Message With a Like")) ?? '' %>
+      <% } else if (L.transaction?.["node_type"] == "plugin") { %>
+        <%- (__("Purchase")) ?? '' %>
+      <% } %>
+    </p>
+    <div class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm text-base-content/60">
+      <% if (L.transaction?.["type"] == "out") { %>
+        <span><%- (__("To")) ?? '' %></span>
+      <% } else { %>
+        <span><%- (__("From")) ?? '' %></span>
+      <% } %>
+      <% if (L.transaction?.["node_type"] == "tip") { %>
+        <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (__("Tip")) ?? '' %></span>
+      <% } %>
+      <span aria-hidden="true">·</span>
+      <span class="js_moment" data-time="<%- (L.transaction?.["date"]) ?? '' %>"><%- (L.transaction?.["date"]) ?? '' %></span>
+    </div>
+  </div>
+
+  <div class="shrink-0 text-end">
+    <% if (L.transaction?.["amount"]) { %>
+      <span class="whitespace-nowrap font-semibold <% if (L.transaction?.["type"] == "out") { %>text-error<% } else { %>text-success<% } %>">
+        <% if (L.transaction?.["type"] == "out") { %>−<% } else { %>+<% } %><%- (print_money(L.transaction?.["amount"])) ?? '' %>
+      </span>
+    <% } %>
+  </div>
+</li>

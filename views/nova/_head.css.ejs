@@ -1,0 +1,168 @@
+
+  <% if (L.system?.["css_customized"]) { %>
+    <style type="text/css">
+      <% if (L.system?.["css_background"] || L.system?.["css_btn_primary"]) { %>
+        :root:not([data-theme$="-dark"]) {
+          <% if (L.system?.["css_background"]) { %>--color-base-200: <%- (L.system?.["css_background"]) ?? '' %>;<% } %>
+          <% if (L.system?.["css_btn_primary"]) { %>--color-primary: <%- (L.system?.["css_btn_primary"]) ?? '' %>;<% } %>
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_btn_primary"]) { %>
+        :root:not([data-theme$="-dark"]) .heroui {
+          --accent: <%- (L.system?.["css_btn_primary"]) ?? '' %>;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_link_color"]) { %>
+        :root:not([data-theme$="-dark"]) a:not(.btn, .button),
+        :root:not([data-theme$="-dark"]) .link {
+          color: <%- (L.system?.["css_link_color"]) ?? '' %>;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_header"]) { %>
+        :root:not([data-theme$="-dark"]) .site-topbar {
+          background: <%- (L.system?.["css_header"]) ?? '' %>;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_header_text"]) { %>
+        :root:not([data-theme$="-dark"]) .site-topbar {
+          --site-topbar-text: <%- (L.system?.["css_header_text"]) ?? '' %>;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_header_search"]) { %>
+        :root:not([data-theme$="-dark"]) .site-topbar .site-topbar-search {
+          background: <%- (L.system?.["css_header_search"]) ?? '' %>;
+          border-color: <%- (L.system?.["css_header_search"]) ?? '' %>;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_header_search_color"]) { %>
+        :root:not([data-theme$="-dark"]) .site-topbar .site-topbar-search,
+        :root:not([data-theme$="-dark"]) .site-topbar .site-topbar-search span {
+          color: <%- (L.system?.["css_header_search_color"]) ?? '' %>;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_header_icons"]) { %>
+        :root:not([data-theme$="-dark"]) .site-topbar .site-topbar-icon,
+        :root:not([data-theme$="-dark"]) .site-topbar .site-topbar-icon span {
+          color: <%- (L.system?.["css_header_icons"]) ?? '' %> ! important;
+          fill: <%- (L.system?.["css_header_icons"]) ?? '' %> ! important;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_main_icons"]) { %>
+        :root:not([data-theme$="-dark"]) .main-icon,
+        :root:not([data-theme$="-dark"]) .main-icon *,
+        :root:not([data-theme$="-dark"]) .x-form-tools {
+          color: <%- (L.system?.["css_main_icons"]) ?? '' %> ! important;
+          fill: <%- (L.system?.["css_main_icons"]) ?? '' %> ! important;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_action_icons"]) { %>
+        :root:not([data-theme$="-dark"]) .action-icon,
+        :root:not([data-theme$="-dark"]) .action-icon * {
+          color: <%- (L.system?.["css_action_icons"]) ?? '' %> ! important;
+          fill: <%- (L.system?.["css_action_icons"]) ?? '' %> ! important;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_background_night"] || L.system?.["css_btn_primary_night"]) { %>
+        :root[data-theme$="-dark"] {
+          <% if (L.system?.["css_background_night"]) { %>--color-base-200: <%- (L.system?.["css_background_night"]) ?? '' %>;<% } %>
+          <% if (L.system?.["css_btn_primary_night"]) { %>--color-primary: <%- (L.system?.["css_btn_primary_night"]) ?? '' %>;<% } %>
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_btn_primary_night"]) { %>
+        :root[data-theme$="-dark"] .heroui {
+          --accent: <%- (L.system?.["css_btn_primary_night"]) ?? '' %>;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_link_color_night"]) { %>
+        :root[data-theme$="-dark"] a:not(.btn, .button),
+        :root[data-theme$="-dark"] .link {
+          color: <%- (L.system?.["css_link_color_night"]) ?? '' %>;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_header_night"]) { %>
+        :root[data-theme$="-dark"] .site-topbar {
+          background: <%- (L.system?.["css_header_night"]) ?? '' %>;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_header_text_night"]) { %>
+        :root[data-theme$="-dark"] .site-topbar {
+          --site-topbar-text: <%- (L.system?.["css_header_text_night"]) ?? '' %>;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_header_search_night"]) { %>
+        :root[data-theme$="-dark"] .site-topbar .site-topbar-search {
+          background: <%- (L.system?.["css_header_search_night"]) ?? '' %>;
+          border-color: <%- (L.system?.["css_header_search_night"]) ?? '' %>;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_header_search_color_night"]) { %>
+        :root[data-theme$="-dark"] .site-topbar .site-topbar-search,
+        :root[data-theme$="-dark"] .site-topbar .site-topbar-search span {
+          color: <%- (L.system?.["css_header_search_color_night"]) ?? '' %>;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_header_icons_night"]) { %>
+        :root[data-theme$="-dark"] .site-topbar .site-topbar-icon,
+        :root[data-theme$="-dark"] .site-topbar .site-topbar-icon span {
+          color: <%- (L.system?.["css_header_icons_night"]) ?? '' %> ! important;
+          fill: <%- (L.system?.["css_header_icons_night"]) ?? '' %> ! important;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_main_icons_night"]) { %>
+        :root[data-theme$="-dark"] .main-icon,
+        :root[data-theme$="-dark"] .main-icon *,
+        :root[data-theme$="-dark"] .x-form-tools {
+          color: <%- (L.system?.["css_main_icons_night"]) ?? '' %> ! important;
+          fill: <%- (L.system?.["css_main_icons_night"]) ?? '' %> ! important;
+        }
+
+      <% } %>
+
+      <% if (L.system?.["css_action_icons_night"]) { %>
+        :root[data-theme$="-dark"] .action-icon,
+        :root[data-theme$="-dark"] .action-icon * {
+          color: <%- (L.system?.["css_action_icons_night"]) ?? '' %> ! important;
+          fill: <%- (L.system?.["css_action_icons_night"]) ?? '' %> ! important;
+        }
+
+      <% } %>
+
+      <%- (html_entity_decode(L.system?.["css_custome_css"], ENT_QUOTES)) ?? '' %>
+    </style>
+  <% } %>

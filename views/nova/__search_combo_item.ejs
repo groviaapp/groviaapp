@@ -1,0 +1,51 @@
+<% if (L.result?.["type"] == "user") { %>
+  <% const __capPrev_1 = __append; let __capBuf_1 = ''; __append = (s) => { __capBuf_1 += (s ?? ''); }; %><% if (L.system?.["show_usernames_enabled"]) { %><%- (L.result?.["user_name"]) ?? '' %><% } else { %><%- (L.result?.["user_firstname"]) ?? '' %> <%- (L.result?.["user_lastname"]) ?? '' %><% } %><% __append = __capPrev_1; L._combo_name = __capBuf_1; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_combo_name"] = __capBuf_1; } %>
+  <% const __capPrev_2 = __append; let __capBuf_2 = ''; __append = (s) => { __capBuf_2 += (s ?? ''); }; %><%- (L.system?.["system_url"]) ?? '' %>/<%- (L.result?.["user_name"]) ?? '' %><% __append = __capPrev_2; L._combo_href = __capBuf_2; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_combo_href"] = __capBuf_2; } %>
+  <% L._combo_picture = (L.result?.["user_picture"]); %>
+  <% L._combo_gname = ("people"); %>
+  <% const __capPrev_3 = __append; let __capBuf_3 = ''; __append = (s) => { __capBuf_3 += (s ?? ''); }; %><%- (__("People")) ?? '' %><% __append = __capPrev_3; L._combo_gtitle = __capBuf_3; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_combo_gtitle"] = __capBuf_3; } %>
+<% } else if (L.result?.["type"] == "page") { %>
+  <% L._combo_name = (L.result?.["page_title"]); %>
+  <% const __capPrev_4 = __append; let __capBuf_4 = ''; __append = (s) => { __capBuf_4 += (s ?? ''); }; %><%- (L.system?.["system_url"]) ?? '' %>/pages/<%- (L.result?.["page_name"]) ?? '' %><% __append = __capPrev_4; L._combo_href = __capBuf_4; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_combo_href"] = __capBuf_4; } %>
+  <% L._combo_picture = (L.result?.["page_picture"]); %>
+  <% L._combo_gname = ("pages"); %>
+  <% const __capPrev_5 = __append; let __capBuf_5 = ''; __append = (s) => { __capBuf_5 += (s ?? ''); }; %><%- (__("Pages")) ?? '' %><% __append = __capPrev_5; L._combo_gtitle = __capBuf_5; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_combo_gtitle"] = __capBuf_5; } %>
+<% } else if (L.result?.["type"] == "group") { %>
+  <% L._combo_name = (L.result?.["group_title"]); %>
+  <% const __capPrev_6 = __append; let __capBuf_6 = ''; __append = (s) => { __capBuf_6 += (s ?? ''); }; %><%- (L.system?.["system_url"]) ?? '' %>/groups/<%- (L.result?.["group_name"]) ?? '' %><% __append = __capPrev_6; L._combo_href = __capBuf_6; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_combo_href"] = __capBuf_6; } %>
+  <% L._combo_picture = (L.result?.["group_picture"]); %>
+  <% L._combo_gname = ("groups"); %>
+  <% const __capPrev_7 = __append; let __capBuf_7 = ''; __append = (s) => { __capBuf_7 += (s ?? ''); }; %><%- (__("Groups")) ?? '' %><% __append = __capPrev_7; L._combo_gtitle = __capBuf_7; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_combo_gtitle"] = __capBuf_7; } %>
+<% } else if (L.result?.["type"] == "event") { %>
+  <% L._combo_name = (L.result?.["event_title"]); %>
+  <% const __capPrev_8 = __append; let __capBuf_8 = ''; __append = (s) => { __capBuf_8 += (s ?? ''); }; %><%- (L.system?.["system_url"]) ?? '' %>/events/<%- (L.result?.["event_id"]) ?? '' %><% __append = __capPrev_8; L._combo_href = __capBuf_8; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_combo_href"] = __capBuf_8; } %>
+  <% L._combo_picture = (L.result?.["event_picture"]); %>
+  <% L._combo_gname = ("events"); %>
+  <% const __capPrev_9 = __append; let __capBuf_9 = ''; __append = (s) => { __capBuf_9 += (s ?? ''); }; %><%- (__("Events")) ?? '' %><% __append = __capPrev_9; L._combo_gtitle = __capBuf_9; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_combo_gtitle"] = __capBuf_9; } %>
+<% } %>
+
+<% if (L._group_name) { %>
+  <% L._combo_gname = (L._group_name); %>
+  <% L._combo_gtitle = (L._group_title); %>
+<% } %>
+
+<% if (L._combo_href) { %>
+  <% if (L._source) { %>
+    <span data-log-id="<%- (L.result?.["log_id"]) ?? '' %>" data-label="<%- (_mod(L._combo_name, "escape", "html", "UTF-8", false)) ?? '' %>" data-url="<%- (L._combo_href) ?? '' %>?ref=qs" data-picture="<%- (_mod(L._combo_picture, "escape", "html")) ?? '' %>"></span>
+  <% } else if (L._recent && L.result?.["log_id"]) { %>
+    <div class="group relative">
+      <a class="js_site-palette-item dropdown-item pe-9 hover:bg-base-content/5" href="<%- (L._combo_href) ?? '' %>?ref=qs" data-recent="1" data-log-id="<%- (L.result?.["log_id"]) ?? '' %>">
+        <img class="size-5 shrink-0 rounded-full object-cover" src="<%- (L._combo_picture) ?? '' %>" alt="">
+        <span class="js_site-palette-label min-w-0 grow truncate text-sm text-base-content"><%- (L._combo_name) ?? '' %></span>
+      </a>
+      <button type="button" class="js_site-palette-remove absolute end-1.5 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-base-content/45 opacity-0 hover:bg-base-content/10 hover:text-base-content group-hover:opacity-100 group-has-[.dropdown-active]:opacity-100 [@media(hover:none)]:opacity-100" data-log-id="<%- (L.result?.["log_id"]) ?? '' %>" tabindex="-1" aria-label="<%- (__("Remove from recent")) ?? '' %>">
+        <span class="icon-[tabler--x] size-4" aria-hidden="true"></span>
+      </button>
+    </div>
+  <% } else { %>
+    <a class="js_site-palette-item dropdown-item hover:bg-base-content/5" href="<%- (L._combo_href) ?? '' %><% if (L._search) { %>?ref=qs<% } %>" data-group="<%- (L._combo_gname) ?? '' %>">
+      <img class="size-5 shrink-0 rounded-full object-cover" src="<%- (L._combo_picture) ?? '' %>" alt="">
+      <span class="js_site-palette-label min-w-0 grow truncate text-sm text-base-content"><%- (L._combo_name) ?? '' %></span>
+    </a>
+  <% } %>
+<% } %>

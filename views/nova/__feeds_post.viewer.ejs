@@ -1,0 +1,146 @@
+<% if (L._viewer_type == "photo") { %>
+  <% L._viewer_reacted = (L.photo?.["i_react"]); %>
+  <% L._viewer_reaction = (L.photo?.["i_reaction"]); %>
+  <% L._viewer_comments = (L.photo?.["comments_formatted"]); %>
+  <% L._viewer_handle = ((L.photo?.["is_single"]) ? "post" : "photo"); %>
+<% } else { %>
+  <% L._viewer_reacted = (L.post?.["i_react"]); %>
+  <% L._viewer_reaction = (L.post?.["i_reaction"]); %>
+  <% L._viewer_comments = (L.post?.["comments_formatted"]); %>
+  <% L._viewer_handle = ("post"); %>
+<% } %>
+
+<!-- post body -->
+<div class="post-body min-w-0 bg-base-100 [&_.post-text_h1]:text-xl [&_.post-text_h1]:leading-7 [&_.post-text_h1]:font-bold [&_.post-text_h2]:text-lg [&_.post-text_h2]:leading-7 [&_.post-text_h2]:font-semibold [&_.post-text_ul]:list-disc [&_.post-text_ol]:list-decimal [&_.post-text_ol_ol]:list-[lower-alpha] [&_.post-text_ol_ol_ol]:list-[lower-roman] [&_.post-text_ul]:ps-[1.5em] [&_.post-text_ol]:ps-[1.5em] [&_.post-text_li_ul]:ps-[3em] [&_.post-text_li_ol]:ps-[3em]" data-comments="<%- (L._viewer_comments) ?? '' %>">
+  <!-- post header -->
+  <div class="post-header flex items-start gap-3 px-4 pt-4 pb-3">
+    <div class="post-avatar relative shrink-0">
+      <% if (L.post?.["is_anonymous"]) { %>
+        <div class="post-avatar-anonymous flex size-11 items-center justify-center rounded-full bg-base-200 text-base-content/60">
+          <%- _inc("__svg_icons.tpl", { "icon": ("spy"), "class": ("main-icon"), "width": ("22px"), "height": ("22px") }) %>
+        </div>
+      <% } else { %>
+        <a class="post-avatar-picture block size-11 rounded-full bg-base-200 bg-cover bg-center ring-1 ring-base-content/5" href="<%- (L.post?.["post_author_url"]) ?? '' %>" style="background-image:url(<%- (L.post?.["post_author_picture"]) ?? '' %>);" aria-label="<%- (L.post?.["post_author_name"]) ?? '' %>"></a>
+        <% if (L.post?.["post_author_online"]) { %><span class="online-dot absolute end-0 bottom-0 size-3 rounded-full bg-success ring-2 ring-base-100" title="<%- (__("Online")) ?? '' %>"></span><% } %>
+      <% } %>
+    </div>
+    <div class="post-meta min-w-0 flex-1 pt-0.5">
+      <div class="flex flex-wrap items-center gap-1">
+        <% if (L.post?.["is_anonymous"]) { %>
+          <span class="post-author text-sm font-semibold"><%- (__("Anonymous")) ?? '' %></span>
+        <% } else { %>
+          <span class="js_user-popover min-w-0" data-type="<%- (L.post?.["user_type"]) ?? '' %>" data-uid="<%- (L.post?.["user_id"]) ?? '' %>">
+            <a class="post-author block truncate text-sm font-semibold text-base-content! hover:text-primary!" href="<%- (L.post?.["post_author_url"]) ?? '' %>" title="<%- (L.post?.["post_author_name"]) ?? '' %>"><%- (L.post?.["post_author_name"]) ?? '' %></a>
+          </span>
+          <% if (L.post?.["post_author_verified"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("verified"), "_badge_type": (L.post?.["user_type"]) }) %>
+          <% } %>
+          <% if (L.post?.["user_subscribed"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("pro"), "_badge_package": (L.post?.["package_name"]) }) %>
+          <% } %>
+          <%- _inc("__follow_author.tpl", { "_post": (L.post), "_variant": ("inline") }) %>
+        <% } %>
+      </div>
+      <div class="post-time mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-base-content/50">
+        <a class="text-base-content/50! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/posts/<%- (L.post?.["post_id"]) ?? '' %>"><span class="js_moment" data-time="<%- (L.post?.["time"]) ?? '' %>"><%- (L.post?.["time"]) ?? '' %></span></a>
+        <%- hook("post_meta", '') %>
+        <% if (L.post?.["location"]) { %><span aria-hidden="true">·</span><span class="truncate" title="<%- (L.post?.["location"]) ?? '' %>"><%- (L.post?.["location"]) ?? '' %></span><% } %>
+        <span aria-hidden="true">·</span>
+        <% if (L.post?.["privacy"] == "me") { %>
+          <span class="icon-[tabler--lock] size-3.5" title='<%- (__("Only Me")) ?? '' %>' aria-hidden="true"></span>
+        <% } else if (L.post?.["privacy"] == "friends") { %>
+          <span class="icon-[tabler--users] size-3.5" title='<% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %>' aria-hidden="true"></span>
+        <% } else if (L.post?.["privacy"] == "public") { %>
+          <span class="icon-[tabler--world] size-3.5" title='<%- (__("Public")) ?? '' %>' aria-hidden="true"></span>
+        <% } else { %>
+          <span class="icon-[tabler--settings] size-3.5" title='<%- (__("Custom People")) ?? '' %>' aria-hidden="true"></span>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  <!-- post header -->
+
+  <% if (L._viewer_type == "video" && !is_empty(L.post?.["text"])) { %>
+    <div class="post-text js_readmore px-4 pb-2 text-start text-[0.9375rem] leading-6 wrap-break-word" dir="auto"><%- (L.post?.["text"]) ?? '' %></div>
+  <% } %>
+
+  <% if (L._viewer_type == "photo" && !L._lightbox) { %>
+    <div class="overflow-hidden bg-base-200 <% if (L.photo?.["blur"]) { %>x-blured<% } %>">
+      <a href="<%- (L.system?.["system_url"]) ?? '' %>/photos/<%- (L.photo?.["photo_id"]) ?? '' %>" class="js_lightbox flex max-h-[42rem] items-center justify-center <% if (L.photo?.["blur"]) { %>blur-md<% } %>" data-id="<%- (L.photo?.["photo_id"]) ?? '' %>" data-image="<%- _mediaUrl(L.system?.["system_uploads"], (L.photo?.["source"])) %>" data-context="<% if (L.photo?.["is_single"]) { %>album<% } else { %>post<% } %>">
+        <img class="max-h-[42rem] w-full object-contain" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.photo?.["source"])) %>" alt="">
+      </a>
+    </div>
+  <% } %>
+
+  <!-- post stats -->
+  <div class="post-stats flex flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-3 pb-2.5 text-[0.8125rem] leading-5 text-base-content/60">
+    <%- _inc("__feeds_post.reactions_stats.tpl", {}) %>
+    <div class="ms-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
+      <button type="button" class="js_comments-toggle inline-flex items-center gap-1.5 -mx-2 -my-1 cursor-pointer rounded-full px-2 py-1 transition-colors hover:bg-base-200 hover:text-base-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" title="<%- (__("Comments")) ?? '' %>"><span class="icon-[tabler--message-circle] size-4" aria-hidden="true"></span><%- (L._viewer_comments) ?? '' %><span class="sr-only"> <%- (__("Comments")) ?? '' %></span></button>
+      <% if (L.post?.["shares"] > 0) { %><button type="button" class="js_modal inline-flex items-center gap-1.5 -mx-2 -my-1 cursor-pointer rounded-full px-2 py-1 transition-colors hover:bg-base-200 hover:text-base-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" data-url="posts/who_shares.php?post_id=<%- (L.post?.["post_id"]) ?? '' %>" title="<%- (__("Shares")) ?? '' %>"><span class="icon-[tabler--share-3] size-4" aria-hidden="true"></span><%- (L.post?.["shares_formatted"]) ?? '' %><span class="sr-only"> <%- (__("Shares")) ?? '' %></span></button><% } %>
+    </div>
+  </div>
+  <!-- post stats -->
+
+  <% if (L.user?._logged_in) { %>
+    <!-- post actions -->
+    <div class="post-actions mx-4 flex items-center gap-1 border-t border-base-content/10 py-1.5">
+      <div class="group/action action-btn unselectable reactions-wrapper flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-field px-2 text-sm font-medium text-base-content/70 transition-colors duration-200 hover:bg-primary/5 hover:text-primary <% if (L._viewer_reacted) { %>js_unreact-<%- (L._viewer_handle) ?? '' %><% } %>" data-reaction="<%- (L._viewer_reaction) ?? '' %>">
+        <div class="reaction-btn flex items-center justify-center transition-transform duration-150 group-active/action:scale-95">
+          <% if (!L._viewer_reacted) { %>
+            <div class="reaction-btn-icon inline-flex transition-transform duration-200 ease-out group-hover/action:-rotate-6 group-hover/action:scale-110"><% if (L.system?.["reaction_single"]) { %><div class="inline-emoji no_animation inline-flex size-5 grayscale opacity-60"><%- _inc("__reaction_emojis.tpl", { "_reaction": (L.system?.["reaction_single"]?.["reaction"]) }) %></div><% } else { %><span class="icon-[tabler--mood-smile] size-5" aria-hidden="true"></span><% } %></div>
+            <span class="reaction-btn-name ms-2 hidden sm:inline"><% if (L.system?.["reaction_single"]) { %><%- (__(L.system?.["reaction_single"]?.["title"])) ?? '' %><% } else { %><%- (__("React")) ?? '' %><% } %></span>
+          <% } else { %>
+            <div class="reaction-btn-icon inline-flex size-5 transition-transform duration-200 ease-out group-hover/action:-rotate-6 group-hover/action:scale-110"><div class="inline-emoji no_animation inline-flex size-5"><%- _inc("__reaction_emojis.tpl", { "_reaction": (L._viewer_reaction) }) %></div></div>
+            <span class="reaction-btn-name ms-2 hidden sm:inline" style="color: <%- (L.system?.["reactions"]?.[L._viewer_reaction]?.["color"]) ?? '' %>;"><%- (__(L.system?.["reactions"]?.[L._viewer_reaction]?.["title"])) ?? '' %></span>
+          <% } %>
+        </div>
+        <%- _inc("__reactions_container.tpl", { "_handle": (L._viewer_handle) }) %>
+      </div>
+      <button type="button" class="group/action action-btn js_comment flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-field px-2 text-sm font-medium text-base-content/70 transition-colors duration-200 hover:bg-primary/5 hover:text-primary active:scale-[0.97] <% if (L.post?.["comments_disabled"]) { %>hidden<% } %>">
+        <span class="icon-[tabler--message-circle] size-5 shrink-0 transition-transform duration-200 ease-out group-hover/action:-rotate-6 group-hover/action:scale-110" aria-hidden="true"></span><span class="hidden sm:inline"><%- (__("Comment")) ?? '' %></span>
+      </button>
+      <% if (L.post?.["privacy"] == "public") { %>
+        <button type="button" class="js_modal group/action action-btn flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-field px-2 text-sm font-medium text-base-content/70 transition-colors duration-200 hover:bg-primary/5 hover:text-primary active:scale-[0.97]" data-url="posts/share.php?do=create&post_id=<%- (L.post?.["post_id"]) ?? '' %><% if (L._viewer_type == "photo") { %>&photo_id=<%- (L.photo?.["photo_id"]) ?? '' %><% } %>">
+          <span class="icon-[tabler--share-3] size-5 shrink-0 transition-transform duration-200 ease-out group-hover/action:-rotate-6 group-hover/action:scale-110" aria-hidden="true"></span><span class="hidden sm:inline"><%- (__("Share")) ?? '' %></span>
+        </button>
+      <% } %>
+    </div>
+    <!-- post actions -->
+
+    <% if (L._viewer_type != "photo" && L.post?.["author_id"] != L.user?._data?.["user_id"] && L.post?.["tips_enabled"]) { %>
+      <!-- post tips -->
+      <div class="post-tips mx-4 border-t border-base-content/10 py-3">
+        <div class="mb-2.5 flex items-center justify-between gap-2">
+          <span class="flex min-w-0 items-center gap-2 text-sm font-semibold">
+            <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning" aria-hidden="true"><span class="icon-[tabler--coin] size-4"></span></span>
+            <%- (__("Send a Tip")) ?? '' %>
+          </span>
+          <button type="button" class="js_modal heroui button button--ghost button--sm shrink-0" data-url="#send-tip" data-options='{ "id": "<%- (L.post?.["author_id"]) ?? '' %>"}'>
+            <span class="icon-[tabler--pencil-dollar] size-4" aria-hidden="true"></span>
+            <%- (__("Custom")) ?? '' %>
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <% { const __entries_1 = _each([1, 5, 10, 20, 50, 100]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._tip_value = __v_1;  L.__loop__tip_value = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+            <button type="button" class="js_modal heroui button button--tertiary button--sm w-full font-semibold tabular-nums" data-url="#send-tip" data-options='{ "id": "<%- (L.post?.["author_id"]) ?? '' %>", "value": "<%- (L._tip_value) ?? '' %>"}'><%- (print_money(L._tip_value)) ?? '' %></button>
+          <% } } } %>
+        </div>
+      </div>
+      <!-- post tips -->
+    <% } %>
+  <% } %>
+</div>
+<!-- post body -->
+
+<!-- post footer -->
+<div class="post-footer border-t border-base-content/10 px-4">
+  <% if (L._viewer_type == "photo") { %>
+    <%- _inc("__feeds_post.comments.tpl", { "_is_photo": ((!L.photo?.["is_single"])?true:false) }) %>
+  <% } else if (L._viewer_type == "live") { %>
+    <%- _inc("__feeds_post.comments.tpl", { "_live_comments": (true) }) %>
+  <% } else { %>
+    <%- _inc("__feeds_post.comments.tpl", {}) %>
+  <% } %>
+</div>
+<!-- post footer -->

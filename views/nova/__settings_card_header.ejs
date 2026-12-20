@@ -1,0 +1,11 @@
+<div class="card-header flex items-center gap-3 border-b border-base-300">
+  <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-base-content" aria-hidden="true">
+    <span class="<%- (L._icon) ?? '' %> size-5"></span>
+  </span>
+  <div class="min-w-0">
+    <h2 class="card-title text-lg"><%- (L._title) ?? '' %></h2>
+    <% if (L._text) { %>
+      <p class="<% if (L._text_class) { %><%- (L._text_class) ?? '' %><% } else { %>text-sm<% } %> text-base-content/60"><%- (L._text) ?? '' %></p>
+    <% } %>
+  </div>
+</div>

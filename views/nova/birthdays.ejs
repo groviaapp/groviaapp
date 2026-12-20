@@ -1,0 +1,116 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- page content -->
+<div class="pb-8 sm:pb-12">
+
+  <!-- page heading -->
+  <%- _inc("__page_header.tpl", { "_title": (__("Birthdays")), "_text": (__("Celebrate your friends on their special day")), "_image": ("birthdays.svg") }) %>
+  <!-- page heading -->
+
+  <div class="mt-6 flex flex-col gap-6">
+
+    <% if (!L.birthdays?.["today"] && !L.birthdays?.["recent"] && !L.birthdays?.["upcoming"] && !L.birthdays?.["months"]) { %>
+      <!-- no data -->
+      <section class="card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+        <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--cake]"), "_empty_title": (__("No birthdays to show")), "_empty_text": (__("Your friends' birthdays will show here")) }) %>
+      </section>
+      <!-- no data -->
+    <% } %>
+
+    <% if (L.birthdays?.["today"]) { %>
+      <!-- today -->
+      <section class="card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none" aria-labelledby="birthdays-today">
+        <div class="card-header flex items-center gap-3 border-b border-base-300">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden="true">
+            <span class="icon-[tabler--cake] size-5"></span>
+          </span>
+          <h2 class="card-title min-w-0 grow text-lg" id="birthdays-today"><%- (__("Today's birthdays")) ?? '' %></h2>
+        </div>
+        <div class="card-body pt-6">
+          <ul class="flex flex-col divide-y divide-base-300">
+            <% { const __entries_1 = _each(L.birthdays?.["today"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._birthday = __v_1;  L.__loop__birthday = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+              <%- _inc("__birthday_user.tpl", { "_birthday_type": ("today") }) %>
+            <% } } } %>
+          </ul>
+        </div>
+      </section>
+      <!-- today -->
+    <% } %>
+
+    <% if (L.birthdays?.["recent"]) { %>
+      <!-- recent -->
+      <section class="card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none" aria-labelledby="birthdays-recent">
+        <div class="card-header flex items-center gap-3 border-b border-base-300">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-base-content" aria-hidden="true">
+            <span class="icon-[tabler--history] size-5"></span>
+          </span>
+          <h2 class="card-title min-w-0 grow text-lg" id="birthdays-recent"><%- (__("Recent birthdays")) ?? '' %></h2>
+        </div>
+        <div class="card-body pt-6">
+          <ul class="flex flex-col divide-y divide-base-300">
+            <% { const __entries_2 = _each(L.birthdays?.["recent"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._birthday = __v_2;  L.__loop__birthday = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+              <%- _inc("__birthday_user.tpl", { "_birthday_type": ("recent") }) %>
+            <% } } } %>
+          </ul>
+        </div>
+      </section>
+      <!-- recent -->
+    <% } %>
+
+    <% if (L.birthdays?.["upcoming"]) { %>
+      <!-- upcoming -->
+      <section class="card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none" aria-labelledby="birthdays-upcoming">
+        <div class="card-header flex items-center gap-3 border-b border-base-300">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-base-content" aria-hidden="true">
+            <span class="icon-[tabler--calendar-event] size-5"></span>
+          </span>
+          <h2 class="card-title min-w-0 grow text-lg" id="birthdays-upcoming"><%- (__("Upcoming birthdays")) ?? '' %></h2>
+        </div>
+        <div class="card-body pt-6">
+          <%- _inc("__birthdays_grid.tpl", { "_birthdays": (L.birthdays?.["upcoming"]) }) %>
+        </div>
+      </section>
+      <!-- upcoming -->
+    <% } %>
+
+    <% { const __entries_3 = _each(L.birthdays?.["months"]); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L._month = __v_3;  L.__loop__month = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+      <!-- month -->
+      <section class="card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none" aria-labelledby="birthdays-month-<%- ((L.__loop__month?.index)) ?? '' %>">
+        <div class="card-header flex items-center gap-3 border-b border-base-300">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-base-content" aria-hidden="true">
+            <span class="icon-[tabler--calendar-month] size-5"></span>
+          </span>
+          <div class="min-w-0 grow">
+            <h2 class="card-title text-lg" id="birthdays-month-<%- ((L.__loop__month?.index)) ?? '' %>"><%- (L._month?.["month"]) ?? '' %></h2>
+            <% L._month_first = (("<span class='font-semibold text-base-content'>" + (L._month?.["users"]?.[0]?.["user_fullname"]) + "</span>")); %>
+            <p class="text-sm text-base-content/60">
+              <% if (L._month?.["total"] == 1) { %>
+                <%- (L._month_first) ?? '' %>
+              <% } else if (L._month?.["total"] == 2) { %>
+                <% L._month_second = (("<span class='font-semibold text-base-content'>" + (L._month?.["users"]?.[1]?.["user_fullname"]) + "</span>")); %>
+                <%- (_mod(_mod(__("%1$s and %2$s"), "replace", "%1$s", L._month_first), "replace", "%2$s", L._month_second)) ?? '' %>
+              <% } else if (L._month?.["total"] == 3) { %>
+                <% L._month_second = (("<span class='font-semibold text-base-content'>" + (L._month?.["users"]?.[1]?.["user_fullname"]) + "</span>")); %>
+                <% L._month_third = (("<span class='font-semibold text-base-content'>" + (L._month?.["users"]?.[2]?.["user_fullname"]) + "</span>")); %>
+                <%- (_mod(_mod(_mod(__("%1$s, %2$s and %3$s"), "replace", "%1$s", L._month_first), "replace", "%2$s", L._month_second), "replace", "%3$s", L._month_third)) ?? '' %>
+              <% } else { %>
+                <% L._month_second = (("<span class='font-semibold text-base-content'>" + (L._month?.["users"]?.[1]?.["user_fullname"]) + "</span>")); %>
+                <%- (_mod(_mod(_mod(__("%1$s, %2$s and %3$s others"), "replace", "%1$s", L._month_first), "replace", "%2$s", L._month_second), "replace", "%3$s", (L._month?.["total"] - 2))) ?? '' %>
+              <% } %>
+            </p>
+          </div>
+        </div>
+        <div class="card-body pt-6">
+          <%- _inc("__birthdays_grid.tpl", { "_birthdays": (L._month?.["users"]) }) %>
+        </div>
+      </section>
+      <!-- month -->
+    <% } } } %>
+
+  </div>
+
+</div>
+<!-- page content -->
+
+<%- _inc("_footer.tpl", {}) %>

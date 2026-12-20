@@ -1,0 +1,51 @@
+<li class="group flex min-w-0 flex-col overflow-hidden rounded-box border border-base-300 <% if (L._darker) { %>bg-base-200<% } else { %>bg-base-100<% } %> transition-shadow hover:shadow-md">
+  <a class="relative block aspect-[5/2] overflow-hidden bg-linear-to-br from-primary/25 via-primary/10 to-secondary/20 bg-cover bg-center" href="<%- (L.system?.["system_url"]) ?? '' %>/pages/<%- (L._page?.["page_name"]) ?? '' %>" tabindex="-1" aria-hidden="true" <% if (L._page?.["page_cover"]) { %>style="background-image: url('<%- _mediaUrl(L.system?.["system_uploads"], (L._page?.["page_cover"])) %>')"<% } %>>
+    <% if (L._promoted) { %>
+      <span class="badge badge-warning badge-sm absolute start-3 top-3 gap-1 rounded-full">
+        <span class="icon-[tabler--speakerphone] size-3"></span>
+        <%- (__("Promoted")) ?? '' %>
+      </span>
+    <% } %>
+  </a>
+
+  <div class="flex grow flex-col gap-3 px-4 pb-4">
+    <a class="relative z-1 -mt-8 w-fit shrink-0 rounded-2xl ring-4 <% if (L._darker) { %>ring-base-200<% } else { %>ring-base-100<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/pages/<%- (L._page?.["page_name"]) ?? '' %>" tabindex="-1" aria-hidden="true">
+      <img class="size-16 rounded-2xl bg-base-100 object-cover" src="<%- (L._page?.["page_picture"]) ?? '' %>" alt="" loading="lazy">
+    </a>
+    <div class="min-w-0">
+      <div class="flex min-w-0 items-center gap-1">
+        <span class="js_user-popover inline-flex min-w-0" data-uid="<%- (L._page?.["page_id"]) ?? '' %>" data-type="page">
+          <a class="line-clamp-1 font-semibold text-base-content! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/pages/<%- (L._page?.["page_name"]) ?? '' %>" title="<%- (L._page?.["page_title"]) ?? '' %>"><%- (L._page?.["page_title"]) ?? '' %></a>
+        </span>
+        <% if (L._page?.["page_verified"]) { %>
+          <%- _inc("__badge.tpl", { "_badge": ("verified"), "_badge_type": ("page"), "_badge_size": (16) }) %>
+        <% } %>
+      </div>
+      <div class="mt-0.5 flex items-center gap-1 text-xs text-base-content/60">
+        <% if (L._page?.["monetization_plan"]) { %>
+          <span class="badge badge-soft badge-info badge-sm rounded-full"><%- (print_money(L._page?.["monetization_plan"]?.["price"])) ?? '' %> / <%- _inc("__period.tpl", { "_num": (L._page?.["monetization_plan"]?.["period_num"]), "_period": (L._page?.["monetization_plan"]?.["period"]) }) %></span>
+        <% } else { %>
+          <span class="icon-[tabler--heart] size-3.5" aria-hidden="true"></span>
+          <%- (L._page?.["page_likes"]) ?? '' %> <%- (__("Likes")) ?? '' %>
+        <% } %>
+      </div>
+    </div>
+    <% if (L._page?.["page_description"]) { %>
+      <p class="line-clamp-2 text-sm text-base-content/65" title="<%- (_mod(L._page?.["page_description"], "strip_tags")) ?? '' %>"><%- (_mod(_mod(L._page?.["page_description"], "strip_tags"), "truncate", 140)) ?? '' %></p>
+    <% } %>
+
+    <div class="mt-auto flex pt-1 [&>.button]:grow">
+      <% if (L._connection == "unsubscribe") { %>
+        <% if (L.user?._data?.["user_id"] == L._page?.["plan_user_id"]) { %>
+          <button type="button" class="heroui button button--danger-soft button--sm rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] js_unsubscribe-plan" data-id="<%- (L._page?.["plan_id"]) ?? '' %>">
+            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span><%- (__("Unsubscribe")) ?? '' %>
+          </button>
+        <% } %>
+      <% } else if (L._page?.["i_like"]) { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("page_liked"), "_id": (L._page?.["page_id"]) }) %>
+      <% } else { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("page_like"), "_id": (L._page?.["page_id"]) }) %>
+      <% } %>
+    </div>
+  </div>
+</li>

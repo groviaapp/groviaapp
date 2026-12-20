@@ -1,0 +1,111 @@
+<div class="flex min-h-0 min-w-0 flex-1 overflow-hidden">
+
+  <!-- chat -->
+  <div class="card panel-messages flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-none border-0 bg-base-100 shadow-none" data-cid="<%- (L.conversation?.["conversation_id"]) ?? '' %>" data-color="<%- (L.conversation?.["color"]) ?? '' %>" data-chat-price="<%- (L.conversation?.["chat_price"]) ?? '' %>" data-call-price="<%- (L.conversation?.["call_price"]) ?? '' %>" <% if (L.conversation?.["as_page"]) { %>data-as-page="<%- (L.conversation?.["page_id"]) ?? '' %>"<% } %>>
+
+    <!-- header -->
+    <div class="flex h-18 shrink-0 items-center gap-3 border-b border-base-300 bg-base-100 px-4 sm:px-5">
+      <% if (L.conversation?.["as_page"]) { %>
+        <a class="heroui button button--ghost button--sm button--icon-only size-7.5 rounded-full -ms-1 lg:hidden" href="<%- (L.system?.["system_url"]) ?? '' %>/pages/<%- (L.conversation?.["page_name"]) ?? '' %>/settings/messages" title='<%- (__("Back To Messages")) ?? '' %>' aria-label='<%- (__("Back To Messages")) ?? '' %>'>
+          <span class="icon-[tabler--chevron-left] size-5 rtl:rotate-180" aria-hidden="true"></span>
+        </a>
+      <% } else { %>
+        <button type="button" class="heroui button button--ghost button--sm button--icon-only size-7.5 rounded-full -ms-1 lg:hidden" data-bs-toggle="sg-offcanvas" title='<%- (__("Back To Messages")) ?? '' %>' aria-label='<%- (__("Back To Messages")) ?? '' %>'>
+          <span class="icon-[tabler--chevron-left] size-5 rtl:rotate-180" aria-hidden="true"></span>
+        </button>
+      <% } %>
+      <span class="relative shrink-0">
+        <% if (L.conversation?.["picture"]) { %>
+          <span class="flex size-11 overflow-hidden rounded-full bg-base-200">
+            <img class="size-full object-cover" src="<%- (L.conversation?.["picture"]) ?? '' %>" alt="">
+          </span>
+        <% } else if (L.conversation?.["picture_left"]) { %>
+          <span class="flex size-11 overflow-hidden rounded-full bg-base-200">
+            <span class="h-full w-1/2 bg-cover bg-center" style="background-image: url('<%- (L.conversation?.["picture_left"]) ?? '' %>')"></span>
+            <span class="h-full w-1/2 border-s-2 border-base-100 bg-cover bg-center" style="background-image: url('<%- (L.conversation?.["picture_right"]) ?? '' %>')"></span>
+          </span>
+        <% } %>
+        <% if (!L.conversation?.["multiple_recipients"] && !L.conversation?.["node_id"] && L.conversation?.["user_is_online"]) { %>
+          <span class="absolute bottom-0 end-0 size-3 rounded-full border-2 border-base-100 bg-success" aria-hidden="true"></span>
+        <% } %>
+      </span>
+      <div class="min-w-0 grow">
+        <div class="js_chat-title truncate font-semibold leading-tight [&_a]:text-base-content! [&_a:hover]:text-primary!" title="<%- (L.conversation?.["name"]) ?? '' %>">
+          <% if (L.conversation?.["node_id"] && !L.conversation?.["as_page"]) { %>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.conversation?.["link"]) ?? '' %>"><%- (L.conversation?.["name"]) ?? '' %></a>
+          <% } else if (!L.conversation?.["multiple_recipients"]) { %>
+            <%- (L.conversation?.["name_html"]) ?? '' %>
+          <% } else { %>
+            <span title="<%- (L.conversation?.["name_list"]) ?? '' %>"><%- (L.conversation?.["name"]) ?? '' %></span>
+          <% } %>
+        </div>
+        <div class="js_chat-subtitle mt-0.5 truncate text-xs text-base-content/55" title="<% if (L.conversation?.["as_page"]) { %><%- (L.conversation?.["page_title"]) ?? '' %><% } else if (L.conversation?.["page_id"]) { %><%- (__("Page")) ?? '' %><% } else if (L.conversation?.["node_id"] || L.conversation?.["multiple_recipients"]) { %><%- (L.conversation?.["name_list"]) ?? '' %><% } else if (L.conversation?.["user_is_online"]) { %><%- (__("Online")) ?? '' %><% } %>">
+          <% if (L.conversation?.["as_page"]) { %>
+            <span class="inline-flex items-center gap-1"><span class="icon-[tabler--flag] size-3.5" aria-hidden="true"></span><%- (L.conversation?.["page_title"]) ?? '' %></span>
+          <% } else if (L.conversation?.["page_id"]) { %>
+            <%- (__("Page")) ?? '' %>
+          <% } else if (L.conversation?.["node_id"] || L.conversation?.["multiple_recipients"]) { %>
+            <%- (L.conversation?.["name_list"]) ?? '' %>
+          <% } else if (L.conversation?.["user_is_online"]) { %>
+            <span class="font-medium text-success"><%- (__("Online")) ?? '' %></span>
+          <% } else if (L.conversation?.["user_last_seen"]) { %>
+            <%- (__("Active")) ?? '' %> <span class="js_moment" data-time="<%- (L.conversation?.["user_last_seen"]) ?? '' %>"><%- (L.conversation?.["user_last_seen"]) ?? '' %></span>
+          <% } %>
+        </div>
+      </div>
+      <div class="flex shrink-0 items-center gap-0.5">
+        <% if (!L.conversation?.["multiple_recipients"] && !L.conversation?.["node_id"]) { %>
+          <% if (L.system?.["audio_call_enabled"]) { %>
+            <button type="button" class="heroui button button--ghost button--icon-only size-10 rounded-full text-base-content/70 hover:text-primary js_chat-call-start" data-type="audio" data-uid="<%- (L.conversation?.["user_id"]) ?? '' %>" data-name="<%- (L.conversation?.["name"]) ?? '' %>" data-picture="<%- (L.conversation?.["picture"]) ?? '' %>" title='<%- (__("Audio Call")) ?? '' %>' aria-label='<%- (__("Audio Call")) ?? '' %>'>
+              <span class="icon-[tabler--phone] size-5" aria-hidden="true"></span>
+            </button>
+          <% } %>
+          <% if (L.system?.["video_call_enabled"]) { %>
+            <button type="button" class="heroui button button--ghost button--icon-only size-10 rounded-full text-base-content/70 hover:text-primary js_chat-call-start" data-type="video" data-uid="<%- (L.conversation?.["user_id"]) ?? '' %>" data-name="<%- (L.conversation?.["name"]) ?? '' %>" data-picture="<%- (L.conversation?.["picture"]) ?? '' %>" title='<%- (__("Video Call")) ?? '' %>' aria-label='<%- (__("Video Call")) ?? '' %>'>
+              <span class="icon-[tabler--video] size-5" aria-hidden="true"></span>
+            </button>
+          <% } %>
+        <% } %>
+        <% if (L.conversation?.["as_page"]) { %>
+        <% } else if (!L.conversation?.["node_id"] || L.conversation?.["page_id"]) { %>
+          <button type="button" class="heroui button button--ghost button--icon-only size-10 rounded-full text-base-content/70 hover:text-error js_delete-conversation" title='<%- (__("Delete Conversation")) ?? '' %>' aria-label='<%- (__("Delete Conversation")) ?? '' %>'>
+            <span class="icon-[tabler--trash] size-5" aria-hidden="true"></span>
+          </button>
+        <% } else { %>
+          <button type="button" class="heroui button button--ghost button--icon-only size-10 rounded-full text-base-content/70 hover:text-error js_leave-conversation" title='<%- (__("Leave")) ?? '' %>' aria-label='<%- (__("Leave")) ?? '' %>'>
+            <span class="icon-[tabler--logout] size-5" aria-hidden="true"></span>
+          </button>
+        <% } %>
+        <% if (L.conversation_profile) { %>
+          <button type="button" class="heroui button button--ghost button--icon-only size-10 rounded-full text-base-content/70 hover:text-primary js_chat-profile-toggle" title='<%- (__("Info")) ?? '' %>' aria-label='<%- (__("Info")) ?? '' %>'>
+            <span class="icon-[tabler--info-circle] size-5" aria-hidden="true"></span>
+          </button>
+        <% } %>
+      </div>
+    </div>
+    <!-- header -->
+
+    <%- _inc("__chat_pin.tpl", {}) %>
+    <!-- messages -->
+    <div class="chat-conversations js_scroller flex min-h-0 flex-1 flex-col overflow-y-auto bg-linear-to-b from-base-200/40 to-base-100 px-4 py-4 sm:px-6" data-slimScroll-height="100%" data-slimScroll-start="bottom">
+      <%- _inc("ajax.chat.conversation.messages.tpl", {}) %>
+    </div>
+    <!-- messages -->
+
+    <div class="shrink-0">
+      <% if (L.conversation?.["page_id"] && !L.conversation?.["as_page"] && !L.conversation?.["page_messages_enabled"]) { %>
+        <div class="border-t border-base-300 px-4 py-4 text-center text-sm text-base-content/60"><%- (__("This page is not receiving messages")) ?? '' %></div>
+      <% } else if (L.conversation?.["node_id"]) { %>
+        <%- _inc("__chat_composer.tpl", { "_layout": ("page"), "_show_typing": (true), "_colors": (false) }) %>
+      <% } else { %>
+        <%- _inc("__chat_composer.tpl", { "_layout": ("page"), "_show_typing": (true), "_monetize_cid": (L.conversation?.["conversation_id"]), "_colors": (true) }) %>
+      <% } %>
+    </div>
+  </div>
+  <!-- chat -->
+
+  <% if (L.conversation_profile) { %>
+    <%- _inc("__chat_profile.tpl", { "_profile": (L.conversation_profile) }) %>
+  <% } %>
+
+</div>

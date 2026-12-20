@@ -1,0 +1,89 @@
+<% if (!L._depth) { %><% L._depth = (0); %><% } %>
+<tr data-tree-depth="<%- (L._depth) ?? '' %>">
+  <% if (L._style == "admin-list") { %>
+    <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["category_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> <%- (L.row?.["category_name"]) ?? '' %>"></td>
+    <td>
+      <span class="inline-flex items-center gap-1">
+        <%- _inc("__tree_toggle.tpl", { "_has_children": (L.row?.["sub_categories"]) }) %>
+        <span class="admin-list-group-title"><%- (L.row?.["category_name"]) ?? '' %></span>
+      </span>
+    </td>
+    <% if (L._has_image) { %>
+      <td>
+        <% if (L.row?.["category_image"]) { %>
+          <img class="admin-list-avatar size-[30px] shrink-0 rounded-full border border-base-300 object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.row?.["category_image"])) %>" alt="" width="30" height="30" loading="lazy">
+        <% } else { %>
+          <span class="text-base-content/50"><%- (__("N/A")) ?? '' %></span>
+        <% } %>
+      </td>
+    <% } %>
+    <td>
+      <%- (_mod(L.row?.["category_description"], "truncate", 50)) ?? '' %>
+    </td>
+    <td>
+      <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (L.row?.["category_order"]) ?? '' %></span>
+    </td>
+    <td class="admin-list-actions-column w-14 text-end">
+      <div class="dropdown relative inline-flex [--placement:bottom-end]">
+        <button id="category-actions-<%- (L.row?.["category_id"]) ?? '' %>" type="button" class="dropdown-toggle heroui button button--ghost button--sm button--icon-only size-7.5 rounded-full" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> <%- (L.row?.["category_name"]) ?? '' %>">
+          <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+        </button>
+        <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="category-actions-<%- (L.row?.["category_id"]) ?? '' %>">
+          <li>
+            <a class="dropdown-item px-2" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/<%- (L._url) ?? '' %>/edit_<% if (L._edit_slug) { %><%- (L._edit_slug) ?? '' %>_<% } %>category/<%- (L.row?.["category_id"]) ?? '' %>">
+              <span class="icon-[tabler--edit] size-4" aria-hidden="true"></span>
+              <%- (__("Edit")) ?? '' %>
+            </a>
+          </li>
+          <li>
+            <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="<%- (L._handle) ?? '' %>" data-id="<%- (L.row?.["category_id"]) ?? '' %>">
+              <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+              <%- (__("Delete")) ?? '' %>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </td>
+  <% } else { %>
+    <td>
+      <span class="inline-flex items-center gap-1">
+        <%- _inc("__tree_toggle.tpl", { "_has_children": (L.row?.["sub_categories"]) }) %>
+        <%- (L.row?.["category_name"]) ?? '' %>
+      </span>
+    </td>
+    <% if (L._has_image) { %>
+      <td>
+        <% if (L.row?.["category_image"]) { %>
+          <img class="img-thumbnail table-img-thumbnail" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.row?.["category_image"])) %>" width="64px" height="64px">
+        <% } else { %>
+          N/A
+        <% } %>
+      </td>
+    <% } %>
+    <td>
+      <%- (_mod(L.row?.["category_description"], "truncate", 50)) ?? '' %>
+    </td>
+    <td>
+      <span class="badge rounded-full badge-lg bg-info"><%- (L.row?.["category_order"]) ?? '' %></span>
+    </td>
+    <td>
+      <span class="tooltip inline-flex [--placement:top]">
+        <a aria-label='<%- (__("Edit")) ?? '' %>' href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/<%- (L._url) ?? '' %>/edit_<% if (L._edit_slug) { %><%- (L._edit_slug) ?? '' %>_<% } %>category/<%- (L.row?.["category_id"]) ?? '' %>" class="tooltip-toggle heroui button button--primary button--sm button--icon-only size-7.5 rounded-full rounded-full">
+          <span class="icon-[tabler--pencil] size-4" aria-hidden="true"></span>
+        </a>
+        <span class="tooltip-content tooltip-shown:opacity-100 tooltip-shown:visible" role="tooltip"><span class="tooltip-body px-2 py-1 text-xs font-medium"><%- (__("Edit")) ?? '' %></span></span>
+      </span>
+      <span class="tooltip inline-flex [--placement:top]">
+        <button aria-label='<%- (__("Delete")) ?? '' %>' class="tooltip-toggle heroui button button--danger button--sm button--icon-only size-7.5 rounded-full rounded-full js_admin-deleter" data-handle="<%- (L._handle) ?? '' %>" data-id="<%- (L.row?.["category_id"]) ?? '' %>">
+          <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+        </button>
+        <span class="tooltip-content tooltip-shown:opacity-100 tooltip-shown:visible" role="tooltip"><span class="tooltip-body px-2 py-1 text-xs font-medium"><%- (__("Delete")) ?? '' %></span></span>
+      </span>
+    </td>
+  <% } %>
+</tr>
+<% if (L.row?.["sub_categories"]) { %>
+  <% { const __entries_1 = _each(L.row?.["sub_categories"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._row = __v_1;  L.__loop__row = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+    <%- _inc("__categories.recursive_rows.tpl", { "row": (L._row), "_url": (L._url), "_handle": (L._handle), "_has_image": (L._has_image), "_edit_slug": (L._edit_slug), "_style": (L._style), "_depth": (L._depth+1) }) %>
+  <% } } } %>
+<% } %>

@@ -1,0 +1,56 @@
+<%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--shield]"), "_title": (__("Moderation")) }) %>
+<div class="modal__body flex flex-col gap-4">
+  <%- _inc("__live_moderation_tabs.tpl", { "_tab": ("log") }) %>
+  <% if (L.log) { %>
+    <ul class="flex flex-col divide-y divide-base-300">
+      <% { const __entries_1 = _each(L.log); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.entry = __v_1;  L.__loop_entry = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <li class="flex flex-col gap-0.5 py-2.5 text-sm">
+          <div>
+            <span class="font-semibold"><%- (L.entry?.["moderator_name"]) ?? '' %></span>
+            <span class="text-base-content/70">
+              <% if (L.entry?.["action"] == "delete_comment") { %>
+                <%- (__("deleted a comment by")) ?? '' %>
+              <% } else if (L.entry?.["action"] == "timeout") { %>
+                <%- (__("timed out")) ?? '' %>
+              <% } else if (L.entry?.["action"] == "mute") { %>
+                <%- (__("muted")) ?? '' %>
+              <% } else if (L.entry?.["action"] == "kick") { %>
+                <%- (__("kicked")) ?? '' %>
+              <% } else if (L.entry?.["action"] == "ban") { %>
+                <%- (__("banned")) ?? '' %>
+              <% } else if (L.entry?.["action"] == "unrestrict") { %>
+                <%- (__("removed the restriction of")) ?? '' %>
+              <% } else if (L.entry?.["action"] == "add_moderator") { %>
+                <%- (__("made a moderator")) ?? '' %>
+              <% } else if (L.entry?.["action"] == "remove_moderator") { %>
+                <%- (__("removed the moderator")) ?? '' %>
+              <% } else { %>
+                <%- (__("updated the chat settings")) ?? '' %>
+              <% } %>
+            </span>
+            <% if (L.entry?.["target_name"]) { %>
+              <span class="font-semibold"><%- (L.entry?.["target_name"]) ?? '' %></span>
+            <% } %>
+            <% if (L.entry?.["action"] == "timeout" && L.entry?.["details"]) { %>
+              <span class="text-base-content/70">(<%- (L.entry?.["details"]) ?? '' %> <%- (__("Minutes")) ?? '' %>)</span>
+            <% } %>
+          </div>
+          <% if (L.entry?.["action"] == "delete_comment" && L.entry?.["details"]) { %>
+            <div class="truncate text-base-content/60" title="<%- (L.entry?.["details"]) ?? '' %>"><%- (L.entry?.["details"]) ?? '' %></div>
+          <% } %>
+          <small class="js_moment text-xs text-base-content/45" data-time="<%- (L.entry?.["time"]) ?? '' %>"><%- (L.entry?.["time"]) ?? '' %></small>
+        </li>
+      <% } } } %>
+    </ul>
+    <% if (L.last_log_id) { %>
+      <div class="text-center">
+        <button type="button" class="js_modal button button--tertiary button--sm" data-url="live/moderate.php?do=log&host_type=<%- (L.host_type) ?? '' %>&host_id=<%- (L.host_id) ?? '' %>&last_log_id=<%- (L.last_log_id) ?? '' %>"><%- (__("Older")) ?? '' %></button>
+      </div>
+    <% } %>
+  <% } else { %>
+    <div class="flex flex-col items-center justify-center gap-2 py-8 text-center text-sm text-base-content/60">
+      <span class="icon-[tabler--list-details] size-8" aria-hidden="true"></span>
+      <%- (__("No moderation actions yet")) ?? '' %>
+    </div>
+  <% } %>
+</div>

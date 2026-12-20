@@ -1,0 +1,162 @@
+<!-- bulk actions -->
+<div class="admin-list-bulk me-auto flex items-center gap-2">
+  <select class="select w-auto min-w-40 js_admin-bulk-action" aria-label="<%- (__("Bulk Actions")) ?? '' %>">
+    <option value=""><%- (__("Bulk Actions")) ?? '' %></option>
+    <% if (L._handle == "users") { %>
+      <% if (L.sub_view == "pending") { %>
+        <option value="approve"><%- (__("Approve")) ?? '' %></option>
+      <% } %>
+      <% if (L.user?._is_admin) { %>
+        <% if (L.sub_view == "not_activated") { %>
+          <option value="activate"><%- (__("Activate")) ?? '' %></option>
+        <% } %>
+        <% if (L.sub_view == "banned") { %>
+          <option value="unban"><%- (__("Unban")) ?? '' %></option>
+        <% } else { %>
+          <option value="ban" data-danger data-confirm-message="<%- (__("Are you sure you want to ban the selected accounts?")) ?? '' %>"><%- (__("Ban")) ?? '' %></option>
+        <% } %>
+        <option value="demo"><%- (__("Mark as Demo")) ?? '' %></option>
+        <option value="undemo"><%- (__("Remove Demo")) ?? '' %></option>
+        <option value="delete" data-confirm-message="<%- (__("Are you sure you want to delete the selected accounts? Admins and moderators will be skipped.")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+      <% } %>
+    <% } else if (L._handle == "spam_users") { %>
+      <option value="spam_regular"><%- (__("Not Spam")) ?? '' %></option>
+      <option value="spam_trusted"><%- (__("Mark as Trusted")) ?? '' %></option>
+      <option value="spam_suspected"><%- (__("Mark as Suspected")) ?? '' %></option>
+      <option value="spam_spammer" data-danger data-confirm-message="<%- (__("Are you sure you want to mark the selected accounts as spammers?")) ?? '' %>"><%- (__("Mark as Spammer")) ?? '' %></option>
+      <option value="spam_ban" data-danger data-confirm-message="<%- (__("Are you sure you want to ban the selected accounts for spam?")) ?? '' %>"><%- (__("Ban for Spam")) ?? '' %></option>
+    <% } else if (L._handle == "spam_held") { %>
+      <option value="approve"><%- (__("Approve")) ?? '' %></option>
+      <option value="spam" data-danger data-confirm-message="<%- (__("Are you sure you want to mark the selected items as spam?")) ?? '' %>"><%- (__("Mark as Spam")) ?? '' %></option>
+    <% } else if (L._handle == "posts") { %>
+      <% if (L.sub_view == "pending") { %>
+        <option value="approve"><%- (__("Approve")) ?? '' %></option>
+      <% } %>
+      <% if (L.user?._is_admin || L.system?.["mods_spam_permission"]) { %>
+        <option value="spam" data-danger data-confirm-message="<%- (__("Are you sure you want to mark the selected posts as spam? Their authors will be marked as suspected.")) ?? '' %>"><%- (__("Mark as Spam")) ?? '' %></option>
+      <% } %>
+      <option value="delete" data-confirm-message="<%- (__("Are you sure you want to delete the selected posts?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "pages") { %>
+      <option value="delete" data-confirm-message="<%- (__("Are you sure you want to delete the selected pages?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "groups") { %>
+      <option value="delete" data-confirm-message="<%- (__("Are you sure you want to delete the selected groups?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "languages") { %>
+      <option value="enable"><%- (__("Enable")) ?? '' %></option>
+      <option value="disable"><%- (__("Disable")) ?? '' %></option>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected languages? The default language will be skipped.")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "countries") { %>
+      <option value="enable"><%- (__("Enable")) ?? '' %></option>
+      <option value="disable"><%- (__("Disable")) ?? '' %></option>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected countries? The default country will be skipped.")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "currencies") { %>
+      <option value="enable"><%- (__("Enable")) ?? '' %></option>
+      <option value="disable"><%- (__("Disable")) ?? '' %></option>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected currencies? The default currency will be skipped.")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "stories") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected stories?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "stories_music") { %>
+      <option value="enable"><%- (__("Enable")) ?? '' %></option>
+      <option value="disable"><%- (__("Disable")) ?? '' %></option>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected tracks?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "categories") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected categories? Their sub-categories will be deleted too.")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "blogs") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected blogs?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "forums") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected forums? Their sub-forums, threads and replies will be deleted too.")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "forum_threads") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected threads?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "forum_replies") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected replies?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "offers") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected offers?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "jobs") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected jobs?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "courses") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected courses?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "movies") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected movies?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "games") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected games?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "genres") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected genres?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "events") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected events?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "funding") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected funding requests?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "products") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected products?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "orders") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected orders?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "ads_system") { %>
+      <option value="activate"><%- (__("Activate")) ?? '' %></option>
+      <option value="deactivate"><%- (__("Deactivate")) ?? '' %></option>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected ads?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "ads_pending") { %>
+      <option value="approve"><%- (__("Approve")) ?? '' %></option>
+      <option value="decline" data-danger data-confirm-message="<%- (__("Are you sure you want to decline the selected campaigns?")) ?? '' %>"><%- (__("Decline")) ?? '' %></option>
+    <% } else if (L._handle == "ads_approved") { %>
+      <option value="stop"><%- (__("Stop Campaign")) ?? '' %></option>
+      <option value="resume"><%- (__("Resume Campaign")) ?? '' %></option>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected campaigns?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "interests") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected interests? They will be removed from members' dating profiles too.")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "dating_members") { %>
+      <option value="suspend" data-danger data-confirm-message="<%- (__("Are you sure you want to suspend the selected dating profiles?")) ?? '' %>"><%- (__("Suspend")) ?? '' %></option>
+      <option value="unsuspend"><%- (__("Unsuspend")) ?? '' %></option>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected dating profiles?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "dating_photos") { %>
+      <option value="approve"><%- (__("Approve")) ?? '' %></option>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected photos?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "reports") { %>
+      <option value="safe" data-confirm-message="<%- (__("Are you sure you want to mark the selected reports as safe?")) ?? '' %>"><%- (__("Mark as Safe")) ?? '' %></option>
+    <% } else if (L._handle == "developers_apps") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected apps? Members who signed in with them will be disconnected.")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "verified_users") { %>
+      <option value="unverify" data-confirm-message="<%- (__("Are you sure you want to remove the verification from the selected accounts?")) ?? '' %>"><%- (__("Remove Verification")) ?? '' %></option>
+      <% if (L.user?._is_admin) { %>
+        <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected accounts? Admins and moderators will be skipped.")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+      <% } %>
+    <% } else if (L._handle == "verified_pages") { %>
+      <option value="unverify" data-confirm-message="<%- (__("Are you sure you want to remove the verification from the selected pages?")) ?? '' %>"><%- (__("Remove Verification")) ?? '' %></option>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected pages?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "updates_history") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected history entries?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "stickers") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected stickers?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "gifts") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected gifts?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "static_pages") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected pages?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "custom_fields") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected custom fields? Their saved values will be deleted too.")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "verification_requests") { %>
+      <option value="verify" data-confirm-message="<%- (__("Are you sure you want to verify the selected requests?")) ?? '' %>"><%- (__("Verify")) ?? '' %></option>
+      <option value="decline" data-danger data-confirm-message="<%- (__("Are you sure you want to decline the selected requests?")) ?? '' %>"><%- (__("Decline")) ?? '' %></option>
+    <% } else if (L._handle == "profile_photos") { %>
+      <option value="approve" data-confirm-message="<%- (__("Are you sure you want to approve the selected photos?")) ?? '' %>"><%- (__("Approve")) ?? '' %></option>
+      <% if (L.reasons) { %>
+        <optgroup label="<%- (__("Decline")) ?? '' %>">
+          <% { const __entries_1 = _each(L.reasons); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.reason = __v_1;  L.__loop_reason = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+            <option value="decline_<%- (L.reason?.["reason_id"]) ?? '' %>" title="<%- (L.reason?.["reason_text"]) ?? '' %>" data-danger data-confirm-title="<%- (__("Decline")) ?? '' %>" data-confirm-message="<%- (__("Are you sure you want to decline the selected photos?")) ?? '' %>"><%- (_mod(L.reason?.["reason_text"], "truncate", 60)) ?? '' %></option>
+          <% } } } %>
+        </optgroup>
+      <% } else { %>
+        <option value="decline" data-danger data-confirm-message="<%- (__("Are you sure you want to decline the selected photos?")) ?? '' %>"><%- (__("Decline")) ?? '' %></option>
+      <% } %>
+    <% } else if (L._handle == "profile_photos_reasons") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected decline messages?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } else if (L._handle == "withdrawals") { %>
+      <% if (L.system?.["paypal_payouts_enabled"] && L.licence_monetization && L.licence_module_installed) { %>
+        <option value="paypal" data-confirm-title="<%- (__("Pay with PayPal")) ?? '' %>" data-confirm-message="<%- (__("Send the selected PayPal requests in one PayPal Payouts batch? Requests with other methods will be skipped.")) ?? '' %>"><%- (__("Pay with PayPal")) ?? '' %></option>
+      <% } %>
+      <option value="decline" data-danger data-confirm-message="<%- (__("Are you sure you want to decline the selected requests? Their amounts will be returned to the users.")) ?? '' %>"><%- (__("Decline")) ?? '' %></option>
+    <% } else if (L._handle == "payouts_batches") { %>
+      <option value="refresh" data-confirm-message="<%- (__("Check the selected payout batches with PayPal now?")) ?? '' %>"><%- (__("Refresh Status")) ?? '' %></option>
+    <% } else if (L._handle == "genders") { %>
+      <option value="delete" data-danger data-confirm-message="<%- (__("Are you sure you want to delete the selected genders?")) ?? '' %>"><%- (__("Delete")) ?? '' %></option>
+    <% } %>
+  </select>
+  <button type="button" class="btn btn-outline js_admin-bulk-apply" disabled><%- (__("Apply")) ?? '' %></button>
+</div>
+<!-- bulk actions -->

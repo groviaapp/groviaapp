@@ -1,0 +1,4 @@
+<!-- need age verification -->
+<% const __capPrev_1 = __append; let __capBuf_1 = ''; __append = (s) => { __capBuf_1 += (s ?? ''); }; %><% if (!L.user?._data?.["user_adult"]) { %><%- (__("You must be 18+ to view this content")) ?? '' %><% } else { %><%- (__("Your age must be verified to view this content")) ?? '' %><% } %><% __append = __capPrev_1; L.locked_title = __capBuf_1; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["locked_title"] = __capBuf_1; } %>
+<%- _inc("__locked_content.tpl", { "_icon": ("icon-[tabler--rating-18-plus]"), "_title": (L.smarty?.capture?.locked_title), "_meta": (""), "_text": (""), "_image": (""), "_cta": (""), "_framed": (L._framed), "_compact": (L._compact) }) %>
+<!-- need age verification -->

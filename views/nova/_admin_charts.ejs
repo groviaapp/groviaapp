@@ -1,0 +1,73 @@
+
+    <!-- Admin Code Editor -->
+    <% if (L.view == "design") { %>
+      <script>
+        $(function() {
+          var editors = [
+            CodeMirror.fromTextArea(document.getElementById('custome_js_header'), {
+              mode: "javascript",
+              lineNumbers: true,
+              readOnly: false
+            }),
+            CodeMirror.fromTextArea(document.getElementById('custome_js_footer'), {
+              mode: "javascript",
+              lineNumbers: true,
+              readOnly: false
+            })
+          ];
+
+          function refreshDesignEditors() {
+            editors.forEach(function(editor) {
+              editor.refresh();
+            });
+          }
+
+          $('#CustomCode form').on('submit', function() {
+            editors.forEach(function(editor) {
+              editor.save();
+            });
+          });
+
+          $('#design-tab-code').on('click', function() {
+            setTimeout(refreshDesignEditors, 50);
+          });
+        });
+      </script>
+    <% } %>
+    <% if (L.view == "themes" && (L.sub_view == "add" || L.sub_view == "edit")) { %>
+      <script>
+        $(function() {
+          var themeCssEditor = CodeMirror.fromTextArea(document.getElementById('custom-css'), {
+            mode: "css",
+            lineNumbers: true,
+            readOnly: false
+          });
+
+          $('form.js_ajax-forms').on('submit', function() {
+            themeCssEditor.save();
+          });
+
+          $('#theme-tab-css').on('click', function() {
+            setTimeout(function() {
+              themeCssEditor.refresh();
+            }, 50);
+          });
+        });
+      </script>
+    <% } %>
+    <% if (L.view == "settings" && L.sub_view == "uploads") { %>
+      <script>
+        $(function() {
+          $('.nav-tabs a').on('shown.bs.tab', function() {
+            cm.refresh();
+          });
+          cm = CodeMirror.fromTextArea(document.getElementById('google_cloud_file'), {
+            mode: "javascript",
+            lineNumbers: true,
+            readOnly: false
+          });
+        });
+      </script>
+    <% } %>
+    <!-- Admin Code Editor -->
+

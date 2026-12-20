@@ -1,0 +1,46 @@
+<!-- search filter -->
+<% if (isset(L.filter) && L.filter !== "all") { %>
+  <a class="badge badge-soft badge-primary badge-lg shrink-0 gap-1.5 rounded-full text-sm font-medium" href="<%- (L._base) ?? '' %>?query=<%- (_mod(L.query, "escape", "url")) ?? '' %>" title='<%- (__("Clear")) ?? '' %>'>
+    <% if (L.filter === "") { %>
+      <span class="icon-[tabler--align-left] size-4 shrink-0" aria-hidden="true"></span><%- (__("Text")) ?? '' %>
+    <% } else if (L.filter === "link") { %>
+      <span class="icon-[tabler--link] size-4 shrink-0" aria-hidden="true"></span><%- (__("Links")) ?? '' %>
+    <% } else if (L.filter === "media") { %>
+      <span class="icon-[tabler--library-photo] size-4 shrink-0" aria-hidden="true"></span><%- (__("Media")) ?? '' %>
+    <% } else if (L.filter === "live") { %>
+      <span class="icon-[tabler--broadcast] size-4 shrink-0" aria-hidden="true"></span><%- (__("Live")) ?? '' %>
+    <% } else if (L.filter === "photos") { %>
+      <span class="icon-[tabler--photo] size-4 shrink-0" aria-hidden="true"></span><%- (__("Photos")) ?? '' %>
+    <% } else if (L.filter === "map") { %>
+      <span class="icon-[tabler--map-pin] size-4 shrink-0" aria-hidden="true"></span><%- (__("Maps")) ?? '' %>
+    <% } else if (L.filter === "rich_text") { %>
+      <span class="icon-[tabler--notes] size-4 shrink-0" aria-hidden="true"></span><%- (__("Write-ups")) ?? '' %>
+    <% } else if (L.filter === "article") { %>
+      <span class="icon-[tabler--article] size-4 shrink-0" aria-hidden="true"></span><%- (__("Blogs")) ?? '' %>
+    <% } else if (L.filter === "product") { %>
+      <span class="icon-[tabler--shopping-bag] size-4 shrink-0" aria-hidden="true"></span><%- (__("Products")) ?? '' %>
+    <% } else if (L.filter === "funding") { %>
+      <span class="icon-[tabler--coin] size-4 shrink-0" aria-hidden="true"></span><%- (__("Funding")) ?? '' %>
+    <% } else if (L.filter === "offer") { %>
+      <span class="icon-[tabler--discount-2] size-4 shrink-0" aria-hidden="true"></span><%- (__("Offers")) ?? '' %>
+    <% } else if (L.filter === "job") { %>
+      <span class="icon-[tabler--briefcase] size-4 shrink-0" aria-hidden="true"></span><%- (__("Jobs")) ?? '' %>
+    <% } else if (L.filter === "course") { %>
+      <span class="icon-[tabler--school] size-4 shrink-0" aria-hidden="true"></span><%- (__("Courses")) ?? '' %>
+    <% } else if (L.filter === "poll") { %>
+      <span class="icon-[tabler--chart-bar] size-4 shrink-0" aria-hidden="true"></span><%- (__("Polls")) ?? '' %>
+    <% } else if (L.filter === "reel") { %>
+      <span class="icon-[tabler--movie] size-4 shrink-0" aria-hidden="true"></span><%- (__("Reels")) ?? '' %>
+    <% } else if (L.filter === "video") { %>
+      <span class="icon-[tabler--video] size-4 shrink-0" aria-hidden="true"></span><%- (__("Videos")) ?? '' %>
+    <% } else if (L.filter === "audio") { %>
+      <span class="icon-[tabler--headphones] size-4 shrink-0" aria-hidden="true"></span><%- (__("Audios")) ?? '' %>
+    <% } else if (L.filter === "file") { %>
+      <span class="icon-[tabler--file] size-4 shrink-0" aria-hidden="true"></span><%- (__("Files")) ?? '' %>
+    <% } else if (L.filter === "merit") { %>
+      <span class="icon-[tabler--award] size-4 shrink-0" aria-hidden="true"></span><%- (__("Merits")) ?? '' %>
+    <% } %>
+    <span class="icon-[tabler--x] size-3.5 shrink-0 opacity-70" aria-hidden="true"></span>
+  </a>
+<% } %>
+<!-- search filter -->

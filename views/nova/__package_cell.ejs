@@ -1,0 +1,9 @@
+<td class="text-center<% if (L._popular) { %> bg-primary/5<% } %>">
+  <% if (L._value !== "") { %>
+    <%- (L._value) ?? '' %>
+  <% } else if (L._enabled) { %>
+    <span class="icon-[tabler--circle-check] size-5 shrink-0 align-middle text-primary" aria-hidden="true"></span><span class="sr-only"><%- (__("Yes")) ?? '' %></span>
+  <% } else { %>
+    <span class="text-base-content/40" aria-hidden="true">-</span><span class="sr-only"><%- (__("No")) ?? '' %></span>
+  <% } %>
+</td>

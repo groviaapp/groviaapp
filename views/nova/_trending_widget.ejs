@@ -1,0 +1,36 @@
+<% L._trending_icon = (""); %>
+<% if (L.system?.["system_theme_icons"] == "svg") { %>
+  <% L._trending_icon = (_mod("popular", "theme_module_icon", "size-14 shrink-0")); %>
+<% } %>
+<div class="rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-linear-to-br from-error/30 via-warning/25 to-warning/5 p-5 text-sm">
+  <div class="flex items-start gap-3">
+    <% if (L._trending_icon) { %>
+      <%- (L._trending_icon) ?? '' %>
+    <% } else { %>
+      <span class="icon-[tabler--flame] size-12 shrink-0 text-error" aria-hidden="true"></span>
+    <% } %>
+    <div class="min-w-0 grow">
+      <h2 class="text-base font-semibold"><%- (__("Trending")) ?? '' %></h2>
+      <p class="mt-1 text-xs text-base-content/60"><%- (__("Hashtags people are talking about right now")) ?? '' %></p>
+    </div>
+  </div>
+  <% L._trending_total = (_mod(L.trending_hashtags, "count")); %>
+  <ol class="mt-4 flex flex-col gap-1.5">
+    <% { const __entries_1 = _each(L.trending_hashtags); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.hashtag = __v_1;  L.__loop_hashtag = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+      <% L._trending_position = (0); %>
+      <% if (L._trending_total > 1) { %>
+        <% L._trending_position = (((L.__loop_hashtag?.iteration) - 1) * 100 / (L._trending_total - 1)); %>
+      <% } %>
+      <li>
+        <a class="group flex items-center gap-3 rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-[1.75rem] bg-base-100/70 px-2 py-2 text-base-content! shadow-sm backdrop-blur-sm transition-colors hover:bg-base-100" href="<%- (L.system?.["system_url"]) ?? '' %>/search/hashtag/<%- (L.hashtag?.["hashtag"]) ?? '' %>">
+          <span class="flex w-9 shrink-0 items-center justify-center self-stretch rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl bg-linear-to-b from-error via-warning to-warning/25 text-xs font-bold tabular-nums <% if ((L.__loop_hashtag?.iteration) <= L._trending_total * 0.6) { %>text-white<% } else { %>text-base-content/70<% } %>" style="background-size: 100% <%- (L._trending_total * 100) ?? '' %>%; background-position: 0 <%- (L._trending_position) ?? '' %>%;"><%- ((L.__loop_hashtag?.iteration)) ?? '' %></span>
+          <span class="min-w-0 grow">
+            <span class="block truncate text-sm font-semibold" title="#<%- (L.hashtag?.["hashtag"]) ?? '' %>">#<%- (L.hashtag?.["hashtag"]) ?? '' %></span>
+            <span class="block text-xs text-base-content/60"><%- (L.hashtag?.["frequency"]) ?? '' %> <%- (__("Posts")) ?? '' %></span>
+          </span>
+          <span class="icon-[tabler--arrow-up-right] size-4 shrink-0 text-error opacity-0 transition-opacity group-hover:opacity-100 rtl:-scale-x-100" aria-hidden="true"></span>
+        </a>
+      </li>
+    <% } } } %>
+  </ol>
+</div>

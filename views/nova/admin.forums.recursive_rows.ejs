@@ -1,0 +1,47 @@
+<% if (!L._depth) { %><% L._depth = (0); %><% } %>
+<tr data-tree-depth="<%- (L._depth) ?? '' %>">
+  <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["forum_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> <%- (L.row?.["forum_name"]) ?? '' %>"></td>
+  <td>
+    <span class="inline-flex items-center gap-1">
+      <%- _inc("__tree_toggle.tpl", { "_has_children": (L.row?.["childs"]) }) %>
+      <a class="admin-list-group-title" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/forums/<%- (L.row?.["forum_id"]) ?? '' %>/<%- (L.row?.["title_url"]) ?? '' %>">
+        <%- (L.row?.["forum_name"]) ?? '' %>
+      </a>
+    </span>
+  </td>
+  <td>
+    <%- (_mod(L.row?.["forum_description"], "truncate", 50)) ?? '' %>
+  </td>
+  <td>
+    <%- (_mod(L.row?.["forum_threads"], "number_format")) ?? '' %>
+  </td>
+  <td>
+    <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (L.row?.["forum_order"]) ?? '' %></span>
+  </td>
+  <td class="admin-list-actions-column w-14 text-end">
+    <div class="dropdown relative inline-flex [--placement:bottom-end]">
+      <button id="forum-actions-<%- (L.row?.["forum_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> <%- (L.row?.["forum_name"]) ?? '' %>">
+        <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+      </button>
+      <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="forum-actions-<%- (L.row?.["forum_id"]) ?? '' %>">
+        <li>
+          <a class="dropdown-item px-2" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/forums/edit_forum/<%- (L.row?.["forum_id"]) ?? '' %>">
+            <span class="icon-[tabler--edit] size-4" aria-hidden="true"></span>
+            <%- (__("Edit")) ?? '' %>
+          </a>
+        </li>
+        <li>
+          <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="forum" data-id="<%- (L.row?.["forum_id"]) ?? '' %>">
+            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+            <%- (__("Delete")) ?? '' %>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </td>
+</tr>
+<% if (L.row?.["childs"]) { %>
+  <% { const __entries_1 = _each(L.row?.["childs"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._row = __v_1;  L.__loop__row = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+    <%- _inc("admin.forums.recursive_rows.tpl", { "row": (L._row), "_depth": (L._depth+1) }) %>
+  <% } } } %>
+<% } %>

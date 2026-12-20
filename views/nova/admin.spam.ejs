@@ -1,0 +1,819 @@
+<section class="admin-settings-page admin-list-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-spam-title">
+  <header class="admin-list-heading flex items-start justify-between gap-4<% if (L.sub_view == "settings" || L.sub_view == "rules" || L.sub_view == "guide") { %> lg:col-span-full lg:row-start-1<% } %>">
+    <div class="admin-settings-heading grid gap-1.5">
+      <h1 id="admin-spam-title" class="text-2xl font-semibold">
+        <% if (L.sub_view == "spammers") { %>
+          <%- (__("Spammers")) ?? '' %>
+        <% } else if (L.sub_view == "marked" || L.sub_view == "log") { %>
+          <%- (__("Spam History")) ?? '' %>
+        <% } else if (L.sub_view == "rules" && !L.user?._is_admin) { %>
+          <%- (__("Spam Rules")) ?? '' %>
+        <% } else if (L.sub_view == "guide" && !L.user?._is_admin) { %>
+          <%- (__("How It Works")) ?? '' %>
+        <% } else if (L.sub_view == "settings" || L.sub_view == "rules" || L.sub_view == "guide") { %>
+          <%- (__("Spam Settings")) ?? '' %>
+        <% } else { %>
+          <%- (__("Spam Review")) ?? '' %>
+        <% } %>
+      </h1>
+      <p class="text-base-content/60 text-sm">
+        <% if (L.sub_view == "reported") { %>
+          <span class="font-medium text-base-content"><%- (__("Were members right to report this as spam?")) ?? '' %></span>
+          <%- (__("Content and accounts your members reported as spam. They stay visible until you decide.")) ?? '' %>
+        <% } else if (L.sub_view == "held") { %>
+          <span class="font-medium text-base-content"><%- (__("Should this post or comment go public?")) ?? '' %></span>
+          <%- (__("Posts and comments that could be spam, so they are not public yet. Approve them to make them public, or mark them as spam to keep them hidden.")) ?? '' %>
+        <% } else if (L.sub_view == "spammers") { %>
+          <%- (__("Accounts marked as spammers and what they can still do.")) ?? '' %>
+        <% } else if (L.sub_view == "marked") { %>
+          <%- (__("What was marked as spam or not spam. You can change any decision.")) ?? '' %>
+        <% } else if (L.sub_view == "log") { %>
+          <%- (__("Every change to an account's status, who made it and why.")) ?? '' %>
+        <% } else if (L.sub_view == "rules") { %>
+          <%- (__("Words, hashtags and websites that block content or flag its author.")) ?? '' %>
+        <% } else if (L.sub_view == "settings") { %>
+          <%- (__("Choose what happens to spammers and how new accounts are limited.")) ?? '' %>
+        <% } else if (L.sub_view == "guide") { %>
+          <%- (__("How Spam Control finds spam and what each status means.")) ?? '' %>
+        <% } else { %>
+          <span class="font-medium text-base-content"><%- (__("Is this account a spammer?")) ?? '' %></span>
+          <%- (__("Suspected accounts, and spammers who asked for a review.")) ?? '' %>
+        <% } %>
+      </p>
+    </div>
+  </header>
+
+  <!-- tabs -->
+  <% if (L.sub_view == "" || L.sub_view == "reported" || L.sub_view == "held") { %>
+    <div>
+      <nav class="tabs admin-settings-nav admin-form-tabs max-sm:hidden!" aria-label="<%- (__("Spam Review")) ?? '' %>">
+        <a class="tab<% if (L.sub_view == "") { %> tab-active<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam" <% if (L.sub_view == "") { %>aria-current="page"<% } %>>
+          <span class="icon-[tabler--users] size-4" aria-hidden="true"></span><%- (__("Accounts")) ?? '' %><% if (L.spam_insights?.["accounts"]) { %><span class="badge badge-soft badge-sm rounded-full tabular-nums"><%- (_mod(L.spam_insights?.["accounts"], "number_format")) ?? '' %></span><% } %>
+        </a>
+        <a class="tab<% if (L.sub_view == "reported") { %> tab-active<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/reported" <% if (L.sub_view == "reported") { %>aria-current="page"<% } %>>
+          <span class="icon-[tabler--flag] size-4" aria-hidden="true"></span><%- (__("Reports")) ?? '' %><% if (L.spam_insights?.["reported"]) { %><span class="badge badge-soft badge-sm rounded-full tabular-nums"><%- (_mod(L.spam_insights?.["reported"], "number_format")) ?? '' %></span><% } %>
+        </a>
+        <a class="tab<% if (L.sub_view == "held") { %> tab-active<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/held" <% if (L.sub_view == "held") { %>aria-current="page"<% } %>>
+          <span class="icon-[tabler--clock-pause] size-4" aria-hidden="true"></span><%- (__("On Hold")) ?? '' %><% if (L.spam_insights?.["held"]) { %><span class="badge badge-soft badge-sm rounded-full tabular-nums"><%- (_mod(L.spam_insights?.["held"], "number_format")) ?? '' %></span><% } %>
+        </a>
+      </nav>
+      <% const __capPrev_1 = __append; let __capBuf_1 = ''; __append = (s) => { __capBuf_1 += (s ?? ''); }; %>
+        <li><a class="dropdown-item px-2<% if (L.sub_view == "") { %> dropdown-active<% } %>" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam" <% if (L.sub_view == "") { %>aria-current="page"<% } %>><span class="icon-[tabler--users] size-4" aria-hidden="true"></span><%- (__("Accounts")) ?? '' %><% if (L.spam_insights?.["accounts"]) { %><span class="badge badge-soft badge-sm ms-auto rounded-full tabular-nums"><%- (_mod(L.spam_insights?.["accounts"], "number_format")) ?? '' %></span><% } %></a></li>
+        <li><a class="dropdown-item px-2<% if (L.sub_view == "reported") { %> dropdown-active<% } %>" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/reported" <% if (L.sub_view == "reported") { %>aria-current="page"<% } %>><span class="icon-[tabler--flag] size-4" aria-hidden="true"></span><%- (__("Reports")) ?? '' %><% if (L.spam_insights?.["reported"]) { %><span class="badge badge-soft badge-sm ms-auto rounded-full tabular-nums"><%- (_mod(L.spam_insights?.["reported"], "number_format")) ?? '' %></span><% } %></a></li>
+        <li><a class="dropdown-item px-2<% if (L.sub_view == "held") { %> dropdown-active<% } %>" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/held" <% if (L.sub_view == "held") { %>aria-current="page"<% } %>><span class="icon-[tabler--clock-pause] size-4" aria-hidden="true"></span><%- (__("On Hold")) ?? '' %><% if (L.spam_insights?.["held"]) { %><span class="badge badge-soft badge-sm ms-auto rounded-full tabular-nums"><%- (_mod(L.spam_insights?.["held"], "number_format")) ?? '' %></span><% } %></a></li>
+      <% __append = __capPrev_1; L.spam_review_menu = __capBuf_1; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["spam_review_menu"] = __capBuf_1; } %>
+      <%- _inc("__admin.tabs_menu.tpl", { "_id": ("admin-spam-review-menu"), "_label": (__("Spam Review")), "_icon": (((L.sub_view == "reported") ? "icon-[tabler--flag]" : ((L.sub_view == "held") ? "icon-[tabler--clock-pause]" : "icon-[tabler--users]"))), "_title": (((L.sub_view == "reported") ? __("Reports") : ((L.sub_view == "held") ? __("On Hold") : __("Accounts")))), "_items": (L.smarty?.capture?.spam_review_menu) }) %>
+    </div>
+  <% } else if (L.sub_view == "marked" || L.sub_view == "log") { %>
+    <div>
+      <nav class="tabs admin-settings-nav admin-form-tabs max-sm:hidden!" aria-label="<%- (__("Spam History")) ?? '' %>">
+        <a class="tab<% if (L.sub_view == "marked") { %> tab-active<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/marked" <% if (L.sub_view == "marked") { %>aria-current="page"<% } %>>
+          <span class="icon-[tabler--tags] size-4" aria-hidden="true"></span><%- (__("Decisions")) ?? '' %>
+        </a>
+        <a class="tab<% if (L.sub_view == "log") { %> tab-active<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/log" <% if (L.sub_view == "log") { %>aria-current="page"<% } %>>
+          <span class="icon-[tabler--history] size-4" aria-hidden="true"></span><%- (__("Log")) ?? '' %>
+        </a>
+      </nav>
+      <% const __capPrev_2 = __append; let __capBuf_2 = ''; __append = (s) => { __capBuf_2 += (s ?? ''); }; %>
+        <li><a class="dropdown-item px-2<% if (L.sub_view == "marked") { %> dropdown-active<% } %>" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/marked" <% if (L.sub_view == "marked") { %>aria-current="page"<% } %>><span class="icon-[tabler--tags] size-4" aria-hidden="true"></span><%- (__("Decisions")) ?? '' %></a></li>
+        <li><a class="dropdown-item px-2<% if (L.sub_view == "log") { %> dropdown-active<% } %>" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/log" <% if (L.sub_view == "log") { %>aria-current="page"<% } %>><span class="icon-[tabler--history] size-4" aria-hidden="true"></span><%- (__("Log")) ?? '' %></a></li>
+      <% __append = __capPrev_2; L.spam_history_menu = __capBuf_2; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["spam_history_menu"] = __capBuf_2; } %>
+      <%- _inc("__admin.tabs_menu.tpl", { "_id": ("admin-spam-history-menu"), "_label": (__("Spam History")), "_icon": (((L.sub_view == "log") ? "icon-[tabler--history]" : "icon-[tabler--tags]")), "_title": (((L.sub_view == "log") ? __("Log") : __("Decisions"))), "_items": (L.smarty?.capture?.spam_history_menu) }) %>
+    </div>
+  <% } else if (L.sub_view == "settings" || L.sub_view == "rules" || L.sub_view == "guide") { %>
+    <nav class="tabs admin-settings-nav" aria-label="<%- (__("Spam Settings")) ?? '' %>">
+      <% if (L.user?._is_admin) { %>
+        <a class="tab<% if (L.sub_view == "settings") { %> tab-active<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/settings" <% if (L.sub_view == "settings") { %>aria-current="page"<% } %>>
+          <span class="icon-[tabler--settings] size-4" aria-hidden="true"></span><%- (__("General")) ?? '' %>
+        </a>
+      <% } %>
+      <a class="tab<% if (L.sub_view == "rules") { %> tab-active<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/rules" <% if (L.sub_view == "rules") { %>aria-current="page"<% } %>>
+        <span class="icon-[tabler--filter-cog] size-4" aria-hidden="true"></span><%- (__("Rules")) ?? '' %>
+      </a>
+      <a class="tab<% if (L.sub_view == "guide") { %> tab-active<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/guide" <% if (L.sub_view == "guide") { %>aria-current="page"<% } %>>
+        <span class="icon-[tabler--book] size-4" aria-hidden="true"></span><%- (__("How It Works")) ?? '' %>
+      </a>
+    </nav>
+  <% } %>
+  <!-- tabs -->
+
+  <% if (L.sub_view == "" || L.sub_view == "spammers") { %>
+    <!-- accounts -->
+    <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none js_admin-bulk" aria-label="<%- (__("Accounts")) ?? '' %>" data-handle="spam_users">
+      <div class="js-flyonui-datatable-toolbar border-base-300 flex items-center justify-between gap-3 border-b px-5 py-3 max-md:flex-wrap">
+        <% if (L.rows) { %>
+          <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("spam_users") }) %>
+        <% } %>
+        <form class="admin-list-filters-inline flex flex-wrap items-center gap-2" action="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam<% if (L.sub_view == "spammers") { %>/spammers<% } %>" method="get" role="search">
+          <label class="input max-w-60">
+            <span class="icon-[tabler--search] text-base-content/80 my-auto me-3 size-4 shrink-0" aria-hidden="true"></span>
+            <input type="search" class="grow" name="query" value="<%- (L.query) ?? '' %>" placeholder="<%- (__("Search")) ?? '' %>" title="<%- (__("Search by Username, Email or IP")) ?? '' %>" aria-label="<%- (__("Search by Username, Email or IP")) ?? '' %>" autocomplete="off">
+          </label>
+          <% if (L.query) { %>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam<% if (L.sub_view == "spammers") { %>/spammers<% } %>" class="btn btn-outline h-9 min-h-9">
+              <span class="icon-[tabler--refresh] size-4" aria-hidden="true"></span>
+              <%- (__("Reset")) ?? '' %>
+            </a>
+          <% } %>
+        </form>
+        <% if (L.pager_sizes) { %><%- (L.pager_sizes) ?? '' %><% } %>
+      </div>
+      <% if (L.rows) { %>
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table admin-list-table">
+            <thead>
+              <tr>
+                <th class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+                <th><%- (__("Account")) ?? '' %></th>
+                <th><%- (__("Status")) ?? '' %></th>
+                <th><%- (__("Mode")) ?? '' %></th>
+                <th><%- (__("Why")) ?? '' %></th>
+                <th><%- (__("Since")) ?? '' %></th>
+                <th class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_3 = _each(L.rows); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.row = __v_3;  L.__loop_row = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                <tr>
+                  <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["user_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> <%- (L.row?.["user_fullname"]) ?? '' %>"></td>
+                  <td>
+                    <a class="admin-list-identity flex min-w-0 items-center gap-3" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["user_name"]) ?? '' %>">
+                      <img class="admin-list-avatar size-[30px] shrink-0 rounded-full border border-base-300 object-cover" src="<%- (L.row?.["user_picture"]) ?? '' %>" alt="" width="30" height="30" loading="lazy">
+                      <span class="admin-list-identity-text grid min-w-32 max-w-md gap-0.5">
+                        <span class="admin-list-name truncate text-sm font-semibold" title="<%- (L.row?.["user_fullname"]) ?? '' %>"><%- (L.row?.["user_fullname"]) ?? '' %></span>
+                        <span class="admin-list-id truncate text-xs" title="<%- (L.row?.["user_email"]) ?? '' %>"><%- (L.row?.["user_email"]) ?? '' %></span>
+                      </span>
+                    </a>
+                  </td>
+                  <td><%- _inc("__admin_spam_status.tpl", { "_status": (L.row?.["spam"]?.["status"]), "_mode": ("") }) %></td>
+                  <td><% if (L.row?.["spam"]?.["mode"]) { %><%- _inc("__admin_spam_mode.tpl", { "_mode": (L.row?.["spam"]?.["mode"]) }) %><% } else { %><span class="text-base-content/50">-</span><% } %></td>
+                  <td>
+                    <div class="grid min-w-64 max-w-md gap-1">
+                      <% if (L.row?.["why"]) { %>
+                        <%- _inc("__admin_spam_why.tpl", { "_why": (L.row?.["why"]) }) %>
+                        <% if (L.row?.["why"]?.["reason"]) { %>
+                          <span class="text-base-content/70 truncate text-xs" title="<%- (L.row?.["why"]?.["reason"]) ?? '' %>"><%- (L.row?.["why"]?.["reason"]) ?? '' %></span>
+                        <% } %>
+                      <% } %>
+                      <% if (L.row?.["spam_node_type"] && L.row?.["spam_node_id"]) { %>
+                        <%- _inc("__admin_spam_view.tpl", { "_type": (L.row?.["spam_node_type"]), "_id": (L.row?.["spam_node_id"]), "_evidence": (true), "_disabled": (false) }) %>
+                      <% } %>
+                      <% if (L.row?.["appeal_id"]) { %>
+                        <div class="mt-1 grid gap-0.5 rounded-[8px] bg-base-200 px-3 py-2">
+                          <span class="text-xs font-medium"><%- (__("Review request")) ?? '' %></span>
+                          <span class="text-base-content/70 line-clamp-2 text-xs whitespace-normal [overflow-wrap:anywhere]" title="<%- (L.row?.["appeal_message"]) ?? '' %>"><%- (L.row?.["appeal_message"]) ?? '' %></span>
+                        </div>
+                      <% } %>
+                    </div>
+                  </td>
+                  <td><% if (L.row?.["user_spam_date"]) { %><%- (_mod(L.row?.["user_spam_date"], "date_format", "%e %B %Y")) ?? '' %><% } %></td>
+                  <td class="admin-list-actions-column w-14 text-end">
+                    <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                      <button id="spam-actions-<%- (L.row?.["user_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> <%- (L.row?.["user_fullname"]) ?? '' %>">
+                        <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                      </button>
+                      <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="spam-actions-<%- (L.row?.["user_id"]) ?? '' %>">
+                        <li>
+                          <button type="button" class="dropdown-item px-2 js_modal" role="menuitem" data-url="admin/spam.php?do=mark_user&id=<%- (L.row?.["user_id"]) ?? '' %><% if (L.sub_view == "") { %>&status=spammer<% } %>">
+                            <span class="icon-[tabler--user-x] size-4" aria-hidden="true"></span>
+                            <% if (L.sub_view == "") { %><%- (__("Mark as Spammer")) ?? '' %><% } else { %><%- (__("Change Status")) ?? '' %><% } %>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 js_admin-deleter" role="menuitem" data-handle="spam_user_regular" data-id="<%- (L.row?.["user_id"]) ?? '' %>" data-confirm-title='<%- (__("Not Spam")) ?? '' %>' data-delete-message='<%- (__("This account goes back to normal and its hidden content is restored. Continue?")) ?? '' %>'>
+                            <span class="icon-[tabler--user-check] size-4" aria-hidden="true"></span>
+                            <%- (__("Not Spam")) ?? '' %>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 js_admin-deleter" role="menuitem" data-handle="spam_user_trusted" data-id="<%- (L.row?.["user_id"]) ?? '' %>" data-confirm-title='<%- (__("Mark as Trusted")) ?? '' %>' data-delete-message='<%- (__("Trusted accounts are never flagged automatically. Continue?")) ?? '' %>'>
+                            <span class="icon-[tabler--shield-check] size-4" aria-hidden="true"></span>
+                            <%- (__("Mark as Trusted")) ?? '' %>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 js_modal" role="menuitem" data-url="admin/spam.php?do=related&id=<%- (L.row?.["user_id"]) ?? '' %>" data-size="extra-large">
+                            <span class="icon-[tabler--users-group] size-4" aria-hidden="true"></span>
+                            <%- (__("Related Accounts")) ?? '' %>
+                          </button>
+                        </li>
+                        <li>
+                          <a class="dropdown-item px-2" role="menuitem" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/edit/<%- (L.row?.["user_id"]) ?? '' %>">
+                            <span class="icon-[tabler--edit] size-4" aria-hidden="true"></span>
+                            <%- (__("Edit")) ?? '' %>
+                          </a>
+                        </li>
+                        <% if (L.row?.["appeal_id"]) { %>
+                          <li>
+                            <button type="button" class="dropdown-item px-2 js_admin-deleter" role="menuitem" data-handle="spam_appeal" data-id="<%- (L.row?.["appeal_id"]) ?? '' %>" data-confirm-title='<%- (__("Reject Request")) ?? '' %>' data-delete-message='<%- (__("This member won't be able to ask again during this restriction. Are you sure you want to reject this review request?")) ?? '' %>'>
+                              <span class="icon-[tabler--message-x] size-4" aria-hidden="true"></span>
+                              <%- (__("Reject Request")) ?? '' %>
+                            </button>
+                          </li>
+                        <% } %>
+                        <% if (L.sub_view == "spammers") { %>
+                          <li>
+                            <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="spam_user_purge" data-id="<%- (L.row?.["user_id"]) ?? '' %>" data-confirm-title='<%- (__("Delete Hidden Content")) ?? '' %>' data-delete-message='<%- (__("Their hidden posts and comments will be deleted for good. This cannot be undone. Continue?")) ?? '' %>'>
+                              <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                              <%- (__("Delete Hidden Content")) ?? '' %>
+                            </button>
+                          </li>
+                        <% } %>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (L.pager) { %>
+          <div class="admin-list-pager"><%- (L.pager) ?? '' %></div>
+        <% } %>
+      <% } else { %>
+        <div class="admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none admin-list-empty-inline min-h-60 border-0 bg-transparent">
+          <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+            <span class="icon-[tabler--shield-check] size-6" aria-hidden="true"></span>
+          </div>
+          <h2><% if (L.query) { %><%- (__("No accounts found")) ?? '' %><% } else if (L.sub_view == "spammers") { %><%- (__("No spammers")) ?? '' %><% } else { %><%- (__("Nothing to review")) ?? '' %><% } %></h2>
+          <p><% if (L.query) { %><%- (__("Try another username, email or IP.")) ?? '' %><% } else { %><%- (__("Accounts appear here when they are flagged or ask for a review.")) ?? '' %><% } %></p>
+        </div>
+      <% } %>
+    </section>
+    <!-- accounts -->
+
+  <% } else if (L.sub_view == "reported") { %>
+    <!-- reported -->
+    <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none" aria-label="<%- (__("Reported as Spam")) ?? '' %>">
+      <% if (L.pager_sizes) { %>
+        <div class="js-flyonui-datatable-toolbar border-base-300 flex items-center justify-end gap-3 border-b px-5 py-3"><%- (L.pager_sizes) ?? '' %></div>
+      <% } %>
+      <% if (L.rows) { %>
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table admin-list-table">
+            <thead>
+              <tr>
+                <th><%- (__("Reported Item")) ?? '' %></th>
+                <th><%- (__("Author or Owner")) ?? '' %></th>
+                <th><%- (__("Reported By")) ?? '' %></th>
+                <th><%- (__("Last Report")) ?? '' %></th>
+                <th class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_4 = _each(L.rows); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L.row = __v_4;  L.__loop_row = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+                <tr>
+                  <td>
+                    <div class="flex min-w-64 max-w-md items-start gap-3" id="spam-report-<%- (L.row?.["node_type"]) ?? '' %>-<%- (L.row?.["node_id"]) ?? '' %>">
+                      <% if (L.row?.["node_type"] == "user") { %>
+                        <%- _inc("__admin_spam_thumb.tpl", { "_image": (L.row?.["node"]?.["author"]?.["user_picture"]), "_type": (L.row?.["node_type"]) }) %>
+                      <% } else { %>
+                        <%- _inc("__admin_spam_thumb.tpl", { "_image": (L.row?.["node"]?.["image"]), "_type": (L.row?.["node_type"]) }) %>
+                      <% } %>
+                      <div class="grid min-w-0 gap-0.5">
+                        <span><%- _inc("__admin_spam_type.tpl", { "_type": (L.row?.["node_type"]), "_label": ("") }) %></span>
+                        <% if (L.row?.["node"]?.["title"]) { %>
+                          <span class="truncate text-sm font-semibold" title="<%- (_mod(L.row?.["node"]?.["title"], "escape", "html")) ?? '' %>"><%- (_mod(L.row?.["node"]?.["title"], "escape", "html")) ?? '' %></span>
+                        <% } %>
+                        <% if (L.row?.["node"]?.["text"]) { %>
+                          <span class="line-clamp-2 text-xs text-base-content/70 whitespace-normal [overflow-wrap:anywhere]" title="<%- (_mod(L.row?.["node"]?.["text"], "escape", "html")) ?? '' %>"><%- (_mod(L.row?.["node"]?.["text"], "escape", "html")) ?? '' %></span>
+                        <% } %>
+                        <% if (L.row?.["node"]?.["link"]) { %>
+                          <span class="truncate text-xs text-base-content/60" title="<%- (_mod(L.row?.["node"]?.["link"]?.["url"], "escape", "html")) ?? '' %>"><%- (_mod(L.row?.["node"]?.["link"]?.["host"], "escape", "html")) ?? '' %></span>
+                        <% } %>
+                        <% if (!in_array(L.row?.["node_type"], ["user", "page", "group"])) { %>
+                          <%- _inc("__admin_spam_view.tpl", { "_type": (L.row?.["node_type"]), "_id": (L.row?.["node_id"]), "_evidence": (false), "_disabled": (false) }) %>
+                        <% } %>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <% if (L.row?.["node"]?.["author"]) { %>
+                      <div class="flex min-w-0 items-center gap-3">
+                        <a class="shrink-0" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["node"]?.["author"]?.["user_name"]) ?? '' %>">
+                          <img class="admin-list-avatar size-[30px] rounded-full border border-base-300 object-cover" src="<%- (L.row?.["node"]?.["author"]?.["user_picture"]) ?? '' %>" alt="<%- (L.row?.["node"]?.["author"]?.["user_fullname"]) ?? '' %>" width="30" height="30" loading="lazy">
+                        </a>
+                        <div class="grid min-w-0 gap-1">
+                          <a class="truncate text-sm font-semibold" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["node"]?.["author"]?.["user_name"]) ?? '' %>" title="<%- (L.row?.["node"]?.["author"]?.["user_fullname"]) ?? '' %>"><%- (L.row?.["node"]?.["author"]?.["user_fullname"]) ?? '' %></a>
+                          <span><%- _inc("__admin_spam_status.tpl", { "_status": (L.row?.["node"]?.["author"]?.["spam"]?.["status"]), "_mode": (L.row?.["node"]?.["author"]?.["spam"]?.["mode"]) }) %></span>
+                        </div>
+                      </div>
+                    <% } %>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <div class="flex -space-x-2">
+                        <% { const __entries_5 = _each(L.row?.["reporters_list"]); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L.reporter = __v_5;  L.__loop_reporter = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+                          <img class="size-7 rounded-full border-2 border-base-100 object-cover" src="<%- (L.reporter?.["user_picture"]) ?? '' %>" alt="" width="28" height="28" loading="lazy" title="<%- (L.reporter?.["user_fullname"]) ?? '' %>">
+                        <% } } } %>
+                      </div>
+                      <span class="text-sm font-semibold tabular-nums"><%- (_mod(L.row?.["reporters"], "number_format")) ?? '' %></span>
+                    </div>
+                  </td>
+                  <td><%- (_mod(L.row?.["last_time"], "date_format", "%e %B %Y")) ?? '' %></td>
+                  <td class="admin-list-actions-column w-14 text-end">
+                    <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                      <button id="spam-reported-<%- (L.row?.["node_type"]) ?? '' %>-<%- (L.row?.["node_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Actions")) ?? '' %>">
+                        <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                      </button>
+                      <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="spam-reported-<%- (L.row?.["node_type"]) ?? '' %>-<%- (L.row?.["node_id"]) ?? '' %>">
+                        <% if (L.row?.["node"]?.["markable"]) { %>
+                          <li>
+                            <button type="button" class="dropdown-item px-2 text-error js_modal" role="menuitem" data-url="admin/spam.php?do=mark_content&type=<%- (L.row?.["node_type"]) ?? '' %>&id=<%- (L.row?.["node_id"]) ?? '' %>">
+                              <span class="icon-[tabler--shield-x] size-4" aria-hidden="true"></span>
+                              <%- (__("Mark as Spam")) ?? '' %>
+                            </button>
+                          </li>
+                        <% } else if (L.row?.["node"]?.["author"] && L.row?.["node"]?.["author"]?.["user_group"] >= 3) { %>
+                          <li>
+                            <button type="button" class="dropdown-item px-2 text-error js_modal" role="menuitem" data-url="admin/spam.php?do=mark_user&id=<%- (L.row?.["node"]?.["author"]?.["user_id"]) ?? '' %>&status=spammer">
+                              <span class="icon-[tabler--user-x] size-4" aria-hidden="true"></span>
+                              <% if (L.row?.["node_type"] == "user") { %><%- (__("Mark as Spammer")) ?? '' %><% } else { %><%- (__("Mark Owner as Spammer")) ?? '' %><% } %>
+                            </button>
+                          </li>
+                        <% } %>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 js_admin-deleter" role="menuitem" data-handle="spam_content_safe" data-id="<%- (L.row?.["node_id"]) ?? '' %>" data-node="<%- (L.row?.["node_type"]) ?? '' %>" data-confirm-title='<%- (__("Not Spam")) ?? '' %>' data-delete-message='<%- (__("The spam reports on this item will be closed. Continue?")) ?? '' %>'>
+                            <span class="icon-[tabler--check] size-4" aria-hidden="true"></span>
+                            <%- (__("Not Spam")) ?? '' %>
+                          </button>
+                        </li>
+                        <% if (L.row?.["node"]?.["author"] && L.row?.["node"]?.["author"]?.["user_group"] >= 3) { %>
+                          <li>
+                            <button type="button" class="dropdown-item px-2 js_modal" role="menuitem" data-url="admin/spam.php?do=related&id=<%- (L.row?.["node"]?.["author"]?.["user_id"]) ?? '' %>" data-size="extra-large">
+                              <span class="icon-[tabler--users-group] size-4" aria-hidden="true"></span>
+                              <%- (__("Related Accounts")) ?? '' %>
+                            </button>
+                          </li>
+                        <% } %>
+                        <% if (in_array(L.row?.["node_type"], ["user", "page", "group"])) { %>
+                          <li>
+                            <a class="dropdown-item px-2" role="menuitem" target="_blank" href="<%- (L.row?.["node"]?.["url"]) ?? '' %>">
+                              <span class="icon-[tabler--eye] size-4" aria-hidden="true"></span>
+                              <%- (__("View")) ?? '' %>
+                            </a>
+                          </li>
+                        <% } else { %>
+                          <li>
+                            <button type="button" class="dropdown-item px-2 js_modal" role="menuitem" data-url="admin/spam.php?do=view&type=<%- (L.row?.["node_type"]) ?? '' %>&id=<%- (L.row?.["node_id"]) ?? '' %>" data-size="large">
+                              <span class="icon-[tabler--eye] size-4" aria-hidden="true"></span>
+                              <%- (__("View Full Content")) ?? '' %>
+                            </button>
+                          </li>
+                        <% } %>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (L.pager) { %>
+          <div class="admin-list-pager"><%- (L.pager) ?? '' %></div>
+        <% } %>
+      <% } else { %>
+        <div class="admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none admin-list-empty-inline min-h-60 border-0 bg-transparent">
+          <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+            <span class="icon-[tabler--flag] size-6" aria-hidden="true"></span>
+          </div>
+          <h2><%- (__("No spam reports")) ?? '' %></h2>
+          <p><%- (__("Reports filed under a spam reason show up here.")) ?? '' %></p>
+        </div>
+      <% } %>
+    </section>
+    <!-- reported -->
+
+  <% } else if (L.sub_view == "held") { %>
+    <!-- held -->
+    <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none js_admin-bulk" aria-label="<%- (__("On Hold")) ?? '' %>" data-handle="spam_held">
+      <% if (L.rows) { %>
+        <div class="js-flyonui-datatable-toolbar border-base-300 flex items-center justify-between gap-3 border-b px-5 py-3 max-md:flex-wrap">
+          <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("spam_held") }) %>
+          <% if (L.pager_sizes) { %><%- (L.pager_sizes) ?? '' %><% } %>
+        </div>
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table admin-list-table">
+            <thead>
+              <tr>
+                <th class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+                <th><%- (__("Content")) ?? '' %></th>
+                <th><%- (__("Author")) ?? '' %></th>
+                <th><%- (__("Why")) ?? '' %></th>
+                <th><%- (__("Time")) ?? '' %></th>
+                <th class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_6 = _each(L.rows); if (__entries_6.length > 0) { for (let __idx_6 = 0; __idx_6 < __entries_6.length; __idx_6++) { const [__k_6, __v_6] = __entries_6[__idx_6]; L.row = __v_6;  L.__loop_row = { index: __idx_6, iteration: __idx_6 + 1, first: __idx_6 === 0, last: __idx_6 === __entries_6.length - 1, total: __entries_6.length, key: __k_6 }; %>
+                <tr>
+                  <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["node_type"]) ?? '' %>-<%- (L.row?.["node_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %>"></td>
+                  <td>
+                    <div class="flex min-w-64 max-w-md items-start gap-3">
+                      <%- _inc("__admin_spam_thumb.tpl", { "_image": (L.row?.["node"]?.["image"]), "_type": (L.row?.["node_type"]) }) %>
+                      <div class="grid min-w-0 gap-0.5">
+                        <span><%- _inc("__admin_spam_type.tpl", { "_type": (L.row?.["node_type"]), "_label": ("") }) %></span>
+                        <% if (L.row?.["node"]?.["title"]) { %>
+                          <span class="truncate text-sm font-semibold" title="<%- (_mod(L.row?.["node"]?.["title"], "escape", "html")) ?? '' %>"><%- (_mod(L.row?.["node"]?.["title"], "escape", "html")) ?? '' %></span>
+                        <% } %>
+                        <% if (L.row?.["node"]?.["text"]) { %>
+                          <span class="line-clamp-2 text-xs text-base-content/70 whitespace-normal [overflow-wrap:anywhere]" title="<%- (_mod(L.row?.["node"]?.["text"], "escape", "html")) ?? '' %>"><%- (_mod(L.row?.["node"]?.["text"], "escape", "html")) ?? '' %></span>
+                        <% } %>
+                        <% if (L.row?.["node"]?.["link"]) { %>
+                          <span class="truncate text-xs text-base-content/60" title="<%- (_mod(L.row?.["node"]?.["link"]?.["url"], "escape", "html")) ?? '' %>"><%- (_mod(L.row?.["node"]?.["link"]?.["host"], "escape", "html")) ?? '' %></span>
+                        <% } %>
+                        <%- _inc("__admin_spam_view.tpl", { "_type": (L.row?.["node_type"]), "_id": (L.row?.["node_id"]), "_evidence": (false), "_disabled": (false) }) %>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <% if (L.row?.["node"]?.["author"]) { %>
+                      <div class="flex min-w-0 items-center gap-3">
+                        <a class="shrink-0" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["node"]?.["author"]?.["user_name"]) ?? '' %>">
+                          <img class="admin-list-avatar size-[30px] rounded-full border border-base-300 object-cover" src="<%- (L.row?.["node"]?.["author"]?.["user_picture"]) ?? '' %>" alt="<%- (L.row?.["node"]?.["author"]?.["user_fullname"]) ?? '' %>" width="30" height="30" loading="lazy">
+                        </a>
+                        <div class="grid min-w-0 gap-1">
+                          <a class="truncate text-sm font-semibold" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["node"]?.["author"]?.["user_name"]) ?? '' %>" title="<%- (L.row?.["node"]?.["author"]?.["user_fullname"]) ?? '' %>"><%- (L.row?.["node"]?.["author"]?.["user_fullname"]) ?? '' %></a>
+                          <span><%- _inc("__admin_spam_status.tpl", { "_status": (L.row?.["node"]?.["author"]?.["spam"]?.["status"]), "_mode": (L.row?.["node"]?.["author"]?.["spam"]?.["mode"]) }) %></span>
+                        </div>
+                      </div>
+                    <% } %>
+                  </td>
+                  <td>
+                    <div class="grid min-w-64 max-w-md gap-1">
+                      <%- _inc("__admin_spam_why.tpl", { "_why": (L.row?.["why"]) }) %>
+                      <span class="text-sm"><%- (L.row?.["why"]?.["title"]) ?? '' %></span>
+                      <% if (L.row?.["why"]?.["reason"]) { %>
+                        <span class="text-base-content/70 truncate text-xs" title="<%- (L.row?.["why"]?.["reason"]) ?? '' %>"><%- (L.row?.["why"]?.["reason"]) ?? '' %></span>
+                      <% } else if (L.row?.["why"]?.["type"] == "unknown") { %>
+                        <span class="text-base-content/70 text-xs"><%- (__("No reason was saved")) ?? '' %></span>
+                      <% } %>
+                    </div>
+                  </td>
+                  <td><%- (_mod(L.row?.["time"], "date_format", "%e %B %Y")) ?? '' %></td>
+                  <td class="admin-list-actions-column w-14 text-end">
+                    <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                      <button id="spam-held-<%- (L.row?.["node_type"]) ?? '' %>-<%- (L.row?.["node_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Actions")) ?? '' %>">
+                        <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                      </button>
+                      <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="spam-held-<%- (L.row?.["node_type"]) ?? '' %>-<%- (L.row?.["node_id"]) ?? '' %>">
+                        <li>
+                          <button type="button" class="dropdown-item px-2 js_admin-deleter" role="menuitem" data-handle="spam_content_approve" data-id="<%- (L.row?.["node_id"]) ?? '' %>" data-node="<%- (L.row?.["node_type"]) ?? '' %>" data-confirm-title='<%- (__("Approve")) ?? '' %>' data-delete-message='<%- (__("Everyone will be able to see this. It will also be saved as not spam. Continue?")) ?? '' %>'>
+                            <span class="icon-[tabler--check] size-4" aria-hidden="true"></span>
+                            <%- (__("Approve")) ?? '' %>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 text-error js_modal" role="menuitem" data-url="admin/spam.php?do=mark_content&type=<%- (L.row?.["node_type"]) ?? '' %>&id=<%- (L.row?.["node_id"]) ?? '' %>">
+                            <span class="icon-[tabler--shield-x] size-4" aria-hidden="true"></span>
+                            <%- (__("Mark as Spam")) ?? '' %>
+                          </button>
+                        </li>
+                        <% if (L.row?.["node"]?.["author"] && L.row?.["node"]?.["author"]?.["user_group"] >= 3) { %>
+                          <li>
+                            <button type="button" class="dropdown-item px-2 js_modal" role="menuitem" data-url="admin/spam.php?do=related&id=<%- (L.row?.["node"]?.["author"]?.["user_id"]) ?? '' %>" data-size="extra-large">
+                              <span class="icon-[tabler--users-group] size-4" aria-hidden="true"></span>
+                              <%- (__("Related Accounts")) ?? '' %>
+                            </button>
+                          </li>
+                        <% } %>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 js_modal" role="menuitem" data-url="admin/spam.php?do=view&type=<%- (L.row?.["node_type"]) ?? '' %>&id=<%- (L.row?.["node_id"]) ?? '' %>" data-size="large">
+                            <span class="icon-[tabler--eye] size-4" aria-hidden="true"></span>
+                            <%- (__("View Full Content")) ?? '' %>
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (L.pager) { %>
+          <div class="admin-list-pager"><%- (L.pager) ?? '' %></div>
+        <% } %>
+      <% } else { %>
+        <div class="admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none admin-list-empty-inline min-h-60 border-0 bg-transparent">
+          <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+            <span class="icon-[tabler--clock-pause] size-6" aria-hidden="true"></span>
+          </div>
+          <h2><%- (__("Nothing on hold")) ?? '' %></h2>
+          <p><%- (__("Posts and comments that could be spam show up here before they become public.")) ?? '' %></p>
+        </div>
+      <% } %>
+    </section>
+    <!-- held -->
+
+  <% } else if (L.sub_view == "marked") { %>
+    <!-- marked -->
+    <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none" aria-label="<%- (__("Marked Content")) ?? '' %>">
+      <div class="js-flyonui-datatable-toolbar border-base-300 flex items-center justify-between gap-3 border-b px-5 py-3 max-md:flex-wrap">
+        <form class="admin-list-filters-inline flex flex-wrap items-center gap-2" action="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/marked" method="get">
+          <select class="select" name="verdict" aria-label="<%- (__("Verdict")) ?? '' %>">
+            <option value=""><%- (__("All")) ?? '' %></option>
+            <option value="spam"<% if (L.verdict == "spam") { %> selected<% } %>><%- (__("Spam")) ?? '' %></option>
+            <option value="not_spam"<% if (L.verdict == "not_spam") { %> selected<% } %>><%- (__("Not Spam")) ?? '' %></option>
+          </select>
+          <button type="submit" class="btn btn-outline h-9 min-h-9">
+            <span class="icon-[tabler--filter] size-4" aria-hidden="true"></span>
+            <%- (__("Filter")) ?? '' %>
+          </button>
+        </form>
+        <% if (L.pager_sizes) { %><%- (L.pager_sizes) ?? '' %><% } %>
+      </div>
+      <% if (L.rows) { %>
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table admin-list-table">
+            <thead>
+              <tr>
+                <th><%- (__("Content")) ?? '' %></th>
+                <th><%- (__("Author")) ?? '' %></th>
+                <th><%- (__("Verdict")) ?? '' %></th>
+                <th><%- (__("Decided By")) ?? '' %></th>
+                <th><%- (__("Time")) ?? '' %></th>
+                <th class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_7 = _each(L.rows); if (__entries_7.length > 0) { for (let __idx_7 = 0; __idx_7 < __entries_7.length; __idx_7++) { const [__k_7, __v_7] = __entries_7[__idx_7]; L.row = __v_7;  L.__loop_row = { index: __idx_7, iteration: __idx_7 + 1, first: __idx_7 === 0, last: __idx_7 === __entries_7.length - 1, total: __entries_7.length, key: __k_7 }; %>
+                <tr>
+                  <td>
+                    <div class="flex min-w-64 max-w-md items-start gap-3">
+                      <%- _inc("__admin_spam_thumb.tpl", { "_image": (L.row?.["image"]), "_type": (L.row?.["node_type"]) }) %>
+                      <div class="grid min-w-0 gap-0.5">
+                        <span><%- _inc("__admin_spam_type.tpl", { "_type": (L.row?.["node_type"]), "_label": ("") }) %></span>
+                        <% if (L.row?.["snapshot"]?.["title"]) { %>
+                          <span class="truncate text-sm font-semibold" title="<%- (_mod(L.row?.["snapshot"]?.["title"], "escape", "html")) ?? '' %>"><%- (_mod(L.row?.["snapshot"]?.["title"], "escape", "html")) ?? '' %></span>
+                        <% } %>
+                        <% if (L.row?.["snapshot"]?.["text"]) { %>
+                          <span class="line-clamp-2 text-xs text-base-content/70 whitespace-normal [overflow-wrap:anywhere]" title="<%- (_mod(L.row?.["snapshot"]?.["text"], "escape", "html")) ?? '' %>"><%- (_mod(L.row?.["snapshot"]?.["text"], "escape", "html")) ?? '' %></span>
+                        <% } %>
+                        <% if (L.row?.["snapshot"]?.["link"]) { %>
+                          <span class="truncate text-xs text-base-content/60" title="<%- (_mod(L.row?.["snapshot"]?.["link"]?.["url"], "escape", "html")) ?? '' %>"><%- (_mod(L.row?.["snapshot"]?.["link"]?.["host"], "escape", "html")) ?? '' %></span>
+                        <% } %>
+                        <%- _inc("__admin_spam_view.tpl", { "_type": (L.row?.["node_type"]), "_id": (L.row?.["node_id"]), "_evidence": (false), "_disabled": (false) }) %>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <% if (L.row?.["author"]) { %>
+                      <div class="flex min-w-0 items-center gap-3">
+                        <a class="shrink-0" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["author"]?.["user_name"]) ?? '' %>">
+                          <img class="admin-list-avatar size-[30px] rounded-full border border-base-300 object-cover" src="<%- (L.row?.["author"]?.["user_picture"]) ?? '' %>" alt="<%- (L.row?.["author"]?.["user_fullname"]) ?? '' %>" width="30" height="30" loading="lazy">
+                        </a>
+                        <div class="grid min-w-0 gap-1">
+                          <a class="truncate text-sm font-semibold" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["author"]?.["user_name"]) ?? '' %>" title="<%- (L.row?.["author"]?.["user_fullname"]) ?? '' %>"><%- (L.row?.["author"]?.["user_fullname"]) ?? '' %></a>
+                          <span><%- _inc("__admin_spam_status.tpl", { "_status": (L.row?.["author"]?.["spam"]?.["status"]), "_mode": (L.row?.["author"]?.["spam"]?.["mode"]) }) %></span>
+                        </div>
+                      </div>
+                    <% } %>
+                  </td>
+                  <td>
+                    <% if (L.row?.["verdict"] == "spam") { %>
+                      <span class="badge badge-soft badge-error badge-sm rounded-full"><%- (__("Spam")) ?? '' %></span>
+                    <% } else { %>
+                      <span class="badge badge-soft badge-success badge-sm rounded-full"><%- (__("Not Spam")) ?? '' %></span>
+                    <% } %>
+                  </td>
+                  <td><% if (L.row?.["by_user_name"]) { %><%- (L.row?.["by_user_name"]) ?? '' %><% } else { %><%- (L.row?.["source_label"]) ?? '' %><% } %></td>
+                  <td><%- (_mod(L.row?.["time"], "date_format", "%e %B %Y")) ?? '' %></td>
+                  <td class="admin-list-actions-column w-14 text-end">
+                    <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                      <button id="spam-mark-<%- (L.row?.["mark_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Actions")) ?? '' %>">
+                        <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                      </button>
+                      <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="spam-mark-<%- (L.row?.["mark_id"]) ?? '' %>">
+                        <li>
+                          <button type="button" class="dropdown-item px-2 js_admin-deleter" role="menuitem" data-handle="spam_mark_reverse" data-id="<%- (L.row?.["mark_id"]) ?? '' %>" data-confirm-title='<% if (L.row?.["verdict"] == "spam") { %><%- (__("Not Spam")) ?? '' %><% } else { %><%- (__("Mark as Spam")) ?? '' %><% } %>' data-delete-message='<%- (__("Are you sure you want to change this decision?")) ?? '' %>'>
+                            <span class="icon-[tabler--arrows-exchange] size-4" aria-hidden="true"></span>
+                            <% if (L.row?.["verdict"] == "spam") { %><%- (__("Not Spam")) ?? '' %><% } else { %><%- (__("Mark as Spam")) ?? '' %><% } %>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 js_modal" role="menuitem" data-url="admin/spam.php?do=view&type=<%- (L.row?.["node_type"]) ?? '' %>&id=<%- (L.row?.["node_id"]) ?? '' %>" data-size="large">
+                            <span class="icon-[tabler--eye] size-4" aria-hidden="true"></span>
+                            <%- (__("View Full Content")) ?? '' %>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="spam_mark" data-id="<%- (L.row?.["mark_id"]) ?? '' %>" data-confirm-title='<%- (__("Forget Decision")) ?? '' %>' data-delete-message='<%- (__("This decision will no longer be used to teach the spam filters. The content stays as it is. Continue?")) ?? '' %>'>
+                            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                            <%- (__("Forget Decision")) ?? '' %>
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (L.pager) { %>
+          <div class="admin-list-pager"><%- (L.pager) ?? '' %></div>
+        <% } %>
+      <% } else { %>
+        <div class="admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none admin-list-empty-inline min-h-60 border-0 bg-transparent">
+          <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+            <span class="icon-[tabler--tags] size-6" aria-hidden="true"></span>
+          </div>
+          <h2><%- (__("Nothing marked yet")) ?? '' %></h2>
+          <p><%- (__("Mark posts, comments and messages as spam from their menu or from the review list.")) ?? '' %></p>
+        </div>
+      <% } %>
+    </section>
+    <!-- marked -->
+
+  <% } else if (L.sub_view == "rules") { %>
+    <div class="admin-settings-panel flex min-w-0 flex-col gap-6">
+      <!-- add rule -->
+      <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+        <form class="js_ajax-forms flex flex-col gap-4 p-6" data-url="admin/spam.php?do=rule_add">
+          <div class="grid gap-4 md:grid-cols-[10rem_minmax(0,1fr)_12rem_auto] md:items-end">
+            <div class="flex min-w-0 flex-col gap-2">
+              <label class="label-text" for="rule_type"><%- (__("Type")) ?? '' %></label>
+              <select class="select w-full" name="rule_type" id="rule_type">
+                <option value="domain"><%- (__("Website")) ?? '' %></option>
+                <option value="keyword"><%- (__("Word or Phrase")) ?? '' %></option>
+                <option value="hashtag"><%- (__("Hashtag")) ?? '' %></option>
+              </select>
+            </div>
+            <div class="flex min-w-0 flex-col gap-2">
+              <label class="label-text" for="rule_value"><%- (__("Value")) ?? '' %></label>
+              <input type="text" class="input w-full" name="rule_value" id="rule_value" placeholder="melarapillow.com.tw" required>
+            </div>
+            <div class="flex min-w-0 flex-col gap-2">
+              <label class="label-text" for="rule_action"><%- (__("Rule Action")) ?? '' %></label>
+              <select class="select w-full" name="rule_action" id="rule_action">
+                <option value="suspect"><%- (__("Flag the author as Suspected")) ?? '' %></option>
+                <option value="block"><%- (__("Block the content")) ?? '' %></option>
+                <option value="spammer"><%- (__("Mark the author as Spammer")) ?? '' %></option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">
+              <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+              <%- (__("Add Rule")) ?? '' %>
+            </button>
+          </div>
+          <p class="admin-setting-help m-0 text-sm leading-relaxed"><%- (__("Websites also match their subdomains. Rules run on posts, blogs, comments, messages, profiles and edits. Trusted accounts, admins and moderators are skipped.")) ?? '' %></p>
+          <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+        </form>
+      </section>
+      <!-- add rule -->
+      <!-- rules -->
+      <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none" aria-label="<%- (__("Spam Rules")) ?? '' %>">
+        <% if (L.rows) { %>
+          <div class="admin-list-table-wrap w-full overflow-x-auto">
+            <table class="table admin-list-table">
+              <thead>
+                <tr>
+                  <th><%- (__("Value")) ?? '' %></th>
+                  <th><%- (__("Type")) ?? '' %></th>
+                  <th><%- (__("Rule Action")) ?? '' %></th>
+                  <th><%- (__("Added By")) ?? '' %></th>
+                  <th><%- (__("Times Matched")) ?? '' %></th>
+                  <th><%- (__("Last Match")) ?? '' %></th>
+                  <th class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% { const __entries_8 = _each(L.rows); if (__entries_8.length > 0) { for (let __idx_8 = 0; __idx_8 < __entries_8.length; __idx_8++) { const [__k_8, __v_8] = __entries_8[__idx_8]; L.row = __v_8;  L.__loop_row = { index: __idx_8, iteration: __idx_8 + 1, first: __idx_8 === 0, last: __idx_8 === __entries_8.length - 1, total: __entries_8.length, key: __k_8 }; %>
+                  <tr>
+                    <td>
+                      <div id="spam-rule-<%- (L.row?.["rule_id"]) ?? '' %>">
+                        <span class="block max-w-xs truncate font-mono text-sm" title="<%- (_mod(L.row?.["rule_value"], "escape", "html")) ?? '' %>"><% if (L.row?.["rule_type"] == "hashtag") { %>#<% } %><%- (_mod(L.row?.["rule_value"], "escape", "html")) ?? '' %></span>
+                      </div>
+                    </td>
+                    <td><% if (L.row?.["rule_type"] == "domain") { %><%- (__("Website")) ?? '' %><% } else if (L.row?.["rule_type"] == "hashtag") { %><%- (__("Hashtag")) ?? '' %><% } else { %><%- (__("Word or Phrase")) ?? '' %><% } %></td>
+                    <td>
+                      <% if (L.row?.["rule_action"] == "spammer") { %>
+                        <span class="badge badge-soft badge-error badge-sm rounded-full"><%- (__("Spammer")) ?? '' %></span>
+                      <% } else if (L.row?.["rule_action"] == "block") { %>
+                        <span class="badge badge-soft badge-warning badge-sm rounded-full"><%- (__("Block")) ?? '' %></span>
+                      <% } else { %>
+                        <span class="badge badge-soft badge-info badge-sm rounded-full"><%- (__("Suspected")) ?? '' %></span>
+                      <% } %>
+                    </td>
+                    <td><%- (L.row?.["source_label"]) ?? '' %></td>
+                    <td class="tabular-nums"><%- (_mod(L.row?.["hits"], "number_format")) ?? '' %></td>
+                    <td><% if (L.row?.["last_hit"]) { %><%- (_mod(L.row?.["last_hit"], "date_format", "%e %B %Y")) ?? '' %><% } else { %><span class="text-base-content/50">-</span><% } %></td>
+                    <td class="admin-list-actions-column w-14 text-end">
+                      <button type="button" class="btn btn-text btn-circle btn-sm text-error js_admin-deleter" data-handle="spam_rule" data-id="<%- (L.row?.["rule_id"]) ?? '' %>" aria-label="<%- (__("Delete")) ?? '' %>">
+                        <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                      </button>
+                    </td>
+                  </tr>
+                <% } } } %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <div class="admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none admin-list-empty-inline min-h-60 border-0 bg-transparent">
+            <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+              <span class="icon-[tabler--filter-cog] size-6" aria-hidden="true"></span>
+            </div>
+            <h2><%- (__("No rules yet")) ?? '' %></h2>
+            <p><%- (__("Add the websites, words and hashtags spammers keep using.")) ?? '' %></p>
+          </div>
+        <% } %>
+      </section>
+      <!-- rules -->
+    </div>
+
+  <% } else if (L.sub_view == "log") { %>
+    <!-- log -->
+    <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none" aria-label="<%- (__("Spam Log")) ?? '' %>">
+      <div class="js-flyonui-datatable-toolbar border-base-300 flex items-center justify-between gap-3 border-b px-5 py-3 max-md:flex-wrap">
+        <form class="admin-list-filters-inline flex flex-wrap items-center gap-2" action="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/log" method="get">
+          <select class="select" name="source" aria-label="<%- (__("Source")) ?? '' %>">
+            <option value=""><%- (__("All Sources")) ?? '' %></option>
+            <option value="admin"<% if (L.source == "admin") { %> selected<% } %>><%- (__("Admin")) ?? '' %></option>
+            <option value="report"<% if (L.source == "report") { %> selected<% } %>><%- (__("Reports")) ?? '' %></option>
+            <option value="rule"<% if (L.source == "rule") { %> selected<% } %>><%- (__("Rule")) ?? '' %></option>
+            <option value="probation"<% if (L.source == "probation") { %> selected<% } %>><%- (__("Probation")) ?? '' %></option>
+            <option value="appeal"<% if (L.source == "appeal") { %> selected<% } %>><%- (__("Appeal")) ?? '' %></option>
+            <option value="plugin"<% if (L.source == "plugin") { %> selected<% } %>><%- (__("Plugins")) ?? '' %></option>
+          </select>
+          <button type="submit" class="btn btn-outline h-9 min-h-9">
+            <span class="icon-[tabler--filter] size-4" aria-hidden="true"></span>
+            <%- (__("Filter")) ?? '' %>
+          </button>
+        </form>
+        <% if (L.pager_sizes) { %><%- (L.pager_sizes) ?? '' %><% } %>
+      </div>
+      <% if (L.rows) { %>
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table admin-list-table">
+            <thead>
+              <tr>
+                <th><%- (__("Account")) ?? '' %></th>
+                <th><%- (__("Change")) ?? '' %></th>
+                <th><%- (__("Source")) ?? '' %></th>
+                <th><%- (__("Reason")) ?? '' %></th>
+                <th><%- (__("Time")) ?? '' %></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_9 = _each(L.rows); if (__entries_9.length > 0) { for (let __idx_9 = 0; __idx_9 < __entries_9.length; __idx_9++) { const [__k_9, __v_9] = __entries_9[__idx_9]; L.row = __v_9;  L.__loop_row = { index: __idx_9, iteration: __idx_9 + 1, first: __idx_9 === 0, last: __idx_9 === __entries_9.length - 1, total: __entries_9.length, key: __k_9 }; %>
+                <tr>
+                  <td>
+                    <a class="admin-list-identity flex min-w-0 items-center gap-3" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["user_name"]) ?? '' %>">
+                      <img class="admin-list-avatar size-[30px] shrink-0 rounded-full border border-base-300 object-cover" src="<%- (L.row?.["user_picture"]) ?? '' %>" alt="" width="30" height="30" loading="lazy">
+                      <span class="admin-list-name truncate text-sm font-semibold" title="<%- (L.row?.["user_fullname"]) ?? '' %>"><%- (L.row?.["user_fullname"]) ?? '' %></span>
+                    </a>
+                  </td>
+                  <td>
+                    <div class="flex flex-wrap items-center gap-1.5" id="spam-log-<%- (L.row?.["log_id"]) ?? '' %>">
+                      <%- _inc("__admin_spam_status.tpl", { "_status": (L.row?.["from_status"]), "_mode": ("") }) %>
+                      <span class="icon-[tabler--arrow-right] size-4 text-base-content/50 rtl:rotate-180" aria-hidden="true"></span>
+                      <%- _inc("__admin_spam_status.tpl", { "_status": (L.row?.["to_status"]), "_mode": (L.row?.["mode"]) }) %>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="grid gap-0.5">
+                      <%- _inc("__admin_spam_why.tpl", { "_why": (L.row?.["why"]) }) %>
+                      <% if (L.row?.["by_user_name"]) { %><span class="text-xs text-base-content/60"><%- (L.row?.["by_user_name"]) ?? '' %></span><% } %>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="grid max-w-xs gap-1">
+                      <span class="block truncate text-xs text-base-content/70" title="<%- (L.row?.["reason"]) ?? '' %>"><%- (L.row?.["reason"]) ?? '' %></span>
+                      <% if (L.row?.["node_type"] && L.row?.["node_id"]) { %>
+                        <%- _inc("__admin_spam_view.tpl", { "_type": (L.row?.["node_type"]), "_id": (L.row?.["node_id"]), "_evidence": (true), "_disabled": (false) }) %>
+                      <% } %>
+                    </div>
+                  </td>
+                  <td><%- (_mod(L.row?.["time"], "date_format", "%e %B %Y")) ?? '' %></td>
+                </tr>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (L.pager) { %>
+          <div class="admin-list-pager"><%- (L.pager) ?? '' %></div>
+        <% } %>
+      <% } else { %>
+        <div class="admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none admin-list-empty-inline min-h-60 border-0 bg-transparent">
+          <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+            <span class="icon-[tabler--history] size-6" aria-hidden="true"></span>
+          </div>
+          <h2><%- (__("No changes yet")) ?? '' %></h2>
+          <p><%- (__("Every spam status change is listed here.")) ?? '' %></p>
+        </div>
+      <% } %>
+    </section>
+    <!-- log -->
+
+  <% } else if (L.sub_view == "settings") { %>
+    <div class="admin-settings-panel min-w-0">
+      <%- _inc("admin.settings.spam.tpl", {}) %>
+    </div>
+
+  <% } else if (L.sub_view == "guide") { %>
+    <div class="admin-settings-panel flex w-full min-w-0 flex-col gap-6">
+      <%- _inc("__admin_spam_guide.tpl", {}) %>
+    </div>
+  <% } %>
+</section>

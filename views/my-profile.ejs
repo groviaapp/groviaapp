@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/dropzone/dist/dropzone.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/glightbox-master/dist/css/glightbox.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/flatpickr/dist/flatpickr.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/choices.js/public/assets/styles/choices.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/plyr/plyr.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/zuck.js/dist/zuck.min.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8 vstack gap-4">
+                <%- include('partials/profile-header', { activeProfileTab: 'posts' }) %>
+                <% if (isOwnProfile) { %>
+                <%- include('partials/share-feed', { composerUser: profileUser }) %>
+                <% } %>
+                <div class="vstack gap-4" id="profileFeedContainer">
+                    <% if (!posts || posts.length === 0) { %>
+                        <div class="card card-body text-center py-5 text-secondary"><%= t('noPostsYet') %></div>
+                    <% } else { %>
+                        <% posts.forEach(function(post) { %>
+                            <%- include('partials/post-card', { post }) %>
+                        <% }) %>
+                    <% } %>
+                </div>
+                <% if (typeof postsHasMore !== 'undefined' && postsHasMore && profileUser?._id) { %>
+                <div class="d-grid js-infinite-feed"
+                     id="profileInfiniteSentinel"
+                     data-feed-container="#profileFeedContainer"
+                     data-author-id="<%= profileUser._id %>"
+                     data-has-more="1"
+                     data-limit="5">
+                    <button class="btn btn-loader btn-primary-soft js-feed-load-btn" type="button">
+                        <span class="load-text"><%= t('loadMore') %></span>
+                        <div class="load-icon d-none">
+                            <div class="spinner-grow spinner-grow-sm" role="status"><span class="visually-hidden">Loading...</span></div>
+                        </div>
+                    </button>
+                </div>
+                <% } %>
+            </div>
+            <%- include('partials/profile-right-sidebar', { activeProfileTab: 'posts' }) %>
+        </div>
+    </div>
+</main>
+<%- include('partials/feed-modals') %>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/dropzone/dist/min/dropzone.min.js"></script>
+<script src="/vendor/flatpickr/dist/flatpickr.min.js"></script>
+<script src="/vendor/choices.js/public/assets/scripts/choices.min.js"></script>
+<script src="/vendor/glightbox-master/dist/js/glightbox.min.js"></script>
+<script src="/vendor/plyr/plyr.js"></script>
+<script src="/vendor/zuck.js/dist/zuck.min.js"></script>
+<%- include('partials/footer-script') %>
+</body>
+</html>

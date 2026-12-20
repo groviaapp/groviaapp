@@ -1,0 +1,8 @@
+<option <% if (L.data_category == L.category?.["category_id"]) { %>selected style="font-weight: 600;" class="bg-info" <% } %> value="<%- (L.category?.["category_id"]) ?? '' %>">
+  <%- (str_repeat("- - ", L.category?.["iteration"])) ?? '' %><%- (__(_mod(L.category?.["category_name"], "truncate", 30))) ?? '' %>
+</option>
+<% if (L.category?.["sub_categories"]) { %>
+  <% { const __entries_1 = _each(L.category?.["sub_categories"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._category = __v_1;  L.__loop__category = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+    <%- _inc("__categories.recursive_options.tpl", { "category": (L._category) }) %>
+  <% } } } %>
+<% } %>

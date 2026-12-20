@@ -1,0 +1,162 @@
+<section class="admin-settings-page" aria-labelledby="settings-socket-title">
+  <div class="admin-settings-heading grid gap-1.5">
+    <h1 id="settings-socket-title" class="text-2xl font-semibold"><%- (__("Socket.io Settings")) ?? '' %></h1>
+    <p class="text-base-content/60 text-sm"><%- (__("Real-time server for chat, calls, and live streams. The site falls back to AJAX when it is off or unreachable.")) ?? '' %></p>
+  </div>
+  <nav class="tabs admin-settings-nav" role="tablist" aria-label="<%- (__("Socket.io Settings")) ?? '' %>" aria-orientation="vertical">
+    <button type="button" id="settings-socket-tab-0" class="tab active-tab:tab-active active" data-tab="#SocketServer" aria-controls="SocketServer" role="tab" aria-selected="true"><span class="icon-[tabler--plug] size-4" aria-hidden="true"></span><%- (__("Server")) ?? '' %></button>
+  </nav>
+
+  <div class="admin-settings-panel js_admin-settings-panel" id="SocketServer" role="tabpanel" tabindex="0">
+    <form class="js_ajax-forms" data-url="admin/settings.php?edit=socket">
+      <div class="admin-settings-layout block">
+        <div class="admin-settings-form flex min-w-0 flex-col gap-4">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6">
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("socketio"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="socket_enabled"><%- (__("Socket.io Enabled")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="socket_enabled-help">
+                    <%- (__("Turn the Socket.io real-time server On and Off")) ?? '' %><br>
+                    <%- (__("If it is disabled or stops responding, the site falls back to AJAX automatically")) ?? '' %>
+                  </div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="socket_enabled" id="socket_enabled" <% if (L.system?.["socket_enabled"]) { %>checked<% } %> aria-describedby="socket_enabled-help">
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-section flex flex-col gap-5 p-6">
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field" role="group" aria-labelledby="socket_server-label">
+                <div class="label-text" id="socket_server-label"><%- (__("Socket Server")) ?? '' %></div>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <div class="admin-settings-provider-group flex flex-wrap items-stretch gap-3">
+                    <label class="admin-settings-provider-card">
+                      <span class="admin-settings-provider-logo">
+                        <%- _inc("__svg_icons.tpl", { "icon": ("php"), "width": ("32px"), "height": ("32px") }) %>
+                      </span>
+                      <span class="label-text"><%- (__("PHP")) ?? '' %></span>
+                      <input type="radio" name="socket_server" value="php" id="socket_php" class="radio radio-primary" <% if (L.system?.["socket_server"] == "php") { %>checked<% } %> aria-describedby="socket_server-help">
+                    </label>
+                    <label class="admin-settings-provider-card">
+                      <span class="admin-settings-provider-logo">
+                        <%- _inc("__svg_icons.tpl", { "icon": ("nodejs"), "width": ("52px"), "height": ("32px") }) %>
+                      </span>
+                      <span class="label-text"><%- (__("NodeJS")) ?? '' %></span>
+                      <input type="radio" name="socket_server" value="nodejs" id="socket_nodejs" class="radio radio-primary" <% if (L.system?.["socket_server"] == "nodejs") { %>checked<% } %> aria-describedby="socket_server-help">
+                    </label>
+                  </div>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="socket_server-help"><%- (__("Select your default Socket.io server")) ?? '' %></div>
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="php_bin_path"><%- (__("PHP Path")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <% if (!L.user?._data?.["user_demo"]) { %>
+                    <input type="text" class="input w-full" name="php_bin_path" id="php_bin_path" value="<%- (L.system?.["php_bin_path"]) ?? '' %>" placeholder="php" aria-describedby="php_bin_path-help">
+                  <% } else { %>
+                    <input type="password" class="input w-full" id="php_bin_path" value="*********">
+                  <% } %>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="php_bin_path-help"><%- (__("The path to the PHP binary")) ?? '' %></div>
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="nodejs_bin_path"><%- (__("NodeJS Path")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <% if (!L.user?._data?.["user_demo"]) { %>
+                    <input type="text" class="input w-full" name="nodejs_bin_path" id="nodejs_bin_path" value="<%- (L.system?.["nodejs_bin_path"]) ?? '' %>" placeholder="node" aria-describedby="nodejs_bin_path-help">
+                  <% } else { %>
+                    <input type="password" class="input w-full" id="nodejs_bin_path" value="*********">
+                  <% } %>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="nodejs_bin_path-help"><%- (__("The path to the NodeJS binary")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-section flex flex-col gap-5 p-6">
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="socket_proxied"><%- (__("Socket Proxied")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="socket_proxied-help"><%- (__("Turn the socket server proxied On and Off")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="socket_proxied" id="socket_proxied" <% if (L.system?.["socket_proxied"]) { %>checked<% } %> aria-describedby="socket_proxied-help">
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="socket_port"><%- (__("Socket Port")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="socket_port" id="socket_port" value="<%- (L.system?.["socket_port"]) ?? '' %>" placeholder="3000" aria-describedby="socket_port-help">
+                  <div class="admin-setting-help text-sm leading-relaxed" id="socket_port-help"><%- (__("The port number for the socket server (default: 3000)")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-section flex flex-col gap-5 p-6 admin-settings-section-plain">
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("verification"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="socket_ssl_verify_peer"><%- (__("SSL Verify Peer")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="socket_ssl_verify_peer-help"><%- (__("Enable SSL certificate verification")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="socket_ssl_verify_peer" id="socket_ssl_verify_peer" <% if (L.system?.["socket_ssl_verify_peer"]) { %>checked<% } %> aria-describedby="socket_ssl_verify_peer-help">
+                </div>
+              </div>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("ssl-sign"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="socket_ssl_allow_self_signed"><%- (__("SSL Allow Self Signed")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="socket_ssl_allow_self_signed-help"><%- (__("Allow self-signed SSL certificates")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="socket_ssl_allow_self_signed" id="socket_ssl_allow_self_signed" <% if (L.system?.["socket_ssl_allow_self_signed"]) { %>checked<% } %> aria-describedby="socket_ssl_allow_self_signed-help">
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="socket_ssl_crt"><%- (__("SSL Certificate Path")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="socket_ssl_crt" id="socket_ssl_crt" value="<%- (L.system?.["socket_ssl_crt"]) ?? '' %>" aria-describedby="socket_ssl_crt-help">
+                  <div class="admin-setting-help text-sm leading-relaxed" id="socket_ssl_crt-help"><%- (__("The path to the SSL certificate (.crt)")) ?? '' %></div>
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="socket_ssl_key"><%- (__("SSL Certificate Key Path")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="socket_ssl_key" id="socket_ssl_key" value="<%- (L.system?.["socket_ssl_key"]) ?? '' %>" aria-describedby="socket_ssl_key-help">
+                  <div class="admin-setting-help text-sm leading-relaxed" id="socket_ssl_key-help"><%- (__("The path to the SSL certificate key (.key)")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="button" class="btn btn-outline js_admin-tester" data-handle="socket_status" title="<%- (__("Check Status")) ?? '' %>">
+                  <span class="icon-[tabler--activity] size-4" aria-hidden="true"></span><%- (__("Status")) ?? '' %>
+                </button>
+                <button type="button" class="btn btn-outline js_admin-tester" data-handle="socket_start" title="<%- (__("Start")) ?? '' %>">
+                  <span class="icon-[tabler--player-play] size-4" aria-hidden="true"></span><%- (__("Start")) ?? '' %>
+                </button>
+                <button type="button" class="btn btn-outline js_admin-tester" data-handle="socket_stop" data-confirm-title="<%- (_mod(__("Stop"), "escape", "html")) ?? '' %>" title="<%- (__("Stop")) ?? '' %>">
+                  <span class="icon-[tabler--player-stop] size-4" aria-hidden="true"></span><%- (__("Stop")) ?? '' %>
+                </button>
+                <button type="button" class="btn btn-outline js_admin-tester" data-handle="socket_certificate">
+                  <span class="icon-[tabler--certificate] size-4" aria-hidden="true"></span><%- (__("Check Certificate")) ?? '' %>
+                </button>
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>

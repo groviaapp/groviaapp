@@ -1,0 +1,30 @@
+<article class="card admin-dashboard-panel min-w-0 bg-base-100 p-5 shadow-none sm:p-6">
+  <header class="flex min-w-0 items-center gap-3">
+    <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-base-200 text-base-content/70">
+      <span class="icon-[tabler--apps] size-[18px]" aria-hidden="true"></span>
+    </span>
+    <div class="min-w-0">
+      <h2 class="m-0 truncate text-base font-semibold tracking-tight"><%- (__("Modules")) ?? '' %></h2>
+      <p class="m-0 text-xs text-base-content/55"><%- (__("Content")) ?? '' %></p>
+    </div>
+  </header>
+  <ul class="m-0 mt-5 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+    <% { const __entries_1 = _each(L.dashboard?.["modules"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.module = __v_1;  L.__loop_module = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+      <li class="min-w-0">
+        <a class="flex min-w-0 items-center gap-3 rounded-field border px-3 py-2.5 transition-colors hover:bg-base-content/5 <% if (L.module?.["state"] == "ok") { %>border-base-300<% } else { %>border-dashed border-base-300<% } %>" href="<% if (L.module?.["state"] == "ok") { %><%- (L.module?.["url"]) ?? '' %><% } else { %><%- (L.module?.["gate"]?.["url"]) ?? '' %><% } %>" <% if (L.module?.["state"] != "ok") { %>title="<%- (L.module?.["gate"]?.["title"]) ?? '' %>"<% } %>>
+          <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field <% if (L.module?.["state"] == "ok") { %>bg-base-200 text-base-content/70<% } else { %>text-base-content/35<% } %>"><span class="<%- (L.module?.["icon"]) ?? '' %> size-[18px]" aria-hidden="true"></span></span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-xs <% if (L.module?.["state"] == "ok") { %>text-base-content/60<% } else { %>text-base-content/45<% } %>" title="<%- (L.module?.["title"]) ?? '' %>"><%- (L.module?.["title"]) ?? '' %></span>
+            <% if (L.module?.["state"] == "ok") { %>
+              <span class="block truncate text-base font-semibold tabular-nums"><%- (_mod(L.module?.["count"], "number_format")) ?? '' %></span>
+            <% } else if (L.module?.["state"] == "disabled") { %>
+              <span class="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-base-content/70"><span class="icon-[tabler--toggle-left] size-3.5" aria-hidden="true"></span><%- (__("Enable")) ?? '' %></span>
+            <% } else { %>
+              <span class="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-base-content/70"><span class="icon-[tabler--lock] size-3.5" aria-hidden="true"></span><%- (__("License")) ?? '' %></span>
+            <% } %>
+          </span>
+        </a>
+      </li>
+    <% } } } %>
+  </ul>
+</article>

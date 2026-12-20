@@ -1,0 +1,159 @@
+<% if (L._tpl == "box") { %>
+  <%- _inc("__people_card.tpl", {}) %>
+<% } else if (L._tpl == "list") { %>
+  <li class="feeds-item grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 sm:flex sm:gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-base-200<% if (L._connection == "group_request" && L._user?.["answers"]) { %> sm:flex-wrap<% } %>" <% if (L._user?.["id"]) { %>data-id="<%- (L._user?.["id"]) ?? '' %>" <% } %>>
+    <a class="relative shrink-0 max-sm:row-span-2" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._user?.["user_name"]) ?? '' %><% if (L._search) { %>?ref=qs<% } %>">
+      <img class="<% if (L._small) { %>size-10<% } else { %>size-12<% } %> rounded-full object-cover" src="<%- (L._user?.["user_picture"]) ?? '' %>" alt="">
+      <% if (L._reaction) { %>
+        <span class="data-reaction absolute -bottom-1 -end-1 flex rounded-full bg-base-100 p-0.5">
+          <span class="inline-emoji no_animation inline-flex size-4.5">
+            <%- _inc("__reaction_emojis.tpl", { "_reaction": (L._reaction) }) %>
+          </span>
+        </span>
+      <% } %>
+    </a>
+    <div class="min-w-0 flex-1">
+      <div class="flex min-w-0 flex-wrap items-center gap-1">
+        <span class="name js_user-popover inline-flex min-w-0" data-uid="<%- (L._user?.["user_id"]) ?? '' %>">
+          <a class="truncate text-sm font-semibold text-base-content! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._user?.["user_name"]) ?? '' %><% if (L._search) { %>?ref=qs<% } %>" title="<% if (L.system?.["show_usernames_enabled"]) { %> <%- (L._user?.["user_name"]) ?? '' %> <% } else { %> <%- (L._user?.["user_firstname"]) ?? '' %> <%- (L._user?.["user_lastname"]) ?? '' %> <% } %>">
+            <% if (L.system?.["show_usernames_enabled"]) { %>
+              <%- (L._user?.["user_name"]) ?? '' %>
+            <% } else { %>
+              <%- (L._user?.["user_firstname"]) ?? '' %> <%- (L._user?.["user_lastname"]) ?? '' %>
+            <% } %>
+          </a>
+        </span>
+        <% if (L._user?.["user_verified"]) { %>
+          <%- _inc("__badge.tpl", { "_badge": ("verified"), "_badge_type": ("user"), "_badge_size": (16) }) %>
+        <% } %>
+        <% if (L._user?.["user_country"] || L._user?.["user_country_flag"]) { %>
+          <%- _inc("__badge.tpl", { "_badge": ("country"), "_badge_flag": (L._user?.["user_country_flag"]), "_badge_country_code": (L._user?.["user_country_code"]), "_badge_country_name": (L._user?.["user_country"]), "_badge_size": (16) }) %>
+        <% } %>
+        <% if (L._user?.["user_is_admin"]) { %>
+          <%- _inc("__badge.tpl", { "_badge": ("admin"), "_badge_size": (16) }) %>
+        <% } %>
+        <% if (L._user?.["user_subscribed"]) { %>
+          <%- _inc("__badge.tpl", { "_badge": ("pro"), "_badge_package": (L._user?.["package_name"]), "_badge_size": (16) }) %>
+        <% } %>
+        <% if (L._user?.["user_is_founder"]) { %>
+          <%- _inc("__badge.tpl", { "_badge": ("founder"), "_badge_size": (16) }) %>
+        <% } %>
+        <% if (L._user?.["user_trusted"]) { %>
+          <%- _inc("__badge.tpl", { "_badge": ("trusted"), "_badge_size": (16) }) %>
+        <% } %>
+        <% if (L._user?.["permission"]) { %><span class="badge badge-soft badge-warning shrink-0"><%- (_mod(__(L._user?.["permission"]), "ucfirst")) ?? '' %></span><% } %>
+      </div>
+      <% if (L._connection != "me" && L._user?.["mutual_friends_count"] > 0) { %>
+        <div class="text-xs">
+          <span class="js_modal cursor-pointer text-base-content/60 hover:text-base-content hover:underline" data-url="users/mutual_friends.php?uid=<%- (L._user?.["user_id"]) ?? '' %>"><%- (L._user?.["mutual_friends_count"]) ?? '' %> <%- (__("mutual friends")) ?? '' %></span>
+        </div>
+      <% } %>
+      <% if (L._donation) { %>
+        <div class="mt-1 flex flex-wrap items-center gap-2 text-sm text-base-content/60">
+          <span class="badge badge-soft badge-success"><%- (print_money(L._donation)) ?? '' %></span>
+          <span class="js_moment" data-time="<%- (L._donation_time) ?? '' %>"><%- (L._donation_time) ?? '' %></span>
+        </div>
+      <% } %>
+      <% if (L._merits_count) { %>
+        <div class="text-sm text-base-content/60">
+          <%- (L._merits_count) ?? '' %> <%- (__("Merits")) ?? '' %>
+        </div>
+      <% } %>
+    </div>
+    <div class="col-start-2 flex flex-wrap items-center gap-2 sm:ms-auto sm:shrink-0 [&:not(:has(*))]:hidden max-sm:[&_.button]:h-7! max-sm:[&_.button]:gap-1.5! max-sm:[&_.button]:px-2.5! max-sm:[&_.button]:text-xs!">
+      <!-- buttons -->
+      <% if (L._connection == "request") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("friend_request"), "_uid": (L._user?.["user_id"]) }) %>
+      <% } else if (L._connection == "add") { %>
+        <% if (L.system?.["friends_enabled"]) { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("friend_add"), "_uid": (L._user?.["user_id"]) }) %>
+        <% } else { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("follow"), "_uid": (L._user?.["user_id"]) }) %>
+        <% } %>
+      <% } else if (L._connection == "cancel") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("friend_sent"), "_uid": (L._user?.["user_id"]) }) %>
+      <% } else if (L._connection == "remove") { %>
+        <% if (L.system?.["friends_enabled"]) { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("friends"), "_uid": (L._user?.["user_id"]) }) %>
+        <% } else { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("following"), "_uid": (L._user?.["user_id"]) }) %>
+        <% } %>
+      <% } else if (L._connection == "follow") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("follow"), "_uid": (L._user?.["user_id"]) }) %>
+      <% } else if (L._connection == "unfollow") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("following"), "_uid": (L._user?.["user_id"]) }) %>
+      <% } else if (L._connection == "blocked") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("unblock"), "_uid": (L._user?.["user_id"]) }) %>
+      <% } else if (L._connection == "page_invite") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("invite"), "_node": ("page"), "_id": (L._user?.["node_id"]), "_uid": (L._user?.["user_id"]) }) %>
+      <% } else if (L._connection == "page_manage") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("member_remove"), "_node": ("page"), "_id": (L._user?.["node_id"]), "_uid": (L._user?.["user_id"]) }) %>
+        <% if (L._user?.["i_admin"]) { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("admin_remove"), "_node": ("page"), "_id": (L._user?.["node_id"]), "_uid": (L._user?.["user_id"]) }) %>
+        <% } else { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("admin_add"), "_node": ("page"), "_id": (L._user?.["node_id"]), "_uid": (L._user?.["user_id"]) }) %>
+        <% } %>
+      <% } else if (L._connection == "group_invite") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("invite"), "_node": ("group"), "_id": (L._user?.["node_id"]), "_uid": (L._user?.["user_id"]) }) %>
+      <% } else if (L._connection == "group_request") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("group_request"), "_id": (L._user?.["node_id"]), "_uid": (L._user?.["user_id"]) }) %>
+      <% } else if (L._connection == "group_manage") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("member_remove"), "_node": ("group"), "_id": (L._user?.["node_id"]), "_uid": (L._user?.["user_id"]) }) %>
+        <% if (L._user?.["i_admin"]) { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("admin_remove"), "_node": ("group"), "_id": (L._user?.["node_id"]), "_uid": (L._user?.["user_id"]) }) %>
+        <% } else { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("admin_add"), "_node": ("group"), "_id": (L._user?.["node_id"]), "_uid": (L._user?.["user_id"]) }) %>
+        <% } %>
+      <% } else if (L._connection == "event_invite") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("invite"), "_node": ("event"), "_id": (L._user?.["node_id"]), "_uid": (L._user?.["user_id"]) }) %>
+      <% } else if (L._connection == "connected_account_remove") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("account_remove"), "_uid": (L._user?.["user_id"]) }) %>
+      <% } else if (L._connection == "connected_account_revoke") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("account_revoke") }) %>
+      <% } %>
+      <% if (L._merit_category) { %>
+        <img class="size-8 rounded-full object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._merit_category?.["category_image"])) %>" width="32" height="32" title="<%- (L._merit_category?.["category_name"]) ?? '' %>" alt="<%- (L._merit_category?.["category_name"]) ?? '' %>" />
+      <% } %>
+      <!-- buttons -->
+    </div>
+    <% if (L._connection == "group_request" && L._user?.["answers"]) { %>
+      <!-- answers -->
+      <div class="col-span-full basis-full overflow-hidden rounded-2xl border border-base-300 bg-base-100">
+        <div class="flex items-center gap-2 border-b border-base-300 bg-base-200/60 px-4 py-2.5 text-sm font-medium text-base-content/70">
+          <span class="icon-[tabler--message-question] size-4 shrink-0" aria-hidden="true"></span>
+          <span class="min-w-0 flex-1"><%- (__("Membership Answers")) ?? '' %></span>
+          <span class="badge badge-soft badge-sm shrink-0 rounded-full"><%- (count(L._user?.["answers"])) ?? '' %></span>
+        </div>
+        <ol class="divide-y divide-base-300">
+          <% { const __entries_1 = _each(L._user?.["answers"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.answer = __v_1;  L.__loop_answer = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+            <li class="flex min-w-0 gap-3 px-4 py-3">
+              <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"><%- ((L.__loop_answer?.iteration)) ?? '' %></span>
+              <dl class="flex min-w-0 flex-1 flex-col gap-1.5">
+                <dt class="text-sm font-medium text-base-content break-words"><%- (_mod(L.answer?.["question"], "escape")) ?? '' %></dt>
+                <dd class="min-w-0">
+                  <% if (L.answer?.["answer"] === "" || L.answer?.["answer"] === []) { %>
+                    <span class="text-sm italic text-base-content/50"><%- (__("Not answered")) ?? '' %></span>
+                  <% } else if (is_array(L.answer?.["answer"])) { %>
+                    <div class="flex flex-wrap gap-1.5">
+                      <% { const __entries_2 = _each(L.answer?.["answer"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.choice = __v_2;  L.__loop_choice = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                        <span class="badge badge-soft badge-primary h-auto min-h-6 rounded-full py-0.5 whitespace-normal [overflow-wrap:anywhere]">
+                          <span class="icon-[tabler--check] size-3.5 shrink-0" aria-hidden="true"></span>
+                          <%- (_mod(L.choice, "escape")) ?? '' %>
+                        </span>
+                      <% } } } %>
+                    </div>
+                  <% } else if (L.answer?.["type"] == "radio" || L.answer?.["type"] == "select") { %>
+                    <span class="badge badge-soft badge-primary h-auto min-h-6 rounded-full py-0.5 whitespace-normal [overflow-wrap:anywhere]"><%- (_mod(L.answer?.["answer"], "escape")) ?? '' %></span>
+                  <% } else { %>
+                    <p class="m-0 rounded-xl bg-base-200/60 px-3 py-2 text-sm text-base-content/80 break-words whitespace-pre-line"><%- (_mod(L.answer?.["answer"], "escape")) ?? '' %></p>
+                  <% } %>
+                </dd>
+              </dl>
+            </li>
+          <% } } } %>
+        </ol>
+      </div>
+      <!-- answers -->
+    <% } %>
+  </li>
+<% } %>

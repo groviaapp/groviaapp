@@ -1,0 +1,4 @@
+<a class="inline-flex max-w-48 items-center gap-1 rounded-full bg-(--forum-color)/10 px-2 py-0.5 text-xs font-medium text-(--forum-color)! hover:bg-(--forum-color)/20" style="--forum-color: <% if (L._forum?.["forum_color"]) { %><%- (L._forum?.["forum_color"]) ?? '' %><% } else { %>var(--color-primary)<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/forums/<%- (L._forum?.["forum_id"]) ?? '' %>/<%- (L._forum?.["title_url"]) ?? '' %>">
+  <span class="<%- _inc("__forum_icon.tpl", { "_icon": (L._forum?.["forum_icon"]) }) %> size-3.5 shrink-0" aria-hidden="true"></span>
+  <span class="truncate" title="<%- (__(L._forum?.["forum_name"])) ?? '' %>"><%- (__(L._forum?.["forum_name"])) ?? '' %></span>
+</a>

@@ -1,0 +1,15 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- page content -->
+<% const __capPrev_1 = __append; let __capBuf_1 = ''; __append = (s) => { __capBuf_1 += (s ?? ''); }; %>
+  <div class="text-center">
+    <span class="icon-[tabler--clock-hour-4] mx-auto mb-4 block size-10 text-primary" aria-hidden="true"></span>
+    <h2 class="mb-1.5 text-2xl font-semibold"><%- (__("Pending Approval")) ?? '' %></h2>
+    <p class="text-base-content/80"><%- (__("Your account is pending approval. You will receive a notification once your account is approved")) ?? '' %></p>
+  </div>
+<% __append = __capPrev_1; L.auth_content = __capBuf_1; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["auth_content"] = __capBuf_1; } %>
+<%- _inc("__auth_card.tpl", {}) %>
+<!-- page content -->
+
+<%- _inc("_footer.tpl", {}) %>

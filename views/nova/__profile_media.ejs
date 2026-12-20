@@ -1,0 +1,100 @@
+<% if (L._kind == "photo") { %>
+  <li class="min-w-0 overflow-hidden bg-base-200<% if (!L._small) { %> rounded-box<% } %>">
+    <div class="pg_photo relative">
+      <a class="js_lightbox block aspect-square overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href="<%- (L.system?.["system_url"]) ?? '' %>/photos/<%- (L.photo?.["photo_id"]) ?? '' %>" data-id="<%- (L.photo?.["photo_id"]) ?? '' %>" data-image="<%- _mediaUrl(L.system?.["system_uploads"], (L.photo?.["source"])) %>" data-context="<%- (L._context) ?? '' %>" aria-label='<%- (__("Photo")) ?? '' %>'>
+        <img class="size-full object-cover<% if (L.photo?.["blur"]) { %> blur-xl<% } %><% if (L._small) { %> transition-transform duration-300 hover:scale-105<% } %>" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.photo?.["source"])) %>" alt="" loading="lazy">
+      </a>
+      <% if (!L._small && (L._manage || L.photo?.["manage"])) { %>
+        <div class="absolute end-2 top-2 flex gap-1">
+          <button class="heroui button button--tertiary button--sm button--icon-only size-7.5 rounded-full bg-base-100 text-base-content js_delete-photo" type="button" data-id="<%- (L.photo?.["photo_id"]) ?? '' %>" aria-label='<%- (__("Delete")) ?? '' %>'>
+            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+          </button>
+          <% if (L._can_pin) { %>
+            <button type="button" class="heroui button button--tertiary button--sm button--icon-only size-7.5 rounded-full bg-base-100 text-base-content [&.pinned]:bg-primary [&.pinned]:text-primary-content <% if (L.photo?.["pinned"]) { %>js_unpin-photo pinned<% } else { %>js_pin-photo<% } %>" data-id="<%- (L.photo?.["photo_id"]) ?? '' %>" aria-label='<%- (__("Pin")) ?? '' %>'>
+              <span class="icon-[tabler--pin] size-4" aria-hidden="true"></span>
+            </button>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+  </li>
+<% } else if (L._kind == "album") { %>
+  <li class="min-w-0">
+    <a class="group relative isolate block pt-3 text-white! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.album?.["path"]) ?? '' %>/album/<%- (L.album?.["album_id"]) ?? '' %>" aria-label="<%- (__(L.album?.["title"])) ?? '' %>">
+      <!-- album stack -->
+      <span class="absolute inset-x-[10%] top-0 -z-10 h-6 rounded-t-box bg-base-content/10 transition-transform duration-300 group-hover:-translate-y-1" aria-hidden="true"></span>
+      <span class="absolute inset-x-[5%] top-1.5 -z-10 h-6 rounded-t-box bg-base-content/20 transition-transform duration-300 group-hover:-translate-y-0.5" aria-hidden="true"></span>
+      <!-- album stack -->
+
+      <!-- album cover -->
+      <span class="relative block aspect-square overflow-hidden rounded-box bg-base-200 shadow-sm">
+        <% if (L.album?.["cover"]?.["source"]) { %>
+          <img class="size-full object-cover transition-transform duration-500 group-hover:scale-105<% if (L.album?.["cover"]?.["blur"]) { %> blur-xl<% } %>" src="<%- (L.album?.["cover"]?.["source"]) ?? '' %>" alt="" loading="lazy">
+        <% } else { %>
+          <span class="flex size-full items-center justify-center text-base-content/40"><span class="icon-[tabler--photo] size-8" aria-hidden="true"></span></span>
+        <% } %>
+        <span class="pointer-events-none absolute inset-0 bg-linear-to-t from-black/75 via-black/10 to-transparent" aria-hidden="true"></span>
+        <span class="absolute start-3 top-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-black/40 px-2.5 text-xs font-semibold backdrop-blur-sm">
+          <span class="icon-[tabler--photo] size-3.5" aria-hidden="true"></span>
+          <%- (L.album?.["photos_count"]) ?? '' %> <%- (__("photos")) ?? '' %>
+        </span>
+        <span class="absolute end-3 top-3 flex size-7 items-center justify-center rounded-full bg-black/40 backdrop-blur-sm">
+          <% if (L.album?.["privacy"] == "me") { %>
+            <span class="icon-[tabler--lock] size-4" role="img" aria-label='<%- (__("Only Me")) ?? '' %>'></span>
+          <% } else if (L.album?.["privacy"] == "friends") { %>
+            <span class="icon-[tabler--users] size-4" role="img" aria-label='<% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %>'></span>
+          <% } else if (L.album?.["privacy"] == "public") { %>
+            <span class="icon-[tabler--world] size-4" role="img" aria-label='<%- (__("Public")) ?? '' %>'></span>
+          <% } else if (L.album?.["privacy"] == "custom") { %>
+            <span class="icon-[tabler--settings] size-4" role="img" aria-label='<%- (__("Custom People")) ?? '' %>'></span>
+          <% } %>
+        </span>
+        <span class="absolute inset-x-0 bottom-0 block truncate p-3 text-sm font-semibold" title="<%- (__(L.album?.["title"])) ?? '' %>"><%- (__(L.album?.["title"])) ?? '' %></span>
+      </span>
+      <!-- album cover -->
+    </a>
+  </li>
+<% } else if (L._kind == "video") { %>
+  <li class="group min-w-0">
+    <% const __capPrev_1 = __append; let __capBuf_1 = ''; __append = (s) => { __capBuf_1 += (s ?? ''); }; %><% if (L.video?.["source_240p"]) { %><%- (L.video?.["source_240p"]) ?? '' %><% } else if (L.video?.["source_360p"]) { %><%- (L.video?.["source_360p"]) ?? '' %><% } else if (L.video?.["source_480p"]) { %><%- (L.video?.["source_480p"]) ?? '' %><% } else if (L.video?.["source_720p"]) { %><%- (L.video?.["source_720p"]) ?? '' %><% } else if (L.video?.["source_1080p"]) { %><%- (L.video?.["source_1080p"]) ?? '' %><% } else if (L.video?.["source_1440p"]) { %><%- (L.video?.["source_1440p"]) ?? '' %><% } else if (L.video?.["source_2160p"]) { %><%- (L.video?.["source_2160p"]) ?? '' %><% } else { %><%- (L.video?.["source"]) ?? '' %><% } %><% __append = __capPrev_1; L._video_src = __capBuf_1; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_video_src"] = __capBuf_1; } %>
+    <% if (L._is_reel) { %>
+      <a class="relative block overflow-hidden rounded-box bg-base-200 aspect-[9/16]" href="<%- (L.system?.["system_url"]) ?? '' %>/reels/<%- (L.video?.["post_id"]) ?? '' %>" aria-label='<%- (__("Reel")) ?? '' %>'>
+        <% if (L.video?.["thumbnail"]) { %>
+          <img class="size-full object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.video?.["thumbnail"])) %>" alt="" loading="lazy">
+        <% } else { %>
+          <video class="pointer-events-none size-full object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._video_src)) %>#t=0.1" preload="metadata" muted playsinline aria-hidden="true"></video>
+        <% } %>
+        <span class="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <span class="flex size-10 items-center justify-center rounded-full bg-black/60 text-white"><span class="icon-[tabler--player-play-filled] size-5" aria-hidden="true"></span></span>
+        </span>
+      </a>
+    <% } else { %>
+      <% L._video_portrait = ((L.video?.["width"] && L.video?.["height"] && L.video?.["height"] > L.video?.["width"])); %>
+      <div class="js_lightbox-video relative block aspect-video cursor-pointer overflow-hidden rounded-box bg-base-300" data-id="<%- (L.video?.["post_id"]) ?? '' %>" role="button" tabindex="0" aria-label='<%- (__("Video")) ?? '' %>'>
+        <% if (L.video?.["thumbnail"]) { %>
+          <% if (L._video_portrait) { %>
+            <img class="pointer-events-none absolute inset-0 size-full scale-110 object-cover opacity-60 blur-2xl" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.video?.["thumbnail"])) %>" alt="" loading="lazy" aria-hidden="true">
+          <% } %>
+          <img class="relative size-full <% if (L._video_portrait) { %>object-contain<% } else { %>object-cover<% } %> transition-transform duration-500 group-hover:scale-105" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.video?.["thumbnail"])) %>" alt="" loading="lazy">
+        <% } else { %>
+          <% if (L._video_portrait) { %>
+            <video class="pointer-events-none absolute inset-0 size-full scale-110 object-cover opacity-60 blur-2xl" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._video_src)) %>#t=1" preload="metadata" muted playsinline aria-hidden="true"></video>
+          <% } %>
+          <video class="pointer-events-none relative size-full <% if (L._video_portrait) { %>object-contain<% } else { %>object-cover<% } %>" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._video_src)) %>#t=1" preload="metadata" muted playsinline aria-hidden="true"></video>
+        <% } %>
+        <span class="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute start-1/2 top-1/2 flex size-12 -translate-x-1/2 -translate-y-1/2 scale-90 items-center justify-center rounded-full bg-primary text-primary-content opacity-0 shadow-lg transition duration-300 group-hover:scale-100 group-hover:opacity-100 [@media(hover:none)]:scale-100 [@media(hover:none)]:opacity-100 rtl:translate-x-1/2" aria-hidden="true">
+          <span class="icon-[tabler--player-play-filled] size-5"></span>
+        </span>
+        <% if (L.video?.["category_name"]) { %>
+          <a class="absolute start-3 top-3 z-10 max-w-[60%] truncate rounded-full bg-black/50 px-2.5 py-0.5 text-[11px] font-medium text-white! backdrop-blur-sm transition-colors hover:bg-black/70" href="<%- (L.system?.["system_url"]) ?? '' %>/watch/category/<%- (L.video?.["category_id"]) ?? '' %>/<%- (L.video?.["category_url"]) ?? '' %>" title="<%- (__(L.video?.["category_name"])) ?? '' %>"><%- (__(L.video?.["category_name"])) ?? '' %></a>
+        <% } %>
+        <span class="absolute bottom-3 start-3 flex items-center gap-1 rounded-full bg-black/50 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+          <span class="icon-[tabler--eye] size-3.5" aria-hidden="true"></span>
+          <%- (L.video?.["views"]) ?? '' %>
+        </span>
+        <span class="js_video-duration absolute bottom-3 end-3 hidden rounded-md bg-black/70 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white tabular-nums" data-src="<%- _mediaUrl(L.system?.["system_uploads"], (L.video?.["source"])) %>" dir="ltr"></span>
+      </div>
+    <% } %>
+  </li>
+<% } %>

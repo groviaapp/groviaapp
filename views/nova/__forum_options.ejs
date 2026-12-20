@@ -1,0 +1,8 @@
+<option value="<%- (L._node?.["forum_id"]) ?? '' %>" <% if (L._node?.["forum_section"] == "0") { %>disabled<% } %> <% if (L._selected == L._node?.["forum_id"]) { %>selected<% } %>>
+  <% if (L._node?.["iteration"]) { %><%- (str_repeat("- - ", L._node?.["iteration"])) ?? '' %><% } %><%- (_mod(__(L._node?.["forum_name"]), "truncate", 40)) ?? '' %>
+</option>
+<% if (L._node?.["childs"]) { %>
+  <% { const __entries_1 = _each(L._node?.["childs"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._child = __v_1;  L.__loop__child = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+    <%- _inc("__forum_options.tpl", { "_node": (L._child), "_selected": (L._selected) }) %>
+  <% } } } %>
+<% } %>

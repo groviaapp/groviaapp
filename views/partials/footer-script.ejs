@@ -1,0 +1,65 @@
+<!-- Theme Functions -->
+<script src="/js/functions.js"></script>
+<% if (typeof pusherPublicConfig !== 'undefined' && pusherPublicConfig && pusherPublicConfig.enabled) { %>
+<script src="https://js.pusher.com/8.3.0/pusher.min.js"></script>
+<script>
+  window.__PUSHER_CONFIG__ = <%- JSON.stringify(pusherPublicConfig) %>;
+</script>
+<% } else { %>
+<script>
+  window.__PUSHER_CONFIG__ = { enabled: false };
+</script>
+<% } %>
+<script>
+  window.__CAN_VIEW_ADMIN__ = <%= Boolean(typeof can === 'function' && can('admin:dashboard:view')) %>;
+  window.__VIEWER_GEO__ = <%- JSON.stringify(typeof viewerGeo !== 'undefined' ? viewerGeo : null) %>;
+  window.__VIEWER_TIMEZONE__ = <%- JSON.stringify(typeof viewerTimeZone !== 'undefined' ? viewerTimeZone : '') %>;
+  window.__VIEWER_CURRENCY__ = <%- JSON.stringify(typeof viewerCurrency !== 'undefined' ? viewerCurrency : 'NGN') %>;
+  window.__VIEWER_LANG__ = <%- JSON.stringify(typeof viewerLang !== 'undefined' ? viewerLang : 'en') %>;
+  window.__CHAT_CONFIG__ = <%- JSON.stringify(typeof chatUploadConfig !== 'undefined' ? chatUploadConfig : { allowOtherFileTypes: false, maxChatFileMb: 5 }) %>;
+  window.__I18N__ = <%- JSON.stringify({
+    lang: typeof viewerLang !== 'undefined' ? viewerLang : 'en',
+    translatedFromEn: typeof t === 'function' ? t('translatedFromEn') : 'Translated from English',
+    translatedFromFr: typeof t === 'function' ? t('translatedFromFr') : 'Translated from French',
+    seeOriginal: typeof t === 'function' ? t('seeOriginal') : 'See original',
+    seeTranslation: typeof t === 'function' ? t('seeTranslation') : 'See translation',
+    viewProfile: typeof t === 'function' ? t('viewProfile') : 'View profile',
+    viewGroupMembers: typeof t === 'function' ? t('viewGroupMembers') : 'View group members',
+    markAsRead: typeof t === 'function' ? t('markAsRead') : 'Mark as read',
+    markAsUnread: typeof t === 'function' ? t('markAsUnread') : 'Mark as unread',
+    muteConversation: typeof t === 'function' ? t('muteConversation') : 'Mute conversation',
+    unmuteConversation: typeof t === 'function' ? t('unmuteConversation') : 'Unmute conversation',
+    archiveChat: typeof t === 'function' ? t('archiveChat') : 'Archive chat',
+    unarchiveChat: typeof t === 'function' ? t('unarchiveChat') : 'Unarchive chat',
+    attendingLower: typeof t === 'function' ? t('attendingLower') : 'attending',
+    interestedBtn: typeof t === 'function' ? t('interestedBtn') : 'Interested',
+    sendViaDm: typeof t === 'function' ? t('sendViaDm') : 'Send via Direct Message',
+    markAsGoing: typeof t === 'function' ? t('markAsGoing') : 'Mark as Going',
+    cancelGoingRsvp: typeof t === 'function' ? t('cancelGoingRsvp') : 'Cancel Going RSVP',
+    shareToNewsFeed: typeof t === 'function' ? t('shareToNewsFeed') : 'Share to News Feed',
+    copyEventLink: typeof t === 'function' ? t('copyEventLink') : 'Copy event link',
+    viewFullSchedule: typeof t === 'function' ? t('viewFullSchedule') : 'View full schedule',
+    onlineTab: typeof t === 'function' ? t('onlineTab') : 'Online',
+    noEventsFound: typeof t === 'function' ? t('noEventsFound') : 'No events found.',
+    createEventBtn: typeof t === 'function' ? t('createEventBtn') : 'Create event',
+  }) %>;
+</script>
+<script src="/js/app-client.js"></script>
+<script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": "/auth/*" } },
+          { "not": { "href_matches": "/api/*" } },
+          { "not": { "href_matches": "/admin*" } },
+          { "not": { "href_matches": "/sign-*" } }
+        ]
+      },
+      "eagerness": "conservative"
+    }
+  ]
+}
+</script>

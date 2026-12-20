@@ -1,0 +1,220 @@
+<% const __capPrev_1 = __append; let __capBuf_1 = ''; __append = (s) => { __capBuf_1 += (s ?? ''); }; %>
+  <% if (L.system?.["users_approval_enabled"] && L.insights?.["pending"] > 0) { %>
+    <li>
+      <a class="flex items-center gap-3 rounded-field px-2 py-2.5 transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/pending">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-warning/10 text-warning"><span class="icon-[tabler--user-check] size-[18px]" aria-hidden="true"></span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium"><%- (__("Pending")) ?? '' %></span>
+          <span class="block truncate text-xs text-base-content/55"><%- (__("Accounts")) ?? '' %></span>
+        </span>
+        <span class="badge badge-soft badge-warning badge-sm shrink-0 rounded-full tabular-nums"><%- (_mod(L.insights?.["pending"], "number_format")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-right] size-4 shrink-0 text-base-content/35 rtl:rotate-180" aria-hidden="true"></span>
+      </a>
+    </li>
+  <% } %>
+  <% if (L.insights?.["pending_posts"] > 0) { %>
+    <li>
+      <a class="flex items-center gap-3 rounded-field px-2 py-2.5 transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/posts/pending">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-warning/10 text-warning"><span class="icon-[tabler--news] size-[18px]" aria-hidden="true"></span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium"><%- (__("Pending Posts")) ?? '' %></span>
+          <span class="block truncate text-xs text-base-content/55"><%- (__("Content")) ?? '' %></span>
+        </span>
+        <span class="badge badge-soft badge-warning badge-sm shrink-0 rounded-full tabular-nums"><%- (_mod(L.insights?.["pending_posts"], "number_format")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-right] size-4 shrink-0 text-base-content/35 rtl:rotate-180" aria-hidden="true"></span>
+      </a>
+    </li>
+  <% } %>
+  <% if (L.reports_insights > 0) { %>
+    <li>
+      <a class="flex items-center gap-3 rounded-field px-2 py-2.5 transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/reports">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-error/10 text-error"><span class="icon-[tabler--flag] size-[18px]" aria-hidden="true"></span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium"><%- (__("Reports")) ?? '' %></span>
+          <span class="block truncate text-xs text-base-content/55"><%- (__("Moderation")) ?? '' %></span>
+        </span>
+        <span class="badge badge-soft badge-error badge-sm shrink-0 rounded-full tabular-nums"><%- (_mod(L.reports_insights, "number_format")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-right] size-4 shrink-0 text-base-content/35 rtl:rotate-180" aria-hidden="true"></span>
+      </a>
+    </li>
+  <% } %>
+  <% if (L.spam_insights?.["review"] > 0) { %>
+    <li>
+      <a class="flex items-center gap-3 rounded-field px-2 py-2.5 transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-error/10 text-error"><span class="icon-[tabler--shield-exclamation] size-[18px]" aria-hidden="true"></span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium"><%- (__("Spam Review")) ?? '' %></span>
+          <span class="block truncate text-xs text-base-content/55"><%- (__("Moderation")) ?? '' %></span>
+        </span>
+        <span class="badge badge-soft badge-error badge-sm shrink-0 rounded-full tabular-nums"><%- (_mod(L.spam_insights?.["review"], "number_format")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-right] size-4 shrink-0 text-base-content/35 rtl:rotate-180" aria-hidden="true"></span>
+      </a>
+    </li>
+  <% } %>
+  <% if (L.verification_requests_insights > 0) { %>
+    <li>
+      <a class="flex items-center gap-3 rounded-field px-2 py-2.5 transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/verification">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-info/10 text-info"><span class="icon-[tabler--rosette-discount-check] size-[18px]" aria-hidden="true"></span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium"><%- (__("Verification Requests")) ?? '' %></span>
+          <span class="block truncate text-xs text-base-content/55"><%- (__("Accounts")) ?? '' %></span>
+        </span>
+        <span class="badge badge-soft badge-info badge-sm shrink-0 rounded-full tabular-nums"><%- (_mod(L.verification_requests_insights, "number_format")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-right] size-4 shrink-0 text-base-content/35 rtl:rotate-180" aria-hidden="true"></span>
+      </a>
+    </li>
+  <% } %>
+  <% if (L.profile_photos_insights > 0) { %>
+    <li>
+      <a class="flex items-center gap-3 rounded-field px-2 py-2.5 transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/profile_photos">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-info/10 text-info"><span class="icon-[tabler--user-square-rounded] size-[18px]" aria-hidden="true"></span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium"><%- (__("Profile Photos")) ?? '' %></span>
+          <span class="block truncate text-xs text-base-content/55"><%- (__("Moderation")) ?? '' %></span>
+        </span>
+        <span class="badge badge-soft badge-info badge-sm shrink-0 rounded-full tabular-nums"><%- (_mod(L.profile_photos_insights, "number_format")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-right] size-4 shrink-0 text-base-content/35 rtl:rotate-180" aria-hidden="true"></span>
+      </a>
+    </li>
+  <% } %>
+  <% if (L.affiliates_payments_insights > 0) { %>
+    <li>
+      <a class="flex items-center gap-3 rounded-field px-2 py-2.5 transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/affiliates/payments">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-success/10 text-success"><span class="icon-[tabler--affiliate] size-[18px]" aria-hidden="true"></span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium"><%- (__("Affiliates")) ?? '' %></span>
+          <span class="block truncate text-xs text-base-content/55"><%- (__("Payment Requests")) ?? '' %></span>
+        </span>
+        <span class="badge badge-soft badge-success badge-sm shrink-0 rounded-full tabular-nums"><%- (_mod(L.affiliates_payments_insights, "number_format")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-right] size-4 shrink-0 text-base-content/35 rtl:rotate-180" aria-hidden="true"></span>
+      </a>
+    </li>
+  <% } %>
+  <% if (L.points_payments_insights > 0) { %>
+    <li>
+      <a class="flex items-center gap-3 rounded-field px-2 py-2.5 transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/points/payments">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-success/10 text-success"><span class="icon-[tabler--star] size-[18px]" aria-hidden="true"></span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium"><%- (__("Points")) ?? '' %></span>
+          <span class="block truncate text-xs text-base-content/55"><%- (__("Payment Requests")) ?? '' %></span>
+        </span>
+        <span class="badge badge-soft badge-success badge-sm shrink-0 rounded-full tabular-nums"><%- (_mod(L.points_payments_insights, "number_format")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-right] size-4 shrink-0 text-base-content/35 rtl:rotate-180" aria-hidden="true"></span>
+      </a>
+    </li>
+  <% } %>
+  <% if (L.marketplace_payments_insights > 0) { %>
+    <li>
+      <a class="flex items-center gap-3 rounded-field px-2 py-2.5 transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/market/payments">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-success/10 text-success"><span class="icon-[tabler--shopping-bag] size-[18px]" aria-hidden="true"></span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium"><%- (__("Marketplace")) ?? '' %></span>
+          <span class="block truncate text-xs text-base-content/55"><%- (__("Payment Requests")) ?? '' %></span>
+        </span>
+        <span class="badge badge-soft badge-success badge-sm shrink-0 rounded-full tabular-nums"><%- (_mod(L.marketplace_payments_insights, "number_format")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-right] size-4 shrink-0 text-base-content/35 rtl:rotate-180" aria-hidden="true"></span>
+      </a>
+    </li>
+  <% } %>
+  <% if (L.wallet_payments_insights > 0) { %>
+    <li>
+      <a class="flex items-center gap-3 rounded-field px-2 py-2.5 transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/wallet/payments">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-success/10 text-success"><span class="icon-[tabler--wallet] size-[18px]" aria-hidden="true"></span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium"><%- (__("Wallet")) ?? '' %></span>
+          <span class="block truncate text-xs text-base-content/55"><%- (__("Payment Requests")) ?? '' %></span>
+        </span>
+        <span class="badge badge-soft badge-success badge-sm shrink-0 rounded-full tabular-nums"><%- (_mod(L.wallet_payments_insights, "number_format")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-right] size-4 shrink-0 text-base-content/35 rtl:rotate-180" aria-hidden="true"></span>
+      </a>
+    </li>
+  <% } %>
+  <% if (L.funding_payments_insights > 0) { %>
+    <li>
+      <a class="flex items-center gap-3 rounded-field px-2 py-2.5 transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/funding/payments">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-success/10 text-success"><span class="icon-[tabler--coin] size-[18px]" aria-hidden="true"></span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium"><%- (__("Funding")) ?? '' %></span>
+          <span class="block truncate text-xs text-base-content/55"><%- (__("Payment Requests")) ?? '' %></span>
+        </span>
+        <span class="badge badge-soft badge-success badge-sm shrink-0 rounded-full tabular-nums"><%- (_mod(L.funding_payments_insights, "number_format")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-right] size-4 shrink-0 text-base-content/35 rtl:rotate-180" aria-hidden="true"></span>
+      </a>
+    </li>
+  <% } %>
+  <% if (L.monetization_payments_insights > 0) { %>
+    <li>
+      <a class="flex items-center gap-3 rounded-field px-2 py-2.5 transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/monetization/payments">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-success/10 text-success"><span class="icon-[tabler--cash] size-[18px]" aria-hidden="true"></span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium"><%- (__("Monetization")) ?? '' %></span>
+          <span class="block truncate text-xs text-base-content/55"><%- (__("Payment Requests")) ?? '' %></span>
+        </span>
+        <span class="badge badge-soft badge-success badge-sm shrink-0 rounded-full tabular-nums"><%- (_mod(L.monetization_payments_insights, "number_format")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-right] size-4 shrink-0 text-base-content/35 rtl:rotate-180" aria-hidden="true"></span>
+      </a>
+    </li>
+  <% } %>
+  <% if (L.bank_transfers_insights > 0) { %>
+    <li>
+      <a class="flex items-center gap-3 rounded-field px-2 py-2.5 transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/bank">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-success/10 text-success"><span class="icon-[tabler--building-bank] size-[18px]" aria-hidden="true"></span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium"><%- (__("Bank Receipts")) ?? '' %></span>
+          <span class="block truncate text-xs text-base-content/55"><%- (__("Payment Requests")) ?? '' %></span>
+        </span>
+        <span class="badge badge-soft badge-success badge-sm shrink-0 rounded-full tabular-nums"><%- (_mod(L.bank_transfers_insights, "number_format")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-right] size-4 shrink-0 text-base-content/35 rtl:rotate-180" aria-hidden="true"></span>
+      </a>
+    </li>
+  <% } %>
+  <% if (L.insights?.["not_activated"] > 0) { %>
+    <li>
+      <a class="flex items-center gap-3 rounded-field px-2 py-2.5 transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/not_activated">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-base-200 text-base-content/70"><span class="icon-[tabler--mail] size-[18px]" aria-hidden="true"></span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium"><%- (__("Not Activated")) ?? '' %></span>
+          <span class="block truncate text-xs text-base-content/55"><%- (__("Accounts")) ?? '' %></span>
+        </span>
+        <span class="badge badge-soft badge-neutral badge-sm shrink-0 rounded-full tabular-nums"><%- (_mod(L.insights?.["not_activated"], "number_format")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-right] size-4 shrink-0 text-base-content/35 rtl:rotate-180" aria-hidden="true"></span>
+      </a>
+    </li>
+  <% } %>
+  <% if (L.insights?.["banned"] > 0) { %>
+    <li>
+      <a class="flex items-center gap-3 rounded-field px-2 py-2.5 transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/banned">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-base-200 text-base-content/70"><span class="icon-[tabler--ban] size-[18px]" aria-hidden="true"></span></span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium"><%- (__("Banned")) ?? '' %></span>
+          <span class="block truncate text-xs text-base-content/55"><%- (__("Accounts")) ?? '' %></span>
+        </span>
+        <span class="badge badge-soft badge-neutral badge-sm shrink-0 rounded-full tabular-nums"><%- (_mod(L.insights?.["banned"], "number_format")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-right] size-4 shrink-0 text-base-content/35 rtl:rotate-180" aria-hidden="true"></span>
+      </a>
+    </li>
+  <% } %>
+<% __append = __capPrev_1; L.dashboard_attention = __capBuf_1; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["dashboard_attention"] = __capBuf_1; } %>
+<article class="card admin-dashboard-panel min-w-0 bg-base-100 p-5 shadow-none sm:p-6">
+  <header class="flex min-w-0 items-center gap-3">
+    <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-base-200 text-base-content/70">
+      <span class="icon-[tabler--bell-ringing] size-[18px]" aria-hidden="true"></span>
+    </span>
+    <div class="min-w-0">
+      <h2 class="m-0 truncate text-base font-semibold tracking-tight"><%- (__("Needs attention")) ?? '' %></h2>
+      <p class="m-0 text-xs text-base-content/55"><%- (__("Requests")) ?? '' %></p>
+    </div>
+  </header>
+  <% if (_mod(L.smarty?.capture?.dashboard_attention, "trim")) { %>
+    <ul class="-mx-2 mt-4 flex flex-col gap-0.5">
+      <%- (L.smarty?.capture?.dashboard_attention) ?? '' %>
+    </ul>
+  <% } else { %>
+    <div class="flex flex-1 flex-col items-center justify-center gap-3 py-10 text-center">
+      <span class="inline-flex size-12 items-center justify-center rounded-full bg-success/10 text-success">
+        <span class="icon-[tabler--circle-check] size-6" aria-hidden="true"></span>
+      </span>
+      <p class="m-0 text-sm text-base-content/60"><%- (__("You're all caught up")) ?? '' %></p>
+    </div>
+  <% } %>
+</article>

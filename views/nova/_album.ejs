@@ -1,0 +1,56 @@
+<!-- album buttons -->
+<% if (L.album?.["manage_album"] && L.album?.["can_delete"]) { %>
+  <div class="text-center">
+    <button type="button" class="js_modal heroui button button--outline [--button-fg:var(--accent)] button--sm rounded-full ms-1.25 mb5" data-url="albums/modal.php?do=edit_title&id=<%- (L.album?.["album_id"]) ?? '' %>">
+      <span class="icon-[tabler--pencil] size-4 me-1.25" aria-hidden="true"></span><%- (__("Edit Album")) ?? '' %>
+    </button>
+    <% if (L.system?.["photos_enabled"]) { %>
+      <button type="button" class="js_modal heroui button button--outline [--button-fg:var(--accent)] button--sm rounded-full ms-1.25 mb5" data-size="publisher" data-url="albums/modal.php?do=add_photos&id=<%- (L.album?.["album_id"]) ?? '' %>">
+        <span class="icon-[tabler--circle-plus] size-4 me-1.25" aria-hidden="true"></span><%- (__("Add Photos")) ?? '' %>
+      </button>
+    <% } %>
+    <button type="button" class="heroui button button--outline [--button-fg:var(--danger)] button--sm rounded-full ms-1.25 mb5 js_delete-album" data-id="<%- (L.album?.["album_id"]) ?? '' %>">
+      <span class="icon-[tabler--trash] size-4 me-1.25" aria-hidden="true"></span><%- (__("Delete Album")) ?? '' %>
+    </button>
+  </div>
+<% } %>
+<!-- album buttons -->
+
+<!-- album title & meta -->
+<div class="album-title">
+  <%- (__(L.album?.["title"])) ?? '' %>
+</div>
+<div class="album-meta">
+  <% if (L.album?.["privacy"] == "me") { %>
+    <%- (__("Shared with")) ?? '' %> <span class="icon-[tabler--lock] size-4" title='<%- (__("Shared with")) ?? '' %>: <%- (__("Only Me")) ?? '' %>'></span>
+  <% } else if (L.album?.["privacy"] == "friends") { %>
+    <%- (__("Shared with")) ?? '' %> <span class="icon-[tabler--users] size-4" title='<%- (__("Shared with")) ?? '' %>: <% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %>'></span>
+  <% } else if (L.album?.["privacy"] == "public") { %>
+    <%- (__("Shared with")) ?? '' %> <span class="icon-[tabler--world] size-4" title='<%- (__("Shared with")) ?? '' %>: <%- (__("Public")) ?? '' %>'></span>
+  <% } else if (L.album?.["privacy"] == "custom") { %>
+    <%- (__("Shared with")) ?? '' %> <span class="icon-[tabler--settings] size-4" title='<%- (__("Shared with")) ?? '' %> <%- (__("Custom People")) ?? '' %>'></span>
+  <% } %>
+</div>
+<!-- album title & meta -->
+
+<!-- photos -->
+<% if (count(L.album?.["photos"]) > 0) { %>
+  <ul class="row">
+    <% { const __entries_1 = _each(L.album?.["photos"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.photo = __v_1;  L.__loop_photo = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+      <%- _inc("__feeds_photo.tpl", { "_context": ("album"), "_manage": (L.album?.["manage_album"]) }) %>
+    <% } } } %>
+  </ul>
+  <% if (count(L.album?.["photos"]) >= L.system?.["max_results_even"]) { %>
+    <!-- see-more -->
+    <div class="see-more js_see-more flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="photos" data-id="<%- (L.album?.["album_id"]) ?? '' %>" data-type='album'>
+      <span><%- (__("See More")) ?? '' %></span>
+      <div class="loading loading-spinner loading-sm hidden"></div>
+    </div>
+    <!-- see-more -->
+  <% } %>
+<% } else { %>
+  <p class="text-center text-muted mt10">
+    <%- (__("This album is empty")) ?? '' %>
+  </p>
+<% } %>
+<!-- photos -->

@@ -1,0 +1,207 @@
+<!-- panel [about] -->
+<section class="js_translate-wrapper card overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+  <div class="flex items-center gap-3 px-5 py-3.5">
+    <h2 class="min-w-0 grow truncate text-sm font-semibold" title="<%- (__("About")) ?? '' %>"><%- (__("About")) ?? '' %></h2>
+    <% if (L.system?.["post_translation_enabled"] && L.system?.["biography_info_enabled"] && !is_empty(L.profile?.["user_biography"])) { %>
+      <button type="button" class="js_translator js_translator-description inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-base-content/55 transition-colors hover:bg-base-200 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" data-node-type="user" data-node-id="<%- (L.profile?.["user_id"]) ?? '' %>" data-source=".profile-biography-text" data-translation=".post-text-translation" title="<%- (__("Translate")) ?? '' %>" aria-label="<%- (__("Translate")) ?? '' %>">
+        <span class="icon-[tabler--language] size-4" aria-hidden="true"></span>
+      </button>
+    <% } %>
+  </div>
+  <div class="card-body gap-5 rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 p-5">
+
+    <!-- bio -->
+    <% if (L.system?.["biography_info_enabled"] && !is_empty(L.profile?.["user_biography"])) { %>
+      <div class="<% if (!L.profile?.["locked_to_me"]) { %>border-b border-base-300 pb-5 <% } %>text-sm leading-relaxed [overflow-wrap:anywhere] text-base-content/70">
+        <div class="js_readmore profile-biography-text" data-lines="6" dir="auto">
+          <%- (_mod(L.profile?.["user_biography"], "nl2br")) ?? '' %>
+        </div>
+        <div class="post-text-translation mt-2 hidden border-s-2 border-base-300 ps-3 text-start" dir="auto"></div>
+      </div>
+    <% } %>
+    <!-- bio -->
+
+    <% if (L.profile?.["locked_to_me"]) { %>
+      <% if (!L.system?.["biography_info_enabled"] || is_empty(L.profile?.["user_biography"])) { %>
+        <p class="text-sm text-base-content/60"><%- (__("No info to show")) ?? '' %></p>
+      <% } %>
+    <% } else { %>
+    <!-- info -->
+    <ul class="space-y-3.5 text-sm leading-relaxed break-words [&_a]:text-primary [&_a]:hover:underline">
+      <% if (L.system?.["work_info_enabled"] && L.profile?.["user_work_title"]) { %>
+        <% if (L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.["user_privacy_work"] == "public" || (L.profile?.["user_privacy_work"] == "friends" && L.profile?.["we_friends"])) { %>
+          <li class="flex items-start gap-3">
+            <span class="icon-[tabler--briefcase] mt-0.5 size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+            <div class="min-w-0">
+              <%- (L.profile?.["user_work_title"]) ?? '' %>
+              <% if (L.profile?.["user_work_place"]) { %>
+                <%- (__("at")) ?? '' %>
+                <% if (L.profile?.["user_work_url"]) { %>
+                  <a target="_blank" href="<%- (L.profile?.["user_work_url"]) ?? '' %>"><%- (L.profile?.["user_work_place"]) ?? '' %></a>
+                <% } else { %>
+                  <span class="font-medium"><%- (L.profile?.["user_work_place"]) ?? '' %></span>
+                <% } %>
+              <% } %>
+            </div>
+          </li>
+        <% } %>
+      <% } %>
+      <% if (L.system?.["location_info_enabled"]) { %>
+        <% if (L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.["user_privacy_location"] == "public" || (L.profile?.["user_privacy_location"] == "friends" && L.profile?.["we_friends"])) { %>
+          <% if (L.profile?.["user_current_city"]) { %>
+            <li class="flex items-start gap-3">
+              <span class="icon-[tabler--home] mt-0.5 size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+              <div class="min-w-0"><%- (__("Lives in")) ?? '' %> <span class="font-medium"><%- (L.profile?.["user_current_city"]) ?? '' %></span></div>
+            </li>
+          <% } %>
+          <% if (L.profile?.["user_hometown"]) { %>
+            <li class="flex items-start gap-3">
+              <span class="icon-[tabler--map-pin] mt-0.5 size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+              <div class="min-w-0"><%- (__("From")) ?? '' %> <span class="font-medium"><%- (L.profile?.["user_hometown"]) ?? '' %></span></div>
+            </li>
+          <% } %>
+          <% if (L.profile?.["user_country"]) { %>
+            <% const __abtIso = String(L.profile?.["user_country_code"] || "ng").toLowerCase(); %>
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center leading-none" aria-hidden="true">
+                <img src="/images/flags/<%- /^[a-z]{2}$/.test(__abtIso) ? __abtIso : 'globe' %>.svg" alt="" class="h-3.5 w-5 rounded-[2px] object-cover ring-1 ring-black/15">
+              </span>
+              <div class="min-w-0"><%- (__("Country")) ?? '' %>: <span class="font-medium"><%- (L.profile?.["user_country"]) ?? '' %></span></div>
+            </li>
+          <% } %>
+        <% } %>
+      <% } %>
+      <% if (L.system?.["education_info_enabled"] && L.profile?.["user_edu_major"]) { %>
+        <% if (L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.["user_privacy_education"] == "public" || (L.profile?.["user_privacy_education"] == "friends" && L.profile?.["we_friends"])) { %>
+          <li class="flex items-start gap-3">
+            <span class="icon-[tabler--school] mt-0.5 size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+            <div class="min-w-0">
+              <%- (__("Studied")) ?? '' %> <%- (L.profile?.["user_edu_major"]) ?? '' %>
+              <%- (__("at")) ?? '' %> <span class="font-medium"><%- (L.profile?.["user_edu_school"]) ?? '' %></span>
+              <% if (L.profile?.["user_edu_class"]) { %>
+                <div class="text-xs text-base-content/60"><%- (__("Class of")) ?? '' %> <%- (L.profile?.["user_edu_class"]) ?? '' %></div>
+              <% } %>
+            </div>
+          </li>
+        <% } %>
+      <% } %>
+      <% if (!L.system?.["genders_disabled"]) { %>
+        <% if (L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.["user_privacy_gender"] == "public" || (L.profile?.["user_privacy_gender"] == "friends" && L.profile?.["we_friends"])) { %>
+          <li class="flex items-start gap-3">
+            <span class="icon-[tabler--gender-bigender] mt-0.5 size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+            <div class="min-w-0"><%- (L.profile?.["user_gender"]) ?? '' %></div>
+          </li>
+        <% } %>
+      <% } %>
+      <% if (L.system?.["relationship_info_enabled"] && L.profile?.["user_relationship"]) { %>
+        <% if (L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.["user_privacy_relationship"] == "public" || (L.profile?.["user_privacy_relationship"] == "friends" && L.profile?.["we_friends"])) { %>
+          <li class="flex items-start gap-3">
+            <span class="icon-[tabler--heart] mt-0.5 size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+            <div class="min-w-0">
+              <% if (L.profile?.["user_relationship"] == "relationship") { %>
+                <%- (__("In a relationship")) ?? '' %>
+              <% } else if (L.profile?.["user_relationship"] == "complicated") { %>
+                <%- (__("It's complicated")) ?? '' %>
+              <% } else { %>
+                <%- (__(_mod(L.profile?.["user_relationship"], "ucfirst"))) ?? '' %>
+              <% } %>
+            </div>
+          </li>
+        <% } %>
+      <% } %>
+      <% if (L.profile?.["user_birthdate"] != null) { %>
+        <% if (L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.["user_privacy_birthdate"] == "public" || (L.profile?.["user_privacy_birthdate"] == "friends" && L.profile?.["we_friends"])) { %>
+          <li class="flex items-start gap-3">
+            <span class="icon-[tabler--cake] mt-0.5 size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+            <% if (L.profile?.["user_birthdate_age_only"]) { %>
+              <div class="min-w-0"><%- (__("Age")) ?? '' %> <%- (L.profile?.["user_age"]) ?? '' %></div>
+            <% } else { %>
+              <div class="min-w-0"><%- (__(_mod(L.profile?.["user_birthdate"], "date_format", "%B"))) ?? '' %> <%- (_mod(_mod(L.profile?.["user_birthdate"], "date_format", "%e"), "trim")) ?? '' %>, <%- (_mod(L.profile?.["user_birthdate"], "date_format", "%Y")) ?? '' %><% if (isset(L.profile?.["user_age"])) { %> (<%- (__("Age")) ?? '' %> <%- (L.profile?.["user_age"]) ?? '' %>)<% } %></div>
+            <% } %>
+          </li>
+        <% } %>
+      <% } %>
+      <% if (L.system?.["website_info_enabled"] && L.profile?.["user_website"]) { %>
+        <li class="flex items-start gap-3">
+          <span class="icon-[tabler--world] mt-0.5 size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+          <div class="min-w-0 [overflow-wrap:anywhere]"><a target="_blank" rel="nofollow ugc noopener" href="<%- (L.profile?.["user_website"]) ?? '' %>"><%- (L.profile?.["user_website"]) ?? '' %></a></div>
+        </li>
+      <% } %>
+      <li class="flex items-start gap-3"><span class="icon-[tabler--news] mt-0.5 size-5 shrink-0 text-base-content/50" aria-hidden="true"></span><div class="min-w-0"><span class="font-medium tabular-nums"><%- (L.profile?.["posts_count"]) ?? '' %></span> <%- (__("Posts")) ?? '' %></div></li>
+      <li class="flex items-start gap-3"><span class="icon-[tabler--photo] mt-0.5 size-5 shrink-0 text-base-content/50" aria-hidden="true"></span><div class="min-w-0"><span class="font-medium tabular-nums"><%- (L.profile?.["photos_count"]) ?? '' %></span> <%- (__("Photos")) ?? '' %></div></li>
+      <% if (L.system?.["videos_enabled"] || L.system?.["reels_enabled"]) { %>
+        <li class="flex items-start gap-3"><span class="icon-[tabler--video] mt-0.5 size-5 shrink-0 text-base-content/50" aria-hidden="true"></span><div class="min-w-0"><span class="font-medium tabular-nums"><%- (L.profile?.["videos_count"] + L.profile?.["reels_count"]) ?? '' %></span> <% if (L.system?.["videos_enabled"]) { %><%- (__("Videos")) ?? '' %><% } %><% if (L.system?.["videos_enabled"] && L.system?.["reels_enabled"]) { %>/<% } %><% if (L.system?.["reels_enabled"]) { %><%- (__("Reels")) ?? '' %><% } %></div></li>
+      <% } %>
+      <% if (L.profile?.["user_registered"]) { %>
+        <li class="flex items-start gap-3">
+          <span class="icon-[tabler--calendar-event] mt-0.5 size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+          <div class="min-w-0"><%- (__("Joined")) ?? '' %> <span class="font-medium"><%- (__(_mod(L.profile?.["user_registered"], "date_format", "%B"))) ?? '' %> <%- (_mod(_mod(L.profile?.["user_registered"], "date_format", "%e"), "trim")) ?? '' %>, <%- (_mod(L.profile?.["user_registered"], "date_format", "%Y")) ?? '' %></span></div>
+        </li>
+      <% } %>
+    </ul>
+    <!-- info -->
+
+    <!-- custom fields -->
+    <% { const __entries_1 = _each(["basic", "work", "location", "education", "other"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._cf_group = __v_1;  L.__loop__cf_group = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+      <% if (L.custom_fields?.[L._cf_group]) { %>
+        <% if (L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.[("user_privacy_" + (L._cf_group))] == "public" || (L.profile?.[("user_privacy_" + (L._cf_group))] == "friends" && L.profile?.["we_friends"])) { %>
+          <div class="border-t border-base-300 pt-4">
+            <h3 class="mb-3 text-xs font-semibold tracking-wide text-base-content/50 uppercase">
+              <% if (L._cf_group == "basic") { %><%- (__("Basic Info")) ?? '' %><% } else if (L._cf_group == "work") { %><%- (__("Work Info")) ?? '' %><% } else if (L._cf_group == "location") { %><%- (__("Location Info")) ?? '' %><% } else if (L._cf_group == "education") { %><%- (__("Education Info")) ?? '' %><% } else { %><%- (__("Other Info")) ?? '' %><% } %>
+            </h3>
+            <dl class="space-y-3 text-sm break-words">
+              <% { const __entries_2 = _each(L.custom_fields?.[L._cf_group]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.custom_field = __v_2;  L.__loop_custom_field = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                <% if (L.custom_field?.["value"]) { %>
+                  <div>
+                    <dt class="text-xs text-base-content/60"><%- (__(L.custom_field?.["label"])) ?? '' %></dt>
+                    <dd class="mt-0.5">
+                      <% if (L.custom_field?.["type"] == "textbox" && L.custom_field?.["is_link"]) { %>
+                        <a class="text-primary hover:underline" href="<%- (L.custom_field?.["value"]) ?? '' %>"><%- (__(_mod(L.custom_field?.["value"], "trim"))) ?? '' %></a>
+                      <% } else if (L.custom_field?.["type"] == "multipleselectbox") { %>
+                        <%- (__(_mod(L.custom_field?.["value_string"], "trim"))) ?? '' %>
+                      <% } else { %>
+                        <%- (__(_mod(L.custom_field?.["value"], "trim"))) ?? '' %>
+                      <% } %>
+                    </dd>
+                  </div>
+                <% } %>
+              <% } } } %>
+            </dl>
+          </div>
+        <% } %>
+      <% } %>
+    <% } } } %>
+    <!-- custom fields -->
+
+    <!-- badges & emblems -->
+    <% if (L.profile?.["user_badges"] && count(L.profile?.["user_badges"]) > 0) { %>
+      <div class="border-t border-base-300 pt-4">
+        <h3 class="mb-3 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-base-content/50 uppercase">
+          <span class="icon-[tabler--award] size-4" aria-hidden="true"></span>
+          <%- (__("Badges & Emblems")) ?? '' %>
+        </h3>
+        <div class="flex flex-wrap items-center gap-2">
+          <% { const __entries_b = _each(L.profile?.["user_badges"]); for (let __idx_b = 0; __idx_b < __entries_b.length; __idx_b++) { const [, _b] = __entries_b[__idx_b]; %>
+            <span class="badge badge-soft <%- (_b?.tone && _b.tone !== 'badge-neutral') ? _b.tone : '' %> badge-sm inline-flex items-center gap-1.5 rounded-full py-2.5 font-medium" title="<%- (_b?.description || _b?.label) ?? '' %>"<% if (_b?.permanent) { %> data-permanent="true"<% } %>>
+              <% if (_b?.flagUrl) { %>
+                <img src="<%- _b.flagUrl %>" alt="<%- (_b?.label) ?? '' %>" class="inline-block h-3 w-4.5 shrink-0 rounded-[2px] object-cover ring-1 ring-black/15">
+              <% } else if (_b?.svgIcon) { %>
+                <%- _inc("__svg_icons.tpl", { "icon": (_b.svgIcon), "width": ("15px"), "height": ("15px") }) %>
+              <% } else if (_b?.icon) { %>
+                <span class="<%- _b.icon %> size-3.5 shrink-0" aria-hidden="true"></span>
+              <% } %>
+              <span><%- (__(_b?.label)) ?? '' %></span>
+            </span>
+          <% } } %>
+        </div>
+      </div>
+    <% } %>
+    <!-- badges & emblems -->
+
+    <!-- social links -->
+    <%- _inc("__social_links.tpl", { "_social_links": (L.profile?.["social_links"]) }) %>
+    <!-- social links -->
+    <% } %>
+  </div>
+</section>
+<!-- panel [about] -->

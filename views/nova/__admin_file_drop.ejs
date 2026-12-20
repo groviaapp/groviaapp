@@ -1,0 +1,24 @@
+<div class="js_file-drop group flex min-w-0 flex-col">
+  <label for="<%- (L._id) ?? '' %>" class="js_file-drop-zone flex min-w-0 cursor-pointer flex-col items-center justify-center gap-3 rounded-box border-2 border-dashed border-base-300 bg-base-200/40 px-6 py-10 text-center transition-colors hover:border-base-content/30 hover:bg-base-200/70 has-[:focus-visible]:border-primary data-[dragover]:border-primary data-[dragover]:bg-primary/5 group-data-[filled]:hidden">
+    <input type="file" class="js_file-drop-input sr-only" name="<%- (L._name) ?? '' %>" id="<%- (L._id) ?? '' %>" accept="<%- (L._accept) ?? '' %>" required<% if (L._help) { %> aria-describedby="<%- (L._id) ?? '' %>-help"<% } %>>
+    <span class="flex size-12 items-center justify-center rounded-full bg-base-100 text-base-content/70 shadow-xs ring-1 ring-base-300">
+      <span class="icon-[tabler--cloud-upload] size-6" aria-hidden="true"></span>
+    </span>
+    <span class="flex flex-col gap-1">
+      <span class="text-sm font-medium"><%- (__("Drop your file here or")) ?? '' %> <span class="text-primary underline underline-offset-4"><%- (__("browse")) ?? '' %></span></span>
+      <% if (L._help) { %><span id="<%- (L._id) ?? '' %>-help" class="text-xs text-base-content/60"><%- (L._help) ?? '' %></span><% } %>
+    </span>
+  </label>
+  <div class="hidden min-w-0 items-center gap-3 rounded-box border border-base-300 bg-base-100 px-4 py-3 group-data-[filled]:flex">
+    <span class="flex size-10 shrink-0 items-center justify-center rounded-field bg-base-200 text-base-content/70">
+      <span class="icon-[<%- (L._icon) ?? '' %>] size-5" aria-hidden="true"></span>
+    </span>
+    <span class="flex min-w-0 flex-1 flex-col">
+      <span class="js_file-drop-name truncate text-sm font-medium"></span>
+      <span class="js_file-drop-size text-xs text-base-content/60" dir="ltr"></span>
+    </span>
+    <button type="button" class="js_file-drop-remove btn btn-text btn-circle btn-sm shrink-0" title='<%- (__("Remove")) ?? '' %>' aria-label='<%- (__("Remove")) ?? '' %>'>
+      <span class="icon-[tabler--x] size-4" aria-hidden="true"></span>
+    </button>
+  </div>
+</div>

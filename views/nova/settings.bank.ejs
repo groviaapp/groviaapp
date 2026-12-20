@@ -1,0 +1,58 @@
+<div class="card border border-base-300 bg-base-100 shadow-none">
+  <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--building-bank]"), "_title": (__("Bank Transfers")), "_text": (__("Bank payouts")) }) %>
+  <div class="card-body gap-6 pt-6">
+    <% if (L.transfers) { %>
+      <h3 class="text-sm font-semibold"><%- (__("Transactions History")) ?? '' %></h3>
+      <div class="overflow-x-auto">
+        <table class="table">
+          <thead>
+            <tr>
+              <th><%- (__("ID")) ?? '' %></th>
+              <th><%- (__("Type")) ?? '' %></th>
+              <th><%- (__("Time")) ?? '' %></th>
+              <th><%- (__("Status")) ?? '' %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% { const __entries_1 = _each(L.transfers); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.transfer = __v_1;  L.__loop_transfer = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+              <tr>
+                <td><%- ((L.__loop_transfer?.iteration)) ?? '' %></td>
+                <td>
+                  <% if (L.transfer?.["handle"] == "packages") { %>
+                    <%- (__(L.transfer?.["package_name"])) ?? '' %> <%- (__("Package")) ?? '' %> = <strong><%- (print_money(L.transfer?.["package_price"])) ?? '' %></strong>
+                  <% } else if (L.transfer?.["handle"] == "wallet") { %>
+                    <%- (__("Add Wallet Balance")) ?? '' %> = <strong><%- (print_money(L.transfer?.["price"])) ?? '' %></strong>
+                  <% } else if (L.transfer?.["handle"] == "donate") { %>
+                    <%- (__("Funding Donation")) ?? '' %> = <strong><%- (print_money(L.transfer?.["price"])) ?? '' %></strong>
+                  <% } else if (L.transfer?.["handle"] == "subscribe") { %>
+                    <%- (__("Subscribe")) ?? '' %> = <strong><%- (print_money(L.transfer?.["price"])) ?? '' %></strong>
+                  <% } else if (L.transfer?.["handle"] == "paid_post") { %>
+                    <%- (__("Paid Post")) ?? '' %> = <strong><%- (print_money(L.transfer?.["price"])) ?? '' %></strong>
+                  <% } else if (L.transfer?.["handle"] == "movies") { %>
+                    <%- (__("Movies")) ?? '' %> = <strong><%- (print_money(L.transfer?.["price"])) ?? '' %></strong>
+                  <% } else if (L.transfer?.["handle"] == "plugin") { %>
+                    <%- (L.transfer?.["plugin_title"]) ?? '' %> = <strong><%- (print_money(L.transfer?.["price"])) ?? '' %></strong>
+                  <% } %>
+                </td>
+                <td>
+                  <span class="js_moment" data-time="<%- (L.transfer?.["time"]) ?? '' %>"><%- (L.transfer?.["time"]) ?? '' %></span>
+                </td>
+                <td>
+                  <% if (L.transfer?.["status"] == "0") { %>
+                    <span class="badge badge-soft rounded-full badge-lg badge-warning"><%- (__("Pending")) ?? '' %></span>
+                  <% } else if (L.transfer?.["status"] == "1") { %>
+                    <span class="badge badge-soft rounded-full badge-lg badge-success"><%- (__("Approved")) ?? '' %></span>
+                  <% } else { %>
+                    <span class="badge badge-soft rounded-full badge-lg badge-error"><%- (__("Declined")) ?? '' %></span>
+                  <% } %>
+                </td>
+              </tr>
+            <% } } } %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <%- _inc("_no_transactions.tpl", {}) %>
+    <% } %>
+  </div>
+</div>

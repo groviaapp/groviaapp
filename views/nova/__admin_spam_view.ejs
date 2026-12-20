@@ -1,0 +1,4 @@
+<button type="button" class="btn btn-outline btn-xs mt-1 w-fit gap-1.5 js_modal" data-url="admin/spam.php?do=view&type=<%- (L._type) ?? '' %>&id=<%- (L._id) ?? '' %>" data-size="large"<% if (L._disabled) { %> disabled<% } %>>
+  <span class="icon-[tabler--eye] size-3.5 shrink-0" aria-hidden="true"></span>
+  <% if (L._evidence) { %><%- (__("View the evidence")) ?? '' %><% } else { %><%- (__("View Full Content")) ?? '' %><% } %>
+</button>

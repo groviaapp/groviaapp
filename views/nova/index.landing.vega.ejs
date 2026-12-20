@@ -1,0 +1,75 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<% if (L.system?.["system_wallpaper_default"] || !L.system?.["system_wallpaper"]) { %>
+  <% L.landing_wallpaper = (((L.system?.["system_url"]) + "/content/themes/" + (L.system?.["theme"]) + "/images/landing/vega/welcome.webp")); %>
+<% } else { %>
+  <% L.landing_wallpaper = (((L.system?.["system_uploads"]) + "/" + (L.system?.["system_wallpaper"]))); %>
+<% } %>
+
+<!-- page content -->
+<div class="group/vega flex min-h-dvh flex-col bg-base-200">
+  <!-- header -->
+  <header class="mx-auto flex w-full items-center px-4 py-5 sm:px-6<% if (!L.system?.["fluid_design"]) { %> max-w-7xl<% } %>">
+    <a class="inline-flex min-w-0 items-center gap-2.5 text-lg font-bold tracking-tight text-base-content!" href="<%- (L.system?.["system_url"]) ?? '' %>">
+      <% if (L.system?.["system_logo"]) { %>
+        <img class="max-h-10 max-w-40 object-contain dark:hidden" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["system_logo"])) %>" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
+        <img class="hidden max-h-10 max-w-40 object-contain dark:block" src="<%- (L.system?.["system_uploads"]) ?? '' %>/<% if (L.system?.["system_logo_dark"]) { %><%- (L.system?.["system_logo_dark"]) ?? '' %><% } else { %><%- (L.system?.["system_logo"]) ?? '' %><% } %>" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
+      <% } else { %>
+        <img class="size-9 shrink-0 rounded-lg object-cover" src="/images/favicon.svg" alt="">
+        <span class="truncate" title="<%- (__(L.system?.["system_title"])) ?? '' %>"><%- (__(L.system?.["system_title"])) ?? '' %></span>
+      <% } %>
+    </a>
+  </header>
+  <!-- header -->
+
+  <main class="mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-4 pt-2 pb-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16 xl:gap-24">
+    <!-- welcome -->
+    <div class="min-w-0">
+      <p class="text-sm font-medium text-base-content/60"><%- (__("Welcome to")) ?? '' %> <%- (__(L.system?.["system_title"])) ?? '' %></p>
+      <h1 class="mt-4 text-[clamp(2.25rem,4.6vw,4.25rem)] leading-[1.02] text-balance [overflow-wrap:anywhere] ltr:tracking-[-0.045em]">
+        <span class="group-has-[#vega-tab-up:checked]/vega:hidden">
+          <span class="block font-bold"><%- (__("Welcome back")) ?? '' %></span>
+          <span class="block font-light"><%- (__("Keep the conversation going")) ?? '' %></span>
+        </span>
+        <span class="hidden group-has-[#vega-tab-up:checked]/vega:block">
+          <span class="block font-bold"><%- (__("Find your people")) ?? '' %></span>
+          <span class="block font-light"><%- (__("A place for every connection.")) ?? '' %></span>
+        </span>
+      </h1>
+      <p class="mt-5 max-w-lg text-lg text-base-content/70 max-lg:hidden"><% if (L.system?.["system_description"]) { %><%- (__(L.system?.["system_description"])) ?? '' %><% } else { %><%- (__("Share the moments that matter, follow the people you care about, and make room for new connections.")) ?? '' %><% } %></p>
+
+      <!-- video -->
+      <div class="mt-9 aspect-[2/1] w-full overflow-hidden rounded-[2rem] bg-base-300 corner-squircle supports-[corner-shape:squircle]:rounded-[4rem] max-lg:hidden">
+        <img class="size-full object-cover" src="<%- (L.landing_wallpaper) ?? '' %>" alt="">
+      </div>
+      <!-- video -->
+    </div>
+    <!-- welcome -->
+
+    <!-- sign form -->
+    <div class="mx-auto w-full max-w-[26rem]">
+      <div class="rounded-[1.75rem] border border-base-content/5 bg-base-100 p-6 shadow-[0_1.5rem_4rem_-1.5rem_rgb(0_0_0/0.18)] sm:p-8">
+        <%- _inc("__sign_form.vega.tpl", { "do": (L.do || "in") }) %>
+      </div>
+
+      <% if (L.system?.["play_store_badge_enabled"] || L.system?.["appgallery_badge_enabled"] || L.system?.["app_store_badge_enabled"]) { %>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
+          <%- _inc("__app_badges.tpl", {}) %>
+        </div>
+      <% } %>
+    </div>
+    <!-- sign form -->
+  </main>
+
+  <%- _inc("_footer.links.tpl", {}) %>
+</div>
+<!-- page content -->
+
+<!-- app qr -->
+<% if (L.app_qr) { %>
+  <%- _inc("__app_qr.tpl", { "_float": (true) }) %>
+<% } %>
+<!-- app qr -->
+
+<%- _inc("_footer.tpl", {}) %>

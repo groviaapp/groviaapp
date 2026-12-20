@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <div class="card sticky-top" style="top: 76px;">
+                    <div class="card-header border-0 pb-0">
+                        <h6 class="card-title mb-0">Legal Center</h6>
+                    </div>
+                    <div class="card-body">
+                        <nav class="nav nav-pills nav-pills-soft flex-column gap-1 small">
+                            <a class="nav-link active" href="#legal-privacy"><i class="bi bi-shield-check me-2"></i>Privacy Policy</a>
+                            <a class="nav-link" href="#legal-terms"><i class="bi bi-file-earmark-text me-2"></i>Terms of Service</a>
+                            <a class="nav-link" href="#legal-community"><i class="bi bi-people me-2"></i>Community Standards</a>
+                            <a class="nav-link" href="#legal-cookies"><i class="bi bi-cookie me-2"></i>Cookie &amp; Storage Policy</a>
+                            <a class="nav-link" href="#legal-ads"><i class="bi bi-megaphone me-2"></i>Advertising &amp; Creator Terms</a>
+                            <a class="nav-link" href="#legal-ip"><i class="bi bi-c-circle me-2"></i>Copyright &amp; Contact</a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-9 vstack gap-4">
+                <div class="card">
+                    <div class="card-header border-0 pb-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <h1 class="card-title h4 mb-1">Grovia Legal, Privacy &amp; Terms</h1>
+                            <p class="small text-secondary mb-0">Last updated: <%= platformConfig?.privacyUpdatedAt ? new Date(platformConfig.privacyUpdatedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'December 2026' %></p>
+                        </div>
+                        <a class="btn btn-sm btn-primary-soft" href="/settings"><i class="bi bi-gear me-1"></i>Manage Privacy Settings</a>
+                    </div>
+                    <div class="card-body">
+                        <% if (platformConfig && platformConfig.privacyTermsHtml && platformConfig.privacyTermsHtml.trim().length > 120) { %>
+                            <%- platformConfig.privacyTermsHtml %>
+                            <hr class="my-4"/>
+                        <% } %>
+
+                        <section id="legal-privacy" class="mb-4">
+                            <h5>1. Privacy Policy &amp; Data Protection</h5>
+                            <p class="small text-secondary">Grovia collects only the information required to operate your social account, communities, events, real-time messaging, and safety protections.</p>
+                            <ul class="small text-secondary mb-2">
+                                <li><strong>Account &amp; Profile Data:</strong> Name, username, email address, encrypted password credentials, optional bio, workplace/education details, birthday preferences, and profile/cover media you choose to upload.</li>
+                                <li><strong>Activity &amp; Social Graph:</strong> Posts, stories (automatically expiring after 24 hours), comments, reactions, group memberships, event RSVPs, followers, and accepted connections.</li>
+                                <li><strong>Location &amp; Locale Signals:</strong> Approximate city/region and timezone used only with your permission to localize event times, currency display (NGN/USD), language translations (English/French), and relevant nearby posts or groups.</li>
+                                <li><strong>Your Rights &amp; Controls:</strong> You may edit visibility, lock your profile, manage two-factor authentication, review active login sessions, clear your search history, download a backup of your data, or permanently delete your account anytime in <a href="/settings">Settings</a>.</li>
+                            </ul>
+                        </section>
+
+                        <hr/>
+
+                        <section id="legal-terms" class="my-4">
+                            <h5>2. Terms of Service</h5>
+                            <p class="small text-secondary">By creating a Grovia account or accessing our web application and Progressive Web App (PWA), you agree to comply with these Terms:</p>
+                            <ul class="small text-secondary mb-2">
+                                <li><strong>Eligibility:</strong> You must be at least 13 years old (or the minimum legal age in your country) and provide accurate registration details.</li>
+                                <li><strong>Account Security:</strong> You are responsible for safeguarding your login credentials and authenticator codes. Administrators never ask for your password.</li>
+                                <li><strong>Content Ownership:</strong> You retain full ownership of all original photos, videos, stories, and posts you share on Grovia. You grant Grovia a limited, worldwide, non-exclusive license to host, optimize, translate, and display your content solely according to your chosen audience settings (Public, Friends, Only Me, or Custom).</li>
+                                <li><strong>Service Availability:</strong> We may update features, apply automated spam rate limits, or perform scheduled maintenance to preserve platform reliability and safety.</li>
+                            </ul>
+                        </section>
+
+                        <hr/>
+
+                        <section id="legal-community" class="my-4">
+                            <h5>3. Community Safety &amp; Acceptable Use Standards</h5>
+                            <p class="small text-secondary">Grovia is built to foster respectful conversation across communities, events, and Pages. The following conduct is strictly prohibited:</p>
+                            <ul class="small text-secondary mb-2">
+                                <li>Harassment, hate speech, threats of violence, doxxing, or targeted bullying.</li>
+                                <li>Non-consensual explicit imagery, exploitation, or harmful/illegal media.</li>
+                                <li>Impersonation of other individuals, verified creators, Pages, or Grovia staff.</li>
+                                <li>Automated scraping, deceptive phishing links, scam campaigns, or repetitive spam flooding.</li>
+                            </ul>
+                            <p class="small text-secondary mb-0">Members can report any post, comment, message, story, group, or profile directly via the <strong>Report</strong> option. Our moderation team reviews flagged items and may hide content, issue warnings, or suspend/ban violating accounts.</p>
+                        </section>
+
+                        <hr/>
+
+                        <section id="legal-cookies" class="my-4">
+                            <h5>4. Cookie, Session &amp; Offline PWA Storage Policy</h5>
+                            <p class="small text-secondary">Grovia uses essential first-party cookies and browser storage for core functionality:</p>
+                            <ul class="small text-secondary mb-0">
+                                <li><strong>Essential Session Cookie:</strong> Keeps you securely signed in and protects form and API actions against Cross-Site Request Forgery (CSRF).</li>
+                                <li><strong>Preference Cookies &amp; Local Storage:</strong> Remembers your chosen theme (Light/Dark/Auto), interface language (English/French), timezone, and whether you dismissed the app installation prompt.</li>
+                                <li><strong>Service Worker Cache:</strong> Caches core stylesheets and scripts locally so Grovia loads rapidly and supports installable PWA behavior.</li>
+                            </ul>
+                        </section>
+
+                        <hr/>
+
+                        <section id="legal-ads" class="my-4">
+                            <h5>5. Advertising, Sponsored Promotions &amp; Payments</h5>
+                            <p class="small text-secondary">Creators and businesses can boost posts or run Sponsored Campaigns via <a href="/ads">Ads Manager</a>:</p>
+                            <ul class="small text-secondary mb-0">
+                                <li>All sponsored campaigns must truthfully identify the sponsor, destination URL, and follow our Community Standards.</li>
+                                <li>Paid placements are processed in your selected currency (NGN or USD) through authorized payment gateways and deducted fairly based on verified impressions, clicks, and engagement.</li>
+                                <li>Admins reserve the right to pause or reject misleading campaigns and refund or adjust unused campaign balances where applicable.</li>
+                            </ul>
+                        </section>
+
+                        <hr/>
+
+                        <section id="legal-ip" class="mt-4">
+                            <h5>6. Intellectual Property &amp; Legal Contact</h5>
+                            <p class="small text-secondary mb-2">If you believe content on Grovia infringes your copyright or trademark, or if you have a privacy/data inquiry, please submit a report using the in-app Report tool or contact our Legal &amp; Trust Team:</p>
+                            <ul class="small text-secondary mb-0">
+                                <li><strong>Privacy &amp; Data Protection:</strong> <code>privacy@babagang.app</code></li>
+                                <li><strong>Safety &amp; Abuse Reports:</strong> <code>safety@babagang.app</code> (or visit <a href="/help">Help Center</a>)</li>
+                            </ul>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<%- include('partials/footer-script') %>
+</body>
+</html>

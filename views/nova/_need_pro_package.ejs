@@ -1,0 +1,11 @@
+<!-- need pro package -->
+<% const __capPrev_1 = __append; let __capBuf_1 = ''; __append = (s) => { __capBuf_1 += (s ?? ''); }; %>
+  <% if (L._manage) { %>
+    <a class="heroui button button--tertiary text-base-content h-auto min-h-11 max-w-full gap-2 px-6 py-2.5 leading-snug whitespace-normal text-balance rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/settings/membership">
+      <span class="icon-[tabler--settings] size-5 shrink-0" aria-hidden="true"></span>
+      <span><%- (__("Manage Allowed Categories")) ?? '' %></span>
+    </a>
+  <% } %>
+<% __append = __capPrev_1; L.locked_cta = __capBuf_1; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["locked_cta"] = __capBuf_1; } %>
+<%- _inc("__locked_content.tpl", { "_icon": ("icon-[tabler--lock]"), "_title": (__("You can't access this category")), "_meta": (""), "_text": (""), "_image": (""), "_cta": (L.smarty?.capture?.locked_cta), "_framed": (L._framed), "_compact": (L._compact) }) %>
+<!-- need pro package -->

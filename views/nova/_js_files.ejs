@@ -1,0 +1,552 @@
+
+
+  <!-- Initialize -->
+  <script>
+    /* initialize vars */
+    var site_title = "<%- (__(L.system?.["system_title"])) ?? '' %>";
+    var site_path = "<%- (L.system?.["system_url"]) ?? '' %>";
+    var ajax_path = site_path + "/includes/ajax/";
+    var uploads_path = "<%- (L.system?.["system_uploads"]) ?? '' %>";
+    var current_page = "<%- (L.page) ?? '' %>";
+    var system_version = "<%- (L.system?.["system_version"]) ?? '' %>";
+    var system_debugging_mode = <% if (L.system?.["DEBUGGING"]) { %>true<% } else { %>false<% } %>;
+    var smooth_infinite_scroll = <% if (L.system?.["smooth_infinite_scroll"]) { %>true<% } else { %>false<% } %>;
+    var newsfeed_results = "<%- (L.system?.["newsfeed_results"]) ?? '' %>";
+    /* language */
+    var system_langauge_dir = "<%- (strtolower(L.system?.["language"]?.["dir"])) ?? '' %>";
+    var system_langauge_code = "<%- (substr(L.system?.["language"]?.["code"], 0, -3)) ?? '' %>";
+    <% L._tinymce_base = (substr(L.system?.["language"]?.["code"], 0, -3)); %>
+    <% L._tinymce_region = (_mod(_mod(L.system?.["language"]?.["code"], "substr", -2), "upper")); %>
+    <% L._tinymce_language = (((L._tinymce_base) + "_" + (L._tinymce_region))); %>
+    <% if (!is_file(("node_modules/tinymce-i18n/langs6/" + (L._tinymce_language) + ".js"))) { %><% L._tinymce_language = (L._tinymce_base); %><% } %>
+    <% if (!is_file(("node_modules/tinymce-i18n/langs6/" + (L._tinymce_language) + ".js"))) { %><% if (L._tinymce_base == "zh") { %><% L._tinymce_language = ("zh-Hans"); %><% } else if (L._tinymce_base == "pt") { %><% L._tinymce_language = ("pt_BR"); %><% } else { %><% L._tinymce_language = (""); %><% } %><% } %>
+    var system_tinymce_language = "<%- (L._tinymce_language) ?? '' %>";
+    /* datetime */
+    var system_datetime_format = <% if (L.system?.["system_datetime_format"] == "m/d/Y H:i") { %>'MM/DD/YYYY HH:mm'<% } else { %>'DD/MM/YYYY HH:mm'<% } %>;
+    /* theme */
+    var theme_mode_night = <% if (L.system?.["theme_mode_night"]) { %>true<% } else { %>false<% } %>;
+    var theme_dir_rtl = <% if (L.system?.["language"]?.["dir"] == "LTR") { %>false<% } else { %>true<% } %>;
+    /* payments */
+    var currency = "<%- (L.system?.["system_currency"]) ?? '' %>";
+    var stripe_key = <% if (L.system?.["stripe_mode"] == "live") { %>"<%- (L.system?.["stripe_live_publishable"]) ?? '' %>"<% } else { %>"<%- (L.system?.["stripe_test_publishable"]) ?? '' %>"<% } %>;
+    var stripe_payment_element_enabled = <% if (L.system?.["stripe_payment_element_enabled"]) { %>true<% } else { %>false<% } %>;
+    var twocheckout_merchant_code = "<%- (L.system?.["2checkout_merchant_code"]) ?? '' %>";
+    var twocheckout_publishable_key = "<%- (L.system?.["2checkout_publishable_key"]) ?? '' %>";
+    var authorize_net_api_login_id = "<% if (L.system?.["authorize_net_enabled"]) { %><%- (L.system?.["authorize_net_api_login_id"]) ?? '' %><% } %>";
+    var authorize_net_client_key = "<% if (L.system?.["authorize_net_enabled"]) { %><%- (L.system?.["authorize_net_public_client_key"]) ?? '' %><% } %>";
+    var razorpay_key = "<%- (L.system?.["razorpay_key_id"]) ?? '' %>";
+    var shift4_key = "<%- (L.system?.["shift4_api_key"]) ?? '' %>";
+    var cashfree_mode = <% if (L.system?.["cashfree_mode"] == "sandbox") { %>"sandbox"<% } else { %>"production"<% } %>;
+    var epayco_key = "<%- (L.system?.["epayco_public_key"]) ?? '' %>";
+    var epayco_test = <% if (L.system?.["epayco_mode"] == "test") { %>true<% } else { %>false<% } %>;
+    /* features */
+    var adblock_detector = <% if (!L.user?._is_admin && L.system?.["adblock_detector_enabled"]) { %>true<% } else { %>false<% } %>;
+    var location_finder = <% if (L.user?._logged_in && !L.user?._is_admin && L.system?.["location_finder_enabled"]) { %>true<% } else { %>false<% } %>;
+    var desktop_infinite_scroll = <% if (L.system?.["desktop_infinite_scroll"]) { %>true<% } else { %>false<% } %>;
+    var mobile_infinite_scroll = <% if (L.system?.["mobile_infinite_scroll"]) { %>true<% } else { %>false<% } %>;
+    var fluid_videos_enabled = <% if (L.system?.["fluid_videos_enabled"]) { %>true<% } else { %>false<% } %>;
+    var read_more_lines = <%- (_mod(L.system?.["posts_read_more_lines"], "default", 5)) ?? '' %>;
+    var auto_play_videos = <% if (L.system?.["auto_play_videos"]) { %>true<% } else { %>false<% } %>;
+    var disable_yt_player = <% if (L.system?.["disable_yt_player"]) { %>true<% } else { %>false<% } %>;
+    <% if (L.user?._logged_in) { %>
+      /* user */
+      var user_id = "<%- (L.user?._data?.["user_id"]) ?? '' %>";
+      var user_fullname = "<% if (L.system?.["show_usernames_enabled"]) { %><%- (L.user?._data?.["user_name"]) ?? '' %><% } else { %><%- (L.user?._data?.["user_firstname"]) ?? '' %> <%- (L.user?._data?.["user_lastname"]) ?? '' %><% } %>";
+      /* ajax */
+      var min_data_heartbeat = "<%- (L.system?.["data_heartbeat"]*1000) ?? '' %>";
+      var min_chat_heartbeat = "<%- (L.system?.["chat_heartbeat"]*1000) ?? '' %>";
+      /* uploads */
+      var secret = "<%- (L.secret) ?? '' %>";
+      var allow_heif_images = <% if (L.system?.["allow_heif_images"]) { %>true<% } else { %>false<% } %>;
+      var accpeted_image_extensions = ".png, .gif, .jpeg, .jpg, .webp";
+      if (allow_heif_images) {
+        accpeted_image_extensions += ", .heic, .heif";
+      }
+      var accpeted_video_extensions = "<%- (L.system?.["accpeted_video_extensions"]) ?? '' %>";
+      var video_minimum_duration = "<%- (L.system?.["video_minimum_duration"]) ?? '' %>";
+      var video_maximum_duration = "<%- (L.system?.["video_maximum_duration"]) ?? '' %>";
+      var reels_minimum_duration = "<%- (L.system?.["reels_minimum_duration"]) ?? '' %>";
+      var reels_maximum_duration = "<%- (L.system?.["reels_maximum_duration"]) ?? '' %>";
+      var accpeted_audio_extensions = "<%- (L.system?.["accpeted_audio_extensions"]) ?? '' %>";
+      var accpeted_file_extensions = "<%- (L.system?.["accpeted_file_extensions"]) ?? '' %>";
+      var tinymce_photos_enabled = <% if (L.system?.["tinymce_photos_enabled"]) { %>true<% } else { %>false<% } %>;
+      var cover_crop_enabled = <% if (L.system?.["cover_crop_enabled"]) { %>true<% } else { %>false<% } %>;
+      var chunk_upload_size = "<%- (L.system?.["chunk_upload_size"]) ?? '' %>";
+      /* chat */
+      var chat_enabled = <% if (L.system?.["chat_enabled"] && L.user?._data?.["user_privacy_chat"] != "me") { %>true<% } else { %>false<% } %>;
+      /* socket */
+      var socket_enabled = <% if (L.system?.["socket_enabled"]) { %>true<% } else { %>false<% } %>;
+      <% if (L.system?.["socket_enabled"]) { %>
+        var socket_port = "<%- (L.system?.["socket_port"]) ?? '' %>";
+        var socket_path = window.location.protocol + "//" + window.location.hostname <% if (!L.system?.["socket_proxied"]) { %> + ":" + socket_port<% } %>;
+      <% } %>
+      <% if (L.system?.["redirect_to_mobile_apps"]) { %>
+        var messaging_app_android_link = "<%- (L.system?.["messaging_app_android_link"]) ?? '' %>";
+        var messaging_app_ios_link = "<%- (L.system?.["messaging_app_ios_link"]) ?? '' %>";
+      <% } %>
+      var chat_typing_enabled = <% if (L.system?.["chat_typing_enabled"]) { %>true<% } else { %>false<% } %>;
+      var chat_seen_enabled = <% if (L.system?.["chat_seen_enabled"]) { %>true<% } else { %>false<% } %>;
+      var chat_max_media = <% if (L.system?.["chat_max_media"] >= 1) { %><%- (L.system?.["chat_max_media"]) ?? '' %><% } else { %>10<% } %>;
+      var chat_sound = <% if (L.user?._data?.["chat_sound"]) { %>true<% } else { %>false<% } %>;
+      /* audio/video calls */
+      var audio_video_provider = "<%- (L.system?.["audio_video_provider"]) ?? '' %>";
+      var livekit_ws_url = "<%- (L.system?.["livekit_ws_url"]) ?? '' %>";
+      var agora_call_app_id = "<%- (L.system?.["agora_call_app_id"]) ?? '' %>";
+      var agora_sdk_url = "https://download.agora.io/sdk/release/AgoraRTC_N-4.24.10.js";
+      var livekit_sdk_url = "https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js";
+      /* live */
+      var live_enabled = <% if (L.system?.["live_enabled"]) { %>true<% } else { %>false<% } %>;
+      <% if (L.system?.["live_enabled"]) { %>
+        var live_provider = "<%- (L.system?.["live_provider"]) || "webrtc" %>";
+        var agora_app_id = "<%- (L.system?.["agora_app_id"]) ?? '' %>";
+        var livekit_live_ws_url = "<%- (L.system?.["livekit_live_ws_url"]) ?? '' %>";
+        <% if (L.page == "live" && L.view == "create") { %>
+          <% if (L.system?.["live_provider"] == "livekit") { %>
+            var livekit_live_token = "<%- (L.livekit?.["token"]) ?? '' %>";
+            var livekit_live_room = "<%- (L.livekit?.["room"]) ?? '' %>";
+          <% } else { %>
+            var agora_uid = <%- Number(L.agora?.["uid"] || 0) %>;
+            var agora_token = "<%- (L.agora?.["token"]) ?? '' %>";
+            var agora_channel_name = "<%- (L.agora?.["channel_name"]) ?? '' %>";
+          <% } %>
+        <% } %>
+      <% } %>
+      /* notifications */
+      var notifications_sound = <% if (L.user?._data?.["notifications_sound"]) { %>true<% } else { %>false<% } %>;
+      var noty_notifications_enabled = <% if (L.system?.["noty_notifications_enabled"]) { %>true<% } else { %>false<% } %>;
+      var browser_notifications_enabled = <% if (L.system?.["browser_notifications_enabled"]) { %>true<% } else { %>false<% } %>;
+      var browser_notifications_request = <% if (L.system?.["firebase_enabled"] && L.system?.["push_provider_web"] == "firebase" && L.system?.["firebase_prompt_enabled"]) { %>false<% } else { %>true<% } %>;
+      /* stories */
+      <% if (L.system?.["stories_enabled"]) { %>
+        var stories_composer_script = "<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/js/core/stories-composer.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (filemtime("includes/assets/js/core/stories-composer.js")) ?? '' %>";
+      <% } %>
+      /* posts */
+      var daytime_msg_enabled = <% if (L.daytime_msg_enabled) { %>true<% } else { %>false<% } %>;
+      var giphy_key = "<%- (L.system?.["giphy_key"]) ?? '' %>";
+      var geolocation_enabled = <% if (L.system?.["geolocation_enabled"]) { %>true<% } else { %>false<% } %>;
+      var geolocation_provider = "<%- (L.system?.["geolocation_provider"]) ?? '' %>";
+      var geolocation_osm_url = "<%- (L.system?.["geolocation_osm_url"]) ?? '' %>";
+      var reactions_single = <% if (L.system?.["reaction_single"]) { %>true<% } else { %>false<% } %>;
+      var post_translation_enabled = <% if (L.system?.["post_translation_enabled"]) { %>true<% } else { %>false<% } %>;
+      var chat_translation_enabled = <% if (L.system?.["chat_translation_enabled"]) { %>true<% } else { %>false<% } %>;
+      var voice_notes_durtaion = "<%- (L.system?.["voice_notes_durtaion"]) ?? '' %>";
+      var voice_notes_encoding = "<%- (L.system?.["voice_notes_encoding"]) ?? '' %>";
+      /* AI */
+      <% if (L.system?.["ai_text_credit_enabled"] || L.system?.["ai_image_credit_enabled"]) { %>
+        var ai_credit_cost = "<%- (L.system?.["ai_credit_cost"]) ?? '' %>";
+      <% } %>
+    <% } %>
+  </script>
+  <%- _inc("_js_i18n.tpl", {}) %>
+  <!-- Initialize -->
+
+  <!-- jQuery -->
+  <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/jquery/dist/jquery.min.js"></script>
+  <!-- jQuery -->
+
+  <!-- FlyonUI -->
+  <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/flyonui/flyonui.js" defer></script>
+  <!-- FlyonUI -->
+
+  <!-- Dependencies Plugins -->
+  <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/mustache/mustache.min.js" defer></script>
+  <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/autosize/dist/autosize.min.js" defer></script>
+  <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/moment/min/moment.min.js" defer></script>
+  <% L._moment_locale = (_mod(_mod(L.system?.["language"]?.["code"], "replace", "_", "-"), "strtolower")); %>
+  <% if (!is_file(("node_modules/moment/locale/" + (L._moment_locale) + ".js"))) { %><% L._moment_locale = (substr(L._moment_locale, 0, 2)); %><% } %>
+  <% if (is_file(("node_modules/moment/locale/" + (L._moment_locale) + ".js"))) { %>
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/moment/locale/<%- (L._moment_locale) ?? '' %>.js" defer></script>
+  <% } %>
+  <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/plyr/dist/plyr.min.js" defer></script>
+
+  <% if (L.user?._logged_in) { %>
+    <!-- Sortable -->
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/sortablejs/Sortable.min.js" defer></script>
+    <!-- Sortable -->
+
+    <!-- Geocomplete -->
+    <% if (L.system?.["geolocation_enabled"] && L.system?.["geolocation_provider"] != "openstreetmap") { %>
+      <script src="https://maps.googleapis.com/maps/api/js?key=<%- (L.system?.["geolocation_key"]) ?? '' %>&loading=async&v=beta" async></script>
+    <% } %>
+    <!-- Geocomplete -->
+
+    <!-- Crop Profile Picture & Reposition Cover Photo -->
+    <% if (in_array(L.page, ["started", "profile", "page", "group", "event"])) { %>
+      <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/rcrop/dist/rcrop.min.js" defer></script>
+    <% } %>
+    <!-- Crop Profile Picture & Reposition Cover Photo -->
+
+    <!-- Voice Notes -->
+    <% if (L.system?.["voice_notes_posts_enabled"] || L.system?.["voice_notes_comments_enabled"] || L.system?.["voice_notes_chat_enabled"]) { %>
+      <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/web-audio-recorder-js/lib-minified/WebAudioRecorder.min.js" defer></script>
+    <% } %>
+    <!-- Voice Notes -->
+
+    <!-- TinyMCE -->
+    <% if (L.user?._data?.["can_add_rich_text_posts"] || in_array(L.page, ["admin", "blogs", "forums", "support"])) { %>
+      <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/tinymce/tinymce.min.js" defer></script>
+    <% } %>
+    <!-- TinyMCE -->
+
+    <!-- Quill.js -->
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/quill/dist/quill.js" defer></script>
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/quill-mention/dist/quill.mention.min.js" defer></script>
+    <!-- Quill.js -->
+
+    <!-- Stripe & 2Checkout & Razorpay & Shift4 & Cashfree & Epayco -->
+    <% if (L.page == "settings" && L.system?.["authorize_net_enabled"] && L.system?.["authorize_net_public_client_key"] && L.system?.["packages_enabled"]) { %>
+      <script src="https://<% if (L.system?.["authorize_net_mode"] == "sandbox") { %>jstest<% } else { %>js<% } %>.authorize.net/v1/Accept.js" charset="utf-8" defer></script>
+    <% } %>
+    <% if (in_array(L.page, ["index", "packages", "ads", "wallet", "market", "profile", "page", "group", "post", "directory", "search", "movies"])) { %>
+      <% if (L.system?.["creditcard_enabled"]) { %>
+        <script src="https://js.stripe.com/v3" defer></script>
+      <% } %>
+      <% if (L.system?.["2checkout_enabled"]) { %>
+        <script src="https://www.2checkout.com/checkout/api/2co.min.js" defer></script>
+      <% } %>
+      <% if (L.system?.["authorize_net_enabled"] && L.system?.["authorize_net_public_client_key"]) { %>
+        <script src="https://<% if (L.system?.["authorize_net_mode"] == "sandbox") { %>jstest<% } else { %>js<% } %>.authorize.net/v1/Accept.js" charset="utf-8" defer></script>
+      <% } %>
+      <% if (L.system?.["razorpay_enabled"]) { %>
+        <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+      <% } %>
+      <% if (L.system?.["shift4_enabled"]) { %>
+        <script src="https://js.dev.shift4.com/checkout.js" defer></script>
+      <% } %>
+      <% if (L.system?.["cashfree_enabled"]) { %>
+        <script src="https://sdk.cashfree.com/js/v3/cashfree.js" defer></script>
+      <% } %>
+      <% if (L.system?.["epayco_enabled"]) { %>
+        <script src="https://checkout.epayco.co/checkout.js" defer></script>
+      <% } %>
+    <% } %>
+    <!-- Stripe & 2Checkout & Razorpay & Shift4 & Cashfree & Epayco -->
+
+    <!-- (Twillio|LiveKit) [Audio/Video Calls] -->
+    <% if (L.system?.["audio_call_enabled"] || L.system?.["video_call_enabled"]) { %>
+      <% if (L.system?.["audio_video_provider"] == "twilio") { %>
+        <script src="https://sdk.twilio.com/js/video/releases/2.37.0/twilio-video.min.js" defer></script>
+      <% } %>
+      <% if (L.system?.["audio_video_provider"] == "livekit") { %>
+        <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js" defer></script>
+      <% } %>
+    <% } %>
+    <!-- (Twillio|LiveKit) [Audio/Video Calls] -->
+
+    <!-- (Agora|LiveKit) [Live Streaming] -->
+    <% if (L.system?.["live_enabled"] && L.page == "live" && L.view == "create") { %>
+      <% if (L.system?.["live_provider"] == "livekit") { %>
+        <% if (!((L.system?.["audio_call_enabled"] || L.system?.["video_call_enabled"]) && L.system?.["audio_video_provider"] == "livekit")) { %>
+          <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js" defer></script>
+        <% } %>
+      <% } else { %>
+        <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.24.10.js" defer></script>
+      <% } %>
+    <% } %>
+    <!-- (Agora|LiveKit) [Live Streaming] -->
+
+    <!-- Datatables -->
+    <% if (in_array(L.page, ["admin", "ads", "developers", "settings", "page", "group"])) { %>
+      <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/datatables.net/js/dataTables.min.js" defer></script>
+      <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/flyonui/dist/datatable.js" defer></script>
+    <% } %>
+    <!-- Datatables -->
+
+    <!-- Tagify -->
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/@yaireo/tagify/dist/tagify.js" defer></script>
+    <!-- Tagify -->
+
+    <!-- HTML2PDF -->
+    <% if (L.page == "market") { %>
+      <script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@2.6.6/dist/html2canvas-pro.min.js" defer></script>
+      <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.min.js" defer></script>
+    <% } %>
+    <!-- HTML2PDF -->
+  <% } %>
+  <!-- Dependencies Plugins -->
+
+  <!-- System [JS] -->
+  <%- theme_assets("emojis", 'nova') %>
+  <script src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/js/core/core.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (filemtime("includes/assets/js/core/core.js")) ?? '' %>" defer></script>
+  <% if (L.page != "admin") { %>
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/content/themes/<%- (L.system?.["theme"]) ?? '' %>/js/site-header.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (_mod(("content/themes/" + (L.system?.theme) + "/js/site-header.js"), "filemtime")) ?? '' %>" defer></script>
+  <% } %>
+  <% if (in_array(L.page, ["movies", "games"])) { %>
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/content/themes/<%- (L.system?.["theme"]) ?? '' %>/js/media.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (_mod(("content/themes/" + (L.system?.theme) + "/js/media.js"), "filemtime")) ?? '' %>" defer></script>
+  <% } %>
+  <% if (L.user?._logged_in) { %>
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/js/core/user.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (filemtime("includes/assets/js/core/user.js")) ?? '' %>" defer></script>
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/js/core/post.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (filemtime("includes/assets/js/core/post.js")) ?? '' %>" defer></script>
+    <% if (L.licence_monetization && is_file("includes/assets/js/core/payments.js")) { %>
+      <script src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/js/core/payments.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (filemtime("includes/assets/js/core/payments.js")) ?? '' %>" defer></script>
+    <% } %>
+    <% if (L.system?.["chat_enabled"]) { %>
+      <script src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/js/core/chat.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (filemtime("includes/assets/js/core/chat.js")) ?? '' %>" defer></script>
+    <% } %>
+    <% if (L.system?.["socket_enabled"]) { %>
+      <% if (L.system?.["socket_server"] == "php") { %>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/2.5.0/socket.io.js" defer></script>
+      <% } %>
+      <% if (L.system?.["socket_server"] == "nodejs") { %>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.8.4/socket.io.min.js" defer></script>
+      <% } %>
+    <% } %>
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/js/core/socket.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (filemtime("includes/assets/js/core/socket.js")) ?? '' %>" defer></script>
+    <% if (L.system?.["live_enabled"] && L.page == "live" && L.view == "create") { %>
+      <script src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/js/core/live.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (filemtime("includes/assets/js/core/live.js")) ?? '' %>" defer></script>
+    <% } %>
+  <% } else { %>
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/js/core/login.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (filemtime("includes/assets/js/core/login.js")) ?? '' %>" defer></script>
+  <% } %>
+  <% if (L.page == "forums") { %>
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/js/core/forums.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (filemtime("includes/assets/js/core/forums.js")) ?? '' %>" defer></script>
+  <% } %>
+  <% if (L.user?._logged_in && L.system?.["stories_enabled"]) { %>
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/js/core/stories.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (filemtime("includes/assets/js/core/stories.js")) ?? '' %>" defer></script>
+  <% } %>
+  <% if (L.page == "dating") { %>
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/js/core/dating.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (filemtime("includes/assets/js/core/dating.js")) ?? '' %>" defer></script>
+  <% } %>
+  <% if (L.page == "reels") { %>
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/js/core/reels.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (filemtime("includes/assets/js/core/reels.js")) ?? '' %>" defer></script>
+  <% } %>
+  <!-- System [JS] -->
+
+  <% if (L.page == "admin") { %>
+    <!-- CodeMirror -->
+    <% if (L.view == "design" || (L.view == "themes" && (L.sub_view == "add" || L.sub_view == "edit")) || (L.view == "settings" && L.sub_view == "uploads")) { %>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/codemirror.min.js" integrity="sha512-2GhuAIxcoXqN+nBSa8DZSpChVQNliC1wHHgTE6BEkISu+0+3ywUEF5RJrmWyD67Kxm6XjJkULfpU8hdzLMuFhA==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/mode/css/css.min.js" integrity="sha512-MGm8eF2KK4SjMCaW47o79+MO+UnM0x6wG236/AZ9LcOiB+a5BSSeYFKIEj1/Typ4FjFS0fX7teop2/TEMUnNxw==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/mode/javascript/javascript.min.js" integrity="sha512-k1xN8Ok3EjJVqkyue+rrYB9WJi34a101SAdtjJGS4sM0ZSFTb7IBseqeCL4OcKzmQRmtrKIYqVROZYIpHXc3Mg==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+    <% } %>
+    <!-- CodeMirror -->
+
+    <!-- ApexCharts -->
+    <% if (L.view == "dashboard" || L.view == "earnings") { %>
+      <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/apexcharts/dist/apexcharts.min.js" defer></script>
+      <% if (L.view == "dashboard") { %>
+        <script src="<%- (L.system?.["system_url"]) ?? '' %>/content/themes/<%- (L.system?.["theme"]) ?? '' %>/js/admin-dashboard.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (_mod(("content/themes/" + (L.system?.theme) + "/js/admin-dashboard.js"), "filemtime")) ?? '' %>" defer></script>
+      <% } else if (L.view == "earnings") { %>
+        <script src="<%- (L.system?.["system_url"]) ?? '' %>/content/themes/<%- (L.system?.["theme"]) ?? '' %>/js/admin-earnings.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (_mod(("content/themes/" + (L.system?.theme) + "/js/admin-earnings.js"), "filemtime")) ?? '' %>" defer></script>
+      <% } %>
+    <% } %>
+    <!-- ApexCharts -->
+
+    <!-- Admin Layout -->
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/content/themes/<%- (L.system?.["theme"]) ?? '' %>/js/admin-layout.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (_mod(("content/themes/" + (L.system?.theme) + "/js/admin-layout.js"), "filemtime")) ?? '' %>" defer></script>
+    <!-- Admin Layout -->
+
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/js/core/admin.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (filemtime("includes/assets/js/core/admin.js")) ?? '' %>" defer></script>
+    <%- _inc("_admin_charts.tpl", {}) %>
+  <% } %>
+
+  <!-- Cookies Consent -->
+  <% if (L.system?.["cookie_consent_enabled"]) { %>
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/vanilla-cookieconsent/dist/cookieconsent.umd.js" defer></script>
+    <script>
+      window.addEventListener("load", function() {
+        if (theme_mode_night) {
+          document.documentElement.classList.add('cc--darkmode');
+        }
+        CookieConsent.run({
+          categories: {
+            necessary: {
+              enabled: true,
+              readOnly: true
+            },
+            analytics: {}
+          },
+          guiOptions: {
+            consentModal: {
+              layout: 'box',
+              position: (theme_dir_rtl) ? 'bottom left' : 'bottom right',
+              flipButtons: false,
+              equalWeightButtons: true
+            },
+            preferencesModal: {
+              layout: 'box',
+              flipButtons: false,
+              equalWeightButtons: true
+            },
+          },
+          language: {
+            default: system_langauge_code,
+            translations: {
+              [system_langauge_code]: {
+                consentModal: {
+                  title: '🍪 ' + __['We use cookies'],
+                  description: __['We use cookies to improve your experience. You can accept, reject, or manage preferences.'],
+                  acceptAllBtn: __['Accept all'],
+                  acceptNecessaryBtn: __['Reject non-essential'],
+                  showPreferencesBtn: __['Manage preferences']
+                },
+                preferencesModal: {
+                  title: __['Consent Preferences Center'],
+                  acceptAllBtn: __['Accept all'],
+                  acceptNecessaryBtn: __['Reject non-essential'],
+                  savePreferencesBtn: __['Save preferences'],
+                  closeIconLabel: __['Close'],
+                  sections: [{
+                      title: __['Cookie Usage'],
+                      description: __['Essential cookies are always on. Choose if you want analytics cookies too.']
+                    },
+                    {
+                      title: __['Strictly Necessary cookies'],
+                      description: __['These cookies are essential for the proper functioning of the website and cannot be disabled.'],
+                      linkedCategory: 'necessary'
+                    },
+                    {
+                      title: __['Analytics cookies'],
+                      description: __['These cookies collect information about how you use our website. All of the data is anonymized and cannot be used to identify you.'],
+                      linkedCategory: 'analytics'
+                    },
+                    {
+                      title: __['More information'],
+                      description: __['For any queries in relation to my policy on cookies and your choices,'] + ' <a href="' + site_path + '/contacts">' + __['Contact Us'] + '</a>'
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        });
+      });
+    </script>
+  <% } %>
+  <!-- Cookies Consent -->
+
+  <!-- Firebase Notifications -->
+  <% if (L.user?._logged_in && !L.user?._login_as && L.system?.["firebase_enabled"] && L.system?.["push_provider_web"] == "firebase") { %>
+    <script>
+      var firebase_push = {
+        sdk: "https://www.gstatic.com/firebasejs/10.14.1/",
+        config: {
+          apiKey: "<%- (L.system?.["firebase_api_key"]) ?? '' %>",
+          projectId: "<%- (L.system?.["firebase_project_id"]) ?? '' %>",
+          messagingSenderId: "<%- (L.system?.["firebase_messaging_sender_id"]) ?? '' %>",
+          appId: "<%- (L.system?.["firebase_app_id"]) ?? '' %>"
+        },
+        vapid_key: "<%- (L.system?.["firebase_vapid_key"]) ?? '' %>",
+        user_id: "<%- (L.user?._data?.["user_id"]) ?? '' %>"
+      };
+    </script>
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/js/core/push.js?v=<%- (L.system?.["system_version"]) ?? '' %>-<%- (filemtime("includes/assets/js/core/push.js")) ?? '' %>" defer></script>
+  <% } %>
+  <!-- Firebase Notifications -->
+
+  <!-- OneSignal Notifications -->
+  <% if (L.user?._logged_in && L.page != "reels" && L.system?.["onesignal_notification_enabled"] && !(L.system?.["firebase_enabled"] && L.system?.["push_provider_web"] == "firebase")) { %>
+    <script src="https://cdn.onesignal.com/sdks/OneSignalSDK.js" async=""></script>
+    <script>
+      var onesignal_app_id = "<%- (L.system?.["onesignal_app_id"]) ?? '' %>";
+      var onesignal_user_id = "<%- (L.user?._data?.["onesignal_user_id"]) ?? '' %>";
+      var onesignal_push_id = "";
+      var OneSignal = window.OneSignal || [];
+
+      function saveAndroidOneSignalUserId(android_onesignal_user_id) {
+        $.post(api['users/push_notifications'], { handle: 'update_android', id: android_onesignal_user_id });
+      }
+
+      function saveIOSOneSignalUserId(io_onesignal_user_id) {
+        $.post(api['users/push_notifications'], { handle: 'update_ios', id: io_onesignal_user_id });
+      }
+
+      document.addEventListener('DOMContentLoaded', function() {
+        OneSignal.push(function() {
+          OneSignal.init({
+            appId: onesignal_app_id,
+            autoResubscribe: false,
+            notifyButton: {
+              enable: <% if (L.system?.["onesignal_notify_button_enabled"]) { %>true<% } else { %>false<% } %>,
+              /* Required to use the Subscription Bell */
+              size: 'medium',
+              /* One of 'small', 'medium', or 'large' */
+              theme: 'default',
+              /* One of 'default' (red-white) or 'inverse" (white-red) */
+              position: (theme_dir_rtl) ? 'bottom-right' : 'bottom-left',
+              /* Either 'bottom-left' or 'bottom-right' */
+              offset: {
+                bottom: '100px',
+                left: '20px',
+                /* Only applied if bottom-left */
+                right: '20px' /* Only applied if bottom-right */
+              },
+              prenotify: true,
+              /* Show an icon with 1 unread message for first-time site visitors */
+              showCredit: false,
+              /* Hide the OneSignal logo */
+              text: {
+                'tip.state.unsubscribed': __['Subscribe to notifications'],
+                'tip.state.subscribed': __['You are subscribed to notifications'],
+                'tip.state.blocked': __['You have blocked notifications'],
+                'message.prenotify': __['Click to subscribe to notifications'],
+                'message.action.subscribed': __['Thanks for subscribing!'],
+                'message.action.resubscribed': __['You are subscribed to notifications'],
+                'message.action.unsubscribed': __['You will not receive notifications again'],
+                'dialog.main.title': __['Manage Site Notifications'],
+                'dialog.main.button.subscribe': __['SUBSCRIBE'],
+                'dialog.main.button.unsubscribe': __['UNSUBSCRIBE'],
+                'dialog.blocked.title': __['Unblock Notifications'],
+                'dialog.blocked.message': __['Follow these instructions to allow notifications:']
+              },
+              colors: {
+                'circle.background': 'rgb(84,110,123)',
+                'circle.foreground': 'white',
+                'badge.background': 'rgb(84,110,123)',
+                'badge.foreground': 'white',
+                'badge.bordercolor': 'white',
+                'pulse.color': 'white',
+                'dialog.button.background.hovering': 'rgb(77, 101, 113)',
+                'dialog.button.background.active': 'rgb(70, 92, 103)',
+                'dialog.button.background': 'rgb(84,110,123)',
+                'dialog.button.foreground': 'white'
+              },
+            },
+            allowLocalhostAsSecureOrigin: true,
+          });
+          OneSignal.getUserId(function(userId) {
+            onesignal_push_id = userId;
+            if (userId != onesignal_user_id) {
+              $.post(api['users/push_notifications'], { handle: 'update', id: onesignal_push_id });
+            }
+          });
+          OneSignal.on('subscriptionChange', function(isSubscribed) {
+            if (isSubscribed == false) {
+              $.post(api['users/push_notifications'], { handle: 'delete' });
+            } else {
+              $.post(api['users/push_notifications'], { handle: 'update', id: onesignal_push_id });
+            }
+          });
+        });
+      });
+    </script>
+  <% } %>
+  <!-- OneSignal Notifications -->
+
+  <!-- Mouse Right Click Disabled -->
+  <% if (L.system?.["right_click_disabled"]) { %>
+    <script>
+      document.addEventListener('contextmenu', event => event.preventDefault());
+    </script>
+  <% } %>
+  <!-- Mouse Right Click Disabled -->
+
+  <!-- Plugins -->
+  <% if (L.page == "admin") { %>
+    <%- hook("footer_scripts", "admin") %>
+  <% } else { %>
+    <%- hook("footer_scripts", '') %>
+  <% } %>
+  <!-- Plugins -->
+
+
+
+<!-- Grovia Platform Bridge (CSRF, Pusher, WebRTC, PWA, EN/FR, Geo) -->
+<script>
+window.__GROVIA_CSRF__ = <%- JSON.stringify(L.csrfToken || "") %>;
+window.__PUSHER_CONFIG__ = <%- JSON.stringify(L.pusherPublicConfig || { enabled: false }) %>;
+window.__GROVIA_LANG__ = <%- JSON.stringify(L.viewerLang || "en") %>;
+window.__GROVIA_CURRENCY__ = <%- JSON.stringify(L.viewerCurrency || "NGN") %>;
+</script>
+<% if (L.pusherPublicConfig && L.pusherPublicConfig.enabled) { %><script src="https://js.pusher.com/8.2.0/pusher.min.js" defer></script><% } %>
+<script src="/js/grovia-nova-bridge.js" defer></script>

@@ -1,0 +1,17 @@
+<% if (L.conversations) { %>
+  <ul class="m-0 flex list-none flex-col gap-1 p-0">
+    <% { const __entries_1 = _each(L.conversations); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._conversation = __v_1;  L.__loop__conversation = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+      <%- _inc("__feeds_conversation.tpl", { "conversation": (L._conversation), "_active_cid": (L.active_cid) }) %>
+    <% } } } %>
+  </ul>
+  <% if (L.has_more) { %>
+    <!-- see-more -->
+    <div class="see-more js_see-more mx-1 mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-2.5 text-xs font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="conversations_search" data-query="<%- (_mod(L.query, "escape", "html")) ?? '' %>" data-filter="<%- (L.filter) ?? '' %>">
+      <span><%- (__("Load Older Threads")) ?? '' %></span>
+      <div class="loading loading-spinner loading-sm hidden"></div>
+    </div>
+    <!-- see-more -->
+  <% } %>
+<% } else { %>
+  <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--search-off]"), "_empty_title": (__("No data to show")) }) %>
+<% } %>

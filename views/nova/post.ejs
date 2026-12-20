@@ -1,0 +1,25 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- page content -->
+<div class="mx-auto flex w-full max-w-6xl flex-col items-start gap-6 lg:flex-row">
+  <!-- post -->
+  <div class="min-w-0 w-full lg:max-w-3xl">
+    <%- _inc("__feeds_post.tpl", { "standalone": (true) }) %>
+    <div class="mt-6">
+      <%- _inc("_ads.tpl", { "ads": (L.ads_footer) }) %>
+    </div>
+  </div>
+  <!-- post -->
+
+  <!-- right panel -->
+  <aside class="flex w-full min-w-0 flex-col gap-5 lg:w-80 lg:shrink-0">
+    <%- _inc("_ads_campaigns.tpl", {}) %>
+    <%- _inc("_ads.tpl", {}) %>
+    <%- _inc("_widget.tpl", {}) %>
+  </aside>
+  <!-- right panel -->
+</div>
+<!-- page content -->
+
+<%- _inc("_footer.tpl", {}) %>

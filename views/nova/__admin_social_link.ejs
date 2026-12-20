@@ -1,0 +1,17 @@
+<li class="flex cursor-grab items-center gap-3 rounded-field border border-base-300 bg-base-100 px-3 py-2 text-sm" data-id="<%- (L._link?.["link_id"]) ?? '' %>">
+  <span class="icon-[tabler--grip-vertical] size-4 shrink-0 text-base-content/40" aria-hidden="true"></span>
+  <%- _inc("__social_link_icon.tpl", { "_link": (L._link), "_class": ("size-5"), "_size": ("20px") }) %>
+  <span class="min-w-0 flex-1 truncate" title="<%- (L._link?.["title"]) ?? '' %>"><%- (L._link?.["title"]) ?? '' %></span>
+  <% if (L._link?.["is_default"]) { %>
+    <span class="badge badge-soft badge-sm"><%- (__("Default")) ?? '' %></span>
+  <% } %>
+  <button type="button" class="btn btn-text btn-square btn-xs js_admin-social-link" data-id="<%- (L._link?.["link_id"]) ?? '' %>" data-title="<%- (L._link?.["title"]) ?? '' %>" data-image="<%- (L._link?.["image"]) ?? '' %>" data-image-url="<%- (L._link?.["image_url"]) ?? '' %>" data-default="<%- (L._link?.["is_default"]) ?? '' %>" title='<%- (__("Edit")) ?? '' %>' aria-label='<%- (__("Edit")) ?? '' %>'>
+    <span class="icon-[tabler--pencil] size-4" aria-hidden="true"></span>
+  </button>
+  <% if (!L._link?.["is_default"]) { %>
+    <button type="button" class="btn btn-text btn-square btn-xs text-error js_admin-deleter" data-handle="social_link" data-id="<%- (L._link?.["link_id"]) ?? '' %>" data-redirect="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/accounts?goto=social-links" title='<%- (__("Delete")) ?? '' %>' aria-label='<%- (__("Delete")) ?? '' %>'>
+      <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+    </button>
+  <% } %>
+  <input type="hidden" name="social_links[]" value="<%- (L._link?.["link_id"]) ?? '' %>" <% if (L._hidden) { %>disabled<% } %>>
+</li>

@@ -1,0 +1,465 @@
+<% if (L.view == "edit") { %>
+  <!-- Schema.org structured data for blog edit page -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "<%- (_mod(__("Edit Blog"), "escape", "html")) ?? '' %>: <%- (_mod(L.blog?.["blog"]?.["title"], "escape", "html")) ?? '' %>",
+      "description": "<%- (_mod(__("Edit blog post"), "escape", "html")) ?? '' %>: <%- (_mod(L.blog?.["blog"]?.["title"], "escape", "html")) ?? '' %>",
+      "url": "<%- (L.system?.["system_url"]) ?? '' %>/blogs/edit/<%- (L.blog?.["post_id"]) ?? '' %>",
+      "publisher": {
+        "@type": "Organization",
+        "name": "<%- (_mod(L.system?.["system_title"], "escape", "html")) ?? '' %>",
+        "url": "<%- (L.system?.["system_url"]) ?? '' %>"
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [{
+            "@type": "ListItem",
+            "position": 1,
+            "name": "<%- (_mod(L.system?.["system_title"], "escape", "html")) ?? '' %>",
+            "item": "<%- (L.system?.["system_url"]) ?? '' %>"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "<%- (_mod(__("Blogs"), "escape", "html")) ?? '' %>",
+            "item": "<%- (L.system?.["system_url"]) ?? '' %>/blogs"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "<%- (_mod(L.blog?.["blog"]?.["title"], "escape", "html")) ?? '' %>",
+            "item": "<%- (L.system?.["system_url"]) ?? '' %>/blogs/<%- (L.blog?.["post_id"]) ?? '' %>/<%- (L.blog?.["blog"]?.["title_url"]) ?? '' %>"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "<%- (_mod(__("Edit"), "escape", "html")) ?? '' %>",
+            "item": "<%- (L.system?.["system_url"]) ?? '' %>/blogs/edit/<%- (L.blog?.["post_id"]) ?? '' %>"
+          }
+        ]
+      },
+      "mainEntity": {
+        "@type": "BlogPosting",
+        "headline": "<%- (_mod(L.blog?.["blog"]?.["title"], "escape", "html")) ?? '' %>",
+        "description": "<%- (_mod(_mod(_mod(L.blog?.["blog"]?.["text"], "strip_tags"), "truncate", 200), "escape", "html")) ?? '' %>",
+        "image": "<% if (L.blog?.["blog"]?.["cover"]) { %><%- (L.blog?.["blog"]?.["parsed_cover"]) ?? '' %><% } %>",
+        "author": {
+          "@type": "Person",
+          "name": "<%- (_mod(L.blog?.["post_author_name"], "escape", "html")) ?? '' %>",
+          "url": "<%- (L.blog?.["post_author_url"]) ?? '' %>"
+        },
+        "datePublished": "<%- (L.blog?.["time"]) ?? '' %>",
+        "dateModified": "<%- (L.blog?.["time"]) ?? '' %>",
+        "url": "<%- (L.system?.["system_url"]) ?? '' %>/blogs/<%- (L.blog?.["post_id"]) ?? '' %>/<%- (L.blog?.["blog"]?.["title_url"]) ?? '' %>"
+      }
+    }
+  </script>
+  <!-- Schema.org structured data for blog edit page -->
+<% } else { %>
+  <!-- Schema.org structured data for blog creation page -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "<%- (_mod(__("Create New Blog"), "escape", "html")) ?? '' %>",
+      "description": "<%- (_mod(__("Create and publish a new blog post"), "escape", "html")) ?? '' %>",
+      "url": "<%- (L.system?.["system_url"]) ?? '' %>/blogs/new",
+      "publisher": {
+        "@type": "Organization",
+        "name": "<%- (_mod(L.system?.["system_title"], "escape", "html")) ?? '' %>",
+        "url": "<%- (L.system?.["system_url"]) ?? '' %>"
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [{
+            "@type": "ListItem",
+            "position": 1,
+            "name": "<%- (_mod(L.system?.["system_title"], "escape", "html")) ?? '' %>",
+            "item": "<%- (L.system?.["system_url"]) ?? '' %>"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "<%- (_mod(__("Blogs"), "escape", "html")) ?? '' %>",
+            "item": "<%- (L.system?.["system_url"]) ?? '' %>/blogs"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "<%- (_mod(__("Create New Blog"), "escape", "html")) ?? '' %>",
+            "item": "<%- (L.system?.["system_url"]) ?? '' %>/blogs/new"
+          }
+        ]
+      }
+    }
+  </script>
+  <!-- Schema.org structured data for blog creation page -->
+<% } %>
+
+<div class="js_ajax-forms-html mx-auto max-w-3xl" data-url="posts/blog.php?do=<% if (L.view == "edit") { %>edit&id=<%- (L.blog?.["post_id"]) ?? '' %><% } else { %>create<% } %>">
+  <div class="flex min-w-0 flex-col gap-6">
+
+    <% if (L.view == "new" && L.system?.["paid_blogs_enabled"]) { %>
+      <div class="flex items-start gap-3 rounded-xl border border-base-300 bg-base-100 p-4 text-sm text-base-content/80" role="note">
+        <span class="icon-[tabler--coins] mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true"></span>
+        <span>
+          <%- (__("This blog post will cost you")) ?? '' %> <span class="badge badge-soft"><%- (L.system?.["paid_blogs_cost"]) ?? '' %> <%- (L.system?.["system_currency"]) ?? '' %></span> <%- (__("to publish. The cost will be deducted from your wallet balance")) ?? '' %>
+        </span>
+      </div>
+    <% } %>
+
+    <% if (L.view == "new") { %>
+      <!-- publish to -->
+      <section class="card border border-base-300 bg-base-100 p-5 shadow-none sm:p-6" aria-labelledby="blogs-section-publish">
+        <header class="mb-5 flex items-center gap-3">
+          <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">1</span>
+          <h2 id="blogs-section-publish" class="text-lg font-semibold"><%- (__("Publish To")) ?? '' %></h2>
+        </header>
+        <fieldset>
+          <legend class="sr-only"><%- (__("Publish To")) ?? '' %></legend>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label class="group flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border border-base-300 bg-base-100 p-3 transition-colors hover:bg-base-200/60 has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-2 has-focus-visible:ring-primary/30">
+              <input class="sr-only" type="radio" name="publish_to" id="publish_to_timeline" value="timeline" <% if (L.share_to == "timeline") { %>checked<% } %>>
+              <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-base-200 text-base-content/70 transition-colors group-has-checked:bg-primary/15">
+                <%- _inc("__svg_icons.tpl", { "icon": ("newsfeed"), "class": ("main-icon"), "width": ("20px"), "height": ("20px") }) %>
+              </span>
+              <span class="flex min-w-0 flex-col text-start">
+                <span class="truncate text-sm font-semibold group-has-checked:text-primary" title='<%- (__("Timeline")) ?? '' %>'><%- (__("Timeline")) ?? '' %></span>
+                <span class="text-xs text-base-content/60 break-words"><%- (__("Your own profile")) ?? '' %></span>
+              </span>
+              <span class="ms-auto flex size-5 shrink-0 items-center justify-center rounded-full border border-base-300 transition-colors group-has-checked:border-primary group-has-checked:bg-primary" aria-hidden="true">
+                <span class="icon-[tabler--check] size-3.5 text-primary-content opacity-0 group-has-checked:opacity-100"></span>
+              </span>
+            </label>
+            <% if (L.system?.["pages_enabled"] && L.pages) { %>
+              <label class="group flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border border-base-300 bg-base-100 p-3 transition-colors hover:bg-base-200/60 has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-2 has-focus-visible:ring-primary/30">
+                <input class="sr-only" type="radio" name="publish_to" id="publish_to_page" value="page" <% if (L.share_to == "page") { %>checked<% } %>>
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-base-200 text-base-content/70 transition-colors group-has-checked:bg-primary/15">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("pages"), "class": ("main-icon"), "width": ("20px"), "height": ("20px") }) %>
+                </span>
+                <span class="flex min-w-0 flex-col text-start">
+                  <span class="truncate text-sm font-semibold group-has-checked:text-primary" title='<%- (__("Page")) ?? '' %>'><%- (__("Page")) ?? '' %></span>
+                  <span class="text-xs text-base-content/60 break-words"><%- (__("A page you manage")) ?? '' %></span>
+                </span>
+                <span class="ms-auto flex size-5 shrink-0 items-center justify-center rounded-full border border-base-300 transition-colors group-has-checked:border-primary group-has-checked:bg-primary" aria-hidden="true">
+                  <span class="icon-[tabler--check] size-3.5 text-primary-content opacity-0 group-has-checked:opacity-100"></span>
+                </span>
+              </label>
+            <% } %>
+            <% if (L.system?.["groups_enabled"] && L.groups) { %>
+              <label class="group flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border border-base-300 bg-base-100 p-3 transition-colors hover:bg-base-200/60 has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-2 has-focus-visible:ring-primary/30">
+                <input class="sr-only" type="radio" name="publish_to" id="publish_to_group" value="group" <% if (L.share_to == "group") { %>checked<% } %>>
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-base-200 text-base-content/70 transition-colors group-has-checked:bg-primary/15">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("groups"), "class": ("main-icon"), "width": ("20px"), "height": ("20px") }) %>
+                </span>
+                <span class="flex min-w-0 flex-col text-start">
+                  <span class="truncate text-sm font-semibold group-has-checked:text-primary" title='<%- (__("Group")) ?? '' %>'><%- (__("Group")) ?? '' %></span>
+                  <span class="text-xs text-base-content/60 break-words"><%- (__("A group you are in")) ?? '' %></span>
+                </span>
+                <span class="ms-auto flex size-5 shrink-0 items-center justify-center rounded-full border border-base-300 transition-colors group-has-checked:border-primary group-has-checked:bg-primary" aria-hidden="true">
+                  <span class="icon-[tabler--check] size-3.5 text-primary-content opacity-0 group-has-checked:opacity-100"></span>
+                </span>
+              </label>
+            <% } %>
+            <% if (L.system?.["events_enabled"] && L.events) { %>
+              <label class="group flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border border-base-300 bg-base-100 p-3 transition-colors hover:bg-base-200/60 has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-2 has-focus-visible:ring-primary/30">
+                <input class="sr-only" type="radio" name="publish_to" id="publish_to_event" value="event" <% if (L.share_to == "event") { %>checked<% } %>>
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-base-200 text-base-content/70 transition-colors group-has-checked:bg-primary/15">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("events"), "class": ("main-icon"), "width": ("20px"), "height": ("20px") }) %>
+                </span>
+                <span class="flex min-w-0 flex-col text-start">
+                  <span class="truncate text-sm font-semibold group-has-checked:text-primary" title='<%- (__("Event")) ?? '' %>'><%- (__("Event")) ?? '' %></span>
+                  <span class="text-xs text-base-content/60 break-words"><%- (__("An event you are in")) ?? '' %></span>
+                </span>
+                <span class="ms-auto flex size-5 shrink-0 items-center justify-center rounded-full border border-base-300 transition-colors group-has-checked:border-primary group-has-checked:bg-primary" aria-hidden="true">
+                  <span class="icon-[tabler--check] size-3.5 text-primary-content opacity-0 group-has-checked:opacity-100"></span>
+                </span>
+              </label>
+            <% } %>
+          </div>
+        </fieldset>
+        <div id="js_publish-to-page" <% if (L.share_to != "page") { %>class="hidden"<% } %>>
+          <label class="label-text mt-5 mb-2 block" for="page_id"><%- (__("Select Page")) ?? '' %></label>
+          <select class="select w-full" name="page_id" id="page_id">
+            <% { const __entries_1 = _each(L.pages); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.page = __v_1;  L.__loop_page = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+              <option value="<%- (L.page?.["page_id"]) ?? '' %>" <% if (L.share_to_page_id == L.page?.["page_id"]) { %>selected<% } %>><%- (L.page?.["page_title"]) ?? '' %></option>
+            <% } } } %>
+          </select>
+        </div>
+        <div id="js_publish-to-group" <% if (L.share_to != "group") { %>class="hidden"<% } %>>
+          <label class="label-text mt-5 mb-2 block" for="group_id"><%- (__("Select Group")) ?? '' %></label>
+          <select class="select w-full" name="group_id" id="group_id">
+            <% { const __entries_2 = _each(L.groups); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.group = __v_2;  L.__loop_group = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+              <option value="<%- (L.group?.["group_id"]) ?? '' %>" <% if (L.share_to_group_id == L.group?.["group_id"]) { %>selected<% } %>><%- (L.group?.["group_title"]) ?? '' %></option>
+            <% } } } %>
+          </select>
+        </div>
+        <div id="js_publish-to-event" <% if (L.share_to != "event") { %>class="hidden"<% } %>>
+          <label class="label-text mt-5 mb-2 block" for="event_id"><%- (__("Select Event")) ?? '' %></label>
+          <select class="select w-full" name="event_id" id="event_id">
+            <% { const __entries_3 = _each(L.events); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.event = __v_3;  L.__loop_event = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+              <option value="<%- (L.event?.["event_id"]) ?? '' %>" <% if (L.share_to_event_id == L.event?.["event_id"]) { %>selected<% } %>><%- (L.event?.["event_title"]) ?? '' %></option>
+            <% } } } %>
+          </select>
+        </div>
+      </section>
+      <!-- publish to -->
+    <% } %>
+
+    <!-- article -->
+    <section class="card border border-base-300 bg-base-100 p-5 shadow-none sm:p-6" aria-labelledby="blogs-section-article">
+      <header class="mb-5 flex items-center gap-3">
+        <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"><% if (L.view == "new") { %>2<% } else { %>1<% } %></span>
+        <h2 id="blogs-section-article" class="text-lg font-semibold"><%- (__("Article")) ?? '' %></h2>
+      </header>
+      <div class="flex flex-col gap-5">
+        <div>
+          <label class="label-text mb-2 block" for="blog-title"><%- (__("Title")) ?? '' %></label>
+          <input class="input w-full <% if (L.view == "new") { %>js_blog-title<% } %>" id="blog-title" name="title" value="<%- (L.blog?.["blog"]?.["title"]) ?? '' %>">
+        </div>
+        <div>
+          <label class="label-text mb-2 block" for="<% if (L.view == "new") { %>blog-editor<% } else { %>blog-editor-edit<% } %>"><%- (__("Content")) ?? '' %></label>
+          <textarea name="text" class="textarea js_wysiwyg w-full" id="<% if (L.view == "new") { %>blog-editor<% } else { %>blog-editor-edit<% } %>"><%- (L.blog?.["blog"]?.["text"]) ?? '' %></textarea>
+        </div>
+      </div>
+    </section>
+    <!-- article -->
+
+    <!-- cover -->
+    <section class="card border border-base-300 bg-base-100 p-5 shadow-none sm:p-6" aria-labelledby="blogs-section-cover">
+      <header class="mb-5 flex items-center gap-3">
+        <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"><% if (L.view == "new") { %>3<% } else { %>2<% } %></span>
+        <h2 id="blogs-section-cover" class="text-lg font-semibold"><%- (__("Cover")) ?? '' %></h2>
+      </header>
+      <% if (L.view == "edit") { %>
+        <%- _inc("__x_image.tpl", { "_x_name": ("cover"), "_x_value": (L.blog?.["blog"]?.["cover"]), "_x_class": ("aspect-[21/9] w-full") }) %>
+      <% } else { %>
+        <%- _inc("__x_image.tpl", { "_x_name": ("cover"), "_x_class": ("aspect-[21/9] w-full") }) %>
+      <% } %>
+    </section>
+    <!-- cover -->
+
+    <!-- taxonomy -->
+    <section class="card border border-base-300 bg-base-100 p-5 shadow-none sm:p-6" aria-labelledby="blogs-section-taxonomy">
+      <header class="mb-5 flex items-center gap-3">
+        <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"><% if (L.view == "new") { %>4<% } else { %>3<% } %></span>
+        <h2 id="blogs-section-taxonomy" class="text-lg font-semibold"><%- (__("Category & Tags")) ?? '' %></h2>
+      </header>
+      <div class="flex flex-col gap-5">
+        <div>
+          <label class="label-text mb-2 block" for="blog-category"><%- (__("Category")) ?? '' %></label>
+          <select class="select w-full" name="category" id="blog-category">
+            <option><%- (__("Select Category")) ?? '' %></option>
+            <% { const __entries_4 = _each(L.blogs_categories); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L.category = __v_4;  L.__loop_category = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+              <%- _inc("__categories.recursive_options.tpl", { "data_category": (L.blog?.["blog"]?.["category_id"]) }) %>
+            <% } } } %>
+          </select>
+        </div>
+        <div>
+          <label class="label-text mb-2 block" for="blog-tags"><%- (__("Tags")) ?? '' %></label>
+          <input class="input w-full js_tagify [--input-color:var(--color-base-content)]!" id="blog-tags" name="tags" value="<%- (L.blog?.["blog"]?.["tags"]) ?? '' %>">
+          <span class="mt-2 block text-xs text-base-content/60"><%- (__("Type a tag name and press Enter or Comma to add it")) ?? '' %></span>
+        </div>
+      </div>
+    </section>
+    <!-- taxonomy -->
+
+    <!-- references -->
+    <section class="card border border-base-300 bg-base-100 p-5 shadow-none sm:p-6" aria-labelledby="blogs-section-references">
+      <header class="mb-5 flex items-center gap-3">
+        <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"><% if (L.view == "new") { %>5<% } else { %>4<% } %></span>
+        <h2 id="blogs-section-references" class="text-lg font-semibold"><%- (__("References")) ?? '' %></h2>
+      </header>
+      <div id="blog-references-list" class="flex flex-col gap-3">
+        <% if (L.view == "edit") { %>
+          <% { const __entries_5 = _each(L.blog?.["blog"]?.["references"]); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L.reference = __v_5; L.key = __k_5; L.__loop_reference = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+            <div class="auto-connect-node">
+              <div class="flex flex-col gap-3 rounded-field border border-base-300 p-4">
+                <input type="text" class="input w-full" name="references[<%- (L.key) ?? '' %>][title]" placeholder="<%- (__("Title")) ?? '' %>" value="<%- (L.reference?.["title"]) ?? '' %>">
+                <input type="text" class="input w-full" name="references[<%- (L.key) ?? '' %>][link]" placeholder="<%- (__("Link")) ?? '' %>" value="<%- (L.reference?.["link"]) ?? '' %>">
+                <span class="text-xs text-base-content/60"><%- (__("Add a reference title and link to cite your source")) ?? '' %></span>
+              </div>
+            </div>
+          <% } } } %>
+        <% } %>
+      </div>
+      <button type="button" class="js_add-blog-reference heroui button button--tertiary mt-4 w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]">
+        <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+        <%- (__("Add reference")) ?? '' %>
+      </button>
+    </section>
+    <!-- references -->
+
+    <% if ((L.view == "edit" && ((L.user?._data?.["can_schedule_posts"] && L.blog?.["still_scheduled"]) || L.system?.["adult_mode"] || (L.user?._data?.["can_receive_tip"] && L.blog?.["user_type"] != "page") || L.user?._data?.["can_monetize_content"])) || (L.view == "new" && (L.user?._data?.["can_schedule_posts"] || L.system?.["adult_mode"] || L.user?._data?.["can_receive_tip"] || L.user?._data?.["can_monetize_content"] || L.user?._data?.["can_add_collaborative_posts"]))) { %>
+      <!-- publishing options -->
+      <section class="card border border-base-300 bg-base-100 p-5 shadow-none sm:p-6" aria-labelledby="blogs-section-options">
+        <header class="mb-5 flex items-center gap-3">
+          <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"><% if (L.view == "new") { %>6<% } else { %>5<% } %></span>
+          <h2 id="blogs-section-options" class="text-lg font-semibold"><%- (__("Publishing Options")) ?? '' %></h2>
+        </header>
+        <div class="flex flex-col gap-2">
+
+          <!-- schedule post -->
+          <% if (L.user?._data?.["can_schedule_posts"] && (L.view == "new" || L.blog?.["still_scheduled"])) { %>
+            <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[1rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1.5rem] bg-base-200/60 px-3 py-2.5">
+              <div class="flex size-9 items-center justify-center rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-full bg-current/20 text-info">
+                <span class="icon-[tabler--calendar-time] size-5" aria-hidden="true"></span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-medium"><%- (__("Schedule Post")) ?? '' %></div>
+                <div class="text-xs text-base-content/55"><%- (__("Schedule your post for later")) ?? '' %></div>
+              </div>
+              <label class="inline-flex" for="is_schedule">
+                <input class="switch switch-primary shrink-0 [--radius-selector:9999px] js_publisher-schedule-toggle" type="checkbox" name="is_schedule" id="is_schedule" <% if (L.view == "edit") { %>checked<% } %>>
+              </label>
+            </div>
+            <div class="space-y-1.5 <% if (L.view == "new") { %>hidden<% } %>" id="schedule-toggle-wrapper">
+              <input type="datetime-local" class="input w-full js_blog-schedule-date" aria-label='<%- (__("Schedule Post")) ?? '' %>'>
+              <input type="hidden" class="js_blog-schedule-utc" name="schedule_date" <% if (L.view == "edit") { %>value="<%- (L.blog?.["time"]) ?? '' %>"<% } %>>
+              <div class="text-xs text-base-content/55"><%- (__("Select a date and time for your post")) ?? '' %></div>
+            </div>
+          <% } %>
+          <!-- schedule post -->
+
+          <!-- adult content -->
+          <% if (L.system?.["adult_mode"]) { %>
+            <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[1rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1.5rem] bg-base-200/60 px-3 py-2.5" id="adult-toggle-wrapper">
+              <div class="flex size-9 items-center justify-center rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-full bg-current/20 text-error">
+                <span class="icon-[tabler--rating-18-plus] size-5" aria-hidden="true"></span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-medium"><%- (__("Adult Content")) ?? '' %></div>
+                <div class="text-xs text-base-content/55"><%- (__("Share your post as adult content")) ?? '' %></div>
+              </div>
+              <label class="inline-flex" for="for_adult">
+                <input class="switch switch-primary shrink-0 [--radius-selector:9999px]" type="checkbox" name="for_adult" id="for_adult" <% if (L.view == "edit" && L.blog?.["for_adult"]) { %>checked<% } %>>
+              </label>
+            </div>
+          <% } %>
+          <!-- adult content -->
+
+          <!-- enable tips -->
+          <% if (L.user?._data?.["can_receive_tip"] && (L.view == "new" || L.blog?.["user_type"] != "page")) { %>
+            <div id="tips-toggle-wrapper" <% if (L.view == "new" && L.share_to == "page") { %>class="hidden"<% } %>>
+              <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[1rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1.5rem] bg-base-200/60 px-3 py-2.5">
+                <div class="flex size-9 items-center justify-center rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-full bg-current/20 text-warning">
+                  <span class="icon-[tabler--coin] size-5" aria-hidden="true"></span>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-medium"><%- (__("Enable Tips")) ?? '' %></div>
+                  <div class="text-xs text-base-content/55"><%- (__("Allow people to send you tips")) ?? '' %></div>
+                </div>
+                <label class="inline-flex" for="tips_enabled">
+                  <input class="switch switch-primary shrink-0 [--radius-selector:9999px]" type="checkbox" name="tips_enabled" id="tips_enabled" <% if (L.view == "edit" && L.blog?.["tips_enabled"]) { %>checked<% } %>>
+                </label>
+              </div>
+            </div>
+          <% } %>
+          <!-- enable tips -->
+
+          <!-- only for subscribers -->
+          <% if (L.user?._data?.["can_monetize_content"]) { %>
+            <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[1rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1.5rem] bg-base-200/60 px-3 py-2.5 <% if (L.view == "edit" && L.blog?.["is_paid"]) { %>disabled<% } %>" id="subscribers-toggle-wrapper">
+              <div class="flex size-9 items-center justify-center rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-full bg-current/20 text-accent">
+                <span class="icon-[tabler--users] size-5" aria-hidden="true"></span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-medium"><%- (__("Subscribers Only")) ?? '' %></div>
+                <div class="text-xs text-base-content/55"><%- (__("Share this post to")) ?? '' %> <%- (__("subscribers only")) ?? '' %></div>
+              </div>
+              <label class="inline-flex" for="subscribers_only">
+                <input class="switch switch-primary shrink-0 [--radius-selector:9999px] [--color-neutral:var(--color-base-content)] disabled:before:bg-current js_publisher-subscribers-toggle" type="checkbox" name="subscribers_only" id="subscribers_only" <% if (L.view == "edit" && L.blog?.["for_subscriptions"]) { %>checked<% } %> <% if (L.view == "edit" && L.blog?.["is_paid"]) { %>disabled<% } %>>
+              </label>
+            </div>
+            <div class="space-y-1.5 <% if (!(L.view == "edit" && L.blog?.["for_subscriptions"])) { %>hidden<% } %>" id="subscriptions-image-wrapper">
+              <% if (L.view == "edit") { %>
+                <%- _inc("__x_image.tpl", { "_x_name": ("subscriptions_image"), "_x_value": (L.blog?.["subscriptions_image"]), "_x_class": ("min-h-32 w-full"), "_x_blur": (true) }) %>
+              <% } else { %>
+                <%- _inc("__x_image.tpl", { "_x_name": ("subscriptions_image"), "_x_class": ("min-h-32 w-full"), "_x_blur": (true) }) %>
+              <% } %>
+              <div class="text-xs text-base-content/55"><%- (__("Upload a preview image for your content (This image will be blured)")) ?? '' %></div>
+            </div>
+          <% } %>
+          <!-- only for subscribers -->
+
+          <!-- paid post -->
+          <% if (L.user?._data?.["can_monetize_content"] && L.user?._data?.["user_monetization_enabled"]) { %>
+            <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[1rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1.5rem] bg-base-200/60 px-3 py-2.5 <% if (L.view == "edit" && L.blog?.["for_subscriptions"]) { %>disabled<% } %>" id="paid-toggle-wrapper">
+              <div class="flex size-9 items-center justify-center rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-full bg-current/20 text-success">
+                <span class="icon-[tabler--currency-dollar] size-5" aria-hidden="true"></span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-medium"><%- (__("Paid Post")) ?? '' %></div>
+                <div class="text-xs text-base-content/55"><%- (__("Set a price to your post")) ?? '' %></div>
+              </div>
+              <label class="inline-flex" for="paid_post">
+                <input class="switch switch-primary shrink-0 [--radius-selector:9999px] [--color-neutral:var(--color-base-content)] disabled:before:bg-current js_publisher-paid-toggle" type="checkbox" name="paid_post" id="paid_post" <% if (L.view == "edit" && L.blog?.["is_paid"]) { %>checked<% } %> <% if (L.view == "edit" && L.blog?.["for_subscriptions"]) { %>disabled<% } %>>
+              </label>
+            </div>
+            <div class="space-y-1.5 <% if (!(L.view == "edit" && L.blog?.["is_paid"])) { %>hidden<% } %>" id="paid-price-wrapper">
+              <input type="text" class="input w-full" name="paid_post_price" placeholder="<%- (__("Price")) ?? '' %> (<%- (L.system?.["system_currency"]) ?? '' %>)" <% if (L.view == "edit") { %>value="<%- (L.blog?.["post_price"]) ?? '' %>"<% } %>>
+            </div>
+            <div class="space-y-1.5 <% if (!(L.view == "edit" && L.blog?.["is_paid"])) { %>hidden<% } %>" id="paid-text-wrapper">
+              <textarea class="textarea min-h-20 w-full" name="paid_post_text" rows="3" placeholder="<%- (__("Paid Content Description")) ?? '' %>"><% if (L.view == "edit") { %><%- (L.blog?.["paid_text"]) ?? '' %><% } %></textarea>
+            </div>
+            <div class="space-y-1.5 <% if (!(L.view == "edit" && L.blog?.["is_paid"])) { %>hidden<% } %>" id="paid-image-wrapper">
+              <% if (L.view == "edit") { %>
+                <%- _inc("__x_image.tpl", { "_x_name": ("paid_image"), "_x_value": (L.blog?.["paid_image"]), "_x_class": ("min-h-32 w-full"), "_x_blur": (true) }) %>
+              <% } else { %>
+                <%- _inc("__x_image.tpl", { "_x_name": ("paid_image"), "_x_class": ("min-h-32 w-full"), "_x_blur": (true) }) %>
+              <% } %>
+              <div class="text-xs text-base-content/55"><%- (__("Upload a preview image for your content (This image will be blured)")) ?? '' %></div>
+            </div>
+          <% } %>
+          <!-- paid post -->
+
+          <!-- collaborative post -->
+          <% if (L.view == "new" && L.user?._data?.["can_add_collaborative_posts"]) { %>
+            <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[1rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1.5rem] bg-base-200/60 px-3 py-2.5" id="collaborative-toggle-wrapper">
+              <div class="flex size-9 items-center justify-center rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-full bg-current/20 text-primary">
+                <span class="icon-[tabler--users-plus] size-5" aria-hidden="true"></span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-medium"><%- (__("Collaborative Post")) ?? '' %></div>
+                <div class="text-xs text-base-content/55"><%- (__("Share your post with others")) ?? '' %></div>
+              </div>
+              <label class="inline-flex" for="collaborative_post">
+                <input class="switch switch-primary shrink-0 [--radius-selector:9999px] js_publisher-collaborative-toggle" type="checkbox" name="collaborative_post" id="collaborative_post">
+              </label>
+            </div>
+            <div class="space-y-1.5 hidden" id="collaborative-users-wrapper">
+              <input type="text" class="js_tagify-ajax hidden min-h-10 w-full items-center! rounded-field bg-base-100 text-sm max-md:text-base [--placeholder-color-focus:color-mix(in_oklab,var(--color-base-content)_35%,transparent)]! [--placeholder-color:color-mix(in_oklab,var(--color-base-content)_45%,transparent)]! [--tag-bg:var(--color-base-200)]! [--tag-border-radius:9999px]! [--tag-hover:var(--color-base-300)]! [--tag-remove-btn-color:var(--color-base-content)]! [--tag-text-color:var(--color-base-content)]! [--tags-border-color:var(--color-base-300)]! [--tags-focus-border-color:var(--color-primary)]! [--tags-hover-border-color:color-mix(in_oklab,var(--color-base-content)_25%,transparent)]!" data-handle="collaborative_users" name="collaborative_users" placeholder='<%- (__("Search")) ?? '' %>'>
+              <div class="text-xs text-base-content/55"><%- (__("Enter the users to collaborate with")) ?? '' %></div>
+            </div>
+            <% if (L.user?._data?.["can_monetize_content"] && L.user?._data?.["user_monetization_enabled"]) { %>
+              <div class="space-y-1.5 hidden" id="collaborative-percent-wrapper">
+                <input type="number" min="0" max="100" class="input w-full" name="collaborative_percent">
+                <div class="text-xs text-base-content/55"><%- (__("Enter the % of the revenue that you want to give to the collaborators (only for paid posts)")) ?? '' %></div>
+              </div>
+            <% } %>
+          <% } %>
+          <!-- collaborative post -->
+
+        </div>
+      </section>
+      <!-- publishing options -->
+    <% } %>
+
+    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+      <% if (L.view == "edit") { %>
+        <button type="button" class="heroui button button--danger w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] js_delete-blog" data-id="<%- (L.blog?.["post_id"]) ?? '' %>">
+          <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+          <%- (__("Delete Blog")) ?? '' %>
+        </button>
+      <% } %>
+      <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Publish")) ?? '' %></button>
+    </div>
+
+    <!-- error -->
+    <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+    <!-- error -->
+
+  </div>
+</div>

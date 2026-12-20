@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <%- include('partials/left-sidebar', { showRightSidebarToggle: true }) %>
+            <div class="col-12 col-lg-6 vstack gap-4">
+                <%
+                function renderCelebrationRow(item, idx, groupPrefix) {
+                    const ddId = `celAction_${groupPrefix}_${idx}`;
+                %>
+                <div class="d-flex mb-3 js-celebration-item" data-cel-key="<%= item.key %>">
+                    <% if (item.kind === 'event' && !item.isToday && groupPrefix === 'upcoming') { %>
+                    <div class="avatar avatar-lg me-2">
+                        <div class="avatar-img rounded-circle bg-success bg-opacity-10 text-success">
+                            <span class="position-absolute top-50 start-50 translate-middle fw-bold text-center lh-1"><%= item.event.dayNum %> <br/> <%= item.event.monthShort %></span>
+                        </div>
+                    </div>
+                    <% } else if (item.kind === 'event') { %>
+                    <div class="avatar <%= item.leadUser?.hasUnviewedStory ? 'avatar-story ' : '' %>avatar-lg me-2">
+                        <a href="/u/<%= item.leadUser.username %>"><img alt="" class="avatar-img rounded-circle" src="<%= item.leadUser.avatarUrl %>"/></a>
+                    </div>
+                    <% } else { %>
+                    <div class="avatar <%= item.user?.hasUnviewedStory ? 'avatar-story ' : '' %>avatar-lg <%= item.user.isOnline && item.kind === 'birthday' ? 'status-online ' : '' %>me-2">
+                        <a href="/u/<%= item.user.username %>"><img alt="" class="avatar-img rounded-circle" src="<%= item.user.avatarUrl %>"/></a>
+                    </div>
+                    <% } %>
+
+                    <div class="ms-2 w-100">
+                        <div class="d-sm-flex justify-content-between">
+                            <% if (item.kind === 'birthday') { %>
+                                <h6 class="mb-0"><a href="/u/<%= item.user.username %>"><%= item.user.fullName %><% if (isVerifiedUser(item.user)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %></a></h6>
+                                <p class="small ms-sm-2 mb-0 mb-sm-2"><%= item.isToday ? 'Today is their birthday' : ('Birthday is in ' + item.dateLabel) %></p>
+                            <% } else if (item.kind === 'anniversary') { %>
+                                <p class="mb-0 mb-sm-2">Congratulate <a class="h6" href="/u/<%= item.user.username %>"><%= item.user.fullName %><% if (isVerifiedUser(item.user)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %></a> for <%= item.years %> year<%= item.years > 1 ? 's' : '' %> at <a class="h6" href="/u/<%= item.user.username %>"><%= item.company %></a></p>
+                            <% } else if (item.kind === 'event' && groupPrefix === 'today') { %>
+                                <p class="mb-2"><a class="fw-semibold text-reset" href="/u/<%= item.leadUser.username %>"><%= item.leadUser.fullName %><% if (isVerifiedUser(item.leadUser)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %></a><%= item.othersCount > 0 ? (' and ' + item.othersCount + ' other connection' + (item.othersCount > 1 ? 's' : '')) : '' %> <%= item.othersCount > 0 ? 'are' : 'is' %> attending <strong><%= item.event.title %>.</strong></p>
+                            <% } else { %>
+                                <div>
+                                    <a class="h6" href="/events/<%= item.event._id %>"><%= item.event.title %></a>
+                                    <p class="d-block small mb-2"><i class="bi bi-geo-alt-fill pe-1"></i><%= item.event.venueBadge %></p>
+                                </div>
+                            <% } %>
+
+                            <div class="dropdown ms-auto">
+                                <a aria-expanded="false" class="text-secondary" data-bs-toggle="dropdown" href="#" id="<%= ddId %>">
+                                    <i class="bi bi-three-dots"></i>
+                                </a>
+                                <ul aria-labelledby="<%= ddId %>" class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item js-cel-dismiss" href="#" data-key="<%= item.key %>">
+                                            <i class="bi bi-trash fa-fw pe-1"></i> Delete
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item js-cel-toggle-notif" href="#" data-kind="<%= item.kind === 'event' ? 'event' : 'birthday' %>" data-enabled="<%= item.kind === 'event' ? (!prefs.eventsEnabled) : (!prefs.birthdaysEnabled) %>">
+                                            <i class="bi bi-bell fa-fw pe-1"></i> <%= (item.kind === 'event' ? prefs.eventsEnabled : prefs.birthdaysEnabled) ? 'Turn off notification' : 'Turn on notification' %>
+                                        </a>
+                                    </li>
+                                    <% if (item.userId) { %>
+                                    <li>
+                                        <a class="dropdown-item js-cel-mute" href="#" data-user-id="<%= item.userId %>" data-user-name="<%= item.kind === 'event' ? item.leadUser.fullName : item.user.fullName %>">
+                                            <i class="bi bi-bell-slash fa-fw pe-1"></i> Mute <%= item.kind === 'event' ? item.leadUser.fullName : item.user.fullName %>
+                                        </a>
+                                    </li>
+                                    <% } %>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <% if (item.kind === 'birthday' || item.kind === 'anniversary') { %>
+                        <form class="position-relative w-100 js-wish-form" data-recipient-id="<%= item.userId %>" data-occasion="<%= item.kind %>">
+                            <textarea class="form-control pe-5" name="message" placeholder="<%= item.kind === 'anniversary' ? 'Congratulate' : (item.isToday ? 'Happy birthday dear..' : 'Birthday wish here..') %>" rows="1" style="resize: none;"></textarea>
+                            <button class="nav-link bg-transparent px-3 position-absolute bottom-0 end-0 border-0 text-primary pb-2" type="submit" aria-label="Send wish"><i class="bi bi-send-fill"></i></button>
+                        </form>
+                        <div class="small text-secondary mt-1 js-wish-status <%= item.alreadyWishedMessage ? '' : 'd-none' %>">
+                            <% if (item.alreadyWishedMessage) { %><i class="bi bi-check-circle-fill text-success pe-1"></i>Sent: "<%= item.alreadyWishedMessage %>"<% } %>
+                        </div>
+                        <% } else { %>
+                        <a class="btn btn-sm btn-primary-soft" href="/events/<%= item.event._id %>"><%= item.ctaText %></a>
+                        <% } %>
+                    </div>
+                </div>
+                <% } %>
+
+                <!-- Card START -->
+                <div class="card">
+                    <div class="card-header border-0 pb-0">
+                        <h1 class="h4 card-title">Celebration</h1>
+                    </div>
+                    <div class="card-body">
+                        <% if (!todayItems || todayItems.length === 0) { %>
+                        <div class="text-center py-4 js-cel-empty">
+                            <i class="bi bi-gift fs-1 text-secondary"></i>
+                            <p class="text-secondary small mt-2 mb-0">No celebrations right now. Check upcoming celebrations below.</p>
+                        </div>
+                        <% } else { %>
+                            <% todayItems.forEach(function(item, idx) { %>
+                                <% renderCelebrationRow(item, idx, 'today'); %>
+                                <% if (idx < todayItems.length - 1) { %><hr class="my-4 js-cel-divider"/><% } %>
+                            <% }) %>
+                        <% } %>
+                    </div>
+                </div>
+                <!-- Card END -->
+
+                <!-- Card START -->
+                <div class="card">
+                    <div class="card-header border-0 pb-0">
+                        <h5 class="card-title">Upcoming Celebration</h5>
+                    </div>
+                    <div class="card-body">
+                        <% if (!upcomingItems || upcomingItems.length === 0) { %>
+                        <div class="text-center py-4 js-cel-empty">
+                            <i class="bi bi-calendar2-heart fs-1 text-secondary"></i>
+                            <p class="text-secondary small mt-2 mb-0">No upcoming celebrations scheduled yet.</p>
+                        </div>
+                        <% } else { %>
+                            <% upcomingItems.forEach(function(item, idx) { %>
+                                <% renderCelebrationRow(item, idx, 'upcoming'); %>
+                                <% if (idx < upcomingItems.length - 1) { %><hr class="my-4 js-cel-divider"/><% } %>
+                            <% }) %>
+                        <% } %>
+                    </div>
+                </div>
+                <!-- Card END -->
+            </div>
+            <%- include('partials/right-sidebar') %>
+        </div>
+    </div>
+</main>
+<%- include('partials/chat-widget') %>
+<%- include('partials/feed-modals') %>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/choices.js/public/assets/scripts/choices.min.js"></script>
+<script src="/vendor/dropzone/dist/min/dropzone.min.js"></script>
+<script src="/vendor/flatpickr/dist/flatpickr.min.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+document.querySelectorAll('.js-wish-form').forEach((form) => {
+  const ta = form.querySelector('textarea');
+  ta?.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' && !ev.shiftKey) {
+      ev.preventDefault();
+      form.requestSubmit();
+    }
+  });
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const message = (ta?.value || '').trim();
+    if (!message) return;
+    try {
+      await window.SocialApp.apiFetch('/api/celebrations/wish', {
+        method: 'POST',
+        body: JSON.stringify({
+          recipientId: this.dataset.recipientId,
+          occasionType: this.dataset.occasion || 'birthday',
+          message,
+        }),
+      });
+      if (ta) ta.value = '';
+      const statusEl = this.parentElement?.querySelector('.js-wish-status');
+      if (statusEl) {
+        statusEl.classList.remove('d-none');
+        statusEl.innerHTML = `<i class="bi bi-check-circle-fill text-success pe-1"></i>Sent: "${window.SocialApp.escapeHtml(message)}"`;
+      }
+      window.SocialApp.showToast('Celebration wish sent!', 'success');
+    } catch (err) {
+      window.SocialApp.showToast(err.message, 'danger');
+    }
+  });
+});
+
+document.addEventListener('click', async (e) => {
+  const dismissBtn = e.target.closest('.js-cel-dismiss');
+  if (dismissBtn) {
+    e.preventDefault();
+    const row = dismissBtn.closest('.js-celebration-item');
+    const key = dismissBtn.dataset.key;
+    try {
+      await window.SocialApp.apiFetch('/api/celebrations/dismiss', {
+        method: 'POST',
+        body: JSON.stringify({ key }),
+      });
+      const prevHr = row?.previousElementSibling?.classList.contains('js-cel-divider') ? row.previousElementSibling : null;
+      const nextHr = row?.nextElementSibling?.classList.contains('js-cel-divider') ? row.nextElementSibling : null;
+      (nextHr || prevHr)?.remove();
+      row?.remove();
+      window.SocialApp.showToast('Celebration hidden.', 'secondary');
+    } catch (err) {
+      window.SocialApp.showToast(err.message, 'danger');
+    }
+    return;
+  }
+
+  const notifBtn = e.target.closest('.js-cel-toggle-notif');
+  if (notifBtn) {
+    e.preventDefault();
+    const kind = notifBtn.dataset.kind || 'birthday';
+    const nextEnabled = notifBtn.dataset.enabled === 'true';
+    try {
+      await window.SocialApp.apiFetch('/api/celebrations/preferences', {
+        method: 'POST',
+        body: JSON.stringify({ kind, enabled: nextEnabled }),
+      });
+      notifBtn.dataset.enabled = String(!nextEnabled);
+      notifBtn.innerHTML = `<i class="bi bi-bell fa-fw pe-1"></i> ${nextEnabled ? 'Turn off notification' : 'Turn on notification'}`;
+      window.SocialApp.showToast(nextEnabled ? 'Celebration notifications enabled.' : 'Celebration notifications turned off.', 'success');
+    } catch (err) {
+      window.SocialApp.showToast(err.message, 'danger');
+    }
+    return;
+  }
+
+  const muteBtn = e.target.closest('.js-cel-mute');
+  if (muteBtn) {
+    e.preventDefault();
+    const userId = muteBtn.dataset.userId;
+    const name = muteBtn.dataset.userName || 'User';
+    try {
+      await window.SocialApp.apiFetch(`/api/users/${userId}/mute`, { method: 'POST' });
+      document.querySelectorAll(`.js-celebration-item[data-cel-key$=":${userId}"]`).forEach((el) => {
+        const nextHr = el.nextElementSibling?.classList.contains('js-cel-divider') ? el.nextElementSibling : null;
+        nextHr?.remove();
+        el.remove();
+      });
+      window.SocialApp.showToast(`Muted ${name}.`, 'secondary');
+    } catch (err) {
+      window.SocialApp.showToast(err.message, 'danger');
+    }
+  }
+});
+</script>
+</body>
+</html>

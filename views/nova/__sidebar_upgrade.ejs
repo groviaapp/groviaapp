@@ -1,0 +1,20 @@
+<% if (L.user?._logged_in && L.system?.["packages_enabled"] && !L.user?._data?.["user_subscribed"]) { %>
+  <!-- upgrade -->
+  <% L._pro_icon = (""); %>
+  <% if (L.system?.["system_theme_icons"] == "svg") { %>
+    <% L._pro_icon = (_mod("pro", "theme_module_icon", "size-12 shrink-0")); %>
+  <% } %>
+  <div class="mt-5 rounded-box bg-primary/10 p-5">
+    <% if (L._pro_icon) { %>
+      <%- (L._pro_icon) ?? '' %>
+    <% } else { %>
+      <span class="flex size-12 items-center justify-center rounded-full bg-primary text-primary-content">
+        <span class="icon-[tabler--crown] size-6" aria-hidden="true"></span>
+      </span>
+    <% } %>
+    <h2 class="mt-4 text-base font-semibold"><%- (__("Upgrade to Pro")) ?? '' %></h2>
+    <p class="mt-1 text-xs text-base-content/60"><%- (__("Choose the Plan That's Right for You")) ?? '' %></p>
+    <a class="heroui button button--primary mt-4 w-full rounded-field" href="<%- (L.system?.["system_url"]) ?? '' %>/packages"><%- (__("Upgrade Now")) ?? '' %></a>
+  </div>
+  <!-- upgrade -->
+<% } %>

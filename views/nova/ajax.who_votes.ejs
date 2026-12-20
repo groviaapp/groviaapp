@@ -1,0 +1,18 @@
+<%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--chart-bar]"), "_title": (__("Voters")) }) %>
+<div class="modal__body flex flex-col gap-4">
+  <% if (L.users) { %>
+    <ul class="-mx-3 flex flex-col">
+      <% { const __entries_1 = _each(L.users); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._user = __v_1;  L.__loop__user = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <%- _inc("__feeds_user.tpl", { "_tpl": ("list"), "_connection": (L._user?.["connection"]) }) %>
+      <% } } } %>
+    </ul>
+
+    <% if (count(L.users) >= L.system?.["max_results"]) { %>
+      <!-- see-more -->
+      <%- _inc("__modal_see_more.tpl", { "_get": ("voters"), "_id": (L.id) }) %>
+      <!-- see-more -->
+    <% } %>
+  <% } else { %>
+    <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--chart-bar]"), "_empty_title": (__("No people voted for this")) }) %>
+  <% } %>
+</div>

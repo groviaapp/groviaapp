@@ -1,0 +1,67 @@
+<span class="badge badge-soft badge-sm rounded-full <% if (in_array(L.row?.["post_type"], ["article", "group", "event"])) { %>[--badge-color:var(--color-violet-500)]<% } else if (in_array(L.row?.["post_type"], ["profile_picture", "profile_cover", "page_picture", "page_cover", "group_picture", "group_cover", "event_cover"])) { %>[--badge-color:var(--color-teal-500)]<% } else if (in_array(L.row?.["post_type"], ["video", "reel", "live", "audio"])) { %>[--badge-color:var(--color-pink-500)]<% } else if (in_array(L.row?.["post_type"], ["photos", "album", "media", "file", "link", "map"])) { %>badge-info<% } else if (in_array(L.row?.["post_type"], ["product", "offer", "funding"])) { %>badge-success<% } else if (in_array(L.row?.["post_type"], ["job", "course", "poll", "merit"])) { %>badge-warning<% } %>">
+  <% if (L.row?.["post_type"] == "shared") { %>
+    <%- (__("Share")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "") { %>
+    <%- (__("Text")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "rich_text") { %>
+    <%- (__("Write-up")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "map") { %>
+    <%- (__("Maps")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "link") { %>
+    <%- (__("Link")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "media") { %>
+    <%- (__("Media")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "live") { %>
+    <%- (__("Live Streaming")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "photos") { %>
+    <%- (__("Photos")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "album") { %>
+    <%- (__("Album")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "profile_picture") { %>
+    <%- (__("Profile Picture")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "profile_cover") { %>
+    <%- (__("Cover Photo")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "page_picture") { %>
+    <%- (__("Page Picture")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "page_cover") { %>
+    <%- (__("Page Cover")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "group_picture") { %>
+    <%- (__("Group Picture")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "group_cover") { %>
+    <%- (__("Group Cover")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "event_cover") { %>
+    <%- (__("Event Cover")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "article") { %>
+    <%- (__("Blog")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "product") { %>
+    <%- (__("Product")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "funding") { %>
+    <%- (__("Funding")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "offer") { %>
+    <%- (__("Offer")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "job") { %>
+    <%- (__("Job")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "course") { %>
+    <%- (__("Course")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "poll") { %>
+    <%- (__("Poll")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "reel") { %>
+    <%- (__("Reel")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "video") { %>
+    <%- (__("Video")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "audio") { %>
+    <%- (__("Audio")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "file") { %>
+    <%- (__("File")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "combo") { %>
+    <%- (__("Combo")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "merit") { %>
+    <%- (__("Merit")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "group") { %>
+    <%- (__("Group")) ?? '' %>
+  <% } else if (L.row?.["post_type"] == "event") { %>
+    <%- (__("Event")) ?? '' %>
+  <% } else { %>
+    <%- (_mod(_mod(L.row?.["post_type"], "replace", "_", " "), "capitalize")) ?? '' %>
+  <% } %>
+</span>

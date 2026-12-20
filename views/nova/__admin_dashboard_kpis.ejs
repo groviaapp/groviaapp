@@ -1,0 +1,111 @@
+<% L._revenue = (L.dashboard?.["widgets"]?.["revenue"]); %>
+<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:gap-6 xl:grid-cols-[repeat(3,minmax(0,1fr))_380px]">
+  <!-- users -->
+  <article class="card admin-dashboard-panel min-w-0 bg-base-100 p-5 shadow-none sm:p-6">
+    <div class="flex min-w-0 items-center justify-between gap-2">
+      <span class="inline-flex min-w-0 items-center gap-2 text-sm text-base-content/70">
+        <span class="icon-[tabler--users] size-4 shrink-0" aria-hidden="true"></span>
+        <span class="truncate" title="<%- (__("Users")) ?? '' %>"><%- (__("Users")) ?? '' %></span>
+      </span>
+      <a class="btn btn-text btn-xs btn-square hover:bg-base-content/10 -me-1.5 shrink-0" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users" title="<%- (__("Manage Users")) ?? '' %>" aria-label="<%- (__("Manage Users")) ?? '' %>"><span class="icon-[tabler--arrow-up-right] size-4 rtl:-scale-x-100" aria-hidden="true"></span></a>
+    </div>
+    <div class="mt-3 flex min-w-0 items-end justify-between gap-3">
+      <p class="m-0 truncate text-3xl font-semibold tracking-tight tabular-nums" title="<%- (_mod(L.insights?.["users"], "number_format")) ?? '' %>"><%- (_mod(L.insights?.["users"], "number_format")) ?? '' %></p>
+      <div id="admin-chart-spark-users" class="h-12 w-28 shrink-0" aria-hidden="true"></div>
+    </div>
+    <div class="mt-3 flex min-w-0 items-center gap-2 text-xs">
+      <% if (L.insights?.["users_month_pct"] !== null) { %>
+        <span class="badge badge-soft badge-sm <% if (L.insights?.["users_month_pct"] >= 0) { %>badge-success<% } else { %>badge-error<% } %> shrink-0 gap-1 rounded-full tabular-nums">
+          <span class="<% if (L.insights?.["users_month_pct"] >= 0) { %>icon-[tabler--trending-up]<% } else { %>icon-[tabler--trending-down]<% } %> size-3.5" aria-hidden="true"></span><% if (L.insights?.["users_month_pct"] >= 0) { %>+<% } %><%- (L.insights?.["users_month_pct"]) ?? '' %>%
+        </span>
+        <span class="min-w-0 truncate text-base-content/55" title="<%- (_mod(L.insights?.["users_last_month"], "number_format")) ?? '' %> <%- (__("previous month")) ?? '' %>"><%- (_mod(L.insights?.["users_last_month"], "number_format")) ?? '' %> <%- (__("previous month")) ?? '' %></span>
+      <% } else { %>
+        <span class="min-w-0 truncate text-base-content/55" title="<%- (_mod(L.insights?.["users_month"], "number_format")) ?? '' %> <%- (__("this month")) ?? '' %>"><%- (_mod(L.insights?.["users_month"], "number_format")) ?? '' %> <%- (__("this month")) ?? '' %></span>
+      <% } %>
+    </div>
+  </article>
+  <!-- users -->
+
+  <!-- posts -->
+  <article class="card admin-dashboard-panel min-w-0 bg-base-100 p-5 shadow-none sm:p-6">
+    <div class="flex min-w-0 items-center justify-between gap-2">
+      <span class="inline-flex min-w-0 items-center gap-2 text-sm text-base-content/70">
+        <span class="icon-[tabler--news] size-4 shrink-0" aria-hidden="true"></span>
+        <span class="truncate" title="<%- (__("Posts")) ?? '' %>"><%- (__("Posts")) ?? '' %></span>
+      </span>
+      <a class="btn btn-text btn-xs btn-square hover:bg-base-content/10 -me-1.5 shrink-0" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/posts" title="<%- (__("Manage Posts")) ?? '' %>" aria-label="<%- (__("Manage Posts")) ?? '' %>"><span class="icon-[tabler--arrow-up-right] size-4 rtl:-scale-x-100" aria-hidden="true"></span></a>
+    </div>
+    <div class="mt-3 flex min-w-0 items-end justify-between gap-3">
+      <p class="m-0 truncate text-3xl font-semibold tracking-tight tabular-nums" title="<%- (_mod(L.insights?.["posts"], "number_format")) ?? '' %>"><%- (_mod(L.insights?.["posts"], "number_format")) ?? '' %></p>
+      <div id="admin-chart-spark-posts" class="h-12 w-28 shrink-0" aria-hidden="true"></div>
+    </div>
+    <div class="mt-3 flex min-w-0 items-center gap-2 text-xs">
+      <% if (L.insights?.["posts_month_pct"] !== null) { %>
+        <span class="badge badge-soft badge-sm <% if (L.insights?.["posts_month_pct"] >= 0) { %>badge-success<% } else { %>badge-error<% } %> shrink-0 gap-1 rounded-full tabular-nums">
+          <span class="<% if (L.insights?.["posts_month_pct"] >= 0) { %>icon-[tabler--trending-up]<% } else { %>icon-[tabler--trending-down]<% } %> size-3.5" aria-hidden="true"></span><% if (L.insights?.["posts_month_pct"] >= 0) { %>+<% } %><%- (L.insights?.["posts_month_pct"]) ?? '' %>%
+        </span>
+        <span class="min-w-0 truncate text-base-content/55" title="<%- (_mod(L.insights?.["posts_last_month"], "number_format")) ?? '' %> <%- (__("previous month")) ?? '' %>"><%- (_mod(L.insights?.["posts_last_month"], "number_format")) ?? '' %> <%- (__("previous month")) ?? '' %></span>
+      <% } else { %>
+        <span class="min-w-0 truncate text-base-content/55" title="<%- (_mod(L.insights?.["posts_month"], "number_format")) ?? '' %> <%- (__("this month")) ?? '' %>"><%- (_mod(L.insights?.["posts_month"], "number_format")) ?? '' %> <%- (__("this month")) ?? '' %></span>
+      <% } %>
+    </div>
+  </article>
+  <!-- posts -->
+
+  <!-- earnings -->
+  <article class="card admin-dashboard-panel relative min-w-0 overflow-hidden bg-base-100 p-5 shadow-none sm:p-6">
+    <div class="flex min-w-0 items-center justify-between gap-2">
+      <span class="inline-flex min-w-0 items-center gap-2 text-sm text-base-content/70">
+        <span class="icon-[tabler--coin] size-4 shrink-0" aria-hidden="true"></span>
+        <span class="truncate" title="<%- (__("This Month Earnings")) ?? '' %>"><%- (__("This Month Earnings")) ?? '' %></span>
+      </span>
+      <% if (L._revenue?.["state"] == "ok") { %>
+        <a class="btn btn-text btn-xs btn-square hover:bg-base-content/10 -me-1.5 shrink-0" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/earnings" title="<%- (__("Earnings")) ?? '' %>" aria-label="<%- (__("Earnings")) ?? '' %>"><span class="icon-[tabler--arrow-up-right] size-4 rtl:-scale-x-100" aria-hidden="true"></span></a>
+      <% } %>
+    </div>
+    <div class="<% if (L._revenue?.["state"] != "ok") { %>pointer-events-none select-none opacity-50 blur-[3px] [mask-image:radial-gradient(ellipse_at_center,#000_35%,transparent_80%)]<% } %>" <% if (L._revenue?.["state"] != "ok") { %>aria-hidden="true"<% } %>>
+      <div class="mt-3 flex min-w-0 items-end justify-between gap-3">
+        <p class="m-0 truncate text-3xl font-semibold tracking-tight tabular-nums" title="<%- (_mod(L._revenue?.["data"]?.["month"], "print_money")) ?? '' %>"><%- (_mod(L._revenue?.["data"]?.["month"], "print_money")) ?? '' %></p>
+        <div id="admin-chart-spark-earnings" class="h-12 w-28 shrink-0" aria-hidden="true"></div>
+      </div>
+      <div class="mt-3 flex min-w-0 items-center gap-2 text-xs">
+        <% if (L._revenue?.["data"]?.["pct"] !== null) { %>
+          <span class="badge badge-soft badge-sm <% if (L._revenue?.["data"]?.["pct"] >= 0) { %>badge-success<% } else { %>badge-error<% } %> shrink-0 gap-1 rounded-full tabular-nums">
+            <span class="<% if (L._revenue?.["data"]?.["pct"] >= 0) { %>icon-[tabler--trending-up]<% } else { %>icon-[tabler--trending-down]<% } %> size-3.5" aria-hidden="true"></span><% if (L._revenue?.["data"]?.["pct"] >= 0) { %>+<% } %><%- (L._revenue?.["data"]?.["pct"]) ?? '' %>%
+          </span>
+        <% } %>
+        <span class="min-w-0 truncate text-base-content/55" title="<%- (_mod(L._revenue?.["data"]?.["last_month"], "print_money")) ?? '' %> <%- (__("previous month")) ?? '' %>"><%- (_mod(L._revenue?.["data"]?.["last_month"], "print_money")) ?? '' %> <%- (__("previous month")) ?? '' %></span>
+      </div>
+    </div>
+    <% if (L._revenue?.["state"] != "ok") { %>
+      <%- _inc("__admin_dashboard_lock.tpl", { "_gate": (L._revenue?.["gate"]), "_mini": (true) }) %>
+    <% } %>
+  </article>
+  <!-- earnings -->
+
+  <!-- community -->
+  <article class="card admin-dashboard-panel min-w-0 bg-base-100 p-5 shadow-none sm:p-6">
+    <div class="flex min-w-0 items-center justify-between gap-2">
+      <span class="inline-flex min-w-0 items-center gap-2 text-sm text-base-content/70">
+        <span class="icon-[tabler--building-community] size-4 shrink-0" aria-hidden="true"></span>
+        <span class="truncate" title="<%- (__("Pages")) ?? '' %>, <%- (__("Groups")) ?? '' %> &amp; <%- (__("Events")) ?? '' %>"><%- (__("Pages")) ?? '' %>, <%- (__("Groups")) ?? '' %> &amp; <%- (__("Events")) ?? '' %></span>
+      </span>
+    </div>
+    <p class="m-0 mt-3 truncate text-3xl font-semibold tracking-tight tabular-nums"><%- (_mod(L.insights?.["community_total"], "number_format")) ?? '' %></p>
+    <div class="admin-dashboard-segments mt-3" aria-hidden="true">
+      <% if (L.insights?.["community_total"] > 0) { %>
+        <% if (L.insights?.["pages"] > 0) { %><span class="is-pages" style="flex-grow: <%- (L.insights?.["pages"]) ?? '' %>"></span><% } %>
+        <% if (L.insights?.["groups"] > 0) { %><span class="is-groups" style="flex-grow: <%- (L.insights?.["groups"]) ?? '' %>"></span><% } %>
+        <% if (L.insights?.["events"] > 0) { %><span class="is-events" style="flex-grow: <%- (L.insights?.["events"]) ?? '' %>"></span><% } %>
+      <% } else { %>
+        <span class="is-empty"></span>
+      <% } %>
+    </div>
+    <div class="mt-3 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+      <a class="link link-hover inline-flex items-center gap-1.5 text-base-content/70" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/pages"><span class="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true"></span><span class="font-medium tabular-nums text-base-content"><%- (_mod(L.insights?.["pages"], "number_format")) ?? '' %></span> <%- (__("Pages")) ?? '' %></a>
+      <a class="link link-hover inline-flex items-center gap-1.5 text-base-content/70" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/groups"><span class="size-2 shrink-0 rounded-full bg-info" aria-hidden="true"></span><span class="font-medium tabular-nums text-base-content"><%- (_mod(L.insights?.["groups"], "number_format")) ?? '' %></span> <%- (__("Groups")) ?? '' %></a>
+      <a class="link link-hover inline-flex items-center gap-1.5 text-base-content/70" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/events"><span class="size-2 shrink-0 rounded-full bg-warning" aria-hidden="true"></span><span class="font-medium tabular-nums text-base-content"><%- (_mod(L.insights?.["events"], "number_format")) ?? '' %></span> <%- (__("Events")) ?? '' %></a>
+    </div>
+  </article>
+  <!-- community -->
+</div>

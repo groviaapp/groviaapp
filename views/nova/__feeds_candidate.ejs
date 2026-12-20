@@ -1,0 +1,106 @@
+<li class="job-candidate-wrapper">
+  <div class="job-candidate-header">
+    <div class="job-candidate-avatar">
+      <a class="post-avatar-picture large" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.candidate?.["user_name"]) ?? '' %>" style="background-image:url(<%- (L.candidate?.["user_picture"]) ?? '' %>);"></a>
+    </div>
+    <div class="job-candidate-info">
+      <div class="name">
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.candidate?.["user_name"]) ?? '' %>"><%- (L.candidate?.["name"]) ?? '' %></a>
+      </div>
+      <div class="row mb10">
+        <div class="col-md-6">
+          <span class="icon-[tabler--map-pin] size-4 me-1.25 text-[#1f9cff]" aria-hidden="true"></span><%- (L.candidate?.["location"]) ?? '' %>
+        </div>
+        <div class="col-md-6">
+          <span class="icon-[tabler--clock] size-4 me-1.25 text-[#ffc107]" aria-hidden="true"></span><span class="js_moment" data-time="<%- (L.candidate?.["applied_time"]) ?? '' %>"><%- (L.candidate?.["applied_time"]) ?? '' %></span>
+        </div>
+      </div>
+      <div class="row mb10">
+        <div class="col-md-6">
+          <span class="icon-[tabler--phone] size-4 me-1.25 text-[#2bb431]" aria-hidden="true"></span><%- (L.candidate?.["phone"]) ?? '' %>
+        </div>
+        <div class="col-md-6">
+          <span class="icon-[tabler--mail] size-4 me-1.25 text-[#009688]" aria-hidden="true"></span><%- (L.candidate?.["email"]) ?? '' %>
+        </div>
+      </div>
+      <div>
+        <!-- message -->
+        <% if (L.system?.["chat_enabled"]) { %>
+          <button type="button" class="heroui button button--primary button--sm rounded-full js_chat-start" data-uid="<%- (L.candidate?.["user_id"]) ?? '' %>" data-name="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L.candidate?.["user_name"]) ?? '' %><% } else { %><%- (L.candidate?.["user_firstname"]) ?? '' %> <%- (L.candidate?.["user_lastname"]) ?? '' %><% } %>" data-link="<%- (L.candidate?.["user_name"]) ?? '' %>" data-picture="<%- (L.candidate?.["user_picture"]) ?? '' %>">
+            <span class="icon-[tabler--messages] size-4 me-1.25" aria-hidden="true"></span><%- (__("Message")) ?? '' %>
+          </button>
+        <% } %>
+        <!-- message -->
+        <!-- resume -->
+        <% if (L.candidate?.["cv"]) { %>
+          <a href="<%- _mediaUrl(L.system?.["system_uploads"], (L.candidate?.["cv"])) %>" class="heroui button button--primary [--button-bg:var(--success)] [--button-bg-hover:var(--success-hover)] [--button-bg-pressed:var(--success-hover)] [--button-fg:var(--success-foreground)] button--sm rounded-full" target="_blank">
+            <span class="icon-[tabler--paperclip] size-4 me-1.25" aria-hidden="true"></span><%- (__("Download CV")) ?? '' %>
+          </a>
+        <% } %>
+        <!-- resume -->
+      </div>
+    </div>
+  </div>
+  <% if (!L._for_course) { %>
+    <div class="divider mtb20"></div>
+    <div class="job-question">
+      <div class="mb10">
+        <div class="question"><%- (__("Where did you work?")) ?? '' %></div>
+        <div class="answer"><%- (L.candidate?.["work_place"]) ?? '' %></div>
+      </div>
+      <div class="row mb10">
+        <div class="col-md-4">
+          <div class="question"><%- (__("Position")) ?? '' %></div>
+          <div class="answer"><%- (L.candidate?.["work_position"]) ?? '' %></div>
+        </div>
+        <div class="col-md-4">
+          <div class="question"><%- (__("From")) ?? '' %></div>
+          <div class="answer"><%- (L.candidate?.["work_from"]) ?? '' %></div>
+        </div>
+        <div class="col-md-4">
+          <div class="question"><%- (__("To")) ?? '' %></div>
+          <div class="answer"><% if (L.candidate?.["work_now"]) { %><%- (__("Till Now")) ?? '' %><% } else { %><%- (L.candidate?.["work_to"]) ?? '' %><% } %></div>
+        </div>
+      </div>
+      <div class="question"><%- (__("Description")) ?? '' %></div>
+      <div class="answer"><%- (L.candidate?.["work_description"]) ?? '' %></div>
+    </div>
+    <!-- questions -->
+    <% if (L.candidate?.["question_1_title"] || L.candidate?.["question_2_title"] || L.candidate?.["question_3_title"]) { %>
+      <div class="divider mtb20"></div>
+      <div>
+        <!-- question #1 -->
+        <% if (L.candidate?.["question_1_title"]) { %>
+          <div class="job-question">
+            <div class="question"><%- (L.candidate?.["question_1_title"]) ?? '' %></div>
+            <div class="answer">
+              <%- (L.candidate?.["question_1_answer"]) ?? '' %>
+            </div>
+          </div>
+        <% } %>
+        <!-- question #1 -->
+        <!-- question #2 -->
+        <% if (L.candidate?.["question_2_title"]) { %>
+          <div class="job-question">
+            <div class="question"><%- (L.candidate?.["question_2_title"]) ?? '' %></div>
+            <div class="answer">
+              <%- (L.candidate?.["question_2_answer"]) ?? '' %>
+            </div>
+          </div>
+        <% } %>
+        <!-- question #2 -->
+        <!-- question #3 -->
+        <% if (L.candidate?.["question_3_title"]) { %>
+          <div class="job-question">
+            <div class="question"><%- (L.candidate?.["question_3_title"]) ?? '' %></div>
+            <div class="answer">
+              <%- (L.candidate?.["question_3_answer"]) ?? '' %>
+            </div>
+          </div>
+        <% } %>
+        <!-- question #3 -->
+      </div>
+    <% } %>
+    <!-- questions -->
+  <% } %>
+</li>

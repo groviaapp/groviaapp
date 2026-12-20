@@ -1,0 +1,24 @@
+<!-- panel nav -->
+<div class="tabs tabs--secondary w-full" data-orientation="horizontal">
+  <div class="tabs__list-container w-full overflow-x-auto [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden!">
+    <div class="tabs__list gap-1" role="tablist" data-orientation="horizontal">
+      <a class="tabs__tab js_modal h-10 w-auto shrink-0 gap-1.5 px-3 font-semibold" href="#" role="tab" data-url="live/moderate.php?do=settings&host_type=<%- (L.host_type) ?? '' %>&host_id=<%- (L.host_id) ?? '' %>" <% if (L._tab == "settings") { %>data-selected="true" aria-selected="true"<% } %>>
+        <%- (__("Settings")) ?? '' %>
+        <% if (L._tab == "settings") { %><span class="tabs__indicator"></span><% } %>
+      </a>
+      <a class="tabs__tab js_modal h-10 w-auto shrink-0 gap-1.5 px-3 font-semibold" href="#" role="tab" data-url="live/moderate.php?do=restrictions&host_type=<%- (L.host_type) ?? '' %>&host_id=<%- (L.host_id) ?? '' %>" <% if (L._tab == "restrictions") { %>data-selected="true" aria-selected="true"<% } %>>
+        <%- (__("Restricted Users")) ?? '' %>
+        <% if (L._tab == "restrictions") { %><span class="tabs__indicator"></span><% } %>
+      </a>
+      <a class="tabs__tab js_modal h-10 w-auto shrink-0 gap-1.5 px-3 font-semibold" href="#" role="tab" data-url="live/moderate.php?do=moderators&host_type=<%- (L.host_type) ?? '' %>&host_id=<%- (L.host_id) ?? '' %>" <% if (L._tab == "moderators") { %>data-selected="true" aria-selected="true"<% } %>>
+        <%- (__("Moderators")) ?? '' %>
+        <% if (L._tab == "moderators") { %><span class="tabs__indicator"></span><% } %>
+      </a>
+      <a class="tabs__tab js_modal h-10 w-auto shrink-0 gap-1.5 px-3 font-semibold" href="#" role="tab" data-url="live/moderate.php?do=log&host_type=<%- (L.host_type) ?? '' %>&host_id=<%- (L.host_id) ?? '' %>" <% if (L._tab == "log") { %>data-selected="true" aria-selected="true"<% } %>>
+        <%- (__("Log")) ?? '' %>
+        <% if (L._tab == "log") { %><span class="tabs__indicator"></span><% } %>
+      </a>
+    </div>
+  </div>
+</div>
+<!-- panel nav -->

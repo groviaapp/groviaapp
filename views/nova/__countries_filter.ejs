@@ -1,0 +1,31 @@
+<!-- countries -->
+<div class="dropdown relative inline-flex shrink-0 [--offset:8] [--placement:bottom-end] [--mega-menu:true]">
+  <button type="button" class="dropdown-toggle inline-flex h-8 items-center gap-1.5 rounded-field bg-base-100 px-2.5 transition-colors hover:bg-base-300" title="<% if (L.selected_country) { %><%- (L.selected_country?.["country_name_with_flag"]) ?? '' %><% } else { %><%- (__("All Countries")) ?? '' %><% } %>" aria-label="<% if (L.selected_country) { %><%- (L.selected_country?.["country_name_with_flag"]) ?? '' %><% } else { %><%- (__("All Countries")) ?? '' %><% } %>" aria-haspopup="menu" aria-expanded="false">
+    <% if (L.selected_country && L.selected_country?.["country_flag"]) { %>
+      <span class="text-base leading-none" aria-hidden="true"><%- (L.selected_country?.["country_flag"]) ?? '' %></span>
+    <% } else { %>
+      <span class="icon-[tabler--world] size-4 shrink-0 text-base-content/60" aria-hidden="true"></span>
+    <% } %>
+    <span class="icon-[tabler--chevron-down] size-3.5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+  </button>
+  <div class="dropdown-menu dropdown-open:opacity-100 hidden max-h-80 w-60 max-w-[calc(100vw-1rem)] overflow-y-auto p-1" role="menu">
+    <a class="dropdown-item<% if (!L.selected_country) { %> dropdown-active<% } else { %> text-inherit!<% } %>" href="?country=all">
+      <span class="icon-[tabler--world] size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+      <span class="min-w-0 grow truncate" title="<%- (__("All Countries")) ?? '' %>"><%- (__("All Countries")) ?? '' %></span>
+      <% if (!L.selected_country) { %>
+        <span class="icon-[tabler--check] size-4 shrink-0" aria-hidden="true"></span>
+      <% } %>
+    </a>
+    <div class="my-1 border-t border-base-300" role="separator"></div>
+    <% { const __entries_1 = _each(L.countries); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.country = __v_1;  L.__loop_country = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+      <% L._country_active = ((L.selected_country && L.selected_country?.["country_id"] == L.country?.["country_id"])); %>
+      <a class="dropdown-item<% if (L._country_active) { %> dropdown-active<% } else { %> text-inherit!<% } %>" href="?country=<%- (L.country?.["country_name_native"]) ?? '' %>">
+        <span class="min-w-0 grow truncate" title="<%- (L.country?.["country_name_with_flag"]) ?? '' %>"><%- (L.country?.["country_name_with_flag"]) ?? '' %></span>
+        <% if (L._country_active) { %>
+          <span class="icon-[tabler--check] size-4 shrink-0" aria-hidden="true"></span>
+        <% } %>
+      </a>
+    <% } } } %>
+  </div>
+</div>
+<!-- countries -->

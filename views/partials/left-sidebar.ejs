@@ -1,0 +1,116 @@
+<%
+  const _u = typeof currentUser !== 'undefined' && currentUser ? currentUser : {
+    firstName: 'Guest', lastName: 'User', fullName: 'Guest User', username: 'guest',
+    avatarUrl: '/images/avatar/placeholder.jpg', coverUrl: '/images/bg/01.jpg',
+    headline: 'Join Grovia Community', bio: 'Sign in to connect, share posts, and join events.',
+    postsCount: 0, followersCount: 0, followingCount: 0
+  };
+%>
+<!-- Sidenav START -->
+<div class="col-lg-3">
+    <!-- Advanced filter responsive toggler START -->
+    <div class="d-flex align-items-center d-lg-none">
+        <button aria-controls="offcanvasSideNavbar" class="border-0 bg-transparent p-0 d-flex align-items-center"
+                data-bs-target="#offcanvasSideNavbar" data-bs-toggle="offcanvas" type="button">
+            <span class="btn btn-primary btn-sm"><i class="fa-solid fa-sliders-h"></i></span>
+            <span class="h6 mb-0 fw-bold ms-2"><%= t('myProfile') %></span>
+        </button>
+    </div>
+    <!-- Navbar START-->
+    <div class="sidebar-sticky">
+    <nav class="navbar navbar-expand-lg mx-0">
+        <div class="offcanvas offcanvas-start" id="offcanvasSideNavbar" tabindex="-1">
+            <div class="offcanvas-header">
+                <button aria-label="Close" class="btn-close text-reset ms-auto" data-bs-dismiss="offcanvas" type="button"></button>
+            </div>
+            <div class="offcanvas-body d-block px-2 px-lg-0">
+                <div class="card overflow-hidden">
+                    <div class="h-50px" style="background-image:url(<%= _u.coverUrl || '/images/bg/01.jpg' %>); background-position: center; background-size: cover; background-repeat: no-repeat;"></div>
+                    <div class="card-body pt-0">
+                        <div class="text-center">
+                            <div class="avatar avatar-lg mt-n5 mb-3">
+                                <a href="<%= currentUser ? '/my-profile' : '/sign-in' %>"><img alt="" class="avatar-img rounded border border-white border-3" src="<%= _u.avatarUrl || '/images/avatar/placeholder.jpg' %>"/></a>
+                            </div>
+                            <h5 class="mb-0">
+                                <a href="/my-profile"><%= _u.fullName %></a>
+                                <% if (isVerifiedUser(_u)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %>
+                            </h5>
+                            <small><%= _u.headline || _u.designation || ('@' + _u.username) %></small>
+                            <p class="mt-3"><%= _u.bio || '' %></p>
+                            <div class="hstack gap-2 gap-xl-3 justify-content-center">
+                                <div>
+                                    <h6 class="mb-0"><%= formatCompact(_u.postsCount || 0) %></h6>
+                                    <small><%= t('postCountLabel') %></small>
+                                </div>
+                                <div class="vr"></div>
+                                <div>
+                                    <h6 class="mb-0"><%= formatCompact(_u.followersCount || 0) %></h6>
+                                    <small><%= t('followersLabel') %></small>
+                                </div>
+                                <div class="vr"></div>
+                                <div>
+                                    <h6 class="mb-0"><%= formatCompact(_u.followingCount || 0) %></h6>
+                                    <small><%= t('followingLabel') %></small>
+                                </div>
+                            </div>
+                        </div>
+                        <hr/>
+                        <ul class="nav nav-link-secondary flex-column fw-bold gap-2">
+                            <li class="nav-item">
+                                <a class="nav-link" href="/my-profile"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/home-outline-filled.svg"/><span><%= t('feed') %></span></a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/my-profile-connections"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/person-outline-filled.svg"/><span><%= t('connections') %></span></a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/blog"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/earth-outline-filled.svg"/><span><%= t('latestNews') %></span></a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/events"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/calendar-outline-filled.svg"/><span><%= t('events') %></span></a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/groups"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/chat-outline-filled.svg"/><span><%= t('groups') %></span></a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/messaging"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/chat-alt-outline-filled.svg"/><span><%= t('messaging') %></span></a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/celebration"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/gift-outline-filled.svg"/><span><%= t('celebration') %></span></a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/pages"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/bookmark-open-outline-filled.svg"/><span><%= t('pages') %></span></a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/ads"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/bullseye-outline-filled.svg"/><span><%= t('adsManager') %></span></a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/albums"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/image-outline-filled.svg"/><span><%= t('photos') %></span></a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/post-videos"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/camera-outline-filled.svg"/><span><%= t('videos') %></span></a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/notifications"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/notification-outlined-filled.svg"/><span><%= t('notifications') %></span></a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/settings"><img alt="" class="me-2 h-20px fa-fw" src="/images/icon/cog-outline-filled.svg"/><span><%= t('settings') %></span></a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-footer text-center py-2">
+                        <a class="btn btn-link btn-sm" href="/my-profile"><%= t('viewProfile') %></a>
+                    </div>
+                </div>
+                <ul class="nav small mt-4 justify-content-center lh-1">
+                    <li class="nav-item"><a class="nav-link" href="/my-profile-about"><%= t('about') %></a></li>
+                    <li class="nav-item"><a class="nav-link" href="/settings"><%= t('settings') %></a></li>
+                    <li class="nav-item"><a class="nav-link" href="/help"><%= t('help') %></a></li>
+                    <li class="nav-item"><a class="nav-link" href="/privacy-and-terms"><%= t('privacyTerms') %></a></li>
+                </ul>
+                <p class="small text-center mt-1">©<%= typeof currentYear !== 'undefined' ? currentYear : new Date().getFullYear() %> <a class="text-reset" href="/">Grovia</a></p>
+            </div>
+        </div>
+    </nav>
+    </div>
+</div>
+<!-- Sidenav END -->

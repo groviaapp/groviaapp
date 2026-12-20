@@ -1,0 +1,43 @@
+{
+  "version": 2,
+  "functions": {
+    "app.js": {
+      "maxDuration": 30,
+      "includeFiles": "{views/**,config/**,middleware/**,models/**,routes/**,services/**,jobs/**,utils/**,public/nova/dist/.vite/manifest.json,public/nova/images/svg/**}"
+    }
+  },
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Content-Type", "value": "application/javascript; charset=utf-8" },
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "Service-Worker-Allowed", "value": "/" }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/(vendor|css|js|images|nova)/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/content/themes/nova/:path*", "destination": "/nova/:path*" },
+    { "source": "/includes/assets/:path*", "destination": "/nova/assets/:path*" },
+    { "source": "/node_modules/:path*", "destination": "/nova/vendor/:path*" }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/cleanup",
+      "schedule": "0 * * * *"
+    }
+  ]
+}

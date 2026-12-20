@@ -1,0 +1,198 @@
+
+
+<% if (L.sub_view == "") { %>
+  <section class="admin-settings-page" aria-labelledby="admin-affiliates-title">
+    <div class="admin-settings-heading grid gap-1.5">
+      <h1 id="admin-affiliates-title" class="text-2xl font-semibold"><%- (__("Affiliates Settings")) ?? '' %></h1>
+      <p class="text-base-content/60 text-sm"><%- (__("Referral levels, payouts, and withdrawal methods.")) ?? '' %></p>
+    </div>
+
+    <div class="admin-settings-panel js_admin-settings-panel" role="tabpanel" tabindex="0">
+      <form class="js_ajax-forms" data-url="admin/settings.php?edit=affiliates">
+        <div class="admin-settings-layout block">
+          <div class="admin-settings-form flex min-w-0 flex-col gap-4">
+            <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+              <div class="admin-settings-section flex flex-col gap-5 p-6">
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <%- _inc("__svg_icons.tpl", { "icon": ("affiliates"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                  </div>
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="affiliates_enabled"><%- (__("Affiliates Enabled")) ?? '' %></label>
+                    <div class="admin-setting-help text-sm leading-relaxed" id="affiliates_enabled-help"><%- (__("Enable or Disable the affiliates system")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input type="checkbox" class="switch switch-primary" name="affiliates_enabled" id="affiliates_enabled" <% if (L.system?.["affiliates_enabled"]) { %>checked<% } %> aria-describedby="affiliates_enabled-help">
+                  </div>
+                </div>
+
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <%- _inc("__svg_icons.tpl", { "icon": ("withdrawal"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                  </div>
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="affiliates_money_withdraw_enabled"><%- (__("Users Can Withdraw Earned Money")) ?? '' %></label>
+                    <div class="admin-setting-help text-sm leading-relaxed" id="affiliates_money_withdraw_enabled-help"><%- (__("If enabled users will be able to withdraw earned money")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input type="checkbox" class="switch switch-primary" name="affiliates_money_withdraw_enabled" id="affiliates_money_withdraw_enabled" <% if (L.system?.["affiliates_money_withdraw_enabled"]) { %>checked<% } %> aria-describedby="affiliates_money_withdraw_enabled-help">
+                  </div>
+                </div>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field" role="group" aria-labelledby="affiliates-payment-method-label">
+                  <div class="label-text" id="affiliates-payment-method-label"><%- (__("Payment Method")) ?? '' %></div>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                      <input type="checkbox" class="checkbox checkbox-primary" name="method_paypal" id="method_paypal" <% if (in_array("paypal", L.system?.["affiliate_payment_method_array"])) { %>checked<% } %>>
+                      <label class="label-text" for="method_paypal"><%- (__("PayPal")) ?? '' %></label>
+                    </div>
+                    <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                      <input type="checkbox" class="checkbox checkbox-primary" name="method_skrill" id="method_skrill" <% if (in_array("skrill", L.system?.["affiliate_payment_method_array"])) { %>checked<% } %>>
+                      <label class="label-text" for="method_skrill"><%- (__("Skrill")) ?? '' %></label>
+                    </div>
+                    <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                      <input type="checkbox" class="checkbox checkbox-primary" name="method_bank" id="method_bank" <% if (in_array("bank", L.system?.["affiliate_payment_method_array"])) { %>checked<% } %>>
+                      <label class="label-text" for="method_bank"><%- (__("Bank Transfer")) ?? '' %></label>
+                    </div>
+                    <div class="admin-settings-choice my-1 flex items-start gap-2.5" id="js_custome-withdrawal">
+                      <input type="checkbox" class="checkbox checkbox-primary" name="method_custom" id="method_custom" <% if (in_array("custom", L.system?.["affiliate_payment_method_array"])) { %>checked<% } %>>
+                      <label class="label-text" for="method_custom"><%- (__("Custom Method")) ?? '' %></label>
+                    </div>
+                    <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Users can send withdrawal requests via any of these methods")) ?? '' %></div>
+                  </div>
+                </div>
+
+                <div id="js_custome-withdrawal-name" <% if (!in_array("custom", L.system?.["affiliate_payment_method_array"])) { %>class="hidden"<% } %>>
+                  <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                    <label class="label-text" for="affiliate_payment_method_custom"><%- (__("Custom Method Name")) ?? '' %></label>
+                    <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                      <input type="text" class="input w-full" name="affiliate_payment_method_custom" id="affiliate_payment_method_custom" value="<%- (L.system?.["affiliate_payment_method_custom"]) ?? '' %>" aria-describedby="affiliate_payment_method_custom-help">
+                      <div id="affiliate_payment_method_custom-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Set the name of your custom withdrawal payment method")) ?? '' %></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="affiliates_min_withdrawal"><%- (__("Minimum Withdrawal Request")) ?? '' %> (<%- (L.system?.["system_currency"]) ?? '' %>)</label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="input w-full" name="affiliates_min_withdrawal" id="affiliates_min_withdrawal" value="<%- (L.system?.["affiliates_min_withdrawal"]) ?? '' %>" aria-describedby="affiliates_min_withdrawal-help" inputmode="decimal">
+                    <div id="affiliates_min_withdrawal-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("The minimum amount of money so user can send a withdrawal request")) ?? '' %></div>
+                  </div>
+                </div>
+
+                <% if (L.licence_monetization && L.licence_module_installed) { %>
+                  <div class="admin-setting-switch js_admin-setting-switch">
+                    <div class="admin-setting-icon">
+                      <%- _inc("__svg_icons.tpl", { "icon": ("wallet"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                    </div>
+                    <div>
+                      <label class="admin-setting-label block text-sm font-medium leading-normal" for="affiliates_money_transfer_enabled"><%- (__("Users Can Transfer Earned Money To Wallet")) ?? '' %></label>
+                      <div class="admin-setting-help text-sm leading-relaxed" id="affiliates_money_transfer_enabled-help">
+                        <%- (__("If wallet enabled users will be able to transfer earned money to their wallet")) ?? '' %><br>
+                        <%- (__("Make sure you have enabled")) ?? '' %> <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/wallet"><%- (__("Wallet System")) ?? '' %></a>
+                      </div>
+                    </div>
+                    <div class="text-end">
+                      <input type="checkbox" class="switch switch-primary" name="affiliates_money_transfer_enabled" id="affiliates_money_transfer_enabled" <% if (L.system?.["affiliates_money_transfer_enabled"]) { %>checked<% } %> aria-describedby="affiliates_money_transfer_enabled-help">
+                    </div>
+                  </div>
+                <% } else { %>
+                  <%- _inc("__licence_lock.tpl", { "_mini": (true), "_title": (__("Wallet Transfer")) }) %>
+                <% } %>
+
+                <% if (L.system?.["activation_enabled"]) { %>
+                  <div class="alert alert-warning" role="status">
+                    <div class="min-w-0 flex-1">
+                      <strong class="block"><%- (__("Account Activation Enabled")) ?? '' %></strong>
+                      <span class="mt-0.5 block font-normal"><%- (__("Affiliate earning will not be counted unless the new user activated his account")) ?? '' %>.</span>
+                    </div>
+                  </div>
+                <% } %>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="affiliate_type"><%- (__("User Earn Money When")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <select class="select w-full" name="affiliate_type" id="affiliate_type" aria-describedby="affiliate_type-help">
+                      <option <% if (L.system?.["affiliate_type"] == "registration") { %>selected<% } %> value="registration"><%- (__("New User Registered")) ?? '' %></option>
+                      <option <% if (L.system?.["affiliate_type"] == "packages") { %>selected<% } %> value="packages"><%- (__("New User Registered & Bought Pro Package Or Monetized Content")) ?? '' %></option>
+                    </select>
+                    <div id="affiliate_type-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Note: Monetized content means subscription packages & paid posts")) ?? '' %>.</div>
+                  </div>
+                </div>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="affiliates_levels"><%- (__("Affiliates Levels")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <select class="select w-full js_affiliates-levels" name="affiliates_levels" id="affiliates_levels" aria-describedby="affiliates_levels-help">
+                      <% { const __fStep_1 = (Number(1) || 1); const __fEnd_1 = (Number(10) || 0); for (L.level = Number(1) || 0; __fStep_1 > 0 ? L.level <= __fEnd_1 : L.level >= __fEnd_1; L.level += __fStep_1) { %>
+                        <option <% if (L.system?.["affiliates_levels"] == L.level) { %>selected<% } %> value="<%- (L.level) ?? '' %>"><%- (L.level) ?? '' %></option>
+                      <% } } %>
+                    </select>
+                    <div id="affiliates_levels-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("How many levels you want to set your affiliates program?")) ?? '' %></div>
+                  </div>
+                </div>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field" role="group" aria-labelledby="affiliate-payment-type-label">
+                  <div class="label-text" id="affiliate-payment-type-label"><%- (__("Payment Type")) ?? '' %></div>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                      <input type="radio" class="radio radio-primary" name="affiliate_payment_type" id="affiliate_fixed" value="fixed" <% if (L.system?.["affiliate_payment_type"] == "fixed") { %>checked<% } %>>
+                      <label class="label-text" for="affiliate_fixed"><%- (__("Fixed Price/Referred")) ?? '' %></label>
+                    </div>
+                    <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                      <input type="radio" class="radio radio-primary" name="affiliate_payment_type" id="affiliate_percentage" value="percentage" <% if (L.system?.["affiliate_payment_type"] == "percentage") { %>checked<% } %>>
+                      <label class="label-text" for="affiliate_percentage"><%- (__("Percentage")) ?? '' %> (%)</label>
+                    </div>
+                    <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Percentage will work only with pro packages & monetized content")) ?? '' %></div>
+                  </div>
+                </div>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field" role="group" aria-labelledby="affiliate-payment-to-label">
+                  <div class="label-text" id="affiliate-payment-to-label"><%- (__("Pay The Referrer Who")) ?? '' %></div>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                      <input type="radio" class="radio radio-primary" name="affiliate_payment_to" id="pay_buyer" value="buyer" <% if (L.system?.["affiliate_payment_to"] == "buyer") { %>checked<% } %>>
+                      <label class="label-text" for="pay_buyer"><%- (__("Invited The Buyer")) ?? '' %></label>
+                    </div>
+                    <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                      <input type="radio" class="radio radio-primary" name="affiliate_payment_to" id="pay_seller" value="seller" <% if (L.system?.["affiliate_payment_to"] == "seller") { %>checked<% } %>>
+                      <label class="label-text" for="pay_seller"><%- (__("Invited The Seller")) ?? '' %></label>
+                    </div>
+                    <div class="admin-setting-help text-sm leading-relaxed"><%- (__("You can select who will get the money, The referrer who invited the buyer or the referrer who invited the seller")) ?? '' %> (<%- (__("Note: This will work only with monetized content")) ?? '' %>)</div>
+                  </div>
+                </div>
+
+                <%- _inc("_affiliates_levels.tpl", { "_affiliate": (L.system), "_editor": (1) }) %>
+              </div>
+
+              <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+                <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                  <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                  <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+                </div>
+                <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                  <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+<% } else if (L.sub_view == "payments") { %>
+  <section class="admin-settings-page admin-list-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-affiliates-payments-title">
+    <header class="admin-list-heading flex items-start justify-between gap-4">
+      <div class="admin-settings-heading grid gap-1.5">
+        <h1 id="admin-affiliates-payments-title" class="text-2xl font-semibold">
+          <%- (__("Payment Requests")) ?? '' %>
+          <% const __capPrev_2 = __append; let __capBuf_2 = ''; __append = (s) => { __capBuf_2 += (s ?? ''); }; %><%- (__("You will need to make the payments from your Skrill, Bank Account... etc")) ?? '' %>. <%- (__("After making the payment you can mark the payment request as paid")) ?? '' %>.<% __append = __capPrev_2; L._tip = __capBuf_2; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_tip"] = __capBuf_2; } %>
+          <%- _inc("__admin_tip.tpl", { "_tip_id": ("admin-affiliates-payments-tip"), "_tip_text": (L._tip) }) %>
+        </h1>
+        <p class="text-base-content/60 text-sm"><%- (__("Review pending affiliate withdrawal requests.")) ?? '' %></p>
+      </div>
+    </header>
+
+    <%- _inc("__admin_withdrawal_requests.tpl", { "_type": ("affiliates"), "_icon": ("icon-[tabler--users-group]"), "_referrals": (true) }) %>
+  </section>
+<% } %>

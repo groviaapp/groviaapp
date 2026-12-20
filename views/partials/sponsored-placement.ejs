@@ -1,0 +1,68 @@
+<%
+  const _ads = typeof placementAds !== 'undefined' && Array.isArray(placementAds) ? placementAds : [];
+  const _variant = typeof placementVariant !== 'undefined' ? placementVariant : 'sidebar';
+%>
+<% if (_ads.length > 0) { %>
+  <% if (_variant === 'sidebar') { %>
+    <% _ads.forEach(function(ad) { %>
+    <div class="card js-sponsored-card" data-post-id="<%= ad.postId || '' %>" data-ad-id="<%= ad._id %>">
+        <div class="card-header border-0 pb-0 d-flex align-items-center justify-content-between">
+            <small class="text-secondary fw-semibold">Sponsored</small>
+            <% if (ad.postId) { %>
+            <a href="/posts/<%= ad.postId %>" class="small text-secondary" title="View post"><i class="bi bi-chat-dots"></i></a>
+            <% } %>
+        </div>
+        <div class="card-body pt-2">
+            <a href="<%= ad.ctaUrl || '#' %>" target="_blank" rel="noopener noreferrer" class="d-flex align-items-center gap-2 text-decoration-none js-ad-click" data-post-id="<%= ad.postId || '' %>" data-ad-id="<%= ad._id %>">
+                <% if (ad.imageUrl) { %>
+                <img src="<%= ad.imageUrl %>" alt="<%= ad.sponsorName %>" class="rounded flex-shrink-0" style="width: 72px; height: 72px; object-fit: cover;"/>
+                <% } else { %>
+                <div class="rounded bg-light border d-flex align-items-center justify-content-center text-secondary flex-shrink-0" style="width: 72px; height: 72px;">
+                    <i class="bi bi-image fs-4 opacity-50"></i>
+                </div>
+                <% } %>
+                <div class="overflow-hidden" style="min-width: 0;">
+                    <h6 class="mb-1 text-truncate"><%= ad.sponsorName %></h6>
+                    <p class="small text-secondary mb-0" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;"><%= ad.content %></p>
+                </div>
+            </a>
+            <div class="d-flex justify-content-between align-items-center gap-2 mt-2 pt-2 border-top">
+                <small class="text-secondary text-truncate"><%= ad.footerNote || ad.targetGeo?.city || 'Grovia Partner' %></small>
+                <a class="btn btn-xs btn-primary-soft flex-shrink-0 js-ad-click" href="<%= ad.ctaUrl || '#' %>" target="_blank" rel="noopener noreferrer" data-post-id="<%= ad.postId || '' %>" data-ad-id="<%= ad._id %>"><%= ad.ctaLabel || 'Learn more' %></a>
+            </div>
+        </div>
+    </div>
+    <% }) %>
+  <% } else { %>
+    <div class="row g-3">
+        <% _ads.forEach(function(ad) { %>
+        <div class="col-md-6">
+            <div class="card card-body h-100 js-sponsored-card" data-post-id="<%= ad.postId || '' %>" data-ad-id="<%= ad._id %>">
+                <div class="d-flex align-items-center gap-3">
+                    <% if (ad.imageUrl) { %>
+                    <img src="<%= ad.imageUrl %>" alt="<%= ad.sponsorName %>" class="rounded flex-shrink-0" style="width: 88px; height: 68px; object-fit: cover;"/>
+                    <% } else { %>
+                    <div class="rounded bg-light border d-flex align-items-center justify-content-center text-secondary flex-shrink-0" style="width: 88px; height: 68px;">
+                        <i class="bi bi-image fs-4 opacity-50"></i>
+                    </div>
+                    <% } %>
+                    <div class="flex-grow-1 overflow-hidden" style="min-width: 0;">
+                        <div class="d-flex align-items-center gap-2">
+                            <h6 class="mb-0 text-truncate"><a href="<%= ad.ctaUrl || '#' %>" target="_blank" rel="noopener noreferrer" class="js-ad-click" data-post-id="<%= ad.postId || '' %>" data-ad-id="<%= ad._id %>"><%= ad.sponsorName %></a></h6>
+                            <span class="badge bg-light text-secondary flex-shrink-0">Sponsored</span>
+                        </div>
+                        <p class="small text-secondary mb-2 text-truncate"><%= ad.content %></p>
+                        <div class="d-flex align-items-center gap-2">
+                            <a class="btn btn-xs btn-primary-soft js-ad-click" href="<%= ad.ctaUrl || '#' %>" target="_blank" rel="noopener noreferrer" data-post-id="<%= ad.postId || '' %>" data-ad-id="<%= ad._id %>"><%= ad.ctaLabel || 'Learn more' %></a>
+                            <% if (ad.postId) { %>
+                            <a class="btn btn-xs btn-light" href="/posts/<%= ad.postId %>">React / Comment</a>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <% }) %>
+    </div>
+  <% } %>
+<% } %>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/choices.js/public/assets/styles/choices.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/dropzone/dist/dropzone.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <%- include('partials/left-sidebar') %>
+            <!-- Main content START -->
+            <div class="col-md-8 col-lg-9 vstack gap-4">
+                <div class="card">
+                    <div class="card-header border-0 pb-0">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-lg-4 d-flex align-items-center gap-2">
+                                <h1 class="h4 card-title mb-0"><%= t('pages') %></h1>
+                                <a class="btn btn-xs btn-light" href="/groups"><%= t('groups') %></a>
+                            </div>
+                            <div class="col-sm-6 col-lg-4 ms-lg-auto d-flex justify-content-sm-end gap-2">
+                                <% if (currentUser) { %>
+                                <a class="btn btn-primary-soft" href="/create-page">
+                                    <i class="fa-solid fa-plus pe-1"></i> <%= t('createAPage') %>
+                                </a>
+                                <% } else { %>
+                                <a class="btn btn-primary-soft" href="/sign-in?next=/create-page">
+                                    <i class="fa-solid fa-plus pe-1"></i> <%= t('createAPage') %>
+                                </a>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <ul class="nav nav-tabs nav-bottom-line justify-content-center justify-content-md-start mb-4">
+                            <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#pages-discover"><%= t('discoverPages') %></a></li>
+                            <% if (currentUser) { %>
+                            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#pages-following"><%= t('followingTab') %> <span class="badge bg-success bg-opacity-10 text-success small"><%= (followingPages || []).length %></span></a></li>
+                            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#pages-my"><%= t('myPagesTab') %> <span class="badge bg-primary bg-opacity-10 text-primary small"><%= (myPages || []).length %></span></a></li>
+                            <% } %>
+                        </ul>
+
+                        <%
+                        function renderPageCard(p) {
+                        %>
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="card h-100">
+                                <div class="h-80px rounded-top" style="background-image:url(<%= p.coverUrl || '/images/bg/01.jpg' %>); background-position: center; background-size: cover;"></div>
+                                <div class="card-body text-center pt-0 d-flex flex-column">
+                                    <div>
+                                        <div class="avatar avatar-lg mt-n5 mb-3">
+                                            <a href="/pages/<%= p.slug %>"><img alt="<%= p.displayName %>" class="avatar-img rounded-circle border border-white border-3 bg-white" src="<%= p.avatarUrl || '/images/logo/04.svg' %>"/></a>
+                                        </div>
+                                        <h5 class="mb-0">
+                                            <a href="/pages/<%= p.slug %>"><%= p.displayName %></a>
+                                            <% if (p.isVerified) { %><i class="bi bi-patch-check-fill text-success small"></i><% } %>
+                                        </h5>
+                                        <small class="text-secondary"><%= p.category %></small>
+                                    </div>
+                                    <p class="small text-secondary mt-2 mb-3 text-truncate"><%= p.about || p.pageName %></p>
+                                    <div class="hstack gap-2 gap-xl-3 justify-content-center mt-auto">
+                                        <div><h6 class="mb-0"><%= formatCompact(p.followersCount || 0) %></h6><small><%= t('followersLabel') %></small></div>
+                                        <div class="vr"></div>
+                                        <div><h6 class="mb-0"><%= formatCompact(p.postsCount || 0) %></h6><small><%= t('postCountLabel') %></small></div>
+                                    </div>
+                                </div>
+                                <div class="card-footer border-0 pt-0 d-flex gap-2">
+                                    <% if (currentUser) { %>
+                                    <button class="btn btn-sm <%= p.viewerFollowing ? 'btn-primary' : 'btn-primary-soft' %> w-100 js-page-follow" data-page-id="<%= p._id %>" type="button">
+                                        <%= p.viewerFollowing ? t('followingBtn') : t('follow') %>
+                                    </button>
+                                    <% } %>
+                                    <a class="btn btn-sm btn-light w-100" href="/pages/<%= p.slug %>"><%= t('viewPage') %></a>
+                                </div>
+                            </div>
+                        </div>
+                        <% } %>
+
+                        <div class="tab-content mb-0 pb-0">
+                            <div class="tab-pane fade show active" id="pages-discover">
+                                <div class="row g-4">
+                                    <% if (!discoverPages || !discoverPages.length) { %>
+                                    <div class="col-12 text-center py-5">
+                                        <i class="display-1 text-body-secondary bi bi-flag"></i>
+                                        <h4 class="mt-2 mb-3 text-body"><%= t('noPagesFound') %></h4>
+                                        <a class="btn btn-primary-soft btn-sm" href="/create-page"><%= t('createAPage') %></a>
+                                    </div>
+                                    <% } else { %>
+                                        <% discoverPages.forEach(renderPageCard) %>
+                                    <% } %>
+                                </div>
+                            </div>
+                            <% if (currentUser) { %>
+                            <div class="tab-pane fade" id="pages-following">
+                                <div class="row g-4">
+                                    <% if (!followingPages || !followingPages.length) { %>
+                                    <div class="col-12 text-center py-5"><p class="small text-secondary mb-0">You are not following any pages yet.</p></div>
+                                    <% } else { %>
+                                        <% followingPages.forEach(renderPageCard) %>
+                                    <% } %>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="pages-my">
+                                <div class="row g-4">
+                                    <% if (!myPages || !myPages.length) { %>
+                                    <div class="col-12 text-center py-5">
+                                        <p class="small text-secondary mb-3"><%= t('noPagesFound') %></p>
+                                        <a class="btn btn-primary-soft btn-sm" href="/create-page"><%= t('createAPage') %></a>
+                                    </div>
+                                    <% } else { %>
+                                        <% myPages.forEach(renderPageCard) %>
+                                    <% } %>
+                                </div>
+                            </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<%- include('partials/chat-widget') %>
+<%- include('partials/feed-modals') %>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/choices.js/public/assets/scripts/choices.min.js"></script>
+<script src="/vendor/dropzone/dist/min/dropzone.min.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('.js-page-follow');
+  if (!btn) return;
+  e.preventDefault();
+  try {
+    const res = await window.SocialApp.apiFetch('/api/pages/' + btn.dataset.pageId + '/follow', { method: 'POST' });
+    btn.classList.toggle('btn-primary', res.following);
+    btn.classList.toggle('btn-primary-soft', !res.following);
+    btn.textContent = res.following ? 'Following' : 'Follow';
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+</script>
+</body>
+</html>

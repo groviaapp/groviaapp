@@ -1,0 +1,239 @@
+<%
+  function formatVideoDuration(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    if (!s) return '03:45';
+    const hrs = Math.floor(s / 3600);
+    const mins = Math.floor((s % 3600) / 60);
+    const rem = s % 60;
+    if (hrs > 0) return `${hrs}:${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+  }
+  const _tab = typeof activeTab !== 'undefined' ? activeTab : 'home';
+  const _homeVideos = Array.isArray(videos) ? videos : [];
+  const _liveVideos = Array.isArray(liveVideos) ? liveVideos : [];
+  const _showVideos = Array.isArray(showVideos) ? showVideos : [];
+  const _savedVideos = Array.isArray(savedVideos) ? savedVideos : [];
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/dropzone/dist/dropzone.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/plyr/plyr.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <%- include('partials/left-sidebar') %>
+            <!-- Main content START -->
+            <div class="col-md-8 col-lg-9 vstack gap-4">
+                <!-- Card START -->
+                <div class="card">
+                    <!-- Card header START -->
+                    <div class="card-header d-sm-flex align-items-center justify-content-between border-0 pb-0">
+                        <h1 class="h4 card-title">Videos</h1>
+                        <% if (currentUser) { %>
+                        <a class="btn btn-primary-soft" data-bs-target="#modalCreateVideo" data-bs-toggle="modal" href="#">
+                            <i class="fa-solid fa-plus pe-1"></i> Add video
+                        </a>
+                        <% } else { %>
+                        <a class="btn btn-primary-soft" href="/sign-in?next=/post-videos">
+                            <i class="fa-solid fa-plus pe-1"></i> Add video
+                        </a>
+                        <% } %>
+                    </div>
+                    <!-- Card header END -->
+                    <!-- Card body START -->
+                    <div class="card-body">
+                        <!-- Tab nav line -->
+                        <ul class="nav nav-tabs nav-bottom-line">
+                            <li class="nav-item"><a class="nav-link <%= _tab === 'home' ? 'active' : '' %>" data-bs-toggle="tab" href="#tab-1">Home</a></li>
+                            <li class="nav-item"><a class="nav-link <%= _tab === 'live' ? 'active' : '' %>" data-bs-toggle="tab" href="#tab-2">Live</a></li>
+                            <li class="nav-item"><a class="nav-link <%= _tab === 'show' ? 'active' : '' %>" data-bs-toggle="tab" href="#tab-3">Show</a></li>
+                            <li class="nav-item"><a class="nav-link <%= _tab === 'saved' ? 'active' : '' %>" data-bs-toggle="tab" href="#tab-4">Saved video</a></li>
+                        </ul>
+                        <div class="tab-content mb-0 pb-0">
+                            <%
+                              const tabDefs = [
+                                { id: 'tab-1', key: 'home', items: _homeVideos },
+                                { id: 'tab-2', key: 'live', items: _liveVideos },
+                                { id: 'tab-3', key: 'show', items: _showVideos },
+                                { id: 'tab-4', key: 'saved', items: _savedVideos },
+                              ];
+                              tabDefs.forEach(function(td) {
+                                const isActive = _tab === td.key;
+                            %>
+                            <div class="tab-pane fade <%= isActive ? 'show active' : '' %>" id="<%= td.id %>">
+                                <% if (!td.items || td.items.length === 0) { %>
+                                <!-- Add Video -->
+                                <div class="my-sm-5 py-sm-5 text-center">
+                                    <i class="display-1 text-body-secondary bi bi-camera-reels"></i>
+                                    <h4 class="mt-2 mb-3 text-body">No video founds</h4>
+                                    <% if (currentUser) { %>
+                                    <button class="btn btn-primary-soft btn-sm" data-bs-target="#modalCreateVideo" data-bs-toggle="modal" type="button">
+                                        Click here to add
+                                    </button>
+                                    <% } else { %>
+                                    <a class="btn btn-primary-soft btn-sm" href="/sign-in?next=/post-videos">Sign in to add video</a>
+                                    <% } %>
+                                </div>
+                                <% } else { %>
+                                <div class="row g-3">
+                                    <% td.items.forEach(function(v, vIdx) {
+                                        const mediaItem = (v.media && v.media[0]) || null;
+                                        const authorName = [v.authorId?.firstName, v.authorId?.lastName].filter(Boolean).join(' ') || 'Member';
+                                        const authorUsername = v.authorId?.username || 'member';
+                                        const authorAvatar = v.authorId?.avatarUrl || '/images/avatar/01.jpg';
+                                        const fallbackThumb = `/images/post/16by9/large/${String((vIdx % 5) + 11).padStart(2, '0')}.jpg`;
+                                        const durText = formatVideoDuration(mediaItem?.durationSec);
+                                    %>
+                                    <div class="col-sm-6 col-lg-4">
+                                        <!-- Video START -->
+                                        <div class="card p-0 shadow-none border-0 position-relative">
+                                            <!-- Video image -->
+                                            <div class="position-relative">
+                                                <% if (mediaItem && mediaItem.thumbUrl) { %>
+                                                <img alt="<%= v.title || 'Video' %>" class="rounded w-100" src="<%= mediaItem.thumbUrl %>" style="height: 175px; object-fit: cover;"/>
+                                                <% } else if (mediaItem && mediaItem.url && /\.(mp4|webm|mov|ogg)(\?|$)/i.test(mediaItem.url)) { %>
+                                                <video class="rounded w-100 bg-dark" muted playsinline preload="metadata" style="height: 175px; object-fit: cover;">
+                                                    <source src="<%= mediaItem.url %>#t=0.5" type="<%= mediaItem.mimeType || 'video/mp4' %>"/>
+                                                </video>
+                                                <% } else { %>
+                                                <img alt="<%= v.title || 'Video' %>" class="rounded w-100" src="<%= fallbackThumb %>" style="height: 175px; object-fit: cover;"/>
+                                                <% } %>
+                                                <!-- Play icon -->
+                                                <div class="position-absolute top-0 end-0 p-3">
+                                                    <a class="icon-md bg-danger text-white rounded-circle" href="/videos/<%= v._id %>">
+                                                        <i class="bi bi-play-fill fs-5"></i>
+                                                    </a>
+                                                </div>
+                                                <!-- Duration / Live -->
+                                                <div class="position-absolute bottom-0 start-0 p-3 d-flex w-100">
+                                                    <% if (v.isLiveVideo) { %>
+                                                    <span class="badge bg-danger px-2 text-white small">LIVE</span>
+                                                    <% } else { %>
+                                                    <span class="bg-dark bg-opacity-50 px-2 rounded text-white small"><%= durText %></span>
+                                                    <% } %>
+                                                    <span class="bg-dark bg-opacity-50 px-2 rounded text-white small ms-auto"><%= timeAgo(v.createdAt) %></span>
+                                                </div>
+                                            </div>
+                                            <!-- Video info -->
+                                            <div class="card-body px-0">
+                                                <div class="d-flex align-items-center mb-3 gap-2">
+                                                    <div class="avatar avatar-xxs flex-shrink-0">
+                                                        <img alt="<%= authorName %>" class="avatar-img rounded-circle" src="<%= authorAvatar %>"/>
+                                                    </div>
+                                                    <h6 class="mb-0 text-truncate" style="min-width: 0;">
+                                                        <a class="position-relative" style="z-index: 2;" href="/u/<%= authorUsername %>">
+                                                            <%= authorName %><% if (isVerifiedUser(v.authorId)) { %> <i class="bi bi-patch-check-fill text-success small"></i><% } %>
+                                                        </a>
+                                                    </h6>
+                                                    <span class="ms-auto small text-nowrap"><%= formatCompact(v.viewsCount || 0) %> views</span>
+                                                </div>
+                                                <!-- Video title -->
+                                                <h6 class="mb-0"><a class="stretched-link" href="/videos/<%= v._id %>"><%= v.title || v.content || 'Community Video' %></a></h6>
+                                            </div>
+                                        </div>
+                                        <!-- Video END -->
+                                    </div>
+                                    <% }) %>
+                                </div>
+                                <% } %>
+                            </div>
+                            <% }) %>
+                        </div>
+                    </div>
+                    <!-- Card body END -->
+                </div>
+                <!-- Card END -->
+                <% if (typeof videoAds !== 'undefined' && videoAds && videoAds.length > 0) { %>
+                <%- include('partials/sponsored-placement', { placementAds: videoAds, placementVariant: 'banner' }) %>
+                <% } %>
+            </div>
+            <!-- Main content END -->
+        </div>
+    </div>
+</main>
+<%- include('partials/chat-widget') %>
+<%- include('partials/feed-modals') %>
+<!-- Modal add video START -->
+<div aria-hidden="true" aria-labelledby="modalLabelCreateVideo" class="modal fade" id="modalCreateVideo" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" id="createVideoForm">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLabelCreateVideo">Create video</h5>
+                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Title</label>
+                    <input name="title" class="form-control" placeholder="Add title here" type="text" required/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea name="content" class="form-control" placeholder="Add description here" rows="3"></textarea>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-6">
+                        <label class="form-label small">Section</label>
+                        <select name="category" class="form-select form-select-sm">
+                            <option value="general">Home Feed</option>
+                            <option value="show">Show / Series</option>
+                            <option value="entertainment">Entertainment</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-6 d-flex align-items-end">
+                        <div class="form-check mb-1">
+                            <input class="form-check-input" id="createVideoIsLive" name="isLiveVideo" type="checkbox" value="true"/>
+                            <label class="form-check-label small" for="createVideoIsLive">Mark as Live stream</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Upload videos</label>
+                    <div class="dropzone dropzone-default card shadow-none js-r2-dropzone" data-purpose="video" data-dropzone='{"maxFiles":2}'>
+                        <div class="dz-message">
+                            <i class="bi bi-camera-reels display-3"></i>
+                            <p>Drag here or click to upload video.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success-soft" type="submit">Post video</button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Modal add video END -->
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/dropzone/dist/min/dropzone.min.js"></script>
+<script src="/vendor/plyr/plyr.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+document.getElementById('createVideoForm')?.addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const fd = new FormData(this);
+  const media = this.querySelector('.js-r2-dropzone')?._uploadedMedia || [];
+  try {
+    await window.SocialApp.apiFetch('/api/posts', {
+      method: 'POST',
+      body: JSON.stringify({
+        type: 'video',
+        title: fd.get('title'),
+        content: fd.get('content'),
+        category: fd.get('category') || 'general',
+        isLiveVideo: Boolean(this.querySelector('[name="isLiveVideo"]')?.checked),
+        media,
+      }),
+    });
+    window.SocialApp.showToast('Video published!', 'success');
+    setTimeout(() => location.reload(), 400);
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+</script>
+</body>
+</html>

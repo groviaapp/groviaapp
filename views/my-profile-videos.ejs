@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/plyr/plyr.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/glightbox-master/dist/css/glightbox.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/zuck.js/dist/zuck.min.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8 vstack gap-4">
+                <%- include('partials/profile-header', { activeProfileTab: 'videos' }) %>
+                <div class="card">
+                    <div class="card-header border-0 pb-0"><h5 class="card-title"><%= t('videos') %></h5></div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <% (videos || []).forEach(function(v) { %>
+                            <div class="col-sm-6">
+                                <% if (v.media && v.media[0]) { %>
+                                <div class="player-wrapper rounded-top"><video class="player-html" controls crossorigin="anonymous" preload="none" playsinline<% if (v.media[0].thumbUrl) { %> poster="<%= v.media[0].thumbUrl %>"<% } %>><source src="<%= v.media[0].url %>" type="<%= v.media[0].mimeType || 'video/mp4' %>"/></video></div>
+                                <% } %>
+                                <h6 class="mt-2"><a href="/videos/<%= v._id %>"><%= v.title || 'Video' %></a></h6>
+                            </div>
+                            <% }) %>
+                            <% if (!videos || videos.length === 0) { %><p class="text-secondary small mb-0"><%= t('noVideosYet') %></p><% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <%- include('partials/profile-right-sidebar', { activeProfileTab: 'videos' }) %>
+        </div>
+    </div>
+</main>
+<%- include('partials/feed-modals') %>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/plyr/plyr.js"></script>
+<script src="/vendor/glightbox-master/dist/js/glightbox.min.js"></script>
+<script src="/vendor/zuck.js/dist/zuck.min.js"></script>
+<%- include('partials/footer-script') %>
+</body>
+</html>

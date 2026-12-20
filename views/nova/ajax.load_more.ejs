@@ -1,0 +1,351 @@
+<% if (L.get == "watch" || L.get == "watch_following" || L.get == "watch_manage") { %>
+  <% { const __entries_1 = _each(L.data); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.post = __v_1;  L.__loop_post = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+    <%- _inc("__feeds_video.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "live_now" || L.get == "live_ended") { %>
+  <% { const __entries_2 = _each(L.data); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.post = __v_2;  L.__loop_post = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+    <%- _inc("__live_card.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "newsfeed" || L.get == "posts_profile" || L.get == "posts_page" || L.get == "posts_group" || L.get == "posts_group_pending" || L.get == "posts_group_pending_all" || L.get == "posts_event" || L.get == "posts_event_pending" || L.get == "posts_event_pending_all" || L.get == "saved" || L.get == "scheduled" || L.get == "memories" || L.get == "boosted" || L.get == "popular" || L.get == "discover") { %>
+  <%- _inc("_widget.tpl", {}) %>
+  <%- _inc("_ads.tpl", {}) %>
+  <%- _inc("_ads_campaigns.tpl", {}) %>
+
+  <% if (L.get == "newsfeed") { %>
+    <% if (L.reels) { %>
+      <%- _inc("__reels_strip.tpl", {}) %>
+    <% } %>
+  <% } %>
+
+  <% { const __entries_3 = _each(L.data); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.post = __v_3;  L.__loop_post = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+    <%- _inc("__feeds_post.tpl", { "_get": (L.get) }) %>
+  <% } } } %>
+
+<% } else if (L.get == "reels") { %>
+  <% { const __entries_4 = _each(L.data); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L.post = __v_4;  L.__loop_post = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+    <%- _inc("__feeds_reel.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "products_profile" || L.get == "products_page" || L.get == "products_group" || L.get == "products_event") { %>
+  <% { const __entries_5 = _each(L.data); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L.post = __v_5;  L.__loop_post = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+    <%- _inc("__feeds_product.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "shares") { %>
+  <% { const __entries_6 = _each(L.data); if (__entries_6.length > 0) { for (let __idx_6 = 0; __idx_6 < __entries_6.length; __idx_6++) { const [__k_6, __v_6] = __entries_6[__idx_6]; L._post = __v_6;  L.__loop__post = { index: __idx_6, iteration: __idx_6 + 1, first: __idx_6 === 0, last: __idx_6 === __entries_6.length - 1, total: __entries_6.length, key: __k_6 }; %>
+    <%- _inc("__feeds_share.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "blogs_profile" || L.get == "blogs_page" || L.get == "blogs_group" || L.get == "blogs_event") { %>
+  <% { const __entries_7 = _each(L.data); if (__entries_7.length > 0) { for (let __idx_7 = 0; __idx_7 < __entries_7.length; __idx_7++) { const [__k_7, __v_7] = __entries_7[__idx_7]; L.blog = __v_7;  L.__loop_blog = { index: __idx_7, iteration: __idx_7 + 1, first: __idx_7 === 0, last: __idx_7 === __entries_7.length - 1, total: __entries_7.length, key: __k_7 }; %>
+    <%- _inc("__feeds_blog.tpl", { "_tpl": ("featured") }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "post_comments" || L.get == "post_comments_top" || L.get == "post_comments_all" || L.get == "photo_comments" || L.get == "photo_comments_top" || L.get == "photo_comments_all") { %>
+  <% { const __entries_8 = _each(L.data); if (__entries_8.length > 0) { for (let __idx_8 = 0; __idx_8 < __entries_8.length; __idx_8++) { const [__k_8, __v_8] = __entries_8[__idx_8]; L.comment = __v_8;  L.__loop_comment = { index: __idx_8, iteration: __idx_8 + 1, first: __idx_8 === 0, last: __idx_8 === __entries_8.length - 1, total: __entries_8.length, key: __k_8 }; %>
+    <%- _inc("__feeds_comment.tpl", { "_comment": (L.comment) }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "comment_replies") { %>
+  <% { const __entries_9 = _each(L.data); if (__entries_9.length > 0) { for (let __idx_9 = 0; __idx_9 < __entries_9.length; __idx_9++) { const [__k_9, __v_9] = __entries_9[__idx_9]; L.comment = __v_9;  L.__loop_comment = { index: __idx_9, iteration: __idx_9 + 1, first: __idx_9 === 0, last: __idx_9 === __entries_9.length - 1, total: __entries_9.length, key: __k_9 }; %>
+    <%- _inc("__feeds_comment.tpl", { "_comment": (L.comment), "_is_reply": (true) }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "photos") { %>
+  <% { const __entries_10 = _each(L.data); if (__entries_10.length > 0) { for (let __idx_10 = 0; __idx_10 < __entries_10.length; __idx_10++) { const [__k_10, __v_10] = __entries_10[__idx_10]; L.photo = __v_10;  L.__loop_photo = { index: __idx_10, iteration: __idx_10 + 1, first: __idx_10 === 0, last: __idx_10 === __entries_10.length - 1, total: __entries_10.length, key: __k_10 }; %>
+    <% if (L.tpl == "list") { %>
+      <%- _inc("__profile_media.tpl", { "_kind": ("photo"), "_context": (L.context), "_can_pin": ((L.type == "user")) }) %>
+    <% } else if (L.type == "user") { %>
+      <%- _inc("__feeds_photo.tpl", { "_context": (L.context), "_can_pin": (true) }) %>
+    <% } else { %>
+      <%- _inc("__feeds_photo.tpl", { "_context": (L.context) }) %>
+    <% } %>
+  <% } } } %>
+
+
+<% } else if (L.get == "profile_photos") { %>
+  <% { const __entries_11 = _each(L.data); if (__entries_11.length > 0) { for (let __idx_11 = 0; __idx_11 < __entries_11.length; __idx_11++) { const [__k_11, __v_11] = __entries_11[__idx_11]; L.photo = __v_11;  L.__loop_photo = { index: __idx_11, iteration: __idx_11 + 1, first: __idx_11 === 0, last: __idx_11 === __entries_11.length - 1, total: __entries_11.length, key: __k_11 }; %>
+    <%- _inc("__feeds_profile_photo.tpl", { "_filter": (L.filter) }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "albums") { %>
+  <% { const __entries_12 = _each(L.data); if (__entries_12.length > 0) { for (let __idx_12 = 0; __idx_12 < __entries_12.length; __idx_12++) { const [__k_12, __v_12] = __entries_12[__idx_12]; L.album = __v_12;  L.__loop_album = { index: __idx_12, iteration: __idx_12 + 1, first: __idx_12 === 0, last: __idx_12 === __entries_12.length - 1, total: __entries_12.length, key: __k_12 }; %>
+    <% if (L.tpl == "list") { %>
+      <%- _inc("__profile_media.tpl", { "_kind": ("album") }) %>
+    <% } else { %>
+      <%- _inc("__feeds_album.tpl", {}) %>
+    <% } %>
+  <% } } } %>
+
+
+<% } else if (L.get == "videos") { %>
+  <% { const __entries_13 = _each(L.data); if (__entries_13.length > 0) { for (let __idx_13 = 0; __idx_13 < __entries_13.length; __idx_13++) { const [__k_13, __v_13] = __entries_13[__idx_13]; L.video = __v_13;  L.__loop_video = { index: __idx_13, iteration: __idx_13 + 1, first: __idx_13 === 0, last: __idx_13 === __entries_13.length - 1, total: __entries_13.length, key: __k_13 }; %>
+    <% if (L.tpl == "list") { %>
+      <%- _inc("__profile_media.tpl", { "_kind": ("video") }) %>
+    <% } else { %>
+      <%- _inc("__feeds_video.tpl", {}) %>
+    <% } %>
+  <% } } } %>
+
+
+<% } else if (L.get == "videos_reels") { %>
+  <% { const __entries_14 = _each(L.data); if (__entries_14.length > 0) { for (let __idx_14 = 0; __idx_14 < __entries_14.length; __idx_14++) { const [__k_14, __v_14] = __entries_14[__idx_14]; L.video = __v_14;  L.__loop_video = { index: __idx_14, iteration: __idx_14 + 1, first: __idx_14 === 0, last: __idx_14 === __entries_14.length - 1, total: __entries_14.length, key: __k_14 }; %>
+    <% if (L.tpl == "list") { %>
+      <%- _inc("__profile_media.tpl", { "_kind": ("video"), "_is_reel": (true) }) %>
+    <% } else { %>
+      <%- _inc("__feeds_video.tpl", { "_is_reel": (true) }) %>
+    <% } %>
+  <% } } } %>
+
+
+<% } else if (L.get == "post_reactions" || L.get == "photo_reactions" || L.get == "comment_reactions" || L.get == "forum_thread_reactions" || L.get == "forum_reply_reactions" || L.get == "donors" || L.get == "voters" || L.get == "blocks" || L.get == "affiliates" || L.get == "group_requests") { %>
+  <% { const __entries_15 = _each(L.data); if (__entries_15.length > 0) { for (let __idx_15 = 0; __idx_15 < __entries_15.length; __idx_15++) { const [__k_15, __v_15] = __entries_15[__idx_15]; L._user = __v_15;  L.__loop__user = { index: __idx_15, iteration: __idx_15 + 1, first: __idx_15 === 0, last: __idx_15 === __entries_15.length - 1, total: __entries_15.length, key: __k_15 }; %>
+    <%- _inc("__feeds_user.tpl", { "_tpl": ("list"), "_connection": (L._user?.["connection"]), "_reaction": (L._user?.["reaction"]), "_donation": (L._user?.["donation_amount"]), "_donation_time": (L._user?.["donation_time"]) }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "friend_requests") { %>
+  <% { const __entries_16 = _each(L.data); if (__entries_16.length > 0) { for (let __idx_16 = 0; __idx_16 < __entries_16.length; __idx_16++) { const [__k_16, __v_16] = __entries_16[__idx_16]; L._user = __v_16;  L.__loop__user = { index: __idx_16, iteration: __idx_16 + 1, first: __idx_16 === 0, last: __idx_16 === __entries_16.length - 1, total: __entries_16.length, key: __k_16 }; %>
+    <% if (L.tpl == "people") { %>
+      <%- _inc("__people_card.tpl", { "_connection": ("request") }) %>
+    <% } else { %>
+      <%- _inc("__feeds_user.tpl", { "_tpl": ("list"), "_connection": ("request") }) %>
+    <% } %>
+  <% } } } %>
+
+
+<% } else if (L.get == "friend_requests_sent") { %>
+  <% { const __entries_17 = _each(L.data); if (__entries_17.length > 0) { for (let __idx_17 = 0; __idx_17 < __entries_17.length; __idx_17++) { const [__k_17, __v_17] = __entries_17[__idx_17]; L._user = __v_17;  L.__loop__user = { index: __idx_17, iteration: __idx_17 + 1, first: __idx_17 === 0, last: __idx_17 === __entries_17.length - 1, total: __entries_17.length, key: __k_17 }; %>
+    <% if (L.tpl == "people") { %>
+      <%- _inc("__people_card.tpl", { "_connection": ("cancel") }) %>
+    <% } else { %>
+      <%- _inc("__feeds_user.tpl", { "_tpl": ("list"), "_connection": ("cancel") }) %>
+    <% } %>
+  <% } } } %>
+
+
+<% } else if (L.get == "mutual_friends") { %>
+  <% { const __entries_18 = _each(L.data); if (__entries_18.length > 0) { for (let __idx_18 = 0; __idx_18 < __entries_18.length; __idx_18++) { const [__k_18, __v_18] = __entries_18[__idx_18]; L._user = __v_18;  L.__loop__user = { index: __idx_18, iteration: __idx_18 + 1, first: __idx_18 === 0, last: __idx_18 === __entries_18.length - 1, total: __entries_18.length, key: __k_18 }; %>
+    <%- _inc("__feeds_user.tpl", { "_tpl": ("list"), "_connection": ("remove") }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "dating_browse" || L.get == "dating_likes") { %>
+  <% { const __entries_19 = _each(L.data); if (__entries_19.length > 0) { for (let __idx_19 = 0; __idx_19 < __entries_19.length; __idx_19++) { const [__k_19, __v_19] = __entries_19[__idx_19]; L.card = __v_19;  L.__loop_card = { index: __idx_19, iteration: __idx_19 + 1, first: __idx_19 === 0, last: __idx_19 === __entries_19.length - 1, total: __entries_19.length, key: __k_19 }; %>
+    <%- _inc("__dating_grid_card.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "dating_matches") { %>
+  <% { const __entries_20 = _each(L.data); if (__entries_20.length > 0) { for (let __idx_20 = 0; __idx_20 < __entries_20.length; __idx_20++) { const [__k_20, __v_20] = __entries_20[__idx_20]; L.match = __v_20;  L.__loop_match = { index: __idx_20, iteration: __idx_20 + 1, first: __idx_20 === 0, last: __idx_20 === __entries_20.length - 1, total: __entries_20.length, key: __k_20 }; %>
+    <%- _inc("__dating_grid_card.tpl", { "card": (L.match), "_matched": (true) }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "new_people") { %>
+  <% { const __entries_21 = _each(L.data); if (__entries_21.length > 0) { for (let __idx_21 = 0; __idx_21 < __entries_21.length; __idx_21++) { const [__k_21, __v_21] = __entries_21[__idx_21]; L._user = __v_21;  L.__loop__user = { index: __idx_21, iteration: __idx_21 + 1, first: __idx_21 === 0, last: __idx_21 === __entries_21.length - 1, total: __entries_21.length, key: __k_21 }; %>
+    <% if (L.tpl == "people") { %>
+      <%- _inc("__people_card.tpl", { "_connection": ("add") }) %>
+    <% } else { %>
+      <%- _inc("__feeds_user.tpl", { "_tpl": ("list"), "_connection": ("add") }) %>
+    <% } %>
+  <% } } } %>
+
+
+<% } else if (L.get == "friends") { %>
+  <% { const __entries_22 = _each(L.data); if (__entries_22.length > 0) { for (let __idx_22 = 0; __idx_22 < __entries_22.length; __idx_22++) { const [__k_22, __v_22] = __entries_22[__idx_22]; L._user = __v_22;  L.__loop__user = { index: __idx_22, iteration: __idx_22 + 1, first: __idx_22 === 0, last: __idx_22 === __entries_22.length - 1, total: __entries_22.length, key: __k_22 }; %>
+    <%- _inc("__feeds_user.tpl", { "_tpl": ("box"), "_connection": (L._user?.["connection"]), "_top_friends": (true), "_darker": (true) }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "followers" || L.get == "followings" || L.get == "subscribers" || L.get == "page_invites" || L.get == "group_members" || L.get == "group_invites"  || L.get == "event_going"  || L.get == "event_interested"  || L.get == "event_invited"  || L.get == "event_invites") { %>
+  <% { const __entries_23 = _each(L.data); if (__entries_23.length > 0) { for (let __idx_23 = 0; __idx_23 < __entries_23.length; __idx_23++) { const [__k_23, __v_23] = __entries_23[__idx_23]; L._user = __v_23;  L.__loop__user = { index: __idx_23, iteration: __idx_23 + 1, first: __idx_23 === 0, last: __idx_23 === __entries_23.length - 1, total: __entries_23.length, key: __k_23 }; %>
+    <%- _inc("__feeds_user.tpl", { "_tpl": (L.tpl), "_darker": (true), "_connection": (L._user?.["connection"]) }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "subscriptions") { %>
+  <% { const __entries_24 = _each(L.data); if (__entries_24.length > 0) { for (let __idx_24 = 0; __idx_24 < __entries_24.length; __idx_24++) { const [__k_24, __v_24] = __entries_24[__idx_24]; L._subscription = __v_24;  L.__loop__subscription = { index: __idx_24, iteration: __idx_24 + 1, first: __idx_24 === 0, last: __idx_24 === __entries_24.length - 1, total: __entries_24.length, key: __k_24 }; %>
+    <% if (L._subscription?.["node_type"] == "profile") { %>
+      <%- _inc("__people_card.tpl", { "_user": (L._subscription), "_connection": ("unsubscribe"), "_darker": (true) }) %>
+    <% } else if (L._subscription?.["node_type"] == "page") { %>
+      <%- _inc("__pages_card.tpl", { "_page": (L._subscription), "_connection": ("unsubscribe"), "_darker": (true) }) %>
+    <% } else if (L._subscription?.["node_type"] == "group") { %>
+      <%- _inc("__groups_card.tpl", { "_group": (L._subscription), "_connection": ("unsubscribe"), "_darker": (true) }) %>
+    <% } %>
+  <% } } } %>
+
+
+<% } else if (L.get == "page_members" || L.get == "page_admins" || L.get == "group_members_manage" || L.get == "group_admins") { %>
+  <% { const __entries_25 = _each(L.data); if (__entries_25.length > 0) { for (let __idx_25 = 0; __idx_25 < __entries_25.length; __idx_25++) { const [__k_25, __v_25] = __entries_25[__idx_25]; L._user = __v_25;  L.__loop__user = { index: __idx_25, iteration: __idx_25 + 1, first: __idx_25 === 0, last: __idx_25 === __entries_25.length - 1, total: __entries_25.length, key: __k_25 }; %>
+    <%- _inc("__feeds_user.tpl", { "_tpl": ("list"), "_connection": (L._user?.["connection"]) }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "pages" || L.get == "suggested_pages" || L.get == "category_pages" || L.get == "liked_pages") { %>
+  <% { const __entries_26 = _each(L.data); if (__entries_26.length > 0) { for (let __idx_26 = 0; __idx_26 < __entries_26.length; __idx_26++) { const [__k_26, __v_26] = __entries_26[__idx_26]; L._page = __v_26;  L.__loop__page = { index: __idx_26, iteration: __idx_26 + 1, first: __idx_26 === 0, last: __idx_26 === __entries_26.length - 1, total: __entries_26.length, key: __k_26 }; %>
+    <%- _inc("__pages_card.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "profile_pages") { %>
+  <% { const __entries_27 = _each(L.data); if (__entries_27.length > 0) { for (let __idx_27 = 0; __idx_27 < __entries_27.length; __idx_27++) { const [__k_27, __v_27] = __entries_27[__idx_27]; L._page = __v_27;  L.__loop__page = { index: __idx_27, iteration: __idx_27 + 1, first: __idx_27 === 0, last: __idx_27 === __entries_27.length - 1, total: __entries_27.length, key: __k_27 }; %>
+    <%- _inc("__pages_card.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "boosted_pages") { %>
+  <% { const __entries_28 = _each(L.data); if (__entries_28.length > 0) { for (let __idx_28 = 0; __idx_28 < __entries_28.length; __idx_28++) { const [__k_28, __v_28] = __entries_28[__idx_28]; L._page = __v_28;  L.__loop__page = { index: __idx_28, iteration: __idx_28 + 1, first: __idx_28 === 0, last: __idx_28 === __entries_28.length - 1, total: __entries_28.length, key: __k_28 }; %>
+    <%- _inc("__feeds_page.tpl", { "_tpl": ("list") }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "groups" || L.get == "suggested_groups" || L.get == "category_groups" || L.get == "joined_groups") { %>
+  <% { const __entries_29 = _each(L.data); if (__entries_29.length > 0) { for (let __idx_29 = 0; __idx_29 < __entries_29.length; __idx_29++) { const [__k_29, __v_29] = __entries_29[__idx_29]; L._group = __v_29;  L.__loop__group = { index: __idx_29, iteration: __idx_29 + 1, first: __idx_29 === 0, last: __idx_29 === __entries_29.length - 1, total: __entries_29.length, key: __k_29 }; %>
+    <% if (L.tpl == "groups") { %>
+      <%- _inc("__groups_card.tpl", {}) %>
+    <% } else { %>
+      <%- _inc("__feeds_group.tpl", { "_tpl": ("box") }) %>
+    <% } %>
+  <% } } } %>
+
+
+<% } else if (L.get == "profile_groups") { %>
+  <% { const __entries_30 = _each(L.data); if (__entries_30.length > 0) { for (let __idx_30 = 0; __idx_30 < __entries_30.length; __idx_30++) { const [__k_30, __v_30] = __entries_30[__idx_30]; L._group = __v_30;  L.__loop__group = { index: __idx_30, iteration: __idx_30 + 1, first: __idx_30 === 0, last: __idx_30 === __entries_30.length - 1, total: __entries_30.length, key: __k_30 }; %>
+    <%- _inc("__groups_card.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "boosted_groups") { %>
+  <% { const __entries_31 = _each(L.data); if (__entries_31.length > 0) { for (let __idx_31 = 0; __idx_31 < __entries_31.length; __idx_31++) { const [__k_31, __v_31] = __entries_31[__idx_31]; L._group = __v_31;  L.__loop__group = { index: __idx_31, iteration: __idx_31 + 1, first: __idx_31 === 0, last: __idx_31 === __entries_31.length - 1, total: __entries_31.length, key: __k_31 }; %>
+    <%- _inc("__feeds_group.tpl", { "_tpl": ("list") }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "events" || L.get == "suggested_events" || L.get == "category_events" || L.get == "going_events" || L.get == "interested_events" || L.get == "invited_events") { %>
+  <% { const __entries_32 = _each(L.data); if (__entries_32.length > 0) { for (let __idx_32 = 0; __idx_32 < __entries_32.length; __idx_32++) { const [__k_32, __v_32] = __entries_32[__idx_32]; L._event = __v_32;  L.__loop__event = { index: __idx_32, iteration: __idx_32 + 1, first: __idx_32 === 0, last: __idx_32 === __entries_32.length - 1, total: __entries_32.length, key: __k_32 }; %>
+    <%- _inc("__feeds_event.tpl", { "_tpl": ("box") }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "profile_events" || L.get == "page_events" || L.get == "group_events") { %>
+  <% { const __entries_33 = _each(L.data); if (__entries_33.length > 0) { for (let __idx_33 = 0; __idx_33 < __entries_33.length; __idx_33++) { const [__k_33, __v_33] = __entries_33[__idx_33]; L._event = __v_33;  L.__loop__event = { index: __idx_33, iteration: __idx_33 + 1, first: __idx_33 === 0, last: __idx_33 === __entries_33.length - 1, total: __entries_33.length, key: __k_33 }; %>
+    <%- _inc("__feeds_event.tpl", { "_tpl": ("box") }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "boosted_events") { %>
+  <% { const __entries_34 = _each(L.data); if (__entries_34.length > 0) { for (let __idx_34 = 0; __idx_34 < __entries_34.length; __idx_34++) { const [__k_34, __v_34] = __entries_34[__idx_34]; L._event = __v_34;  L.__loop__event = { index: __idx_34, iteration: __idx_34 + 1, first: __idx_34 === 0, last: __idx_34 === __entries_34.length - 1, total: __entries_34.length, key: __k_34 }; %>
+    <%- _inc("__feeds_event.tpl", { "_tpl": ("list") }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "notifications") { %>
+  <% { const __entries_35 = _each(L.data); if (__entries_35.length > 0) { for (let __idx_35 = 0; __idx_35 < __entries_35.length; __idx_35++) { const [__k_35, __v_35] = __entries_35[__idx_35]; L.notification = __v_35;  L.__loop_notification = { index: __idx_35, iteration: __idx_35 + 1, first: __idx_35 === 0, last: __idx_35 === __entries_35.length - 1, total: __entries_35.length, key: __k_35 }; %>
+    <%- _inc("__feeds_notification.tpl", { "_tpl": ("with-action") }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "conversations" || L.get == "page_conversations" || L.get == "conversations_search") { %>
+  <% { const __entries_36 = _each(L.data); if (__entries_36.length > 0) { for (let __idx_36 = 0; __idx_36 < __entries_36.length; __idx_36++) { const [__k_36, __v_36] = __entries_36[__idx_36]; L.conversation = __v_36;  L.__loop_conversation = { index: __idx_36, iteration: __idx_36 + 1, first: __idx_36 === 0, last: __idx_36 === __entries_36.length - 1, total: __entries_36.length, key: __k_36 }; %>
+    <%- _inc("__feeds_conversation.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "shortcuts") { %>
+  <% { const __entries_37 = _each(L.data); if (__entries_37.length > 0) { for (let __idx_37 = 0; __idx_37 < __entries_37.length; __idx_37++) { const [__k_37, __v_37] = __entries_37[__idx_37]; L._shortcut = __v_37;  L.__loop__shortcut = { index: __idx_37, iteration: __idx_37 + 1, first: __idx_37 === 0, last: __idx_37 === __entries_37.length - 1, total: __entries_37.length, key: __k_37 }; %>
+    <%- _inc("__shortcut_row.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "messages" || L.get == "page_messages") { %>
+  <% { const __entries_38 = _each(L.data); if (__entries_38.length > 0) { for (let __idx_38 = 0; __idx_38 < __entries_38.length; __idx_38++) { const [__k_38, __v_38] = __entries_38[__idx_38]; L.message = __v_38;  L.__loop_message = { index: __idx_38, iteration: __idx_38 + 1, first: __idx_38 === 0, last: __idx_38 === __entries_38.length - 1, total: __entries_38.length, key: __k_38 }; %>
+    <%- _inc("__feeds_message.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "course_candidates") { %>
+  <% { const __entries_39 = _each(L.data); if (__entries_39.length > 0) { for (let __idx_39 = 0; __idx_39 < __entries_39.length; __idx_39++) { const [__k_39, __v_39] = __entries_39[__idx_39]; L.candidate = __v_39;  L.__loop_candidate = { index: __idx_39, iteration: __idx_39 + 1, first: __idx_39 === 0, last: __idx_39 === __entries_39.length - 1, total: __entries_39.length, key: __k_39 }; %>
+    <%- _inc("__feeds_course_candidate.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "job_candidates") { %>
+  <% { const __entries_40 = _each(L.data); if (__entries_40.length > 0) { for (let __idx_40 = 0; __idx_40 < __entries_40.length; __idx_40++) { const [__k_40, __v_40] = __entries_40[__idx_40]; L.candidate = __v_40;  L.__loop_candidate = { index: __idx_40, iteration: __idx_40 + 1, first: __idx_40 === 0, last: __idx_40 === __entries_40.length - 1, total: __entries_40.length, key: __k_40 }; %>
+    <%- _inc("__feeds_candidate.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "search_posts") { %>
+  <% { const __entries_41 = _each(L.data); if (__entries_41.length > 0) { for (let __idx_41 = 0; __idx_41 < __entries_41.length; __idx_41++) { const [__k_41, __v_41] = __entries_41[__idx_41]; L.post = __v_41;  L.__loop_post = { index: __idx_41, iteration: __idx_41 + 1, first: __idx_41 === 0, last: __idx_41 === __entries_41.length - 1, total: __entries_41.length, key: __k_41 }; %>
+    <%- _inc("__feeds_post.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "search_users" || L.get == "find_people") { %>
+  <% { const __entries_42 = _each(L.data); if (__entries_42.length > 0) { for (let __idx_42 = 0; __idx_42 < __entries_42.length; __idx_42++) { const [__k_42, __v_42] = __entries_42[__idx_42]; L._user = __v_42;  L.__loop__user = { index: __idx_42, iteration: __idx_42 + 1, first: __idx_42 === 0, last: __idx_42 === __entries_42.length - 1, total: __entries_42.length, key: __k_42 }; %>
+    <%- _inc("__people_card.tpl", { "_connection": (L._user?.["connection"]) }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "search_pages") { %>
+  <% { const __entries_43 = _each(L.data); if (__entries_43.length > 0) { for (let __idx_43 = 0; __idx_43 < __entries_43.length; __idx_43++) { const [__k_43, __v_43] = __entries_43[__idx_43]; L._page = __v_43;  L.__loop__page = { index: __idx_43, iteration: __idx_43 + 1, first: __idx_43 === 0, last: __idx_43 === __entries_43.length - 1, total: __entries_43.length, key: __k_43 }; %>
+    <%- _inc("__pages_card.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "search_groups") { %>
+  <% { const __entries_44 = _each(L.data); if (__entries_44.length > 0) { for (let __idx_44 = 0; __idx_44 < __entries_44.length; __idx_44++) { const [__k_44, __v_44] = __entries_44[__idx_44]; L._group = __v_44;  L.__loop__group = { index: __idx_44, iteration: __idx_44 + 1, first: __idx_44 === 0, last: __idx_44 === __entries_44.length - 1, total: __entries_44.length, key: __k_44 }; %>
+    <%- _inc("__groups_card.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "search_events") { %>
+  <% { const __entries_45 = _each(L.data); if (__entries_45.length > 0) { for (let __idx_45 = 0; __idx_45 < __entries_45.length; __idx_45++) { const [__k_45, __v_45] = __entries_45[__idx_45]; L._event = __v_45;  L.__loop__event = { index: __idx_45, iteration: __idx_45 + 1, first: __idx_45 === 0, last: __idx_45 === __entries_45.length - 1, total: __entries_45.length, key: __k_45 }; %>
+    <%- _inc("__feeds_event.tpl", { "_tpl": ("box") }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "orders") { %>
+  <% { const __entries_46 = _each(L.data); if (__entries_46.length > 0) { for (let __idx_46 = 0; __idx_46 < __entries_46.length; __idx_46++) { const [__k_46, __v_46] = __entries_46[__idx_46]; L.order = __v_46;  L.__loop_order = { index: __idx_46, iteration: __idx_46 + 1, first: __idx_46 === 0, last: __idx_46 === __entries_46.length - 1, total: __entries_46.length, key: __k_46 }; %>
+    <%- _inc("_order.tpl", {}) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "sales_orders") { %>
+  <% { const __entries_47 = _each(L.data); if (__entries_47.length > 0) { for (let __idx_47 = 0; __idx_47 < __entries_47.length; __idx_47++) { const [__k_47, __v_47] = __entries_47[__idx_47]; L.order = __v_47;  L.__loop_order = { index: __idx_47, iteration: __idx_47 + 1, first: __idx_47 === 0, last: __idx_47 === __entries_47.length - 1, total: __entries_47.length, key: __k_47 }; %>
+    <%- _inc("_order.tpl", { "sales": (true) }) %>
+  <% } } } %>
+
+
+<% } else if (L.get == "reviews") { %>
+  <% { const __entries_48 = _each(L.data); if (__entries_48.length > 0) { for (let __idx_48 = 0; __idx_48 < __entries_48.length; __idx_48++) { const [__k_48, __v_48] = __entries_48[__idx_48]; L._review = __v_48;  L.__loop__review = { index: __idx_48, iteration: __idx_48 + 1, first: __idx_48 === 0, last: __idx_48 === __entries_48.length - 1, total: __entries_48.length, key: __k_48 }; %>
+      <% if (L.tpl == "list" && L._review?.["node_type"] == "group") { %>
+        <%- _inc("__group_review.tpl", {}) %>
+      <% } else if (L.tpl == "list" && L._review?.["node_type"] == "event") { %>
+        <%- _inc("__event_review.tpl", {}) %>
+      <% } else if (L.tpl == "list") { %>
+      <%- _inc("__page_review.tpl", {}) %>
+    <% } else { %>
+      <%- _inc("__feeds_review.tpl", {}) %>
+    <% } %>
+  <% } } } %>
+
+
+<% } else if (L.get == "coupon_users") { %>
+  <% { const __entries_49 = _each(L.data); if (__entries_49.length > 0) { for (let __idx_49 = 0; __idx_49 < __entries_49.length; __idx_49++) { const [__k_49, __v_49] = __entries_49[__idx_49]; L._user = __v_49;  L.__loop__user = { index: __idx_49, iteration: __idx_49 + 1, first: __idx_49 === 0, last: __idx_49 === __entries_49.length - 1, total: __entries_49.length, key: __k_49 }; %>
+    <%- _inc("__feeds_user.tpl", { "_tpl": ("list"), "_connection": (L._user?.["connection"]) }) %>
+  <% } } } %>
+
+<% } %>

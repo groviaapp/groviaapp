@@ -1,0 +1,11 @@
+<!-- need subscription -->
+<% const __capPrev_1 = __append; let __capBuf_1 = ''; __append = (s) => { __capBuf_1 += (s ?? ''); }; %>
+  <% if (isset(L.price)) { %>
+    <button type="button" class="js_modal heroui button button--primary h-auto min-h-11 max-w-full gap-2 rounded-full px-6 py-2.5 leading-snug whitespace-normal text-balance <% if (L._preview) { %>pointer-events-none<% } %>" <% if (L._preview) { %>tabindex="-1" aria-disabled="true"<% } else { %>data-url="monetization/controller.php?do=get_plans&node_id=<%- (L.node_id) ?? '' %>&node_type=<%- (L.node_type) ?? '' %>" data-size="large"<% } %>>
+      <span class="icon-[tabler--crown] size-5 shrink-0" aria-hidden="true"></span>
+      <span><%- (__("Subscribe from")) ?? '' %> <span class="font-semibold"><% if (L.discount_enabled) { %><%- (print_money(L.price * (1 - L.discount_percent / 100))) ?? '' %><% } else { %><%- (print_money(L.price)) ?? '' %><% } %></span><% if (L.discount_enabled) { %> <span class="ms-1 font-normal line-through opacity-70"><%- (print_money(L.price)) ?? '' %></span><% } %></span>
+    </button>
+  <% } %>
+<% __append = __capPrev_1; L.locked_cta = __capBuf_1; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["locked_cta"] = __capBuf_1; } %>
+<%- _inc("__locked_content.tpl", { "_icon": ("icon-[tabler--crown]"), "_title": (__("This content is for subscribers")), "_meta": (""), "_text": (__("Subscribe to unlock this content")), "_image": (L.subscriptions_image), "_cta": (L.smarty?.capture?.locked_cta), "_framed": (L._framed), "_compact": (L._compact), "_preview": (L._preview) }) %>
+<!-- need subscription -->

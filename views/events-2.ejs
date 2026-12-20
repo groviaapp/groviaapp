@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/dropzone/dist/dropzone.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/flatpickr/dist/flatpickr.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/choices.js/public/assets/styles/choices.min.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <!-- Hero event START -->
+    <section class="pt-5 pb-0 position-relative"
+             style="background-image: url(/images/bg/07.jpg); background-repeat: no-repeat; background-size: cover; background-position: top center;">
+        <div class="bg-overlay bg-dark opacity-8"></div>
+        <!-- Container START -->
+        <div class="container">
+            <div class="py-5">
+                <div class="row position-relative">
+                    <div class="col-lg-9 mx-auto">
+                        <div class="text-center">
+                            <h1 class="text-white"><%= t('findEventsNearYouHero') %></h1>
+                            <p class="text-white"><%= t('findBestEventsNearYou') %></p>
+                        </div>
+                        <div class="mx-auto bg-mode shadow rounded p-4 mt-5">
+                            <!-- Form START -->
+                            <form class="row align-items-end g-4" action="/events-2" method="GET" id="events2FilterForm">
+                                <div class="col-sm-6 col-lg-3">
+                                    <label class="form-label"><%= t('selectGenreOpt') %></label>
+                                    <select class="form-select js-choice choice-select-text-none" data-position="bottom" data-search-enabled="false" name="category">
+                                        <option value=""><%= t('selectGenreOpt') %></option>
+                                        <%
+                                          const _evCats = Array.from(new Set([...(categories || []), ...((typeof platformCategories !== 'undefined' && platformCategories.event) || [])])).filter(Boolean).sort();
+                                          _evCats.forEach(function(cat) {
+                                        %>
+                                        <option value="<%= cat %>" <%= (typeof filterCategory !== 'undefined' && filterCategory.toLowerCase() === cat.toLowerCase()) ? 'selected' : '' %>><%= cat %></option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div class="col-sm-6 col-lg-3">
+                                    <label class="form-label"><%= t('dateFromLabel') %></label>
+                                    <input class="form-control flatpickr" name="from" placeholder="<%= t('eventDateLabel') %>" type="text" value="<%= typeof filterFrom !== 'undefined' ? filterFrom : '' %>"/>
+                                </div>
+                                <div class="col-sm-6 col-lg-3">
+                                    <label class="form-label"><%= t('dateToLabel') %></label>
+                                    <input class="form-control flatpickr" name="to" placeholder="<%= t('eventDateLabel') %>" type="text" value="<%= typeof filterTo !== 'undefined' ? filterTo : '' %>"/>
+                                </div>
+                                <div class="col-sm-6 col-lg-3">
+                                    <button class="btn btn-primary w-100" type="submit"><%= t('filterDatesBtn') %></button>
+                                </div>
+                            </form>
+                            <!-- Form END -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Hero event END -->
+
+    <section class="pt-5 pb-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-12 vstack gap-4">
+                    <div class="card">
+                        <div class="card-header d-sm-flex align-items-center text-center justify-content-sm-between border-0 pb-0">
+                            <div class="d-flex align-items-center justify-content-center gap-2">
+                                <h2 class="h4 card-title mb-0"><%= t('discoverEventsHeading') %></h2>
+                                <% if ((typeof filterCategory !== 'undefined' && filterCategory) || (typeof filterFrom !== 'undefined' && filterFrom) || (typeof filterTo !== 'undefined' && filterTo)) { %>
+                                <a class="btn btn-xs btn-light" href="/events-2"><%= t('resetLabel') %></a>
+                                <% } %>
+                            </div>
+                            <% if (currentUser) { %>
+                            <a class="btn btn-primary-soft" data-bs-target="#modalCreateEvents" data-bs-toggle="modal" href="#">
+                                <i class="fa-solid fa-plus pe-1"></i> <%= t('createEventBtn') %>
+                            </a>
+                            <% } else { %>
+                            <a class="btn btn-primary-soft" href="/sign-in?next=/events-2">
+                                <i class="fa-solid fa-plus pe-1"></i> <%= t('createEventBtn') %>
+                            </a>
+                            <% } %>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-4" id="events2Grid">
+                                <% if (!events || events.length === 0) { %>
+                                <div class="col-12 text-center py-5">
+                                    <i class="display-1 text-body-secondary bi bi-calendar2-event"></i>
+                                    <h4 class="mt-2 mb-3 text-body"><%= t('noEventsFound') %></h4>
+                                    <a class="btn btn-primary-soft btn-sm" href="/events-2"><%= t('resetLabel') %></a>
+                                </div>
+                                <% } else { %>
+                                    <% events.forEach(function(ev) { %>
+                                        <%- include('partials/event-card', { ev, idPrefix: 'ev2' }) %>
+                                    <% }) %>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<%- include('partials/chat-widget') %>
+<%- include('partials/feed-modals') %>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/choices.js/public/assets/scripts/choices.min.js"></script>
+<script src="/vendor/dropzone/dist/min/dropzone.min.js"></script>
+<script src="/vendor/flatpickr/dist/flatpickr.min.js"></script>
+<%- include('partials/footer-script') %>
+</body>
+</html>

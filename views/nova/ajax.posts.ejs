@@ -1,0 +1,26 @@
+<% if (L._get) { %>
+  <% if (L.posts) { %>
+    <ul class="flex flex-col gap-5">
+      <% { const __entries_1 = _each(L.posts); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.post = __v_1;  L.__loop_post = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <%- _inc("__feeds_post.tpl", {}) %>
+      <% } } } %>
+    </ul>
+
+    <!-- see-more -->
+    <div class="see-more js_see-more mt-5 flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary <% if (L.user?._logged_in) { %>js_see-more-infinite<% } %>" data-get="<%- (L._get) ?? '' %>" data-filter="<%- (L._filter) ?? '' %>" <% if (L._category) { %>data-category="<%- (L._category) ?? '' %>" <% } %><% if (L._country) { %>data-country="<%- (L._country) ?? '' %>" <% } %><% if (L._id) { %>data-id="<%- (L._id) ?? '' %>" <% } %>>
+      <span><%- (__("More Stories")) ?? '' %></span>
+      <div class="loading loading-spinner loading-sm hidden"></div>
+    </div>
+    <!-- see-more -->
+  <% } else { %>
+    <ul>
+      <li class="rounded-box bg-base-100 p-4">
+        <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--news]"), "_empty_title": (__("No posts yet")), "_empty_text": (__("Follow people and pages to see their posts here")) }) %>
+      </li>
+    </ul>
+  <% } %>
+<% } else { %>
+  <% { const __entries_2 = _each(L.posts); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.post = __v_2;  L.__loop_post = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+    <%- _inc("__feeds_post.tpl", {}) %>
+  <% } } } %>
+<% } %>

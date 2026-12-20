@@ -1,0 +1,49 @@
+{
+  "name": "grovia",
+  "version": "1.0.0",
+  "main": "app.js",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node app.js",
+    "preview": "nodemon app.js",
+    "seed": "node scripts/seed.js",
+    "dev:local": "node scripts/dev-local.js",
+    "vercel-build": "node -e \"console.log('Grovia Vercel build ready')\""
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1192.0",
+    "@aws-sdk/s3-request-presigner": "^3.1192.0",
+    "bcryptjs": "^3.0.3",
+    "connect-mongo": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "ejs": "^4.0.1",
+    "express": "^5.2.1",
+    "express-ejs-layouts": "^2.5.1",
+    "express-fileupload": "^1.5.2",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.18.2",
+    "file-type": "^22.3.0",
+    "helmet": "^9.0.0",
+    "mongoose": "^9.13.6",
+    "nodemailer": "^10.6.7",
+    "nodemon": "^3.1.11",
+    "otplib": "12.0.1",
+    "pusher": "^5.3.4",
+    "pusher-js": "^8.6.0",
+    "qrcode": "^1.5.4",
+    "sanitize-html": "2.17.0",
+    "sharp": "^0.35.6",
+    "ua-parser-js": "^2.0.11",
+    "uuid": "^14.0.3",
+    "zod": "^4.6.7"
+  },
+  "description": "network community and event theme",
+  "author": "stckbros",
+  "license": "ISC",
+  "devDependencies": {
+    "mongodb-memory-server": "^12.0.0"
+  }
+}

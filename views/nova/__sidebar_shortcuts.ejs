@@ -1,0 +1,27 @@
+<% if (L.shortcuts) { %>
+  <ul class="menu menu-sm w-full bg-transparent p-0">
+    <% { const __entries_1 = _each(L.shortcuts); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._shortcut = __v_1;  L.__loop__shortcut = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+      <% if ((L.__loop__shortcut?.index) < 5) { %>
+        <%- _inc("__sidebar_link.tpl", { "_url": (L._shortcut?.["url"]), "_image": (L._shortcut?.["picture"]), "_label": (L._shortcut?.["title"]) }) %>
+      <% } %>
+    <% } } } %>
+  </ul>
+  <% if (count(L.shortcuts) > 5) { %>
+    <!-- see more -->
+    <ul id="site-shortcuts-more" class="menu menu-sm collapse hidden w-full flex-nowrap overflow-hidden bg-transparent p-0 transition-[height] duration-300" aria-labelledby="site-shortcuts-more-toggle">
+      <% { const __entries_2 = _each(L.shortcuts); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._shortcut = __v_2;  L.__loop__shortcut = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+        <% if ((L.__loop__shortcut?.index) >= 5) { %>
+          <%- _inc("__sidebar_link.tpl", { "_url": (L._shortcut?.["url"]), "_image": (L._shortcut?.["picture"]), "_label": (L._shortcut?.["title"]) }) %>
+        <% } %>
+      <% } } } %>
+    </ul>
+    <button type="button" id="site-shortcuts-more-toggle" class="collapse-toggle flex w-full items-center gap-2.5 rounded-field px-4 py-2 text-sm font-medium text-base-content hover:bg-base-300 overlay-minified:hidden" data-collapse="#site-shortcuts-more" aria-controls="site-shortcuts-more" aria-expanded="false">
+      <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-base-300">
+        <span class="icon-[tabler--chevron-down] size-4 transition-transform duration-300 collapse-open:rotate-180" aria-hidden="true"></span>
+      </span>
+      <span class="collapse-open:hidden"><%- (__("See More")) ?? '' %></span>
+      <span class="hidden collapse-open:inline"><%- (__("See Less")) ?? '' %></span>
+    </button>
+    <!-- see more -->
+  <% } %>
+<% } %>

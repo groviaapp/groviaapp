@@ -1,0 +1,55 @@
+<!-- browse -->
+<div class="flex flex-col gap-7">
+
+  <nav class="flex flex-col gap-1 max-lg:flex-row max-lg:flex-nowrap max-lg:gap-2 max-lg:overflow-x-auto max-lg:pb-1 max-lg:[scrollbar-width:none] max-lg:[&::-webkit-scrollbar]:hidden max-sm:grid max-sm:grid-flow-col max-sm:auto-cols-[minmax(min-content,auto)] max-sm:gap-1" aria-label='<%- (__("Browse")) ?? '' %>'>
+    <a class="flex h-11 shrink-0 items-center gap-3 rounded-2xl px-3.5 text-sm transition max-sm:h-auto max-sm:min-w-0 max-sm:flex-col max-sm:justify-start max-sm:gap-1 max-sm:px-1 max-sm:py-2.5 max-sm:text-xs <% if (L.browse_rail == "discover") { %>bg-primary/10 font-semibold text-primary! hover:bg-primary/15<% } else { %>font-medium text-base-content! hover:bg-base-300<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/games" <% if (L.browse_rail == "discover") { %>aria-current="page"<% } %>>
+      <span class="icon-[tabler--home] size-5 shrink-0<% if (L.browse_rail != "discover") { %> text-base-content/60<% } %>" aria-hidden="true"></span>
+      <span class="max-w-full truncate max-sm:text-center max-sm:leading-tight max-sm:whitespace-normal" title="<%- (__("Discover")) ?? '' %>"><%- (__("Discover")) ?? '' %></span>
+    </a>
+    <a class="flex h-11 shrink-0 items-center gap-3 rounded-2xl px-3.5 text-sm transition max-sm:h-auto max-sm:min-w-0 max-sm:flex-col max-sm:justify-start max-sm:gap-1 max-sm:px-1 max-sm:py-2.5 max-sm:text-xs <% if (L.browse_rail == "all") { %>bg-primary/10 font-semibold text-primary! hover:bg-primary/15<% } else { %>font-medium text-base-content! hover:bg-base-300<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/games?sort=recent" <% if (L.browse_rail == "all") { %>aria-current="page"<% } %>>
+      <span class="icon-[tabler--device-gamepad-2] size-5 shrink-0<% if (L.browse_rail != "all") { %> text-base-content/60<% } %>" aria-hidden="true"></span>
+      <span class="max-w-full truncate max-sm:text-center max-sm:leading-tight max-sm:whitespace-normal" title="<%- (__("All Games")) ?? '' %>"><%- (__("All Games")) ?? '' %></span>
+    </a>
+    <a class="flex h-11 shrink-0 items-center gap-3 rounded-2xl px-3.5 text-sm transition max-sm:h-auto max-sm:min-w-0 max-sm:flex-col max-sm:justify-start max-sm:gap-1 max-sm:px-1 max-sm:py-2.5 max-sm:text-xs <% if (L.browse_rail == "popular") { %>bg-primary/10 font-semibold text-primary! hover:bg-primary/15<% } else { %>font-medium text-base-content! hover:bg-base-300<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/games?sort=popular" <% if (L.browse_rail == "popular") { %>aria-current="page"<% } %>>
+      <span class="icon-[tabler--flame] size-5 shrink-0<% if (L.browse_rail != "popular") { %> text-base-content/60<% } %>" aria-hidden="true"></span>
+      <span class="max-w-full truncate max-sm:text-center max-sm:leading-tight max-sm:whitespace-normal" title="<%- (__("Popular")) ?? '' %>"><%- (__("Popular")) ?? '' %></span>
+    </a>
+    <% if (L.user?._logged_in) { %>
+      <a class="flex h-11 shrink-0 items-center gap-3 rounded-2xl px-3.5 text-sm transition max-sm:h-auto max-sm:min-w-0 max-sm:flex-col max-sm:justify-start max-sm:gap-1 max-sm:px-1 max-sm:py-2.5 max-sm:text-xs <% if (L.browse_rail == "played") { %>bg-primary/10 font-semibold text-primary! hover:bg-primary/15<% } else { %>font-medium text-base-content! hover:bg-base-300<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/games/played" <% if (L.browse_rail == "played") { %>aria-current="page"<% } %>>
+        <span class="icon-[tabler--history] size-5 shrink-0<% if (L.browse_rail != "played") { %> text-base-content/60<% } %>" aria-hidden="true"></span>
+        <span class="max-w-full truncate max-sm:text-center max-sm:leading-tight max-sm:whitespace-normal" title="<%- (__("Your Games")) ?? '' %>"><%- (__("Your Games")) ?? '' %></span>
+      </a>
+    <% } %>
+  </nav>
+
+  <% if (L.rail_games) { %>
+    <!-- most viewed -->
+    <section class="flex flex-col gap-3 max-lg:hidden" aria-labelledby="games-rail-title">
+      <h2 class="flex items-center gap-2.5 px-1 text-sm font-semibold text-base-content/70" id="games-rail-title">
+        <span class="icon-[tabler--device-gamepad-2] size-5 shrink-0" aria-hidden="true"></span>
+        <%- (__("Most Played")) ?? '' %>
+      </h2>
+      <% { const __entries_1 = _each(L.rail_games); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._game = __v_1;  L.__loop__game = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <a class="group/rail relative block aspect-[16/10] overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[3rem] bg-base-300" href="<%- (L.system?.["system_url"]) ?? '' %>/games/<%- (L._game?.["game_id"]) ?? '' %>/<%- (L._game?.["title_url"]) ?? '' %>" aria-label="<%- (L._game?.["title"]) ?? '' %>">
+          <img class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover/rail:scale-105" src="<%- (L._game?.["thumbnail"]) ?? '' %>" alt="" loading="lazy">
+          <span class="pointer-events-none absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-black/45" aria-hidden="true"></span>
+          <span class="absolute inset-x-3 top-3 line-clamp-2 text-sm font-semibold text-white" title="<%- (L._game?.["title"]) ?? '' %>"><%- (L._game?.["title"]) ?? '' %></span>
+          <span class="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
+            <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-black/20 text-white backdrop-blur-sm transition group-hover/rail:bg-black/25" aria-hidden="true">
+              <span class="icon-[tabler--player-play-filled] size-3"></span>
+            </span>
+            <span class="flex min-w-0 items-center overflow-hidden rounded-full text-[11px] font-medium text-white backdrop-blur-md">
+              <% if (L._game?.["genres_list"]) { %>
+                <span class="bg-white/15 px-2.5 py-1"><%- (__(L._game?.["genres_list"]?.[0]?.["genre_name"])) ?? '' %></span>
+              <% } %>
+              <span class="bg-white/25 px-2.5 py-1"><%- (L._game?.["players_text"]) ?? '' %></span>
+            </span>
+          </span>
+        </a>
+      <% } } } %>
+    </section>
+    <!-- most viewed -->
+  <% } %>
+
+</div>
+<!-- browse -->

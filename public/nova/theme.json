@@ -1,0 +1,12 @@
+{
+  "name": "nova",
+  "title": "Nova",
+  "version": "5.1",
+  "author": "Zamblek",
+  "author_url": "https://zamblek.com",
+  "product": "sngine-theme-nova",
+  "requires": {
+    "sngine": "5.1",
+    "php": "8.4"
+  }
+}

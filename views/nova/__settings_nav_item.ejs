@@ -1,0 +1,9 @@
+<li>
+  <a href="<%- (L._url) ?? '' %>" class="<% if (L._active) { %>menu-active<% } else if (L._danger) { %>text-error!<% } else { %>text-base-content!<% } %>" <% if (L._active) { %>aria-current="page" <% } %>>
+    <span class="<%- (L._icon) ?? '' %> size-5 shrink-0" aria-hidden="true"></span>
+    <span class="grow"><%- (L._title) ?? '' %></span>
+  </a>
+</li>
+<% if (L._key) { %>
+  <%- _inc("__settings_nav_plugins.tpl", { "_after": (L._key) }) %>
+<% } %>

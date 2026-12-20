@@ -1,0 +1,252 @@
+<section class="admin-settings-page admin-list-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-widgets-title">
+  <% if (L.sub_view == "edit" || L.sub_view == "add") { %>
+    <div class="admin-form-layout mx-auto w-full admin-form-layout-wide flex max-w-[64rem] flex-col gap-6">
+  <% } %>
+  <header class="admin-list-heading flex items-start justify-between gap-4">
+    <div class="admin-settings-heading grid gap-1.5">
+      <h1 id="admin-widgets-title" class="text-2xl font-semibold">
+        <% if (L.sub_view == "edit") { %>
+          <%- (L.data?.["title"]) ?? '' %>
+        <% } else if (L.sub_view == "add") { %>
+          <%- (__("Add New widget")) ?? '' %>
+        <% } else { %>
+          <%- (__("Widgets")) ?? '' %>
+        <% } %>
+      </h1>
+      <p class="text-base-content/60 text-sm">
+        <% if (L.sub_view == "edit") { %>
+          <%- (__("Update the widget place, audience, and HTML code.")) ?? '' %>
+        <% } else if (L.sub_view == "add") { %>
+          <%- (__("Add a custom HTML widget to your website.")) ?? '' %>
+        <% } else { %>
+          <%- (__("Manage the custom HTML widgets across your website.")) ?? '' %>
+        <% } %>
+      </p>
+    </div>
+
+    <% if (L.sub_view == "") { %>
+      <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/widgets/add" class="btn btn-primary">
+        <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+        <%- (__("Add New widget")) ?? '' %>
+      </a>
+    <% } else { %>
+      <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/widgets" class="btn btn-outline">
+        <span class="icon-[tabler--arrow-left] size-4 rtl:rotate-180" aria-hidden="true"></span>
+        <%- (__("Go Back")) ?? '' %>
+      </a>
+    <% } %>
+  </header>
+
+  <% if (L.sub_view == "") { %>
+    <% if (L.rows) { %>
+      <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none" aria-label="<%- (__("Widgets")) ?? '' %>">
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table js_dataTable admin-list-table">
+            <thead>
+              <tr>
+                <th><%- (__("Title")) ?? '' %></th>
+                <th><%- (__("Place")) ?? '' %></th>
+                <th><%- (__("Language")) ?? '' %></th>
+                <th><%- (__("Audience")) ?? '' %></th>
+                <th><%- (__("Order")) ?? '' %></th>
+                <th data-orderable="false" class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_1 = _each(L.rows); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.row = __v_1;  L.__loop_row = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                <tr>
+                  <td>
+                    <div class="admin-list-identity-text grid min-w-32 max-w-md gap-0.5">
+                      <span class="admin-list-name truncate text-sm font-semibold" title="<%- (L.row?.["title"]) ?? '' %>"><%- (L.row?.["title"]) ?? '' %></span>
+                      <span class="admin-list-id text-xs">#<%- (number_format(L.row?.["widget_id"])) ?? '' %></span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="admin-list-inline flex items-center gap-2 text-sm">
+                      <% if (L.row?.["place"] == "home") { %><span class="admin-list-icon icon-[tabler--home] size-4 shrink-0"></span><%- (__("Home Page")) ?? '' %><% } %>
+                      <% if (L.row?.["place"] == "search") { %><span class="admin-list-icon icon-[tabler--search] size-4 shrink-0"></span><%- (__("Search Page")) ?? '' %><% } %>
+                      <% if (L.row?.["place"] == "people") { %><span class="admin-list-icon icon-[tabler--users] size-4 shrink-0"></span><%- (__("Discover People Page")) ?? '' %><% } %>
+                      <% if (L.row?.["place"] == "notifications") { %><span class="admin-list-icon icon-[tabler--bell] size-4 shrink-0"></span><%- (__("Notifications Page")) ?? '' %><% } %>
+                      <% if (L.row?.["place"] == "post") { %><span class="admin-list-icon icon-[tabler--file-text] size-4 shrink-0"></span><%- (__("Post Page")) ?? '' %><% } %>
+                      <% if (L.row?.["place"] == "photo") { %><span class="admin-list-icon icon-[tabler--photo] size-4 shrink-0"></span><%- (__("Photo Page")) ?? '' %><% } %>
+                      <% if (L.row?.["place"] == "blog") { %><span class="admin-list-icon icon-[tabler--news] size-4 shrink-0"></span><%- (__("Blog Page")) ?? '' %><% } %>
+                      <% if (L.row?.["place"] == "directory") { %><span class="admin-list-icon icon-[tabler--list-details] size-4 shrink-0"></span><%- (__("Directory Page")) ?? '' %><% } %>
+                      <% if (L.row?.["place"] == "newsfeed_top") { %><span class="admin-list-icon icon-[tabler--news] size-4 shrink-0"></span><%- (__("Newsfeed Top")) ?? '' %><% } %>
+                      <% if (L.row?.["place"] == "newfeed_1") { %><span class="admin-list-icon icon-[tabler--news] size-4 shrink-0"></span><%- (__("Posts Feed")) ?? '' %> 1<% } %>
+                      <% if (L.row?.["place"] == "newfeed_2") { %><span class="admin-list-icon icon-[tabler--news] size-4 shrink-0"></span><%- (__("Posts Feed")) ?? '' %> 2<% } %>
+                      <% if (L.row?.["place"] == "newfeed_3") { %><span class="admin-list-icon icon-[tabler--news] size-4 shrink-0"></span><%- (__("Posts Feed")) ?? '' %> 3<% } %>
+                    </div>
+                  </td>
+                  <td>
+                    <% if (L.row?.["language_id"] == 0) { %><%- (__("All Languages")) ?? '' %><% } else { %><%- (L.row?.["language_title"]) ?? '' %><% } %>
+                  </td>
+                  <td>
+                    <span class="badge badge-soft badge-sm rounded-full">
+                      <% if (L.row?.["target_audience"] == "all") { %><%- (__("All")) ?? '' %><% } %>
+                      <% if (L.row?.["target_audience"] == "members") { %><%- (__("Members")) ?? '' %><% } %>
+                      <% if (L.row?.["target_audience"] == "visitors") { %><%- (__("Visitors")) ?? '' %><% } %>
+                    </span>
+                  </td>
+                  <td><%- (L.row?.["place_order"]) ?? '' %></td>
+                  <td class="admin-list-actions-column w-14 text-end">
+                    <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                      <button id="widget-actions-<%- (L.row?.["widget_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> <%- (L.row?.["title"]) ?? '' %>">
+                        <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                      </button>
+                      <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="widget-actions-<%- (L.row?.["widget_id"]) ?? '' %>">
+                        <li>
+                          <a class="dropdown-item px-2" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/widgets/edit/<%- (L.row?.["widget_id"]) ?? '' %>">
+                            <span class="icon-[tabler--edit] size-4" aria-hidden="true"></span>
+                            <%- (__("Edit")) ?? '' %>
+                          </a>
+                        </li>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="widget" data-id="<%- (L.row?.["widget_id"]) ?? '' %>">
+                            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                            <%- (__("Delete")) ?? '' %>
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    <% } else { %>
+      <section class="card admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none" aria-labelledby="admin-widgets-empty-title">
+        <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+          <span class="icon-[tabler--puzzle] size-6" aria-hidden="true"></span>
+        </div>
+        <h2 id="admin-widgets-empty-title"><%- (__("No widgets yet")) ?? '' %></h2>
+        <p><%- (__("Add your first widget to show custom HTML on your website.")) ?? '' %></p>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/widgets/add" class="btn btn-primary btn-sm">
+          <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+          <%- (__("Add New widget")) ?? '' %>
+        </a>
+      </section>
+    <% } %>
+
+  <% } else if (L.sub_view == "edit" || L.sub_view == "add") { %>
+    <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/widgets.php?do=<% if (L.sub_view == "edit") { %>edit&amp;id=<%- (L.data?.["widget_id"]) ?? '' %><% } else { %>add<% } %>">
+      <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+        <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="widget-details-title">
+          <h2 id="widget-details-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Widget Details")) ?? '' %></h2>
+
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="widget-title"><%- (__("Title")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <input type="text" class="input w-full" name="title" id="widget-title" value="<% if (L.sub_view == "edit") { %><%- (L.data?.["title"]) ?? '' %><% } %>" autocomplete="off">
+              <div class="admin-setting-help text-sm leading-relaxed"><%- (__("The title of the widget")) ?? '' %></div>
+            </div>
+          </div>
+
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="widget-place"><%- (__("Place")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <select class="select w-full" name="place" id="widget-place">
+                <% if (L.sub_view == "edit") { %>
+                  <option <% if (L.data?.["place"] == "home") { %>selected<% } %> value="home"><%- (__("Home")) ?? '' %></option>
+                  <option <% if (L.data?.["place"] == "search") { %>selected<% } %> value="search"><%- (__("Search")) ?? '' %></option>
+                  <option <% if (L.data?.["place"] == "people") { %>selected<% } %> value="people"><%- (__("Discover People")) ?? '' %></option>
+                  <option <% if (L.data?.["place"] == "notifications") { %>selected<% } %> value="notifications"><%- (__("Notifications")) ?? '' %></option>
+                  <option <% if (L.data?.["place"] == "post") { %>selected<% } %> value="post"><%- (__("Post")) ?? '' %></option>
+                  <option <% if (L.data?.["place"] == "photo") { %>selected<% } %> value="photo"><%- (__("Photo")) ?? '' %></option>
+                  <option <% if (L.data?.["place"] == "blog") { %>selected<% } %> value="blog"><%- (__("Blog Page")) ?? '' %></option>
+                  <option <% if (L.data?.["place"] == "directory") { %>selected<% } %> value="directory"><%- (__("Directory")) ?? '' %></option>
+                  <option <% if (L.data?.["place"] == "newsfeed_top") { %>selected<% } %> value="newsfeed_top"><%- (__("Newsfeed Top")) ?? '' %></option>
+                  <option <% if (L.data?.["place"] == "newfeed_1") { %>selected<% } %> value="newfeed_1"><%- (__("Posts Feed")) ?? '' %> 1</option>
+                  <option <% if (L.data?.["place"] == "newfeed_2") { %>selected<% } %> value="newfeed_2"><%- (__("Posts Feed")) ?? '' %> 2</option>
+                  <option <% if (L.data?.["place"] == "newfeed_3") { %>selected<% } %> value="newfeed_3"><%- (__("Posts Feed")) ?? '' %> 3</option>
+                <% } else { %>
+                  <option value="home"><%- (__("Home")) ?? '' %></option>
+                  <option value="search"><%- (__("Search")) ?? '' %></option>
+                  <option value="people"><%- (__("Discover People")) ?? '' %></option>
+                  <option value="notifications"><%- (__("Notifications")) ?? '' %></option>
+                  <option value="post"><%- (__("Post")) ?? '' %></option>
+                  <option value="photo"><%- (__("Photo")) ?? '' %></option>
+                  <option value="blog"><%- (__("Blog Page")) ?? '' %></option>
+                  <option value="directory"><%- (__("Directory")) ?? '' %></option>
+                  <option value="newsfeed_top"><%- (__("Newsfeed Top")) ?? '' %></option>
+                  <option value="newfeed_1"><%- (__("Posts Feed")) ?? '' %> 1</option>
+                  <option value="newfeed_2"><%- (__("Posts Feed")) ?? '' %> 2</option>
+                  <option value="newfeed_3"><%- (__("Posts Feed")) ?? '' %> 3</option>
+                <% } %>
+              </select>
+              <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Where to show this widget")) ?? '' %></div>
+            </div>
+          </div>
+
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="widget-language"><%- (__("Language")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <select class="select w-full" name="language_id" id="widget-language">
+                <% if (L.sub_view == "edit") { %>
+                  <option <% if (L.data?.["language_id"] == "0") { %>selected<% } %> value="0"><%- (__("All Languages")) ?? '' %></option>
+                  <% { const __entries_2 = _each(L.system?.["languages"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.language = __v_2;  L.__loop_language = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                    <option <% if (L.data?.["language_id"] == L.language?.["language_id"]) { %>selected<% } %> value="<%- (L.language?.["language_id"]) ?? '' %>"><%- (L.language?.["title"]) ?? '' %></option>
+                  <% } } } %>
+                <% } else { %>
+                  <option value="0"><%- (__("All Languages")) ?? '' %></option>
+                  <% { const __entries_3 = _each(L.system?.["languages"]); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.language = __v_3;  L.__loop_language = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                    <option value="<%- (L.language?.["language_id"]) ?? '' %>"><%- (L.language?.["title"]) ?? '' %></option>
+                  <% } } } %>
+                <% } %>
+              </select>
+              <div class="admin-setting-help text-sm leading-relaxed"><%- (__("For which language this widget will be shown")) ?? '' %></div>
+            </div>
+          </div>
+
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="widget-audience"><%- (__("Target Audience")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <select class="select w-full" name="target_audience" id="widget-audience">
+                <% if (L.sub_view == "edit") { %>
+                  <option <% if (L.data?.["target_audience"] == "all") { %>selected<% } %> value="all"><%- (__("Both Members and Visitors")) ?? '' %></option>
+                  <option <% if (L.data?.["target_audience"] == "members") { %>selected<% } %> value="members"><%- (__("Only Members")) ?? '' %></option>
+                  <option <% if (L.data?.["target_audience"] == "visitors") { %>selected<% } %> value="visitors"><%- (__("Only Visitors")) ?? '' %></option>
+                <% } else { %>
+                  <option value="all"><%- (__("Both Members and Visitors")) ?? '' %></option>
+                  <option value="members"><%- (__("Only Members")) ?? '' %></option>
+                  <option value="visitors"><%- (__("Only Visitors")) ?? '' %></option>
+                <% } %>
+              </select>
+              <div class="admin-setting-help text-sm leading-relaxed"><%- (__("For which target audience this widget will be shown")) ?? '' %></div>
+            </div>
+          </div>
+
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="widget-order"><%- (__("Order")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <input type="text" class="input w-full" name="place_order" id="widget-order" value="<% if (L.sub_view == "edit") { %><%- (L.data?.["place_order"]) ?? '' %><% } else { %><%- (L.next_order) ?? '' %><% } %>" autocomplete="off">
+              <div class="admin-setting-help text-sm leading-relaxed"><%- (__("The order of this widget in the selected place")) ?? '' %></div>
+            </div>
+          </div>
+
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="widget-html"><%- (__("HTML")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <textarea class="textarea w-full font-mono text-xs max-md:text-base" name="message" id="widget-html" rows="8"><% if (L.sub_view == "edit") { %><%- (L.data?.["code"]) ?? '' %><% } %></textarea>
+              <div class="admin-setting-help text-sm leading-relaxed"><%- (__("The HTML code of the widget")) ?? '' %></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+          <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+            <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+            <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+          </div>
+          <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+            <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+          </div>
+        </div>
+      </section>
+    </form>
+  <% } %>
+  <% if (L.sub_view == "edit" || L.sub_view == "add") { %>
+    </div>
+  <% } %>
+</section>

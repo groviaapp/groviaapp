@@ -1,0 +1,20 @@
+<%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--photo]"), "_title": (__("Select Photo")) }) %>
+<div class="modal__body flex flex-col gap-4">
+  <% if (L.photos) { %>
+    <div>
+      <ul class="grid grid-cols-3 gap-2">
+        <% { const __entries_1 = _each(L.photos); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.photo = __v_1;  L.__loop_photo = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+          <%- _inc("__feeds_profile_photo.tpl", { "_filter": (L.filter) }) %>
+        <% } } } %>
+      </ul>
+      <!-- see-more -->
+      <button type="button" class="see-more js_see-more mt-4 w-full flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="profile_photos" data-id="<%- (L.id) ?? '' %>" data-type='<%- (L.type) ?? '' %>' data-filter="<%- (L.filter) ?? '' %>">
+        <span><%- (__("See More")) ?? '' %></span>
+        <div class="loading loading-spinner loading-sm hidden"></div>
+      </button>
+      <!-- see-more -->
+    </div>
+  <% } else { %>
+    <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--photo]") }) %>
+  <% } %>
+</div>

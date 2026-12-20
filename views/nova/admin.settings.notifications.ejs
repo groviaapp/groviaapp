@@ -1,0 +1,577 @@
+<section class="admin-settings-page" aria-labelledby="settings-notifications-title">
+  <div class="admin-settings-heading grid gap-1.5">
+    <h1 id="settings-notifications-title" class="text-2xl font-semibold"><%- (__("Notifications Settings")) ?? '' %></h1>
+    <p class="text-base-content/60 text-sm"><%- (__("Website, email, and push notifications.")) ?? '' %></p>
+  </div>
+  <nav class="tabs admin-settings-nav" role="tablist" aria-label="<%- (__("Notifications Settings")) ?? '' %>" aria-orientation="vertical">
+    <button type="button" id="settings-notifications-tab-0" class="tab active-tab:tab-active active" data-tab="#Website" aria-controls="Website" role="tab" aria-selected="true"><span class="icon-[tabler--bell] size-4" aria-hidden="true"></span><%- (__("Website Notifications")) ?? '' %></button>
+    <button type="button" id="settings-notifications-tab-1" class="tab active-tab:tab-active" data-tab="#Email" aria-controls="Email" role="tab" aria-selected="false"><span class="icon-[tabler--mail] size-4" aria-hidden="true"></span><%- (__("Email Notifications")) ?? '' %></button>
+    <button type="button" id="settings-notifications-tab-2" class="tab active-tab:tab-active" data-tab="#Push" aria-controls="Push" role="tab" aria-selected="false"><span class="icon-[tabler--broadcast] size-4" aria-hidden="true"></span><%- (__("Push Notifications")) ?? '' %></button>
+  </nav>
+  <div class="admin-settings-panel js_admin-settings-panel" id="Website" role="tabpanel" tabindex="0">
+    <form class="js_ajax-forms" data-url="admin/settings.php?edit=website_notifications">
+      <div class="admin-settings-layout block">
+<div class="admin-settings-form flex min-w-0 flex-col gap-4">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6 admin-settings-section-plain">
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("profile_notifications"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="profile_notification_enabled"><%- (__("Profile Visit Notification")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="profile_notification_enabled-help"><%- (__("Turn the profile visit notification On and Off")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="profile_notification_enabled" id="profile_notification_enabled" <% if (L.system?.["profile_notification_enabled"]) { %>checked<% } %> aria-describedby="profile_notification_enabled-help">
+                </div>
+              </div>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("browser_notifications"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="browser_notifications_enabled"><%- (__("Browser Notifications")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="browser_notifications_enabled-help"><%- (__("Turn the browser notifications On and Off")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="browser_notifications_enabled" id="browser_notifications_enabled" <% if (L.system?.["browser_notifications_enabled"]) { %>checked<% } %> aria-describedby="browser_notifications_enabled-help">
+                </div>
+              </div>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("noty_notifications"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="noty_notifications_enabled"><%- (__("Noty Notifications")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="noty_notifications_enabled-help">
+                    <%- (__("Turn the noty notifications On and Off")) ?? '' %> (<a target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/content/themes/<%- (L.system?.["theme"]) ?? '' %>/images/screenshots/noty_notification.png"><%- (__("preview")) ?? '' %></a>)
+                  </div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="noty_notifications_enabled" id="noty_notifications_enabled" <% if (L.system?.["noty_notifications_enabled"]) { %>checked<% } %> aria-describedby="noty_notifications_enabled-help">
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="admin-settings-panel js_admin-settings-panel hidden" id="Email" role="tabpanel" tabindex="0">
+    <form class="js_ajax-forms" data-url="admin/settings.php?edit=email_notifications">
+      <div class="admin-settings-layout block">
+<div class="admin-settings-form flex min-w-0 flex-col gap-4">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6">
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("newsletter"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="email_notifications"><%- (__("Email Notifications")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="email_notifications-help"><%- (__("Enable/Disable email notifications system")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="email_notifications" id="email_notifications" <% if (L.system?.["email_notifications"]) { %>checked<% } %> aria-describedby="email_notifications-help">
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field" role="group" aria-labelledby="email_user_when-label">
+                <div class="label-text" id="email_user_when-label"><%- (__("Email User When")) ?? '' %></div>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                    <input type="checkbox" class="checkbox checkbox-primary" name="email_post_likes" id="email_post_likes" <% if (L.system?.["email_post_likes"]) { %>checked<% } %>>
+                    <label class="label-text" for="email_post_likes"><%- (__("Someone reacted to his post")) ?? '' %></label>
+                  </div>
+                  <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                    <input type="checkbox" class="checkbox checkbox-primary" name="email_post_comments" id="email_post_comments" <% if (L.system?.["email_post_comments"]) { %>checked<% } %>>
+                    <label class="label-text" for="email_post_comments"><%- (__("Someone commented on his post")) ?? '' %></label>
+                  </div>
+                  <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                    <input type="checkbox" class="checkbox checkbox-primary" name="email_post_shares" id="email_post_shares" <% if (L.system?.["email_post_shares"]) { %>checked<% } %>>
+                    <label class="label-text" for="email_post_shares"><%- (__("Someone shared his post")) ?? '' %></label>
+                  </div>
+                  <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                    <input type="checkbox" class="checkbox checkbox-primary" name="email_wall_posts" id="email_wall_posts" <% if (L.system?.["email_wall_posts"]) { %>checked<% } %>>
+                    <label class="label-text" for="email_wall_posts"><%- (__("Someone posted on his timeline")) ?? '' %></label>
+                  </div>
+                  <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                    <input type="checkbox" class="checkbox checkbox-primary" name="email_mentions" id="email_mentions" <% if (L.system?.["email_mentions"]) { %>checked<% } %>>
+                    <label class="label-text" for="email_mentions"><%- (__("Someone mentioned him")) ?? '' %></label>
+                  </div>
+                  <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                    <input type="checkbox" class="checkbox checkbox-primary" name="email_profile_visits" id="email_profile_visits" <% if (L.system?.["email_profile_visits"]) { %>checked<% } %>>
+                    <label class="label-text" for="email_profile_visits"><%- (__("Someone visited his profile")) ?? '' %></label>
+                  </div>
+                  <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                    <input type="checkbox" class="checkbox checkbox-primary" name="email_friend_requests" id="email_friend_requests" <% if (L.system?.["email_friend_requests"]) { %>checked<% } %>>
+                    <label class="label-text" for="email_friend_requests"><%- (__("Someone sent him or accepted his friend requset")) ?? '' %></label>
+                  </div>
+                  <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                    <input type="checkbox" class="checkbox checkbox-primary" name="email_user_verification" id="email_user_verification" <% if (L.system?.["email_user_verification"]) { %>checked<% } %>>
+                    <label class="label-text" for="email_user_verification"><%- (__("Admin approved/declined my verification requests")) ?? '' %></label>
+                  </div>
+                  <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                    <input type="checkbox" class="checkbox checkbox-primary" name="email_user_post_approval" id="email_user_post_approval" <% if (L.system?.["email_user_post_approval"]) { %>checked<% } %>>
+                    <label class="label-text" for="email_user_post_approval"><%- (__("Admin approved my pending posts")) ?? '' %></label>
+                  </div>
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field" role="group" aria-labelledby="email_admin_when-label">
+                <div class="label-text" id="email_admin_when-label"><%- (__("Email Admin When")) ?? '' %></div>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                    <input type="checkbox" class="checkbox checkbox-primary" name="email_admin_verifications" id="email_admin_verifications" <% if (L.system?.["email_admin_verifications"]) { %>checked<% } %>>
+                    <label class="label-text" for="email_admin_verifications"><%- (__("Verification request sent by user/page")) ?? '' %></label>
+                  </div>
+                  <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                    <input type="checkbox" class="checkbox checkbox-primary" name="email_admin_post_approval" id="email_admin_post_approval" <% if (L.system?.["email_admin_post_approval"]) { %>checked<% } %>>
+                    <label class="label-text" for="email_admin_post_approval"><%- (__("Post published and needs approval")) ?? '' %></label>
+                  </div>
+                  <div class="admin-settings-choice my-1 flex items-start gap-2.5">
+                    <input type="checkbox" class="checkbox checkbox-primary" name="email_admin_user_approval" id="email_admin_user_approval" <% if (L.system?.["email_admin_user_approval"]) { %>checked<% } %>>
+                    <label class="label-text" for="email_admin_user_approval"><%- (__("New user needs approval")) ?? '' %></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="admin-settings-panel js_admin-settings-panel hidden" id="Push" role="tabpanel" tabindex="0">
+    <form class="js_ajax-forms" data-url="admin/settings.php?edit=push_notifications">
+      <div class="admin-settings-layout block">
+<div class="admin-settings-form flex min-w-0 flex-col gap-4">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6 admin-settings-section-plain">
+              <h3 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Push Provider")) ?? '' %></h3>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field" role="group" aria-labelledby="push_provider_web-label">
+                <div class="label-text" id="push_provider_web-label"><%- (__("Web & Web-View Apps")) ?? '' %></div>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <div class="admin-settings-provider-group flex flex-wrap items-stretch gap-3">
+                    <label class="admin-settings-provider-card">
+                      <span class="admin-settings-provider-logo">
+                        <%- _inc("__svg_icons.tpl", { "icon": ("onesignal"), "width": ("32px"), "height": ("32px") }) %>
+                      </span>
+                      <span class="label-text"><%- (__("OneSignal")) ?? '' %></span>
+                      <input type="radio" name="push_provider_web" value="onesignal" id="push_provider_web_onesignal" class="radio radio-primary" <% if (L.system?.["push_provider_web"] != "firebase") { %>checked<% } %>>
+                    </label>
+                    <label class="admin-settings-provider-card">
+                      <span class="admin-settings-provider-logo">
+                        <%- _inc("__svg_icons.tpl", { "icon": ("firebase"), "width": ("32px"), "height": ("32px") }) %>
+                      </span>
+                      <span class="label-text"><%- (__("Firebase")) ?? '' %></span>
+                      <input type="radio" name="push_provider_web" value="firebase" id="push_provider_web_firebase" class="radio radio-primary" <% if (L.system?.["push_provider_web"] == "firebase") { %>checked<% } %>>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field" role="group" aria-labelledby="push_provider_messenger-label">
+                <div class="label-text" id="push_provider_messenger-label"><%- (__("Messaging Apps")) ?? '' %></div>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <div class="admin-settings-provider-group flex flex-wrap items-stretch gap-3">
+                    <label class="admin-settings-provider-card">
+                      <span class="admin-settings-provider-logo">
+                        <%- _inc("__svg_icons.tpl", { "icon": ("onesignal"), "width": ("32px"), "height": ("32px") }) %>
+                      </span>
+                      <span class="label-text"><%- (__("OneSignal")) ?? '' %></span>
+                      <input type="radio" name="push_provider_messenger" value="onesignal" id="push_provider_messenger_onesignal" class="radio radio-primary" <% if (L.system?.["push_provider_messenger"] != "firebase") { %>checked<% } %>>
+                    </label>
+                    <label class="admin-settings-provider-card">
+                      <span class="admin-settings-provider-logo">
+                        <%- _inc("__svg_icons.tpl", { "icon": ("firebase"), "width": ("32px"), "height": ("32px") }) %>
+                      </span>
+                      <span class="label-text"><%- (__("Firebase")) ?? '' %></span>
+                      <input type="radio" name="push_provider_messenger" value="firebase" id="push_provider_messenger_firebase" class="radio radio-primary" <% if (L.system?.["push_provider_messenger"] == "firebase") { %>checked<% } %>>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field" role="group" aria-labelledby="push_provider_timeline-label">
+                <div class="flex min-w-0 items-center gap-2">
+                  <div class="label-text" id="push_provider_timeline-label"><%- (__("Timeline Apps")) ?? '' %></div>
+                  <span class="badge badge-soft badge-warning badge-sm shrink-0 rounded-full"><%- (__("Coming Soon")) ?? '' %></span>
+                </div>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <div class="admin-settings-provider-group flex flex-wrap items-stretch gap-3">
+                    <label class="admin-settings-provider-card">
+                      <span class="admin-settings-provider-logo">
+                        <%- _inc("__svg_icons.tpl", { "icon": ("onesignal"), "width": ("32px"), "height": ("32px") }) %>
+                      </span>
+                      <span class="label-text"><%- (__("OneSignal")) ?? '' %></span>
+                      <input type="radio" name="push_provider_timeline" value="onesignal" id="push_provider_timeline_onesignal" class="radio radio-primary" <% if (L.system?.["push_provider_timeline"] != "firebase") { %>checked<% } %>>
+                    </label>
+                    <label class="admin-settings-provider-card">
+                      <span class="admin-settings-provider-logo">
+                        <%- _inc("__svg_icons.tpl", { "icon": ("firebase"), "width": ("32px"), "height": ("32px") }) %>
+                      </span>
+                      <span class="label-text"><%- (__("Firebase")) ?? '' %></span>
+                      <input type="radio" name="push_provider_timeline" value="firebase" id="push_provider_timeline_firebase" class="radio radio-primary" <% if (L.system?.["push_provider_timeline"] == "firebase") { %>checked<% } %>>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Each app sends its push notifications with one provider only, so members never get the same notification twice")) ?? '' %></div>
+            </div>
+            <div class="border-t border-base-300 px-6 pt-6">
+              <div class="card min-w-0 border border-base-300 bg-base-100 p-2 shadow-none">
+                <nav class="tabs admin-settings-nav admin-form-tabs" role="tablist" aria-label="<%- (__("Push Notifications")) ?? '' %>" aria-orientation="horizontal">
+                  <button type="button" id="settings-push-tab-firebase" class="tab active-tab:tab-active active flex-1! justify-center!" data-tab="#PushFirebase" aria-controls="PushFirebase" role="tab" aria-selected="true"><%- _inc("__svg_icons.tpl", { "icon": ("firebase"), "width": ("18px"), "height": ("18px") }) %><%- (__("Firebase")) ?? '' %></button>
+                  <button type="button" id="settings-push-tab-onesignal" class="tab active-tab:tab-active flex-1! justify-center!" data-tab="#PushOneSignal" aria-controls="PushOneSignal" role="tab" aria-selected="false"><%- _inc("__svg_icons.tpl", { "icon": ("onesignal"), "width": ("18px"), "height": ("18px") }) %><%- (__("OneSignal")) ?? '' %></button>
+                </nav>
+              </div>
+            </div>
+            <!-- firebase -->
+            <div id="PushFirebase" role="tabpanel" aria-labelledby="settings-push-tab-firebase" tabindex="0">
+              <div class="admin-settings-section flex flex-col gap-5 p-6 admin-settings-section-plain">
+                <h3 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Firebase Cloud Messaging")) ?? '' %></h3>
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <span class="icon-[tabler--flame] size-8 text-warning" aria-hidden="true"></span>
+                  </div>
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="firebase_enabled"><%- (__("Firebase Push Notifications")) ?? '' %></label>
+                    <div class="admin-setting-help text-sm leading-relaxed" id="firebase_enabled-help"><%- (__("Free push notifications for Web, Web-View and Native Apps with Firebase Cloud Messaging")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="firebase_enabled" id="firebase_enabled" <% if (L.system?.["firebase_enabled"]) { %>checked<% } %> aria-describedby="firebase_enabled-help">
+                  </div>
+                </div>
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <span class="icon-[tabler--bell-ringing] size-8" aria-hidden="true"></span>
+                  </div>
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="firebase_prompt_enabled"><%- (__("Subscribe Prompt")) ?? '' %></label>
+                    <div class="admin-setting-help text-sm leading-relaxed" id="firebase_prompt_enabled-help"><%- (__("Ask members on the newsfeed to turn on push notifications (Firebase for Web Apps)")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="firebase_prompt_enabled" id="firebase_prompt_enabled" <% if (L.system?.["firebase_prompt_enabled"]) { %>checked<% } %> aria-describedby="firebase_prompt_enabled-help">
+                  </div>
+                </div>
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="firebase_service_account"><%- (__("Service Account JSON")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <% if (!L.user?._data?.["user_demo"]) { %>
+                      <% if (L.firebase?.["account"]) { %>
+                        <div class="flex min-w-0 items-center gap-2 text-sm">
+                          <span class="badge badge-soft badge-success badge-sm shrink-0 rounded-full"><%- (__("Saved")) ?? '' %></span>
+                          <span class="min-w-0 truncate text-base-content/70" title="<%- (_mod(L.firebase?.["account"]?.["project_id"], "escape", "html")) ?? '' %> · <%- (_mod(L.firebase?.["account"]?.["client_email"], "escape", "html")) ?? '' %>"><%- (_mod(L.firebase?.["account"]?.["project_id"], "escape", "html")) ?? '' %> · <%- (_mod(L.firebase?.["account"]?.["client_email"], "escape", "html")) ?? '' %></span>
+                        </div>
+                      <% } %>
+                      <textarea class="textarea w-full font-mono text-xs" rows="6" name="firebase_service_account" id="firebase_service_account" placeholder='{ "type": "service_account", "project_id": "…", "private_key": "…", "client_email": "…" }' aria-describedby="firebase_service_account-help" spellcheck="false" autocomplete="off"></textarea>
+                    <% } else { %>
+                      <input type="password" class="input w-full" id="firebase_service_account" value="*********">
+                    <% } %>
+                    <div class="admin-setting-help text-sm leading-relaxed" id="firebase_service_account-help"><%- (__("Firebase Console › Project Settings › Service Accounts › Generate new private key, then paste the whole JSON file")) ?? '' %><% if (L.firebase?.["account"]) { %>. <%- (__("Leave it empty to keep the saved key")) ?? '' %><% } %></div>
+                  </div>
+                </div>
+                <div class="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2">
+                  <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                    <label class="label-text" for="firebase_api_key"><%- (__("Web API Key")) ?? '' %></label>
+                    <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                      <% if (!L.user?._data?.["user_demo"]) { %>
+                        <input type="text" class="input w-full" name="firebase_api_key" id="firebase_api_key" value="<%- (L.system?.["firebase_api_key"]) ?? '' %>" autocomplete="off">
+                      <% } else { %>
+                        <input type="password" class="input w-full" id="firebase_api_key" value="*********">
+                      <% } %>
+                    </div>
+                  </div>
+                  <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                    <label class="label-text" for="firebase_messaging_sender_id"><%- (__("Messaging Sender ID")) ?? '' %></label>
+                    <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                      <% if (!L.user?._data?.["user_demo"]) { %>
+                        <input type="text" class="input w-full" name="firebase_messaging_sender_id" id="firebase_messaging_sender_id" value="<%- (L.system?.["firebase_messaging_sender_id"]) ?? '' %>" autocomplete="off">
+                      <% } else { %>
+                        <input type="password" class="input w-full" id="firebase_messaging_sender_id" value="*********">
+                      <% } %>
+                    </div>
+                  </div>
+                  <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                    <label class="label-text" for="firebase_app_id"><%- (__("Web App ID")) ?? '' %></label>
+                    <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                      <% if (!L.user?._data?.["user_demo"]) { %>
+                        <input type="text" class="input w-full" name="firebase_app_id" id="firebase_app_id" value="<%- (L.system?.["firebase_app_id"]) ?? '' %>" autocomplete="off">
+                      <% } else { %>
+                        <input type="password" class="input w-full" id="firebase_app_id" value="*********">
+                      <% } %>
+                    </div>
+                  </div>
+                  <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                    <label class="label-text" for="firebase_vapid_key"><%- (__("Web Push Certificate Key")) ?? '' %></label>
+                    <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                      <% if (!L.user?._data?.["user_demo"]) { %>
+                        <input type="text" class="input w-full" name="firebase_vapid_key" id="firebase_vapid_key" value="<%- (L.system?.["firebase_vapid_key"]) ?? '' %>" autocomplete="off">
+                      <% } else { %>
+                        <input type="password" class="input w-full" id="firebase_vapid_key" value="*********">
+                      <% } %>
+                    </div>
+                  </div>
+                </div>
+                <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Web app config: Firebase Console › Project Settings › General › Your apps. Web push certificate key: Project Settings › Cloud Messaging › Web Push certificates")) ?? '' %></div>
+              </div>
+              <div class="admin-settings-section flex flex-col gap-5 p-6">
+                <div class="flex min-w-0 items-center justify-between gap-3">
+                  <h3 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Firebase Status")) ?? '' %></h3>
+                  <% if (!L.system?.["firebase_enabled"]) { %>
+                    <span class="badge badge-soft badge-sm shrink-0 rounded-full"><%- (__("Disabled")) ?? '' %></span>
+                  <% } else if (!L.firebase?.["account"]) { %>
+                    <span class="badge badge-soft badge-warning badge-sm shrink-0 rounded-full"><%- (__("Not Configured")) ?? '' %></span>
+                  <% } else if (L.firebase?.["stats"]?.["last_error"] && (!L.firebase?.["stats"]?.["last_sent"] || L.firebase?.["stats"]?.["last_error_time"] > L.firebase?.["stats"]?.["last_sent"])) { %>
+                    <span class="badge badge-soft badge-error badge-sm shrink-0 rounded-full"><%- (__("Error")) ?? '' %></span>
+                  <% } else { %>
+                    <span class="badge badge-soft badge-success badge-sm shrink-0 rounded-full"><%- (__("Active")) ?? '' %></span>
+                  <% } %>
+                </div>
+                <!-- devices -->
+                <div class="flex min-w-0 flex-col gap-3">
+                  <div class="label-text"><%- (__("Subscribed Devices")) ?? '' %></div>
+                  <div class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                  <div class="flex min-w-0 items-center gap-3 rounded-box border border-base-300 p-4">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-field bg-base-200">
+                      <span class="icon-[tabler--world] size-5 text-base-content/70" aria-hidden="true"></span>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-xl font-semibold leading-tight tabular-nums"><%- (_mod(L.firebase?.["devices"]?.["web"], "number_format")) ?? '' %></div>
+                      <div class="truncate text-sm text-base-content/60" title="<%- (__("Browsers")) ?? '' %>"><%- (__("Browsers")) ?? '' %></div>
+                    </div>
+                  </div>
+                  <div class="flex min-w-0 items-center gap-3 rounded-box border border-base-300 p-4">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-field bg-base-200">
+                      <span class="icon-[tabler--device-mobile] size-5 text-base-content/70" aria-hidden="true"></span>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-xl font-semibold leading-tight tabular-nums"><%- (_mod(L.firebase?.["devices"]?.["webview"], "number_format")) ?? '' %></div>
+                      <div class="truncate text-sm text-base-content/60" title="<%- (__("Web-View Apps")) ?? '' %>"><%- (__("Web-View Apps")) ?? '' %></div>
+                    </div>
+                  </div>
+                  <div class="flex min-w-0 items-center gap-3 rounded-box border border-base-300 p-4">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-field bg-base-200">
+                      <span class="icon-[tabler--apps] size-5 text-base-content/70" aria-hidden="true"></span>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-xl font-semibold leading-tight tabular-nums"><%- (_mod(L.firebase?.["devices"]?.["timeline"], "number_format")) ?? '' %></div>
+                      <div class="truncate text-sm text-base-content/60" title="<%- (__("Timeline Apps")) ?? '' %>"><%- (__("Timeline Apps")) ?? '' %></div>
+                    </div>
+                  </div>
+                  <div class="flex min-w-0 items-center gap-3 rounded-box border border-base-300 p-4">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-field bg-base-200">
+                      <span class="icon-[tabler--message-circle] size-5 text-base-content/70" aria-hidden="true"></span>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-xl font-semibold leading-tight tabular-nums"><%- (_mod(L.firebase?.["devices"]?.["messenger"], "number_format")) ?? '' %></div>
+                      <div class="truncate text-sm text-base-content/60" title="<%- (__("Messaging Apps")) ?? '' %>"><%- (__("Messaging Apps")) ?? '' %></div>
+                    </div>
+                  </div>
+                  </div>
+                </div>
+                <!-- devices -->
+                <!-- delivery -->
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <span class="icon-[tabler--send] size-8" aria-hidden="true"></span>
+                  </div>
+                  <div>
+                    <div class="admin-setting-label block text-sm font-medium leading-normal"><%- (__("Sent Today")) ?? '' %></div>
+                    <div class="admin-setting-help text-sm leading-relaxed"><% if (L.firebase?.["stats"]?.["last_sent"]) { %><%- (__("Last sent")) ?? '' %>: <%- (L.firebase?.["stats"]?.["last_sent"]) ?? '' %> (UTC)<% } else { %><%- (__("No push notifications have been sent yet")) ?? '' %><% } %></div>
+                  </div>
+                  <div class="text-end text-lg font-semibold tabular-nums"><%- (_mod(L.firebase?.["stats"]?.["sent_today"], "number_format")) ?? '' %></div>
+                </div>
+                <% if (L.firebase?.["stats"]?.["last_error"]) { %>
+                  <div class="alert alert-soft alert-error min-w-0" role="status">
+                    <div class="flex min-w-0 flex-col gap-1">
+                      <div class="text-sm font-medium"><%- (__("Last Error")) ?? '' %> <span class="font-normal opacity-70">· <%- (L.firebase?.["stats"]?.["last_error_time"]) ?? '' %> (UTC)</span></div>
+                      <div class="text-sm [overflow-wrap:anywhere]"><%- (_mod(L.firebase?.["stats"]?.["last_error"], "escape", "html")) ?? '' %></div>
+                    </div>
+                  </div>
+                <% } %>
+                <!-- delivery -->
+                <!-- tools -->
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <span class="icon-[tabler--bell-check] size-8" aria-hidden="true"></span>
+                  </div>
+                  <div>
+                    <div class="admin-setting-label block text-sm font-medium leading-normal"><%- (__("Test Push")) ?? '' %></div>
+                    <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Check the connection and send a test push to your own subscribed devices")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <button type="button" class="btn btn-outline btn-sm js_admin-tester" data-handle="firebase">
+                      <span class="icon-[tabler--send] size-4" aria-hidden="true"></span><%- (__("Send Test Push")) ?? '' %>
+                    </button>
+                  </div>
+                </div>
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <span class="icon-[tabler--trash] size-8" aria-hidden="true"></span>
+                  </div>
+                  <div>
+                    <div class="admin-setting-label block text-sm font-medium leading-normal"><%- (__("Clean Up Devices")) ?? '' %></div>
+                    <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Remove devices not seen in 270 days, failing devices, and devices of deleted users or ended sessions. Cron does this automatically")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <button type="button" class="btn btn-outline btn-sm js_admin-tester" data-handle="firebase_cleanup" data-confirm-title="<%- (_mod(__("Clean Up"), "escape", "html")) ?? '' %>">
+                      <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span><%- (__("Clean Up")) ?? '' %>
+                    </button>
+                  </div>
+                </div>
+                <!-- tools -->
+              </div>
+            </div>
+            <!-- firebase -->
+            <!-- onesignal -->
+            <div id="PushOneSignal" class="hidden" role="tabpanel" aria-labelledby="settings-push-tab-onesignal" tabindex="0">
+              <div class="admin-settings-section flex flex-col gap-5 p-6 admin-settings-section-plain">
+                <h3 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Web Apps")) ?? '' %></h3>
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <%- _inc("__svg_icons.tpl", { "icon": ("onesignal"), "width": ("32px"), "height": ("32px") }) %>
+                  </div>
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="onesignal_notification_enabled"><%- (__("OneSignal Push Notifications")) ?? '' %></label>
+                    <div class="admin-setting-help text-sm leading-relaxed" id="onesignal_notification_enabled-help"><%- (__("Turn the OneSignal push notification for Web Apps and Web-View Apps")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="onesignal_notification_enabled" id="onesignal_notification_enabled" <% if (L.system?.["onesignal_notification_enabled"]) { %>checked<% } %> aria-describedby="onesignal_notification_enabled-help">
+                  </div>
+                </div>
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="onesignal_notify_button_enabled"><%- (__("Subscription Bell")) ?? '' %></label>
+                    <div class="admin-setting-help text-sm leading-relaxed" id="onesignal_notify_button_enabled-help"><%- (__("Show the OneSignal subscription bell icon on the website")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="onesignal_notify_button_enabled" id="onesignal_notify_button_enabled" <% if (L.system?.["onesignal_notify_button_enabled"]) { %>checked<% } %> aria-describedby="onesignal_notify_button_enabled-help">
+                  </div>
+                </div>
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="onesignal_app_id"><%- (__("OneSignal APP ID")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <% if (!L.user?._data?.["user_demo"]) { %>
+                      <input type="text" class="input w-full" name="onesignal_app_id" id="onesignal_app_id" value="<%- (L.system?.["onesignal_app_id"]) ?? '' %>">
+                    <% } else { %>
+                      <input type="password" class="input w-full" id="onesignal_app_id" value="*********">
+                    <% } %>
+                  </div>
+                </div>
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="onesignal_api_key"><%- (__("OneSignal REST API Key")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <% if (!L.user?._data?.["user_demo"]) { %>
+                      <input type="text" class="input w-full" name="onesignal_api_key" id="onesignal_api_key" value="<%- (L.system?.["onesignal_api_key"]) ?? '' %>">
+                    <% } else { %>
+                      <input type="password" class="input w-full" id="onesignal_api_key" value="*********">
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+              <div class="admin-settings-section flex flex-col gap-5 p-6">
+                <h3 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Messaging Apps")) ?? '' %></h3>
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <%- _inc("__svg_icons.tpl", { "icon": ("onesignal"), "width": ("32px"), "height": ("32px") }) %>
+                  </div>
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="onesignal_messenger_notification_enabled"><%- (__("OneSignal Push Notifications")) ?? '' %></label>
+                    <div class="admin-setting-help text-sm leading-relaxed" id="onesignal_messenger_notification_enabled-help"><%- (__("Turn the OneSignal push notification for Native Messenger Apps")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="onesignal_messenger_notification_enabled" id="onesignal_messenger_notification_enabled" <% if (L.system?.["onesignal_messenger_notification_enabled"]) { %>checked<% } %> aria-describedby="onesignal_messenger_notification_enabled-help">
+                  </div>
+                </div>
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="onesignal_messenger_app_id"><%- (__("OneSignal APP ID")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <% if (!L.user?._data?.["user_demo"]) { %>
+                      <input type="text" class="input w-full" name="onesignal_messenger_app_id" id="onesignal_messenger_app_id" value="<%- (L.system?.["onesignal_messenger_app_id"]) ?? '' %>">
+                    <% } else { %>
+                      <input type="password" class="input w-full" id="onesignal_messenger_app_id" value="*********">
+                    <% } %>
+                  </div>
+                </div>
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="onesignal_messenger_api_key"><%- (__("OneSignal REST API Key")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <% if (!L.user?._data?.["user_demo"]) { %>
+                      <input type="text" class="input w-full" name="onesignal_messenger_api_key" id="onesignal_messenger_api_key" value="<%- (L.system?.["onesignal_messenger_api_key"]) ?? '' %>">
+                    <% } else { %>
+                      <input type="password" class="input w-full" id="onesignal_messenger_api_key" value="*********">
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+              <div class="admin-settings-section flex flex-col gap-5 p-6">
+                <div class="flex min-w-0 items-center justify-between gap-3">
+                  <h3 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Timeline Apps")) ?? '' %></h3>
+                  <span class="badge badge-soft badge-warning badge-sm shrink-0 rounded-full"><%- (__("Coming Soon")) ?? '' %></span>
+                </div>
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <%- _inc("__svg_icons.tpl", { "icon": ("onesignal"), "width": ("32px"), "height": ("32px") }) %>
+                  </div>
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="onesignal_timeline_notification_enabled"><%- (__("OneSignal Push Notifications")) ?? '' %></label>
+                    <div class="admin-setting-help text-sm leading-relaxed" id="onesignal_timeline_notification_enabled-help"><%- (__("Turn the OneSignal push notification for Native Timeline Apps")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="onesignal_timeline_notification_enabled" id="onesignal_timeline_notification_enabled" <% if (L.system?.["onesignal_timeline_notification_enabled"]) { %>checked<% } %> aria-describedby="onesignal_timeline_notification_enabled-help">
+                  </div>
+                </div>
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="onesignal_timeline_app_id"><%- (__("OneSignal APP ID")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <% if (!L.user?._data?.["user_demo"]) { %>
+                      <input type="text" class="input w-full" name="onesignal_timeline_app_id" id="onesignal_timeline_app_id" value="<%- (L.system?.["onesignal_timeline_app_id"]) ?? '' %>">
+                    <% } else { %>
+                      <input type="password" class="input w-full" id="onesignal_timeline_app_id" value="*********">
+                    <% } %>
+                  </div>
+                </div>
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="onesignal_timeline_api_key"><%- (__("OneSignal REST API Key")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <% if (!L.user?._data?.["user_demo"]) { %>
+                      <input type="text" class="input w-full" name="onesignal_timeline_api_key" id="onesignal_timeline_api_key" value="<%- (L.system?.["onesignal_timeline_api_key"]) ?? '' %>">
+                    <% } else { %>
+                      <input type="password" class="input w-full" id="onesignal_timeline_api_key" value="*********">
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- onesignal -->
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>

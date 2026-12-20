@@ -1,0 +1,60 @@
+<!doctype html>
+<html data-lang="<%- (L.system?.["language"]?.["code"]) ?? '' %>" <% if (L.system?.["language"]?.["dir"] == "RTL") { %> dir="RTL" <% } %>>
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title><%- (_mod(L.page_title, "truncate", 70)) ?? '' %></title>
+    <%- _inc("_head.fonts.tpl", { "_mono": (false) }) %>
+    <link rel="stylesheet" href="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/plyr/dist/plyr.css" />
+    <link rel="stylesheet" href="<%- (L.system?.["system_url"]) ?? '' %>/content/themes/<%- (L.system?.["theme"]) ?? '' %>/css/embed.css?v=<%- (L.system?.["system_version"]) ?? '' %>" />
+    <style>
+      :root {
+        --plyr-color-main: <% if (L.system?.["css_btn_primary"]) { %><%- (L.system?.["css_btn_primary"]) ?? '' %><% } else if (L.system?.["css_link_color"]) { %><%- (L.system?.["css_link_color"]) ?? '' %><% } else { %>#5e72e4<% } %>;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="embed-video-wrapper">
+      <%- _inc("__embed_video.tpl", {}) %>
+    </div>
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/plyr/dist/plyr.min.js" defer></script>
+    <script src="<%- (L.system?.["system_url"]) ?? '' %>/node_modules/hls.js/dist/hls.min.js" defer></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        var video = document.querySelector('video.js_video-plyr');
+        if (!video) {
+          return;
+        }
+        var ratio = <% if (L.system?.["fluid_videos_enabled"]) { %>null<% } else { %>'16:9'<% } %>;
+        var controls = ['play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'pip', 'airplay', 'fullscreen'];
+        if (window.innerWidth <= 768) {
+          controls.splice(controls.indexOf('volume'), 1);
+        }
+        var player = new Plyr(video, {
+          ratio: ratio,
+          fullscreen: {
+            iosNative: true
+          },
+          controls: controls,
+          settings: ['captions', 'quality', 'speed', 'loop'],
+          hideControls: true,
+          storage: true
+        });
+        var source = video.querySelector('source');
+        if (source && source.getAttribute('src') && source.getAttribute('src').endsWith('.m3u8')) {
+          if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+            var hls = new Hls();
+            hls.loadSource(source.getAttribute('src'));
+            hls.attachMedia(video);
+          } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            video.src = source.getAttribute('src');
+          }
+        }
+      });
+    </script>
+  </body>
+
+</html>

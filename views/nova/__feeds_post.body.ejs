@@ -1,0 +1,1323 @@
+<!-- post header -->
+<div class="post-header flex items-start gap-3 <% if (L._shared) { %>px-4 pt-3.5 pb-2<% } else { %>px-4 pt-4 pb-2.5<% } %>">
+
+  <!-- post picture -->
+  <div class="post-avatar relative shrink-0">
+    <% if (L._post?.["is_anonymous"]) { %>
+      <div class="post-avatar-anonymous flex <% if (L._shared) { %>size-9<% } else { %>size-11<% } %> items-center justify-center overflow-hidden rounded-full bg-base-200 text-base-content/60">
+        <%- _inc("__svg_icons.tpl", { "icon": ("spy"), "class": ("main-icon"), "width": ("22px"), "height": ("22px") }) %>
+      </div>
+    <% } else { %>
+      <% if (!L._shared && L._post?.["author_story"]) { %>
+        <a class="post-avatar-picture js_story-open js_story-ring block size-11 rounded-full bg-base-200 bg-cover bg-center ring-2 ring-fuchsia-500 ring-offset-2 ring-offset-base-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary data-[seen=true]:ring-base-content/25" href="<%- (L._post?.["post_author_url"]) ?? '' %>" data-user-id="<%- (L._post?.["user_id"]) ?? '' %>" data-seen="<% if (L._post?.["author_story"] == "seen") { %>true<% } else { %>false<% } %>" style="background-image:url(<%- (L._post?.["post_author_picture"]) ?? '' %>);" title='<%- (__("View story")) ?? '' %>' aria-label="<%- (L._post?.["post_author_name"]) ?? '' %>"></a>
+      <% } else { %>
+        <a class="post-avatar-picture block <% if (L._shared) { %>size-9<% } else { %>size-11<% } %> rounded-full bg-base-200 bg-cover bg-center ring-1 ring-base-content/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href="<%- (L._post?.["post_author_url"]) ?? '' %>" style="background-image:url(<%- (L._post?.["post_author_picture"]) ?? '' %>);" aria-label="<%- (L._post?.["post_author_name"]) ?? '' %>"></a>
+      <% } %>
+      <% if (L._post?.["post_author_online"]) { %><span class="online-dot absolute end-0 bottom-0 size-3 rounded-full bg-success ring-2 ring-base-100" title="<%- (__("Online")) ?? '' %>"></span><% } %>
+    <% } %>
+  </div>
+  <!-- post picture -->
+
+  <!-- post meta -->
+  <div class="post-meta min-w-0 flex-1 <% if (!L._shared) { %>pt-0.5<% } %> text-sm leading-5 wrap-break-word">
+    <div class="text-base-content/60 [&_a]:font-semibold [&_a]:text-base-content! [&_a:hover]:text-primary!">
+      <!-- post author -->
+      <% if (L._post?.["is_anonymous"]) { %>
+        <span class="post-author font-semibold text-base-content"><%- (__("Anonymous")) ?? '' %></span>
+      <% } else { %>
+        <span class="js_user-popover" data-type="<%- (L._post?.["user_type"]) ?? '' %>" data-uid="<%- (L._post?.["user_id"]) ?? '' %>">
+          <a class="post-author align-middle text-[0.9375rem]" href="<%- (L._post?.["post_author_url"]) ?? '' %>"><%- (L._post?.["post_author_name"]) ?? '' %></a>
+        </span>
+        <span class="post-author-badges inline-flex items-center gap-1 align-middle ms-0.5">
+          <% if (L._post?.["post_author_verified"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("verified"), "_badge_type": (L._post?.["user_type"]), "_badge_size": (18) }) %>
+          <% } %>
+          <% if (L._post?.["user_type"] != "page" && (L._post?.["post_author_country_name"] || L._post?.["post_author_country_flag"])) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("country"), "_badge_flag": (L._post?.["post_author_country_flag"]), "_badge_country_code": (L._post?.["post_author_country_code"]), "_badge_country_name": (L._post?.["post_author_country_name"]), "_badge_size": (18) }) %>
+          <% } %>
+          <% if (L._post?.["post_author_admin"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("admin"), "_badge_size": (18) }) %>
+          <% } else if (L._post?.["post_author_moderator"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("moderator"), "_badge_size": (18) }) %>
+          <% } %>
+          <% if (L._post?.["user_subscribed"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("pro"), "_badge_package": (L._post?.["package_name"]), "_badge_size": (18) }) %>
+          <% } %>
+          <% if (L._post?.["post_author_founder"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("founder"), "_badge_size": (18) }) %>
+          <% } %>
+          <% if (L._post?.["post_author_trusted"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("trusted"), "_badge_size": (18) }) %>
+          <% } %>
+        </span>
+        <% if (!L._shared) { %>
+          <%- _inc("__follow_author.tpl", { "_post": (L._post), "_variant": ("inline") }) %>
+        <% } %>
+      <% } %>
+      <!-- post author -->
+
+      <!-- post-title -->
+      <span class="post-title">
+        <% if (!L._shared && L._post?.["post_type"] == "shared") { %>
+          <%- (__("shared")) ?? '' %>
+          <% if (L._post?.["origin"]?.["is_anonymous"]) { %>
+            <%- (__("Anonymous post")) ?? '' %>
+          <% } else { %>
+            <span class="js_user-popover" data-type="<%- (L._post?.["origin"]?.["user_type"]) ?? '' %>" data-uid="<%- (L._post?.["origin"]?.["user_id"]) ?? '' %>">
+              <a href="<%- (L._post?.["origin"]?.["post_author_url"]) ?? '' %>">
+                <%- (L._post?.["origin"]?.["post_author_name"]) ?? '' %>
+              </a><%- (__("'s")) ?? '' %>
+            </span>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/posts/<%- (L._post?.["origin"]?.["post_id"]) ?? '' %>">
+              <% if (L._post?.["origin"]?.["post_type"] == "link") { %>
+                <%- (__("link")) ?? '' %>
+
+              <% } else if (L._post?.["origin"]?.["post_type"] == "media") { %>
+                <% if (L._post?.["origin"]?.["media"]?.["media_type"] != "soundcloud") { %>
+                  <%- (__("video")) ?? '' %>
+                <% } else { %>
+                  <%- (__("song")) ?? '' %>
+                <% } %>
+
+              <% } else if (L._post?.["origin"]?.["post_type"] == "photos") { %>
+                <% if (L._post?.["origin"]?.["photos_num"] > 1) { %><%- (__("photos")) ?? '' %><% } else { %><%- (__("photo")) ?? '' %><% } %>
+
+              <% } else if (L._post?.["origin"]?.["post_type"] == "album") { %>
+                <%- (__("album")) ?? '' %>
+
+              <% } else if (L._post?.["origin"]?.["post_type"] == "poll") { %>
+                <%- (__("poll")) ?? '' %>
+
+              <% } else if (L._post?.["origin"]?.["post_type"] == "reel") { %>
+                <%- (__("reel")) ?? '' %>
+
+              <% } else if (L._post?.["origin"]?.["post_type"] == "video") { %>
+                <%- (__("video")) ?? '' %>
+
+              <% } else if (L._post?.["origin"]?.["post_type"] == "audio") { %>
+                <%- (__("audio")) ?? '' %>
+
+              <% } else if (L._post?.["origin"]?.["post_type"] == "file") { %>
+                <%- (__("file")) ?? '' %>
+
+              <% } else { %>
+                <%- (__("post")) ?? '' %>
+              <% } %>
+            </a>
+          <% } %>
+
+        <% } else if (L._post?.["post_type"] == "link") { %>
+          <%- (__("shared a link")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "live") { %>
+          <% if (L._post?.["live"]?.["live_ended"]) { %>
+            <%- (__("was live")) ?? '' %>
+          <% } else { %>
+            <%- (__("is live now")) ?? '' %>
+          <% } %>
+          <% if (L._post?.["live"]?.["category_name"]) { %><a href="<%- (L.system?.["system_url"]) ?? '' %>/live/category/<%- (L._post?.["live"]?.["category_id"]) ?? '' %>/<%- (L._post?.["live"]?.["category_url"]) ?? '' %>" class="blog-category"><%- (__(L._post?.["live"]?.["category_name"])) ?? '' %></a><% } %>
+
+        <% } else if (L._post?.["post_type"] == "photos") { %>
+          <% if (L._post?.["photos_num"] == 1) { %>
+            <%- (__("added a photo")) ?? '' %>
+          <% } else { %>
+            <%- (__("added")) ?? '' %> <%- (L._post?.["photos_num"]) ?? '' %> <%- (__("photos")) ?? '' %>
+          <% } %>
+
+        <% } else if (L._post?.["post_type"] == "album") { %>
+          <%- (__("added")) ?? '' %> <%- (L._post?.["photos_num"]) ?? '' %> <%- (__("photos to the album")) ?? '' %>: <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._post?.["album"]?.["path"]) ?? '' %>/album/<%- (L._post?.["album"]?.["album_id"]) ?? '' %>"><%- (L._post?.["album"]?.["title"]) ?? '' %></a>
+
+        <% } else if (L._post?.["post_type"] == "profile_picture") { %>
+          <%- (__("updated the profile picture")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "profile_cover") { %>
+          <%- (__("updated the cover photo")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "page_picture") { %>
+          <%- (__("updated page picture")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "page_cover") { %>
+          <%- (__("updated cover photo")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "group_picture") { %>
+          <%- (__("updated group picture")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "group_cover") { %>
+          <%- (__("updated group cover")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "event_cover") { %>
+          <%- (__("updated event cover")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "rich_text") { %>
+          <%- (__("added write-up")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "article") { %>
+          <%- (__("added blog")) ?? '' %> <% if (L._post?.["blog"]?.["category_name"]) { %><a href="<%- (L.system?.["system_url"]) ?? '' %>/blogs/category/<%- (L._post?.["blog"]?.["category_id"]) ?? '' %>/<%- (L._post?.["blog"]?.["category_url"]) ?? '' %>" class="blog-category"><%- (__(L._post?.["blog"]?.["category_name"])) ?? '' %></a><% } %>
+
+        <% } else if (L._post?.["post_type"] == "product") { %>
+          <%- (__("added product for sale")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "funding") { %>
+          <%- (__("raised funding request")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "offer") { %>
+          <%- (__("added offer")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "job") { %>
+          <%- (__("added job")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "course") { %>
+          <%- (__("added course")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "poll") { %>
+          <%- (__("added poll")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "reel") { %>
+          <%- (__("added reel")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "video") { %>
+          <%- (__("added video")) ?? '' %> <% if (L._post?.["video"]?.["category_name"]) { %><a href="<%- (L.system?.["system_url"]) ?? '' %>/watch/category/<%- (L._post?.["video"]?.["category_id"]) ?? '' %>/<%- (L._post?.["video"]?.["category_url"]) ?? '' %>" class="blog-category"><%- (__(L._post?.["video"]?.["category_name"])) ?? '' %></a><% } %>
+
+        <% } else if (L._post?.["post_type"] == "audio") { %>
+          <%- (__("added audio")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "file") { %>
+          <%- (__("added file")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "merit") { %>
+          <%- (__("sent merit")) ?? '' %> <% if (L._post?.["merit"]?.["category_name"]) { %><span class="badge badge-sm badge-soft badge-info rounded-full align-middle"><%- (__(L._post?.["merit"]?.["category_name"])) ?? '' %></span><% } %>
+
+        <% } else if (L._post?.["post_type"] == "group") { %>
+          <%- (__("created group")) ?? '' %>
+
+        <% } else if (L._post?.["post_type"] == "event") { %>
+          <%- (__("created event")) ?? '' %>
+
+        <% } %>
+
+        <% if (L._get != "posts_group" && L._post?.["in_group"]) { %>
+          <span class="icon-[tabler--caret-right-filled] mx-0.5 size-3.5 align-[-2px] text-base-content/40 rtl:rotate-180" aria-hidden="true"></span>
+          <span class="icon-[tabler--users-group] me-0.5 size-4 align-[-3px]" aria-hidden="true"></span>
+          <a href="<%- (L.system?.["system_url"]) ?? '' %>/groups/<%- (L._post?.["group_name"]) ?? '' %>"><%- (L._post?.["group_title"]) ?? '' %></a>
+        <% } else if (L._get != "posts_event" && L._post?.["in_event"]) { %>
+          <span class="icon-[tabler--caret-right-filled] mx-0.5 size-3.5 align-[-2px] text-base-content/40 rtl:rotate-180" aria-hidden="true"></span>
+          <span class="icon-[tabler--calendar-event] me-0.5 size-4 align-[-3px]" aria-hidden="true"></span>
+          <a href="<%- (L.system?.["system_url"]) ?? '' %>/events/<%- (L._post?.["event_id"]) ?? '' %>"><%- (L._post?.["event_title"]) ?? '' %></a>
+        <% } else if (L._post?.["in_wall"]) { %>
+          <span class="icon-[tabler--caret-right-filled] mx-0.5 size-3.5 align-[-2px] text-base-content/40 rtl:rotate-180" aria-hidden="true"></span>
+          <span class="js_user-popover" data-type="user" data-uid="<%- (L._post?.["wall_id"]) ?? '' %>">
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._post?.["wall_username"]) ?? '' %>"><%- (L._post?.["wall_fullname"]) ?? '' %></a>
+          </span>
+        <% } else if (L._post?.["is_collaborative"]) { %>
+          <span class="icon-[tabler--users] mx-0.5 size-4 align-[-3px]" aria-hidden="true"></span>
+          <%- (__("collaborated with")) ?? '' %>
+          <% { const __entries_1 = _each(L._post?.["collaborative_users"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._user = __v_1;  L.__loop__user = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+            <span class="js_user-popover" data-type="user" data-uid="<%- (L._user?.["user_id"]) ?? '' %>">
+              <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._user?.["user_name"]) ?? '' %>"><%- (L._user?.["user_fullname"]) ?? '' %></a>
+            </span>
+            <% if (!(L.__loop__user?.last)) { %>
+              <span class="text-base-content/60">,</span>
+            <% } %>
+          <% } } } %>
+        <% } %>
+      </span>
+      <!-- post-title -->
+
+      <!-- post feeling -->
+      <% if (L._post?.["feeling_action"]) { %>
+        <span class="post-title text-base-content/60">
+          <% if (L._post?.["post_type"] != "" && L._post?.["post_type"] != "map"  && L._post?.["post_type"] != "media") { %> & <% } %><%- (__("is")) ?? '' %> <%- (__(L._post?.["feeling_action"])) ?? '' %> <%- (__(L._post?.["feeling_value"])) ?? '' %> <span class="inline-block text-lg"><%- (get_feeling_emoji(L._post?.["feeling_icon"])) ?? '' %></span>
+        </span>
+      <% } %>
+      <!-- post feeling -->
+
+    </div>
+
+    <!-- post time & location & privacy -->
+    <div class="post-time mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs leading-5 text-base-content/55">
+      <a href="<%- (L.system?.["system_url"]) ?? '' %>/posts/<%- (L._post?.["post_id"]) ?? '' %>" class="js_moment rounded-field text-base-content/55! hover:text-base-content! hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" data-time="<%- (L._post?.["time"]) ?? '' %>"><%- (L._post?.["time"]) ?? '' %></a>
+      <%- hook("post_meta", '') %>
+      <% if (L.system?.["newsfeed_source"] == "default") { %>
+        <span aria-hidden="true">·</span>
+        <% if (!L._post?.["is_anonymous"] && !L._shared && L._post?.["manage_post"] && L._post?.["user_type"] == "user" && !L._post?.["in_group"] && !L._post?.["in_event"] && !in_array(L._post?.["post_type"], ["rich_text", "article", "product", "funding"])) { %>
+          <!-- privacy -->
+          <div class="dropdown group/privacy relative inline-flex [--offset:6] <% if (L.system?.["language"]?.["dir"] == "RTL") { %>[--placement:bottom-end]<% } else { %>[--placement:bottom-start]<% } %>">
+            <button type="button" class="dropdown-toggle -mx-1 inline-flex h-6 cursor-pointer items-center gap-1 rounded-field px-1 text-base-content/55 hover:bg-base-200 hover:text-base-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Privacy")) ?? '' %>">
+              <span class="icon-[tabler--world] hidden size-3.5 group-has-[[value=public]:checked]/privacy:inline-block" aria-hidden="true"></span>
+              <span class="icon-[tabler--users] hidden size-3.5 group-has-[[value=friends]:checked]/privacy:inline-block" aria-hidden="true"></span>
+              <span class="icon-[tabler--lock] hidden size-3.5 group-has-[[value=me]:checked]/privacy:inline-block" aria-hidden="true"></span>
+              <span class="icon-[tabler--settings] hidden size-3.5 group-has-[[value=custom]:checked]/privacy:inline-block" aria-hidden="true"></span>
+              <span class="hidden group-has-[[value=public]:checked]/privacy:inline"><%- (__("Public")) ?? '' %></span>
+              <span class="hidden group-has-[[value=friends]:checked]/privacy:inline"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></span>
+              <span class="hidden group-has-[[value=me]:checked]/privacy:inline"><%- (__("Only Me")) ?? '' %></span>
+              <span class="hidden group-has-[[value=custom]:checked]/privacy:inline"><%- (__("Custom People")) ?? '' %></span>
+              <span class="icon-[tabler--chevron-down] size-3 transition-transform dropdown-open:rotate-180" aria-hidden="true"></span>
+            </button>
+            <div class="dropdown-menu dropdown-open:opacity-100 z-50 hidden w-60 max-w-[calc(100vw-2rem)] rounded-2xl border border-base-300 bg-base-100 p-2 shadow-lg" role="menu" aria-label="<%- (__("Privacy")) ?? '' %>">
+              <label class="dropdown-close dropdown-item flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-base-content! has-checked:bg-base-200" role="menuitemradio">
+                <input type="radio" class="js_edit-privacy peer sr-only" name="privacy_<%- (L._post?.["post_id"]) ?? '' %>" value="public" <% if (L._post?.["privacy"] == "public") { %>checked<% } %>>
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-base-200 peer-checked:bg-primary/10 peer-checked:text-primary"><span class="icon-[tabler--world] size-4.5" aria-hidden="true"></span></span>
+                <span class="min-w-0 flex-1"><%- (__("Public")) ?? '' %></span>
+                <span class="icon-[tabler--check] hidden size-4 text-primary peer-checked:inline-block" aria-hidden="true"></span>
+              </label>
+              <label class="dropdown-close dropdown-item flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-base-content! has-checked:bg-base-200" role="menuitemradio">
+                <input type="radio" class="js_edit-privacy peer sr-only" name="privacy_<%- (L._post?.["post_id"]) ?? '' %>" value="friends" <% if (L._post?.["privacy"] == "friends") { %>checked<% } %>>
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-base-200 peer-checked:bg-primary/10 peer-checked:text-primary"><span class="icon-[tabler--users] size-4.5" aria-hidden="true"></span></span>
+                <span class="min-w-0 flex-1"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></span>
+                <span class="icon-[tabler--check] hidden size-4 text-primary peer-checked:inline-block" aria-hidden="true"></span>
+              </label>
+              <label class="dropdown-close dropdown-item flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-base-content! has-checked:bg-base-200" role="menuitemradio">
+                <input type="radio" class="js_edit-privacy peer sr-only" name="privacy_<%- (L._post?.["post_id"]) ?? '' %>" value="me" <% if (L._post?.["privacy"] == "me") { %>checked<% } %>>
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-base-200 peer-checked:bg-primary/10 peer-checked:text-primary"><span class="icon-[tabler--lock] size-4.5" aria-hidden="true"></span></span>
+                <span class="min-w-0 flex-1"><%- (__("Only Me")) ?? '' %></span>
+                <span class="icon-[tabler--check] hidden size-4 text-primary peer-checked:inline-block" aria-hidden="true"></span>
+              </label>
+              <% if (L._post?.["privacy"] == "custom") { %>
+                <input type="radio" class="hidden" name="privacy_<%- (L._post?.["post_id"]) ?? '' %>" value="custom" checked disabled>
+              <% } %>
+            </div>
+          </div>
+          <!-- privacy -->
+        <% } else { %>
+          <% if (L._post?.["privacy"] == "me") { %>
+            <span class="inline-flex items-center" title='<%- (__("Shared with")) ?? '' %> <%- (__("Only Me")) ?? '' %>'><i class="icon-[tabler--lock] size-3.5" aria-hidden="true"></i><span class="sr-only"><%- (__("Only Me")) ?? '' %></span></span>
+          <% } else if (L._post?.["privacy"] == "friends") { %>
+            <span class="inline-flex items-center" title='<%- (__("Shared with")) ?? '' %> <% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %>'><i class="icon-[tabler--users] size-3.5" aria-hidden="true"></i><span class="sr-only"><% if (L.system?.["friends_enabled"]) { %><%- (__("Friends")) ?? '' %><% } else { %><%- (__("Followers")) ?? '' %><% } %></span></span>
+          <% } else if (L._post?.["privacy"] == "public") { %>
+            <span class="inline-flex items-center" title='<%- (__("Shared with")) ?? '' %> <%- (__("Public")) ?? '' %>'><i class="icon-[tabler--world] size-3.5" aria-hidden="true"></i><span class="sr-only"><%- (__("Public")) ?? '' %></span></span>
+          <% } else if (L._post?.["privacy"] == "custom") { %>
+            <span class="inline-flex items-center" title='<%- (__("Shared with")) ?? '' %> <%- (__("Custom People")) ?? '' %>'><i class="icon-[tabler--settings] size-3.5" aria-hidden="true"></i><span class="sr-only"><%- (__("Custom People")) ?? '' %></span></span>
+          <% } %>
+        <% } %>
+      <% } %>
+      <% if (L._post?.["location"]) { %>
+        <span aria-hidden="true">·</span>
+        <span class="inline-flex min-w-0 items-center gap-1">
+          <i class="icon-[tabler--map-pin] size-3.5 shrink-0" aria-hidden="true"></i><span class="wrap-break-word"><%- (L._post?.["location"]) ?? '' %></span>
+        </span>
+      <% } %>
+      <% if (L.system?.["post_translation_enabled"] && L._post?.["can_get_details"] && !L._post?.["needs_pro_package"] && !L._post?.["needs_permission"] && (!is_empty(L._post?.["text_plain"]) || in_array(L._post?.["post_type"], ["funding", "offer", "job", "course"]))) { %>
+        <span aria-hidden="true">·</span>
+        <button type="button" class="js_translator js_translator-icon -mx-0.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-full text-base-content/55 transition-colors hover:bg-base-200 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-40" data-node-type="post" data-node-id="<%- (L._post?.["post_id"]) ?? '' %>" title="<%- (__("Translate")) ?? '' %>" aria-label="<%- (__("Translate")) ?? '' %>"><span class="icon-[tabler--language] size-4" aria-hidden="true"></span></button>
+      <% } %>
+      <% if (L._post?.["boosted"] && !L.boosted && !L._shared) { %>
+        <span aria-hidden="true">·</span>
+        <span class="inline-flex items-center" title="<%- (__("Boosted")) ?? '' %>"><span class="icon-[tabler--rocket] size-4" aria-hidden="true"></span><span class="sr-only"><%- (__("Boosted")) ?? '' %></span></span>
+      <% } %>
+      <% if (L._post?.["for_subscriptions"]) { %>
+        <span class="badge badge-sm badge-soft badge-primary"><span class="icon-[tabler--star] size-3" aria-hidden="true"></span><%- (__("Subscriptions")) ?? '' %></span>
+      <% } %>
+      <% if (L._post?.["is_paid"]) { %>
+        <span class="badge badge-sm badge-soft badge-primary"><span class="icon-[tabler--coin] size-3" aria-hidden="true"></span><%- (__("Paid")) ?? '' %></span>
+      <% } %>
+      <% if (L._post?.["for_adult"]) { %>
+        <span class="badge badge-sm badge-soft badge-error"><span class="icon-[tabler--eye-off] size-3" aria-hidden="true"></span><%- (__("Adult")) ?? '' %></span>
+      <% } %>
+
+      <% if (L.system?.["posts_reviews_enabled"] && L._post?.["post_type"] != "product") { %>
+        <% if (L._post?.["post_rate"]) { %>
+          <span class="review-stars inline-flex items-center gap-0.5"><%- _inc("__stars_rate.tpl", { "rate": (L._post?.["post_rate"]), "_size": ("size-3.5") }) %></span>
+          <span class="badge badge-sm badge-soft badge-primary"><%- (_mod(L._post?.["post_rate"], "number_format", 1)) ?? '' %></span>
+        <% } %>
+      <% } %>
+    </div>
+    <!-- post time & location & privacy -->
+  </div>
+  <!-- post meta -->
+
+  <%- _inc("__feeds_post.menu.tpl", {}) %>
+</div>
+<!-- post header -->
+
+<% if (L._post?.["can_get_details"]) { %>
+
+  <% if (L._post?.["needs_pro_package"]) { %>
+    <%- _inc("_need_pro_package.tpl", { "_manage": (true), "_framed": (true) }) %>
+  <% } else if (L._post?.["needs_permission"]) { %>
+    <%- _inc("_need_permission.tpl", { "_framed": (true) }) %>
+  <% } else { %>
+
+    <% if (L._post?.["preview_lock"] && !L._shared) { %>
+      <!-- locked preview -->
+      <div class="group/preview">
+        <div class="mx-4 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-field bg-base-200/60 py-1.5 ps-3 pe-1.5">
+          <span class="inline-flex min-w-0 items-center gap-1.5 text-xs font-medium text-base-content/60"><span class="icon-[tabler--eye] size-4 shrink-0" aria-hidden="true"></span><%- (__("How others see this post")) ?? '' %></span>
+          <div class="inline-flex rounded-full bg-base-100 p-0.5 text-xs font-semibold shadow-xs" role="radiogroup" aria-label="<%- (__("How others see this post")) ?? '' %>">
+            <label class="cursor-pointer rounded-full px-3 py-1 text-base-content/60 transition-colors hover:text-base-content has-checked:bg-primary has-checked:text-primary-content">
+              <input type="radio" class="sr-only" name="lock_preview_<%- (L._post?.["post_id"]) ?? '' %><% if (L.pinned) { %>_pinned<% } %><% if (L.boosted) { %>_boosted<% } %>" value="original"><%- (__("Original")) ?? '' %>
+            </label>
+            <label class="cursor-pointer rounded-full px-3 py-1 text-base-content/60 transition-colors hover:text-base-content has-checked:bg-primary has-checked:text-primary-content">
+              <input type="radio" class="lock-preview-input sr-only" name="lock_preview_<%- (L._post?.["post_id"]) ?? '' %><% if (L.pinned) { %>_pinned<% } %><% if (L.boosted) { %>_boosted<% } %>" value="locked" checked><%- (__("Locked")) ?? '' %>
+            </label>
+          </div>
+        </div>
+        <div class="group-has-[.lock-preview-input:checked]/preview:hidden">
+          <!-- locked preview -->
+        <% } %>
+
+        <!-- post text -->
+        <% if (!in_array(L._post?.["post_type"], ["product", "funding", "offer", "job", "course", "poll"])) { %>
+          <% if (!L._shared) { %>
+            <%- _inc("__feeds_post.text.tpl", {}) %>
+          <% } else { %>
+            <% if (L._post?.["colored_pattern"]) { %>
+              <div class="post-colored mx-4 flex min-h-72 items-center justify-center overflow-hidden rounded-box bg-cover bg-center p-7 text-center" <% if (L._post?.["colored_pattern"]?.["type"] == "color") { %> style="background-image: linear-gradient(45deg, <%- (L._post?.["colored_pattern"]?.["background_color_1"]) ?? '' %>, <%- (L._post?.["colored_pattern"]?.["background_color_2"]) ?? '' %>);" <% } else { %> style="background-image: url(<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["colored_pattern"]?.["background_image"])) %>)" <% } %>>
+                <div class="post-colored-text-wrapper js_scroller flex max-h-60 w-full items-center justify-center overflow-y-auto" data-slimScroll-height="240">
+                  <div class="post-text text-xl font-semibold leading-8" dir="auto" style="color: <%- (L._post?.["colored_pattern"]?.["text_color"]) ?? '' %>;">
+                    <%- (L._post?.["text"]) ?? '' %>
+                  </div>
+                </div>
+              </div>
+            <% } else { %>
+              <div class="post-text js_readmore px-4 pb-2 text-start text-[0.9375rem] leading-6 wrap-break-word" dir="auto"><%- (L._post?.["text"]) ?? '' %></div>
+            <% } %>
+            <div class="post-text-translation mt-2 hidden border-s-2 border-base-300 ps-3 text-start" dir="auto"></div>
+          <% } %>
+        <% } %>
+        <!-- post text -->
+
+        <% if (!L._shared && L._post?.["post_type"] == "shared" && L._post?.["origin"]) { %>
+          <div class="post-snippet mx-4 mt-3 overflow-hidden rounded-box border border-base-300 <% if (in_array(L._post?.["origin"]?.["post_type"], ["product", "funding", "job", "course", "poll"])) { %>pb-4<% } %>">
+            <% if (L._snippet) { %>
+              <div class="post-snippet-toggle js_show-attachments cursor-pointer bg-base-200 px-4 py-3 text-center text-sm font-semibold text-primary"><%- (__("Show Attachments")) ?? '' %></div>
+            <% } %>
+            <div <% if (L._snippet) { %>class="hidden" <% } %>>
+              <%- _inc("__feeds_post.body.tpl", { "_post": (L._post?.["origin"]), "_shared": (true) }) %>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (L._post?.["post_type"] == "link" && L._post?.["link"]) { %>
+          <div class="mx-4 mt-3">
+            <div class="post-media overflow-hidden rounded-box border border-base-300 bg-base-100">
+              <% if (L._post?.["link"]?.["source_thumbnail"]) { %>
+                <a class="post-media-image relative block overflow-hidden" href="<%- (L._post?.["link"]?.["source_url"]) ?? '' %>" target="_blank" rel="nofollow ugc noopener">
+                  <img class="max-h-96 w-full object-cover" src="<%- (L._post?.["link"]?.["source_thumbnail"]) ?? '' %>" alt="">
+                  <div class="source absolute bottom-3 start-3 max-w-[calc(100%-1.5rem)] truncate rounded-field bg-black/70 px-3 py-2 text-xs text-white" title="<%- (_mod(L._post?.["link"]?.["source_host"], "upper")) ?? '' %>"><%- (_mod(L._post?.["link"]?.["source_host"], "upper")) ?? '' %></div>
+                </a>
+              <% } %>
+              <div class="post-media-meta p-4">
+                <a class="title mb-1 block text-base font-semibold text-base-content!" href="<%- (L._post?.["link"]?.["source_url"]) ?? '' %>" target="_blank" rel="nofollow ugc noopener"><%- (L._post?.["link"]?.["source_title"]) ?? '' %></a>
+                <div class="text text-sm text-base-content/65"><%- (L._post?.["link"]?.["source_text"]) ?? '' %></div>
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (L._post?.["post_type"] == "media" && L._post?.["media"]) { %>
+          <div class="mx-4 mt-3">
+            <% if (L._post?.["media"]?.["source_type"] == "photo") { %>
+              <div class="post-media overflow-hidden rounded-box border border-base-300 bg-base-100">
+                <div class="post-media-image relative block overflow-hidden">
+                  <img class="max-h-[32rem] w-full object-contain" src="<%- (L._post?.["media"]?.["source_url"]) ?? '' %>" alt="">
+                </div>
+                <div class="post-media-meta p-4">
+                  <div class="source text-xs text-base-content/55"><a target="_blank" href="<%- (L._post?.["media"]?.["source_url"]) ?? '' %>"><%- (L._post?.["media"]?.["source_provider"]) ?? '' %></a></div>
+                </div>
+              </div>
+            <% } else { %>
+              <% if (L._post?.["media"]?.["source_provider"] == "YouTube") { %>
+                <% _setPath(L, ["_post", "media", "vidoe_id"], (get_youtube_id(L._post?.["media"]?.["source_html"]))); %>
+                <% if (L.system?.["smart_yt_player"]) { %>
+                  <div class="youtube-player js_youtube-player relative aspect-video cursor-pointer overflow-hidden bg-black [&>iframe]:size-full" data-id="<%- (L._post?.["media"]?.["vidoe_id"]) ?? '' %>">
+                    <img class="size-full object-cover" src="https://i.ytimg.com/vi/<%- (L._post?.["media"]?.["vidoe_id"]) ?? '' %>/hqdefault.jpg" alt="">
+                    <div class="play absolute inset-0 flex items-center justify-center"><span class="icon-[tabler--player-play-filled] size-16 text-white drop-shadow-lg" aria-hidden="true"></span></div>
+                  </div>
+                <% } else { %>
+                  <div class="post-media overflow-hidden rounded-box border border-base-300 bg-base-100">
+                    <% if (L.system?.["disable_yt_player"]) { %>
+                      <div class="plyr__video-embed js_video-plyr-youtube" data-plyr-provider="youtube" data-plyr-embed-id="<%- (L._post?.["media"]?.["vidoe_id"]) ?? '' %>"></div>
+                    <% } else { %>
+                      <div class="ratio ratio-16x9 aspect-video overflow-hidden [&>iframe]:size-full">
+                        <%- (html_entity_decode(L._post?.["media"]?.["source_html"], ENT_QUOTES)) ?? '' %>
+                      </div>
+                    <% } %>
+                  </div>
+                <% } %>
+              <% } else if (in_array(L._post?.["media"]?.["source_provider"], ["Vimeo", "Twitch", "Rumble.com", "Banned.Video", "Brighteon", "Odysee", "Gab TV"])) { %>
+                <div class="post-media overflow-hidden rounded-box border border-base-300 bg-base-100">
+                  <div class="ratio ratio-16x9 aspect-video overflow-hidden [&>iframe]:size-full">
+                    <%- (html_entity_decode(L._post?.["media"]?.["source_html"], ENT_QUOTES)) ?? '' %>
+                  </div>
+                </div>
+              <% } else if (L._post?.["media"]?.["source_provider"] == "Facebook") { %>
+                <div class="overflow-hidden rounded-box [&>iframe]:w-full">
+                  <%- (html_entity_decode(L._post?.["media"]?.["source_html"], ENT_QUOTES)) ?? '' %>
+                </div>
+              <% } else { %>
+                <div class="embed-iframe-wrapper mx-4 overflow-hidden rounded-box [&>iframe]:min-h-80 [&>iframe]:w-full">
+                  <%- (html_entity_decode(L._post?.["media"]?.["source_html"], ENT_QUOTES)) ?? '' %>
+                </div>
+              <% } %>
+            <% } %>
+          </div>
+        <% } %>
+
+        <% if (L._post?.["post_type"] == "live" && L._post?.["live"]) { %>
+          <% L._live_now = (!L._post?.["live"]?.["live_ended"]); %>
+          <% L._live_title = (_mod(L._post?.["live"]?.["live_title"], "default", "")); %>
+          <div class="mx-4 mt-1">
+            <div class="post-media overflow-hidden rounded-box border border-base-300 bg-base-100">
+              <% if (L.system?.["save_live_enabled"] && !L._live_now && L._post?.["live"]?.["live_recorded"]) { %>
+                <!-- live recording -->
+                <div class="bg-black">
+                  <video class="js_video-plyr max-h-[65dvh] w-full bg-black object-contain" id="video-<%- (L._post?.["live"]?.["live_id"]) ?? '' %><% if (L.pinned || L.boosted) { %>-<%- (L._post?.["post_id"]) ?? '' %><% } %>" <% if (L._post?.["live"]?.["video_thumbnail"]) { %>poster="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["live"]?.["video_thumbnail"])) %>" <% } %> playsinline controls preload="auto">
+                    <% if (L._post?.["live"]?.["live_provider"] == "livekit") { %>
+                      <source src="<%- _mediaUrl(L.system?.["system_agora_uploads"], (L._post?.["live"]?.["livekit_file"] || L._post?.["live"]?.["video_url"])) %>" type="video/mp4">
+                    <% } else { %>
+                      <% const _liveRecUrl = _mediaUrl(L.system?.["system_agora_uploads"], (L._post?.["live"]?.["agora_file"] || L._post?.["live"]?.["video_url"])); %>
+                      <source src="<%- _liveRecUrl %>" type="<%- /\.m3u8(\?|$)/i.test(_liveRecUrl) ? 'application/x-mpegURL' : 'video/mp4' %>">
+                    <% } %>
+                  </video>
+                </div>
+                <div class="post-media-meta flex min-w-0 items-center justify-between gap-3 p-4">
+                  <h3 class="min-w-0 truncate text-base font-semibold" title="<% if (L._live_title) { %><%- (L._live_title) ?? '' %><% } else { %><%- (__("Live")) ?? '' %><% } %>"><% if (L._live_title) { %><%- (L._live_title) ?? '' %><% } else { %><%- (__("Live")) ?? '' %><% } %></h3>
+                </div>
+                <!-- live recording -->
+              <% } else { %>
+                <!-- live stage -->
+                <div class="group relative isolate aspect-video overflow-hidden bg-neutral-950 text-white<% if (L._live_now) { %> js_lightbox-live cursor-pointer<% } %>" <% if (L._live_now) { %>role="button" tabindex="0" aria-label='<%- (__("Join Live")) ?? '' %>'<% } %>>
+                  <% if (L._post?.["live"]?.["video_thumbnail"]) { %>
+                    <img class="size-full object-cover<% if (L._live_now) { %> transition-transform duration-500 group-hover:scale-105<% } else { %> grayscale-[40%]<% } %>" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["live"]?.["video_thumbnail"])) %>" alt="" loading="lazy">
+                  <% } else { %>
+                    <img class="size-full scale-125 object-cover opacity-50 blur-3xl" src="<%- (L._post?.["post_author_picture"]) ?? '' %>" alt="" loading="lazy" aria-hidden="true">
+                  <% } %>
+                  <span class="pointer-events-none absolute inset-0 bg-linear-to-b from-black/70 via-transparent to-black/50" aria-hidden="true"></span>
+                  <!-- live title -->
+                  <div class="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-3 p-4">
+                    <img class="size-10 shrink-0 rounded-full object-cover ring-2 ring-white/20" src="<%- (L._post?.["post_author_picture"]) ?? '' %>" alt="" loading="lazy">
+                    <div class="min-w-0 flex-1">
+                      <h3 class="truncate text-base font-semibold leading-snug drop-shadow-sm" title="<% if (L._live_title) { %><%- (L._live_title) ?? '' %><% } else { %><%- (__("Live")) ?? '' %><% } %>"><% if (L._live_title) { %><%- (L._live_title) ?? '' %><% } else { %><%- (__("Live")) ?? '' %><% } %></h3>
+                      <div class="truncate text-sm text-white/75" title="<%- (L._post?.["post_author_name"]) ?? '' %>"><%- (L._post?.["post_author_name"]) ?? '' %></div>
+                    </div>
+                  </div>
+                  <!-- live title -->
+                  <% if (L._live_now) { %>
+                    <span class="pointer-events-none absolute start-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center transition duration-300 group-hover:scale-105 rtl:translate-x-1/2">
+                      <span class="absolute inset-0 animate-ping rounded-full bg-white/30 [animation-duration:2s]" aria-hidden="true"></span>
+                      <span class="relative inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-neutral-900 shadow-lg">
+                        <span class="icon-[tabler--broadcast] size-5 text-error" aria-hidden="true"></span>
+                        <%- (__("Join Live")) ?? '' %>
+                      </span>
+                    </span>
+                  <% } else { %>
+                    <span class="pointer-events-none absolute start-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-black/60 px-5 py-2.5 text-sm font-semibold text-white/80 ring-1 ring-white/15 backdrop-blur-sm rtl:translate-x-1/2">
+                      <span class="icon-[tabler--broadcast-off] size-5" aria-hidden="true"></span>
+                      <%- (__("Live Ended")) ?? '' %>
+                    </span>
+                  <% } %>
+                  <!-- live info -->
+                  <div class="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-end gap-3 p-4">
+                    <% if (L._live_now) { %>
+                      <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-xs font-medium backdrop-blur-sm">
+                        <span class="icon-[tabler--eye] size-4" aria-hidden="true"></span>
+                        <%- (L._post?.["live"]?.["live_viewers"]) ?? '' %> <%- (__("Watching")) ?? '' %>
+                      </span>
+                    <% } %>
+                  </div>
+                  <!-- live info -->
+                </div>
+                <!-- live stage -->
+              <% } %>
+            </div>
+          </div>
+        <% } %>
+
+        <% if ((L._post?.["post_type"] == "photos" || L._post?.["post_type"] == "album" || L._post?.["post_type"] == "profile_picture" || L._post?.["post_type"] == "profile_cover" || L._post?.["post_type"] == "page_picture" || L._post?.["post_type"] == "page_cover" || L._post?.["post_type"] == "group_picture" || L._post?.["post_type"] == "group_cover" || L._post?.["post_type"] == "event_cover" || L._post?.["post_type"] == "combo") && L._post?.["photos_num"] > 0) { %>
+          <div class="mt-3">
+            <%- _inc("__feeds_post.body.photos.tpl", {}) %>
+          </div>
+        <% } %>
+
+        <% if (L._post?.["post_type"] == "map") { %>
+          <%- _inc("__map.tpl", { "location": (L._post?.["location"]), "latitude": (L._post?.["location_latitude"]), "longitude": (L._post?.["location_longitude"]), "_title": (__("Location")), "_class": ("post-map mt-3 overflow-hidden bg-base-200"), "_frame_class": ("block h-75 w-full border-0"), "_link_class": ("px-4 pt-1") }) %>
+        <% } %>
+
+        <% if (L._post?.["post_type"] == "article" && L._post?.["blog"]) { %>
+          <div class="mx-4 mt-3">
+            <div class="post-media overflow-hidden rounded-box border border-base-300 bg-base-100">
+              <% if (L._post?.["blog"]?.["cover"]) { %>
+                <a class="post-media-image relative block overflow-hidden" href="<%- (L.system?.["system_url"]) ?? '' %>/blogs/<%- (L._post?.["post_id"]) ?? '' %>/<%- (L._post?.["blog"]?.["title_url"]) ?? '' %>">
+                  <div style="padding-top: 50%; background-size: cover; background-image:url('<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["blog"]?.["cover"])) %>');"></div>
+                </a>
+              <% } %>
+              <div class="post-media-meta p-4">
+                <a class="title mb-1 block text-base font-semibold text-base-content!" href="<%- (L.system?.["system_url"]) ?? '' %>/blogs/<%- (L._post?.["post_id"]) ?? '' %>/<%- (L._post?.["blog"]?.["title_url"]) ?? '' %>"><%- (L._post?.["blog"]?.["title"]) ?? '' %></a>
+                <div class="text text-sm text-base-content/65"><%- (_mod(L._post?.["blog"]?.["text_snippet"], "truncate", 400)) ?? '' %></div>
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (L._post?.["post_type"] == "rich_text" && L._post?.["rich_text"]) { %>
+          <div class="mx-4 mt-3">
+            <div class="post-media overflow-hidden rounded-box border border-base-300 bg-base-100">
+              <div class="post-media-meta p-4">
+                <div class="rich-text-container max-w-none text-sm leading-7 wrap-break-word"><%- (L._post?.["rich_text"]?.["parsed_text"]) ?? '' %></div>
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (L._post?.["post_type"] == "product" && L._post?.["product"]) { %>
+          <% const __capPrev_2 = __append; let __capBuf_2 = ''; __append = (s) => { __capBuf_2 += (s ?? ''); }; %><% if (!L._post?.["product"]?.["available"]) { %><span class="size-2 rounded-full bg-error" aria-hidden="true"></span><%- (__("SOLD")) ?? '' %><% } else if (L._post?.["product"]?.["quantity"] > 0) { %><span class="size-2 rounded-full bg-success" aria-hidden="true"></span><%- (__("In stock")) ?? '' %><% } else { %><span class="size-2 rounded-full bg-error" aria-hidden="true"></span><%- (__("Out of stock")) ?? '' %><% } %><% __append = __capPrev_2; L.product_stock = __capBuf_2; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["product_stock"] = __capBuf_2; } %>
+          <% const __capPrev_3 = __append; let __capBuf_3 = ''; __append = (s) => { __capBuf_3 += (s ?? ''); }; %><% if (L._post?.["product"]?.["price"] > 0) { %><%- (L._post?.["product"]?.["price_formatted"]) ?? '' %><% } else { %><%- (__("Free")) ?? '' %><% } %><% __append = __capPrev_3; L.product_price = __capBuf_3; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["product_price"] = __capBuf_3; } %>
+
+          <div class="mx-4 mt-3">
+            <div class="post-media overflow-hidden rounded-box border border-base-300 bg-base-100">
+              <!-- product photo -->
+              <% if (L._post?.["photos_num"] > 0) { %>
+                <div class="post-product-photo relative isolate aspect-[4/3] overflow-hidden bg-base-200 <% if (L._post?.["photos"]?.[0]?.["blur"]) { %>x-blured<% } %>">
+                  <a href="<%- (L.system?.["system_url"]) ?? '' %>/photos/<%- (L._post?.["photos"]?.[0]?.["photo_id"]) ?? '' %>" class="js_lightbox block size-full <% if (L._post?.["photos"]?.[0]?.["blur"]) { %>blur-md<% } %>" data-id="<%- (L._post?.["photos"]?.[0]?.["photo_id"]) ?? '' %>" data-image="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["photos"]?.[0]?.["source"])) %>" data-context="post" aria-label="<%- (L._post?.["product"]?.["name"]) ?? '' %>">
+                    <img class="size-full object-cover transition-transform duration-500 ease-out hover:scale-[1.03] motion-reduce:transition-none" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["photos"]?.[0]?.["source"])) %>" alt="<%- (L._post?.["product"]?.["name"]) ?? '' %>" loading="lazy">
+                  </a>
+                  <% if (L._post?.["photos_num"] > 1) { %>
+                    <span class="pointer-events-none absolute end-3 top-3 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-field bg-black/70 text-white"><span class="icon-[tabler--photo] size-3.5" aria-hidden="true"></span><%- (L._post?.["photos_num"]) ?? '' %></span>
+                  <% } %>
+                  <div class="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-lg leading-6 font-bold rounded-field bg-black/70 text-white"><span class="icon-[tabler--tag] size-4.5" aria-hidden="true"></span><%- (L.smarty?.capture?.product_price) ?? '' %></span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-field bg-black/70 text-white"><%- (L.smarty?.capture?.product_stock) ?? '' %></span>
+                  </div>
+                </div>
+              <% } %>
+              <!-- product photo -->
+
+              <div class="post-product-container p-4">
+                <% if (L._post?.["photos_num"] == 0) { %>
+                  <div class="mb-2 flex flex-wrap items-center gap-2">
+                    <span class="text-xl font-bold text-base-content"><%- (L.smarty?.capture?.product_price) ?? '' %></span>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-base-200 px-2.5 py-1 text-xs font-semibold"><%- (L.smarty?.capture?.product_stock) ?? '' %></span>
+                  </div>
+                <% } %>
+
+                <!-- name -->
+                <h3 class="text-base leading-snug font-semibold wrap-break-word text-base-content"><%- (L._post?.["product"]?.["name"]) ?? '' %></h3>
+                <!-- name -->
+
+                <!-- meta -->
+                <div class="mt-1.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-sm text-base-content/60">
+                  <a href="<%- (L.system?.["system_url"]) ?? '' %>/market/category/<%- (L._post?.["product"]?.["category_id"]) ?? '' %>/<%- (L._post?.["product"]?.["category_url"]) ?? '' %>" class="inline-flex min-w-0 items-center gap-1 font-medium text-base-content/70! hover:text-primary!">
+                    <span class="icon-[tabler--category] size-4 shrink-0" aria-hidden="true"></span><%- (__(L._post?.["product"]?.["category_name"])) ?? '' %>
+                  </a>
+                  <% if (L._post?.["product"]?.["location"]) { %>
+                    <span class="inline-flex min-w-0 items-center gap-1"><span class="icon-[tabler--map-pin] size-4 shrink-0" aria-hidden="true"></span><span class="wrap-break-word"><%- (L._post?.["product"]?.["location"]) ?? '' %></span></span>
+                  <% } %>
+                  <% if (L._post?.["product"]?.["status"] == "new") { %>
+                    <span class="inline-flex min-w-0 items-center gap-1"><span class="icon-[tabler--sparkles] size-4 shrink-0" aria-hidden="true"></span><%- (__("New")) ?? '' %></span>
+                  <% } else { %>
+                    <span class="inline-flex min-w-0 items-center gap-1"><span class="icon-[tabler--recycle] size-4 shrink-0" aria-hidden="true"></span><%- (__("Used")) ?? '' %></span>
+                  <% } %>
+                  <% if (L._post?.["product"]?.["is_digital"]) { %>
+                    <span class="inline-flex min-w-0 items-center gap-1"><span class="icon-[tabler--cloud-download] size-4 shrink-0" aria-hidden="true"></span><%- (__("Digital")) ?? '' %></span>
+                  <% } %>
+                  <% if (L.system?.["posts_reviews_enabled"] && L._post?.["reviews_count"] > 0) { %>
+                    <button type="button" class="js_modal inline-flex min-w-0 items-center gap-1 cursor-pointer transition-colors hover:text-base-content" data-url="posts/who_reviews.php?post_id=<%- (L._post?.["post_id"]) ?? '' %>" title="<%- (__("Reviews")) ?? '' %>">
+                      <span class="icon-[tabler--star] size-4 shrink-0" aria-hidden="true"></span><% if (L._post?.["post_rate"]) { %><span class="font-medium"><%- (_mod(L._post?.["post_rate"], "number_format", 1)) ?? '' %></span><% } %><span>(<%- (L._post?.["reviews_count"]) ?? '' %>)</span>
+                    </button>
+                  <% } %>
+                </div>
+                <!-- meta -->
+
+                <!-- post text -->
+                <div class="mt-2.5 [&_.post-text]:px-0 [&_.post-text]:text-base-content/75 [&_.post-text-translation]:mx-0">
+                  <% if (!L._shared) { %>
+                    <%- _inc("__feeds_post.text.tpl", {}) %>
+                  <% } else { %>
+                    <div class="post-text js_readmore pb-2 text-start text-[0.9375rem] leading-6 wrap-break-word" dir="auto"><%- (L._post?.["text"]) ?? '' %></div>
+                    <div class="post-text-translation mt-2 hidden border-s-2 border-base-300 ps-3 text-start" dir="auto"></div>
+                  <% } %>
+                </div>
+                <!-- post text -->
+
+                <!-- custom fileds -->
+                <% if (L._post?.["custom_fields"]?.["basic"]) { %>
+                  <dl class="post-custom-fileds-wrapper mt-1 grid grid-cols-1 gap-x-6 gap-y-3 rounded-box bg-base-200/60 p-4 text-sm sm:grid-cols-2">
+                    <% { const __entries_4 = _each(L._post?.["custom_fields"]?.["basic"]); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L.custom_field = __v_4;  L.__loop_custom_field = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+                      <% if (L.custom_field?.["value"]) { %>
+                        <div class="min-w-0">
+                          <dt class="text-xs text-base-content/60"><%- (__(L.custom_field?.["label"])) ?? '' %></dt>
+                          <dd class="mt-0.5 font-medium wrap-break-word">
+                            <% if (L.custom_field?.["type"] == "textbox" && L.custom_field?.["is_link"]) { %>
+                              <a href="<%- (L.custom_field?.["value"]) ?? '' %>"><%- (__(_mod(L.custom_field?.["value"], "trim"))) ?? '' %></a>
+                            <% } else if (L.custom_field?.["type"] == "multipleselectbox") { %>
+                              <%- (__(_mod(L.custom_field?.["value_string"], "trim"))) ?? '' %>
+                            <% } else { %>
+                              <%- (__(_mod(L.custom_field?.["value"], "trim"))) ?? '' %>
+                            <% } %>
+                          </dd>
+                        </div>
+                      <% } %>
+                    <% } } } %>
+                  </dl>
+                <% } %>
+                <!-- custom fileds -->
+
+                <!-- actions -->
+                <% if (L._post?.["author_id"] != L.user?._data?.["user_id"]) { %>
+                  <div class="mt-3 flex items-center gap-2">
+                    <% if (L.system?.["market_shopping_cart_enabled"]) { %>
+                      <% if (L._post?.["product"]?.["available"] && L._post?.["product"]?.["quantity"] > 0) { %>
+                        <button type="button" class="heroui button button--primary min-w-0 flex-1 js_shopping-add-to-cart" data-id="<%- (L._post?.["post_id"]) ?? '' %>">
+                          <span class="icon-[tabler--shopping-cart-plus] size-4.5 shrink-0" aria-hidden="true"></span>
+                          <% if (L._post?.["product"]?.["is_digital"]) { %><%- (__("Buy & Download")) ?? '' %><% } else { %><%- (__("Buy")) ?? '' %><% } %>
+                        </button>
+                      <% } else { %>
+                        <button type="button" class="heroui button button--tertiary min-w-0 flex-1" disabled>
+                          <%- (__("Currently unavailable")) ?? '' %>
+                        </button>
+                      <% } %>
+                    <% } %>
+                    <% if (L.system?.["chat_enabled"] && L._post?.["user_type"] == "user") { %>
+                      <% if (L.system?.["market_shopping_cart_enabled"]) { %>
+                        <button type="button" class="heroui button button--tertiary button--icon-only size-10 shrink-0 js_chat-start" data-uid="<%- (L._post?.["author_id"]) ?? '' %>" data-name="<%- (L._post?.["post_author_name"]) ?? '' %>" data-link="<%- (L._post?.["user_name"]) ?? '' %>" data-picture="<%- (L._post?.["post_author_picture"]) ?? '' %>" data-product-post-id="<%- (L._post?.["post_id"]) ?? '' %>" data-product-name="<%- (L._post?.["product"]?.["name"]) ?? '' %>" data-product-price="<%- (L.smarty?.capture?.product_price) ?? '' %>" data-product-image="<% if (L._post?.["photos_num"] > 0) { %><%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["photos"]?.[0]?.["source"])) %><% } %>" title="<%- (__("Contact Seller")) ?? '' %>" aria-label="<%- (__("Contact Seller")) ?? '' %>">
+                          <span class="icon-[tabler--message-circle] size-5" aria-hidden="true"></span>
+                        </button>
+                      <% } else { %>
+                        <button type="button" class="heroui button button--primary min-w-0 flex-1 js_chat-start" data-uid="<%- (L._post?.["author_id"]) ?? '' %>" data-name="<%- (L._post?.["post_author_name"]) ?? '' %>" data-link="<%- (L._post?.["user_name"]) ?? '' %>" data-picture="<%- (L._post?.["post_author_picture"]) ?? '' %>" data-product-post-id="<%- (L._post?.["post_id"]) ?? '' %>" data-product-name="<%- (L._post?.["product"]?.["name"]) ?? '' %>" data-product-price="<%- (L.smarty?.capture?.product_price) ?? '' %>" data-product-image="<% if (L._post?.["photos_num"] > 0) { %><%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["photos"]?.[0]?.["source"])) %><% } %>">
+                          <span class="icon-[tabler--message-circle] size-4.5 shrink-0" aria-hidden="true"></span>
+                          <%- (__("Contact Seller")) ?? '' %>
+                        </button>
+                      <% } %>
+                    <% } %>
+                  </div>
+                <% } %>
+                <!-- actions -->
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (L._post?.["post_type"] == "funding" && L._post?.["funding"]) { %>
+          <div class="mx-4 mt-3">
+            <div class="post-media overflow-hidden rounded-box border border-base-300 bg-base-100">
+              <!-- funding cover -->
+              <% if (L._post?.["funding"]?.["cover_image"]) { %>
+                <div class="post-funding-cover relative isolate aspect-[2/1] overflow-hidden bg-base-200">
+                  <img class="size-full object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["funding"]?.["cover_image"])) %>" alt="<%- (L._post?.["funding"]?.["title"]) ?? '' %>" loading="lazy">
+                  <div class="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-field bg-black/70 text-white"><span class="icon-[tabler--heart-handshake] size-4" aria-hidden="true"></span><%- (__("Funding")) ?? '' %></span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-field bg-black/70 text-white"><span class="icon-[tabler--chart-pie] size-4" aria-hidden="true"></span><%- (L._post?.["funding"]?.["funding_completion"]) ?? '' %>%</span>
+                  </div>
+                </div>
+              <% } %>
+              <!-- funding cover -->
+
+              <div class="post-funding-meta p-4">
+                <!-- title -->
+                <h3 class="funding-title text-base leading-snug font-semibold wrap-break-word text-base-content">
+                  <span class="js_post_title"><%- (L._post?.["funding"]?.["title"]) ?? '' %></span>
+                </h3>
+                <!-- title -->
+
+                <!-- progress -->
+                <div class="funding-completion mt-3 rounded-box bg-base-200/60 p-4">
+                  <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <span class="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+                      <strong class="text-2xl leading-8 font-bold text-base-content"><%- (print_money(L._post?.["funding"]?.["raised_amount"])) ?? '' %></strong>
+                      <span class="text-sm text-base-content/60"><%- (__("Raised of")) ?? '' %> <span class="font-medium text-base-content/80"><%- (print_money(L._post?.["funding"]?.["amount"])) ?? '' %></span></span>
+                    </span>
+                    <span class="shrink-0 text-sm font-semibold text-primary tabular-nums"><%- (L._post?.["funding"]?.["funding_completion"]) ?? '' %>%</span>
+                  </div>
+                  <div class="mt-3 h-2 overflow-hidden rounded-full bg-base-content/10">
+                    <div class="h-full rounded-full bg-primary" role="progressbar" aria-valuenow="<%- (L._post?.["funding"]?.["funding_completion"]) ?? '' %>" aria-valuemin="0" aria-valuemax="100" style="width: <% if (L._post?.["funding"]?.["funding_completion"] > 100) { %>100<% } else { %><%- (L._post?.["funding"]?.["funding_completion"]) ?? '' %><% } %>%"></div>
+                  </div>
+                  <div class="mt-3 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-sm text-base-content/60">
+                    <span class="inline-flex items-center gap-1"><span class="icon-[tabler--target-arrow] size-4 shrink-0" aria-hidden="true"></span><%- (print_money(L._post?.["funding"]?.["amount"])) ?? '' %></span>
+                    <button type="button" class="js_modal inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-base-content" data-url="posts/who_donates.php?post_id=<%- (L._post?.["post_id"]) ?? '' %>">
+                      <span class="icon-[tabler--users] size-4 shrink-0" aria-hidden="true"></span><%- (L._post?.["funding"]?.["total_donations"]) ?? '' %> <%- (__("Donations")) ?? '' %>
+                    </button>
+                  </div>
+                </div>
+                <!-- progress -->
+
+                <!-- post text -->
+                <div class="funding-description mt-3 [&_.post-text]:px-0 [&_.post-text]:text-base-content/75 [&_.post-text-translation]:mx-0">
+                  <% if (!L._shared) { %>
+                    <%- _inc("__feeds_post.text.tpl", {}) %>
+                  <% } else { %>
+                    <div class="post-text js_readmore pb-2 text-start text-[0.9375rem] leading-6 wrap-break-word" dir="auto"><%- (L._post?.["text"]) ?? '' %></div>
+                    <div class="post-text-translation mt-2 hidden border-s-2 border-base-300 ps-3 text-start" dir="auto"></div>
+                  <% } %>
+                </div>
+                <!-- post text -->
+
+                <!-- actions -->
+                <% if (L.user?._logged_in && L._post?.["author_id"] != L.user?._data?.["user_id"]) { %>
+                  <div class="mt-2 flex">
+                    <button type="button" class="js_modal heroui button button--primary min-w-0 flex-1" data-url="#funding-donate" data-options='{ "post_id": "<%- (L._post?.["post_id"]) ?? '' %>" }'>
+                      <span class="icon-[tabler--heart-handshake] size-4.5 shrink-0" aria-hidden="true"></span>
+                      <%- (__("Donate")) ?? '' %>
+                    </button>
+                  </div>
+                <% } %>
+                <!-- actions -->
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (L._post?.["post_type"] == "offer" && L._post?.["offer"]) { %>
+          <div class="mx-4 mt-3">
+            <div class="post-media overflow-hidden rounded-box border border-base-300 bg-base-100">
+              <!-- offer cover -->
+              <% if (L._post?.["photos_num"] > 0) { %>
+                <div class="post-offer-cover relative isolate overflow-hidden bg-base-200">
+                  <% if (L._post?.["photos_num"] == 1) { %>
+                    <img class="aspect-[2/1] w-full object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["offer"]?.["thumbnail"])) %>" alt="<%- (L._post?.["offer"]?.["meta_title"]) ?? '' %>" loading="lazy">
+                  <% } else { %>
+                    <div class="-mt-2">
+                      <%- _inc("__feeds_post.body.photos.tpl", {}) %>
+                    </div>
+                  <% } %>
+                  <div class="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-field bg-black/70 text-white"><span class="icon-[tabler--discount-2] size-4" aria-hidden="true"></span><%- (__("Offer")) ?? '' %></span>
+                    <% if (L._post?.["offer"]?.["end_date"]) { %>
+                      <span class="inline-flex min-w-0 items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-field bg-black/70 text-white" title="<%- (__("Expires")) ?? '' %>: <%- (_mod(L._post?.["offer"]?.["end_date"], "date_format", L.system?.["system_date_format"])) ?? '' %>"><span class="icon-[tabler--calendar-due] size-4 shrink-0" aria-hidden="true"></span><span class="truncate"><%- (__("Expires")) ?? '' %>: <%- (_mod(L._post?.["offer"]?.["end_date"], "date_format", L.system?.["system_date_format"])) ?? '' %></span></span>
+                    <% } %>
+                  </div>
+                </div>
+              <% } %>
+              <!-- offer cover -->
+
+              <div class="post-offer-meta p-4">
+                <!-- title -->
+                <h3 class="text-base leading-snug font-semibold wrap-break-word text-base-content">
+                  <span class="js_post_title"><%- (L._post?.["offer"]?.["meta_title"]) ?? '' %></span>
+                </h3>
+                <!-- title -->
+
+                <!-- meta -->
+                <% if (L._post?.["offer"]?.["price"] || (L._post?.["offer"]?.["end_date"] && L._post?.["photos_num"] == 0)) { %>
+                  <div class="mt-1.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-sm text-base-content/60">
+                    <% if (L._post?.["offer"]?.["price"]) { %>
+                      <span class="inline-flex items-center gap-1"><span class="icon-[tabler--tag] size-4 shrink-0" aria-hidden="true"></span><%- (__("From")) ?? '' %> <strong class="text-base font-bold text-base-content"><%- (print_money(L._post?.["offer"]?.["price"])) ?? '' %></strong></span>
+                    <% } %>
+                    <% if (L._post?.["offer"]?.["end_date"] && L._post?.["photos_num"] == 0) { %>
+                      <span class="inline-flex items-center gap-1"><span class="icon-[tabler--calendar-due] size-4 shrink-0" aria-hidden="true"></span><%- (__("Expires")) ?? '' %>: <%- (_mod(L._post?.["offer"]?.["end_date"], "date_format", L.system?.["system_date_format"])) ?? '' %></span>
+                    <% } %>
+                  </div>
+                <% } %>
+                <!-- meta -->
+
+                <!-- post text -->
+                <div class="mt-2.5 [&_.post-text]:px-0 [&_.post-text]:text-base-content/75 [&_.post-text-translation]:mx-0">
+                  <% if (!L._shared) { %>
+                    <%- _inc("__feeds_post.text.tpl", {}) %>
+                  <% } else { %>
+                    <div class="post-text js_readmore pb-2 text-start text-[0.9375rem] leading-6 wrap-break-word" dir="auto"><%- (L._post?.["text"]) ?? '' %></div>
+                    <div class="post-text-translation mt-2 hidden border-s-2 border-base-300 ps-3 text-start" dir="auto"></div>
+                  <% } %>
+                </div>
+                <!-- post text -->
+
+                <!-- custom fileds -->
+                <% if (L._post?.["custom_fields"]?.["basic"]) { %>
+                  <dl class="post-custom-fileds-wrapper mt-1 grid grid-cols-1 gap-x-6 gap-y-3 rounded-box bg-base-200/60 p-4 text-sm sm:grid-cols-2">
+                    <% { const __entries_5 = _each(L._post?.["custom_fields"]?.["basic"]); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L.custom_field = __v_5;  L.__loop_custom_field = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+                      <% if (L.custom_field?.["value"]) { %>
+                        <div class="min-w-0">
+                          <dt class="text-xs text-base-content/60"><%- (__(L.custom_field?.["label"])) ?? '' %></dt>
+                          <dd class="mt-0.5 font-medium wrap-break-word">
+                            <% if (L.custom_field?.["type"] == "textbox" && L.custom_field?.["is_link"]) { %>
+                              <a href="<%- (L.custom_field?.["value"]) ?? '' %>"><%- (__(_mod(L.custom_field?.["value"], "trim"))) ?? '' %></a>
+                            <% } else if (L.custom_field?.["type"] == "multipleselectbox") { %>
+                              <%- (__(_mod(L.custom_field?.["value_string"], "trim"))) ?? '' %>
+                            <% } else { %>
+                              <%- (__(_mod(L.custom_field?.["value"], "trim"))) ?? '' %>
+                            <% } %>
+                          </dd>
+                        </div>
+                      <% } %>
+                    <% } } } %>
+                  </dl>
+                <% } %>
+                <!-- custom fileds -->
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (L._post?.["post_type"] == "job" && L._post?.["job"]) { %>
+          <% const __capPrev_6 = __append; let __capBuf_6 = ''; __append = (s) => { __capBuf_6 += (s ?? ''); }; %><%- (print_money(L._post?.["job"]?.["salary_minimum"], L._post?.["job"]?.["salary_minimum_currency"]?.["symbol"], L._post?.["job"]?.["salary_minimum_currency"]?.["dir"])) ?? '' %> - <%- (print_money(L._post?.["job"]?.["salary_maximum"], L._post?.["job"]?.["salary_maximum_currency"]?.["symbol"], L._post?.["job"]?.["salary_maximum_currency"]?.["dir"])) ?? '' %> / <%- (L._post?.["job"]?.["pay_salary_per_meta"]) ?? '' %><% __append = __capPrev_6; L.job_salary = __capBuf_6; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["job_salary"] = __capBuf_6; } %>
+          <% const __capPrev_7 = __append; let __capBuf_7 = ''; __append = (s) => { __capBuf_7 += (s ?? ''); }; %><% if (L._post?.["job"]?.["available"]) { %><span class="size-2 rounded-full bg-success" aria-hidden="true"></span><%- (__("Open")) ?? '' %><% } else { %><span class="size-2 rounded-full bg-error" aria-hidden="true"></span><%- (__("Closed")) ?? '' %><% } %><% __append = __capPrev_7; L.job_status = __capBuf_7; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["job_status"] = __capBuf_7; } %>
+
+          <div class="mx-4 mt-3">
+            <div class="post-media overflow-hidden rounded-box border border-base-300 bg-base-100">
+              <!-- job cover -->
+              <% if (L._post?.["job"]?.["cover_image"]) { %>
+                <div class="post-job-cover relative isolate aspect-[2/1] overflow-hidden bg-base-200">
+                  <img class="size-full object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["job"]?.["cover_image"])) %>" alt="<%- (L._post?.["job"]?.["title"]) ?? '' %>" loading="lazy">
+                  <div class="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
+                    <span class="inline-flex min-w-0 items-center gap-1.5 px-3 py-1.5 text-sm font-bold rounded-field bg-black/70 text-white" title="<%- (L.smarty?.capture?.job_salary) ?? '' %>"><span class="icon-[tabler--cash] size-4.5 shrink-0" aria-hidden="true"></span><span class="truncate"><%- (L.smarty?.capture?.job_salary) ?? '' %></span></span>
+                    <span class="inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-field bg-black/70 text-white"><%- (L.smarty?.capture?.job_status) ?? '' %></span>
+                  </div>
+                </div>
+              <% } %>
+              <!-- job cover -->
+
+              <div class="post-job-meta p-4">
+                <!-- title -->
+                <h3 class="job-title text-base leading-snug font-semibold wrap-break-word">
+                  <span class="js_post_title"><%- (L._post?.["job"]?.["title"]) ?? '' %></span>
+                </h3>
+                <!-- title -->
+
+                <!-- meta -->
+                <div class="mt-1.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-sm text-base-content/60">
+                  <% if (L._post?.["job"]?.["location"]) { %>
+                    <span class="inline-flex min-w-0 items-center gap-1"><span class="icon-[tabler--map-pin] size-4 shrink-0" aria-hidden="true"></span><span class="wrap-break-word"><%- (L._post?.["job"]?.["location"]) ?? '' %></span></span>
+                  <% } %>
+                  <% if (L._post?.["job"]?.["type_meta"]) { %>
+                    <span class="inline-flex items-center gap-1"><span class="icon-[tabler--briefcase] size-4 shrink-0" aria-hidden="true"></span><%- (L._post?.["job"]?.["type_meta"]) ?? '' %></span>
+                  <% } %>
+                  <% if (!L._post?.["job"]?.["cover_image"]) { %>
+                    <span class="inline-flex items-center gap-1"><span class="icon-[tabler--cash] size-4 shrink-0" aria-hidden="true"></span><span class="font-medium text-base-content"><%- (L.smarty?.capture?.job_salary) ?? '' %></span></span>
+                    <span class="inline-flex items-center gap-1.5"><%- (L.smarty?.capture?.job_status) ?? '' %></span>
+                  <% } %>
+                </div>
+                <!-- meta -->
+
+                <!-- post text -->
+                <div class="job-description mt-2.5 [&_.post-text]:px-0 [&_.post-text]:text-base-content/75 [&_.post-text-translation]:mx-0">
+                  <% if (!L._shared) { %>
+                    <%- _inc("__feeds_post.text.tpl", {}) %>
+                  <% } else { %>
+                    <div class="post-text js_readmore pb-2 text-start text-[0.9375rem] leading-6 wrap-break-word" dir="auto"><%- (L._post?.["text"]) ?? '' %></div>
+                    <div class="post-text-translation mt-2 hidden border-s-2 border-base-300 ps-3 text-start" dir="auto"></div>
+                  <% } %>
+                </div>
+                <!-- post text -->
+
+                <!-- custom fileds -->
+                <% if (L._post?.["custom_fields"]?.["basic"]) { %>
+                  <dl class="post-custom-fileds-wrapper mt-1 grid grid-cols-1 gap-x-6 gap-y-3 rounded-box bg-base-200/60 p-4 text-sm sm:grid-cols-2">
+                    <% { const __entries_8 = _each(L._post?.["custom_fields"]?.["basic"]); if (__entries_8.length > 0) { for (let __idx_8 = 0; __idx_8 < __entries_8.length; __idx_8++) { const [__k_8, __v_8] = __entries_8[__idx_8]; L.custom_field = __v_8;  L.__loop_custom_field = { index: __idx_8, iteration: __idx_8 + 1, first: __idx_8 === 0, last: __idx_8 === __entries_8.length - 1, total: __entries_8.length, key: __k_8 }; %>
+                      <% if (L.custom_field?.["value"]) { %>
+                        <div class="min-w-0">
+                          <dt class="text-xs text-base-content/60"><%- (__(L.custom_field?.["label"])) ?? '' %></dt>
+                          <dd class="mt-0.5 font-medium wrap-break-word">
+                            <% if (L.custom_field?.["type"] == "textbox" && L.custom_field?.["is_link"]) { %>
+                              <a href="<%- (L.custom_field?.["value"]) ?? '' %>"><%- (__(_mod(L.custom_field?.["value"], "trim"))) ?? '' %></a>
+                            <% } else if (L.custom_field?.["type"] == "multipleselectbox") { %>
+                              <%- (__(_mod(L.custom_field?.["value_string"], "trim"))) ?? '' %>
+                            <% } else { %>
+                              <%- (__(_mod(L.custom_field?.["value"], "trim"))) ?? '' %>
+                            <% } %>
+                          </dd>
+                        </div>
+                      <% } %>
+                    <% } } } %>
+                  </dl>
+                <% } %>
+                <!-- custom fileds -->
+
+                <!-- actions -->
+                <% if (L._post?.["author_id"] == L.user?._data?.["user_id"]) { %>
+                  <div class="mt-3 flex">
+                    <button type="button" class="js_modal heroui button button--tertiary min-w-0 flex-1 justify-between gap-3 js_job-apply" data-size="large" data-url="posts/job.php?do=candidates&post_id=<%- (L._post?.["post_id"]) ?? '' %>" title="<%- (__("View Candidates")) ?? '' %>" <% if (L._post?.["job"]?.["candidates_count"] == 0) { %>disabled<% } %>>
+                                        <span class="inline-flex min-w-0 items-center gap-2"><span class="icon-[tabler--users] size-4.5 shrink-0" aria-hidden="true"></span><span class="truncate"><%- (__("View Candidates")) ?? '' %></span></span>
+                                        <span class="inline-flex shrink-0 items-center gap-1.5"><span class="rounded-full bg-primary px-2 py-0.5 text-xs leading-4 font-semibold text-primary-content tabular-nums"><%- (L._post?.["job"]?.["candidates_count"]) ?? '' %></span><span class="icon-[tabler--chevron-right] size-4 text-base-content/50 rtl:rotate-180" aria-hidden="true"></span></span>
+                                      </button>
+                  </div>
+                <% } %>
+                <% if (L.user?._logged_in && L._post?.["job"]?.["available"] &&  L._post?.["author_id"] != L.user?._data?.["user_id"]) { %>
+                  <div class="mt-3 flex">
+                    <button type="button" class="js_modal heroui button button--primary min-w-0 flex-1 js_job-apply" data-size="large" data-url="posts/job.php?do=application&post_id=<%- (L._post?.["post_id"]) ?? '' %>">
+                      <span class="icon-[tabler--send] size-4.5 shrink-0" aria-hidden="true"></span><%- (__("Apply Now")) ?? '' %>
+                    </button>
+                  </div>
+                <% } %>
+                <!-- actions -->
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (L._post?.["post_type"] == "course" && L._post?.["course"]) { %>
+          <% const __capPrev_9 = __append; let __capBuf_9 = ''; __append = (s) => { __capBuf_9 += (s ?? ''); }; %><%- (print_money(L._post?.["course"]?.["fees"], L._post?.["course"]?.["fees_currency"]?.["symbol"], L._post?.["course"]?.["fees_currency"]?.["dir"])) ?? '' %><% __append = __capPrev_9; L.course_fees = __capBuf_9; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["course_fees"] = __capBuf_9; } %>
+          <% const __capPrev_10 = __append; let __capBuf_10 = ''; __append = (s) => { __capBuf_10 += (s ?? ''); }; %><% if (L._post?.["course"]?.["available"]) { %><span class="size-2 rounded-full bg-success" aria-hidden="true"></span><%- (__("Open")) ?? '' %><% } else { %><span class="size-2 rounded-full bg-error" aria-hidden="true"></span><%- (__("Closed")) ?? '' %><% } %><% __append = __capPrev_10; L.course_status = __capBuf_10; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["course_status"] = __capBuf_10; } %>
+          <% const __capPrev_11 = __append; let __capBuf_11 = ''; __append = (s) => { __capBuf_11 += (s ?? ''); }; %><% if ((_mod(L._post?.["course"]?.["start_date"], "date_format", "%Y")) != (_mod(L._post?.["course"]?.["end_date"], "date_format", "%Y"))) { %><%- (_mod(L._post?.["course"]?.["start_date"], "date_format", "%e %b %Y")) ?? '' %><% } else { %><%- (_mod(L._post?.["course"]?.["start_date"], "date_format", "%e %b")) ?? '' %><% } %> &ndash; <%- (_mod(L._post?.["course"]?.["end_date"], "date_format", "%e %b %Y")) ?? '' %><% __append = __capPrev_11; L.course_date = __capBuf_11; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["course_date"] = __capBuf_11; } %>
+
+          <div class="mx-4 mt-3">
+            <div class="post-media overflow-hidden rounded-box border border-base-300 bg-base-100">
+              <!-- course cover -->
+              <% if (L._post?.["course"]?.["cover_image"]) { %>
+                <div class="post-course-cover relative isolate aspect-[2/1] overflow-hidden bg-base-200">
+                  <img class="size-full object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["course"]?.["cover_image"])) %>" alt="<%- (L._post?.["course"]?.["title"]) ?? '' %>" loading="lazy">
+                  <div class="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
+                    <span class="inline-flex min-w-0 items-center gap-1.5 px-3 py-1.5 text-sm font-bold rounded-field bg-black/70 text-white" title="<%- (__("Course Fees")) ?? '' %>: <%- (L.smarty?.capture?.course_fees) ?? '' %>"><span class="icon-[tabler--school] size-4.5 shrink-0" aria-hidden="true"></span><span class="truncate"><%- (L.smarty?.capture?.course_fees) ?? '' %></span></span>
+                    <span class="inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-field bg-black/70 text-white"><%- (L.smarty?.capture?.course_status) ?? '' %></span>
+                  </div>
+                </div>
+              <% } %>
+              <!-- course cover -->
+
+              <div class="post-course-meta p-4">
+                <!-- title -->
+                <h3 class="text-base leading-snug font-semibold wrap-break-word">
+                  <span class="js_post_title"><%- (L._post?.["course"]?.["title"]) ?? '' %></span>
+                </h3>
+                <!-- title -->
+
+                <!-- meta -->
+                <div class="mt-1.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-sm text-base-content/60">
+                  <% if (L._post?.["course"]?.["location"]) { %>
+                    <span class="inline-flex min-w-0 items-center gap-1"><span class="icon-[tabler--map-pin] size-4 shrink-0" aria-hidden="true"></span><span class="wrap-break-word"><%- (L._post?.["course"]?.["location"]) ?? '' %></span></span>
+                  <% } %>
+                  <span class="inline-flex items-center gap-1"><span class="icon-[tabler--calendar] size-4 shrink-0" aria-hidden="true"></span><%- (L.smarty?.capture?.course_date) ?? '' %></span>
+                  <% if (!L._post?.["course"]?.["cover_image"]) { %>
+                    <span class="inline-flex items-center gap-1"><span class="icon-[tabler--school] size-4 shrink-0" aria-hidden="true"></span><span class="font-medium text-base-content"><%- (L.smarty?.capture?.course_fees) ?? '' %></span></span>
+                    <span class="inline-flex items-center gap-1.5"><%- (L.smarty?.capture?.course_status) ?? '' %></span>
+                  <% } %>
+                </div>
+                <!-- meta -->
+
+                <!-- post text -->
+                <div class="mt-2.5 [&_.post-text]:px-0 [&_.post-text]:text-base-content/75 [&_.post-text-translation]:mx-0">
+                  <% if (!L._shared) { %>
+                    <%- _inc("__feeds_post.text.tpl", {}) %>
+                  <% } else { %>
+                    <div class="post-text js_readmore pb-2 text-start text-[0.9375rem] leading-6 wrap-break-word" dir="auto"><%- (L._post?.["text"]) ?? '' %></div>
+                    <div class="post-text-translation mt-2 hidden border-s-2 border-base-300 ps-3 text-start" dir="auto"></div>
+                  <% } %>
+                </div>
+                <!-- post text -->
+
+                <!-- custom fileds -->
+                <% if (L._post?.["custom_fields"]?.["basic"]) { %>
+                  <dl class="post-custom-fileds-wrapper mt-1 grid grid-cols-1 gap-x-6 gap-y-3 rounded-box bg-base-200/60 p-4 text-sm sm:grid-cols-2">
+                    <% { const __entries_12 = _each(L._post?.["custom_fields"]?.["basic"]); if (__entries_12.length > 0) { for (let __idx_12 = 0; __idx_12 < __entries_12.length; __idx_12++) { const [__k_12, __v_12] = __entries_12[__idx_12]; L.custom_field = __v_12;  L.__loop_custom_field = { index: __idx_12, iteration: __idx_12 + 1, first: __idx_12 === 0, last: __idx_12 === __entries_12.length - 1, total: __entries_12.length, key: __k_12 }; %>
+                      <% if (L.custom_field?.["value"]) { %>
+                        <div class="min-w-0">
+                          <dt class="text-xs text-base-content/60"><%- (__(L.custom_field?.["label"])) ?? '' %></dt>
+                          <dd class="mt-0.5 font-medium wrap-break-word">
+                            <% if (L.custom_field?.["type"] == "textbox" && L.custom_field?.["is_link"]) { %>
+                              <a href="<%- (L.custom_field?.["value"]) ?? '' %>"><%- (__(_mod(L.custom_field?.["value"], "trim"))) ?? '' %></a>
+                            <% } else if (L.custom_field?.["type"] == "multipleselectbox") { %>
+                              <%- (__(_mod(L.custom_field?.["value_string"], "trim"))) ?? '' %>
+                            <% } else { %>
+                              <%- (__(_mod(L.custom_field?.["value"], "trim"))) ?? '' %>
+                            <% } %>
+                          </dd>
+                        </div>
+                      <% } %>
+                    <% } } } %>
+                  </dl>
+                <% } %>
+                <!-- custom fileds -->
+
+                <!-- actions -->
+                <div class="mt-3 grid">
+                  <%- _inc("__course_actions.tpl", { "_course_post": (L._post), "_small": (false) }) %>
+                </div>
+                <!-- actions -->
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (L._post?.["post_type"] == "poll" && L._post?.["poll"]) { %>
+          <div class="mx-4 mt-2 mb-1 rounded-3xl border border-base-300 bg-base-100 p-4 sm:p-5">
+            <div class="[&_.post-text]:px-0 [&_.post-text]:pb-0 [&_.post-text]:text-lg [&_.post-text]:font-semibold [&_.post-text]:leading-snug [&_.post-text-translation]:mx-0">
+              <% if (!L._shared) { %>
+                <%- _inc("__feeds_post.text.tpl", {}) %>
+              <% } else { %>
+                <div class="post-text js_readmore text-start wrap-break-word" dir="auto"><%- (L._post?.["text"]) ?? '' %></div>
+                <div class="post-text-translation mt-2 hidden border-s-2 border-base-300 ps-3 text-start" dir="auto"></div>
+              <% } %>
+            </div>
+            <div class="poll-options mt-2" data-poll-id="<%- (L._post?.["poll"]?.["poll_id"]) ?? '' %>" data-poll-votes="<%- (L._post?.["poll"]?.["votes"]) ?? '' %>">
+              <%- _inc("__feeds_post.poll.tpl", { "poll": (L._post?.["poll"]) }) %>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (L._post?.["post_type"] == "reel" && L._post?.["reel"]) { %>
+          <div class="px-4">
+            <a class="relative mx-auto block aspect-[9/16] w-full max-w-xs overflow-hidden rounded-box bg-linear-to-br from-neutral-700 to-neutral-900" href="<%- (L.system?.["system_url"]) ?? '' %>/reels/<%- (L._post?.["post_id"]) ?? '' %>" aria-label='<%- (__("Reels")) ?? '' %>'>
+              <% if (L._post?.["reel"]?.["thumbnail"]) { %>
+                <img class="size-full object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["reel"]?.["thumbnail"])) %>" alt="" loading="lazy">
+              <% } %>
+              <span class="absolute inset-0 m-auto flex size-14 items-center justify-center rounded-full bg-black/45 text-white"><i class="icon-[tabler--player-play-filled] size-7" aria-hidden="true"></i></span>
+            </a>
+          </div>
+        <% } %>
+
+        <% if ((L._post?.["post_type"] == "video" || L._post?.["post_type"] == "combo") && L._post?.["video"]) { %>
+          <div class="<% if (L._post?.["post_type"] == "combo") { %>mt-3<% } %>">
+            <% if (L.system?.["auto_play_videos"]) { %>
+            <video class="js_video-plyr max-h-[65dvh] w-full bg-black object-contain [.plyr--fullscreen-active_&]:h-full [.plyr--fullscreen-active_&]:max-h-none [.plyr:fullscreen_&]:h-full [.plyr:fullscreen_&]:max-h-none [.plyr--fullscreen-fallback_&]:h-full [.plyr--fullscreen-fallback_&]:max-h-none" id="video-<%- (L._post?.["video"]?.["video_id"]) ?? '' %><% if (L.pinned || L.boosted) { %>-<%- (L._post?.["post_id"]) ?? '' %><% } %>" data-grovia-preload-ok="1" <% if (L.user?._logged_in) { %>onplay="update_media_views('video', '<%- (L._post?.["video"]?.["video_id"]) ?? '' %>')" <% } %> <% if (L._post?.["video"]?.["thumbnail"]) { %>data-poster="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["video"]?.["thumbnail"])) %>" <% } %> playsinline controls preload="metadata">
+              <% if (empty(L._post?.["video"]?.["source_240p"]) && empty(L._post?.["video"]?.["source_360p"]) && empty(L._post?.["video"]?.["source_480p"]) && empty(L._post?.["video"]?.["source_720p"]) && empty(L._post?.["video"]?.["source_1080p"]) && empty(L._post?.["video"]?.["source_1440p"]) && empty(L._post?.["video"]?.["source_2160p"])) { %>
+                <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["video"]?.["source"])) %>" type="video/mp4">
+              <% } %>
+              <% if (L._post?.["video"]?.["source_240p"]) { %>
+                <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["video"]?.["source_240p"])) %>" type="video/mp4" size="240">
+              <% } %>
+              <% if (L._post?.["video"]?.["source_360p"]) { %>
+                <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["video"]?.["source_360p"])) %>" type="video/mp4" size="360">
+              <% } %>
+              <% if (L._post?.["video"]?.["source_480p"]) { %>
+                <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["video"]?.["source_480p"])) %>" type="video/mp4" size="480">
+              <% } %>
+              <% if (L._post?.["video"]?.["source_720p"]) { %>
+                <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["video"]?.["source_720p"])) %>" type="video/mp4" size="720">
+              <% } %>
+              <% if (L._post?.["video"]?.["source_1080p"]) { %>
+                <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["video"]?.["source_1080p"])) %>" type="video/mp4" size="1080">
+              <% } %>
+              <% if (L._post?.["video"]?.["source_1440p"]) { %>
+                <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["video"]?.["source_1440p"])) %>" type="video/mp4" size="1440">
+              <% } %>
+              <% if (L._post?.["video"]?.["source_2160p"]) { %>
+                <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["video"]?.["source_2160p"])) %>" type="video/mp4" size="2160">
+              <% } %>
+            </video>
+            <% } else { %>
+              <div class="js_lightbox-video group relative block cursor-pointer<% if (L.system?.["fluid_videos_enabled"]) { %> flex items-center justify-center<% } else { %> aspect-video<% } %> overflow-hidden bg-black" data-id="<%- (L._post?.["post_id"]) ?? '' %>" role="button" tabindex="0" aria-label='<%- (__("Play")) ?? '' %>'>
+                <% L._video_portrait = ((L._post?.["video"]?.["width"] && L._post?.["video"]?.["height"] && L._post?.["video"]?.["height"] > L._post?.["video"]?.["width"])); %>
+                <% if (L._post?.["video"]?.["thumbnail"]) { %>
+                  <% if (L._video_portrait) { %>
+                    <img class="pointer-events-none absolute inset-0 size-full scale-110 object-cover opacity-60 blur-2xl" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["video"]?.["thumbnail"])) %>" alt="" loading="lazy" aria-hidden="true">
+                  <% } %>
+                  <img class="relative <% if (L.system?.["fluid_videos_enabled"]) { %>max-h-[65dvh] w-full object-contain<% } else if (L._video_portrait) { %>size-full object-contain<% } else { %>size-full object-cover<% } %>" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["video"]?.["thumbnail"])) %>" alt="" loading="lazy">
+                <% } else { %>
+                  <% if (L._video_portrait) { %>
+                    <video class="pointer-events-none absolute inset-0 size-full scale-110 object-cover opacity-60 blur-2xl" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["video"]?.["source"])) %>#t=0.1" preload="metadata" muted playsinline aria-hidden="true"></video>
+                  <% } %>
+                  <video class="pointer-events-none relative <% if (L.system?.["fluid_videos_enabled"]) { %>max-h-[65dvh] w-full object-contain<% } else if (L._video_portrait) { %>size-full object-contain<% } else { %>size-full object-cover<% } %>" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["video"]?.["source"])) %>#t=0.1" preload="metadata" muted playsinline aria-hidden="true"></video>
+                <% } %>
+                <span class="pointer-events-none absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent" aria-hidden="true"></span>
+                <span class="pointer-events-none absolute start-1/2 top-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-content shadow-lg transition duration-300 group-hover:scale-110 rtl:translate-x-1/2" aria-hidden="true">
+                  <span class="icon-[tabler--player-play-filled] size-6"></span>
+                </span>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+
+        <% if ((L._post?.["post_type"] == "audio" || L._post?.["post_type"] == "combo") && L._post?.["audio"]) { %>
+          <div class="mx-4 <% if (L._post?.["post_type"] == "combo") { %>mt-3<% } %>">
+            <audio class="js_audio" id="audio-<%- (L._post?.["audio"]?.["audio_id"]) ?? '' %>" <% if (L.user?._logged_in) { %>onplay="update_media_views('audio', <%- (L._post?.["audio"]?.["audio_id"]) ?? '' %>)" <% } %> controls preload="auto" style="width: 100%;">
+              <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["audio"]?.["source"])) %>" type="audio/mpeg">
+              <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["audio"]?.["source"])) %>" type="audio/mp3">
+              <%- (__("Your browser does not support HTML5 audio")) ?? '' %>
+            </audio>
+          </div>
+        <% } %>
+
+        <% if ((L._post?.["post_type"] == "file" || L._post?.["post_type"] == "combo") && L._post?.["file"]) { %>
+          <% const __capPrev_13 = __append; let __capBuf_13 = ''; __append = (s) => { __capBuf_13 += (s ?? ''); }; %>
+            <% if (L._post?.["needs_payment"]) { %>
+              <button type="button" class="js_modal heroui button button--primary button--sm shrink-0 <% if (!L.user?._logged_in) { %>js_login<% } %>" <% if (L.user?._logged_in) { %> data-url="#payment" data-options='{ "handle": "paid_post", "paid_post": "true", "id": "<%- (L._post?.["post_id"]) ?? '' %>", "price": <%- (L._post?.["post_price"]) ?? '' %>, "vat": "<%- (get_payment_vat_value(L._post?.["post_price"])) ?? '' %>", "fees": "<%- (get_payment_fees_value(L._post?.["post_price"])) ?? '' %>", "total": "<%- (get_payment_total_value(L._post?.["post_price"])) ?? '' %>", "total_printed": "<%- (get_payment_total_value(L._post?.["post_price"], true)) ?? '' %>" }' <% } %>>
+                <span class="icon-[tabler--lock] size-4" aria-hidden="true"></span><%- (__("PAY TO DOWNLOAD")) ?? '' %> (<%- (print_money(L._post?.["post_price"])) ?? '' %>)
+              </button>
+            <% } else { %>
+              <a class="heroui button button--primary button--sm shrink-0" href="<% if (L.system?.["mask_file_path_enabled"]) { %><%- (L.system?.["system_url"]) ?? '' %>/downloads.php?id=<%- (L._post?.["post_id"]) ?? '' %><% } else { %><%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["file"]?.["source"])) %><% } %>" <% if (!L.system?.["mask_file_path_enabled"] && L._post?.["file"]?.["name"]) { %> download="<%- (L._post?.["file"]?.["name"]) ?? '' %>" <% } %>><%- (__("Download")) ?? '' %></a>
+            <% } %>
+          <% __append = __capPrev_13; L.file_action = __capBuf_13; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["file_action"] = __capBuf_13; } %>
+          <%- _inc("__file_card.tpl", { "_file": (L._post?.["file"]), "_mode": ("post"), "_combo": ((L._post?.["post_type"] == "combo")), "_action": (L.smarty?.capture?.file_action) }) %>
+        <% } %>
+
+        <% if (L._post?.["post_type"] == "merit" && (L._post?.["merit"]?.["image"] || L._post?.["merit"]?.["message"])) { %>
+          <div class="mx-4 mt-3">
+            <div class="post-media overflow-hidden rounded-box border border-base-300 bg-base-100">
+              <!-- merit cover -->
+              <% if (L._post?.["merit"]?.["image"]) { %>
+                <div class="post-merit-cover relative isolate aspect-[2/1] overflow-hidden bg-base-200">
+                  <img class="size-full object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["merit"]?.["image"])) %>" alt="<%- (__(L._post?.["merit"]?.["category_name"])) ?? '' %>" loading="lazy">
+                  <div class="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-field bg-black/70 text-white"><span class="icon-[tabler--award] size-4" aria-hidden="true"></span><%- (__("Merit")) ?? '' %></span>
+                  </div>
+                </div>
+              <% } %>
+              <!-- merit cover -->
+
+              <div class="post-merit-meta p-4">
+                <!-- category -->
+                <div class="flex min-w-0 items-center gap-3">
+                  <% if (L._post?.["merit"]?.["category_image"]) { %>
+                    <img class="size-11 shrink-0 rounded-field bg-base-200 object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["merit"]?.["category_image"])) %>" alt="" loading="lazy">
+                  <% } else { %>
+                    <span class="flex size-11 shrink-0 items-center justify-center rounded-field bg-primary/10 text-primary" aria-hidden="true"><span class="icon-[tabler--award] size-6"></span></span>
+                  <% } %>
+                  <div class="min-w-0">
+                    <% if (L._post?.["merit"]?.["category_name"]) { %>
+                      <h3 class="truncate text-base leading-snug font-semibold text-base-content" title="<%- (__(L._post?.["merit"]?.["category_name"])) ?? '' %>"><%- (__(L._post?.["merit"]?.["category_name"])) ?? '' %></h3>
+                    <% } %>
+                    <% if (L._post?.["in_wall"]) { %>
+                      <p class="mt-0.5 flex min-w-0 items-center gap-1 text-sm text-base-content/60">
+                        <span class="icon-[tabler--arrow-right] size-4 shrink-0 rtl:rotate-180" aria-hidden="true"></span>
+                        <span class="js_user-popover min-w-0 truncate" data-type="user" data-uid="<%- (L._post?.["wall_id"]) ?? '' %>">
+                          <a class="font-medium text-base-content/80! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._post?.["wall_username"]) ?? '' %>" title="<%- (L._post?.["wall_fullname"]) ?? '' %>"><%- (L._post?.["wall_fullname"]) ?? '' %></a>
+                        </span>
+                      </p>
+                    <% } %>
+                  </div>
+                </div>
+                <!-- category -->
+
+                <!-- message -->
+                <% if (L._post?.["merit"]?.["message"]) { %>
+                  <div class="merit-description mt-3 flex gap-2.5 rounded-box bg-base-200/60 p-3.5">
+                    <span class="icon-[tabler--quote] mt-0.5 size-4.5 shrink-0 text-primary/60" aria-hidden="true"></span>
+                    <div class="post-text js_readmore min-w-0 text-start text-[0.9375rem] leading-6 text-base-content/80 wrap-break-word" dir="auto"><%- (L._post?.["merit"]?.["message"]) ?? '' %></div>
+                  </div>
+                <% } %>
+                <!-- message -->
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (L._post?.["post_type"] == "group" && L._post?.["group"]) { %>
+          <div class="mx-4 mt-3">
+            <div class="post-media module overflow-hidden rounded-box border border-base-300 bg-base-100">
+              <!-- group cover -->
+              <a class="post-group-cover relative isolate block aspect-[2/1] overflow-hidden bg-base-200" href="<%- (L.system?.["system_url"]) ?? '' %>/groups/<%- (L._post?.["group"]?.["group_name"]) ?? '' %>" aria-label="<%- (L._post?.["group"]?.["group_title"]) ?? '' %>">
+                <% if (L._post?.["group"]?.["group_cover"]) { %>
+                  <img class="size-full object-cover transition-transform duration-500 ease-out hover:scale-[1.03] motion-reduce:transition-none" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["group"]?.["group_cover"])) %>" alt="<%- (L._post?.["group"]?.["group_title"]) ?? '' %>" loading="lazy">
+                <% } else { %>
+                  <span class="flex size-full items-center justify-center text-base-content/25" aria-hidden="true"><span class="icon-[tabler--users-group] size-14"></span></span>
+                <% } %>
+                <span class="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-field bg-black/70 text-white"><span class="icon-[tabler--users-group] size-4" aria-hidden="true"></span><%- (__("Group")) ?? '' %></span>
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-field bg-black/70 text-white">
+                    <% if (L._post?.["group"]?.["group_privacy"] == "public") { %>
+                      <span class="icon-[tabler--world] size-4" aria-hidden="true"></span><%- (__("Public Group")) ?? '' %>
+                    <% } else if (L._post?.["group"]?.["group_privacy"] == "closed") { %>
+                      <span class="icon-[tabler--lock] size-4" aria-hidden="true"></span><%- (__("Closed Group")) ?? '' %>
+                    <% } else { %>
+                      <span class="icon-[tabler--eye-off] size-4" aria-hidden="true"></span><%- (__("Secret Group")) ?? '' %>
+                    <% } %>
+                  </span>
+                </span>
+              </a>
+              <!-- group cover -->
+
+              <div class="post-media-meta p-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <!-- title -->
+                    <h3 class="text-base leading-snug font-semibold wrap-break-word">
+                      <a class="text-base-content! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/groups/<%- (L._post?.["group"]?.["group_name"]) ?? '' %>"><%- (L._post?.["group"]?.["group_title"]) ?? '' %></a>
+                    </h3>
+                    <!-- title -->
+
+                    <!-- meta -->
+                    <button type="button" class="js_modal mt-1 inline-flex cursor-pointer items-center gap-1 text-sm text-base-content/60 transition-colors hover:text-base-content" data-url="modules/who_members.php?group_id=<%- (L._post?.["group"]?.["group_id"]) ?? '' %>">
+                      <span class="icon-[tabler--users] size-4 shrink-0" aria-hidden="true"></span><%- (L._post?.["group"]?.["group_members_formatted"]) ?? '' %> <%- (__("members")) ?? '' %>
+                    </button>
+                    <!-- meta -->
+                  </div>
+                  <div class="shrink-0">
+                    <% if (L._post?.["group"]?.["i_joined"] == "approved") { %>
+                      <%- _inc("__connection_button.tpl", { "_state": ("group_joined"), "_id": (L._post?.["group"]?.["group_id"]), "_privacy": (L._post?.["group"]?.["group_privacy"]) }) %>
+                    <% } else if (L._post?.["group"]?.["i_joined"] == "pending") { %>
+                      <%- _inc("__connection_button.tpl", { "_state": ("group_pending"), "_id": (L._post?.["group"]?.["group_id"]), "_privacy": (L._post?.["group"]?.["group_privacy"]) }) %>
+                    <% } else if (L._post?.["group"]?.["i_admin"]) { %>
+                      <%- _inc("__connection_button.tpl", { "_state": ("group_join"), "_id": (L._post?.["group"]?.["group_id"]), "_privacy": ("public") }) %>
+                    <% } else { %>
+                      <%- _inc("__connection_button.tpl", { "_state": ("group_join"), "_id": (L._post?.["group"]?.["group_id"]), "_privacy": (L._post?.["group"]?.["group_privacy"]) }) %>
+                    <% } %>
+                  </div>
+                </div>
+
+                <!-- description -->
+                <% if (L._post?.["group"]?.["group_description"]) { %>
+                  <div class="js_readmore mt-2.5 text-sm leading-relaxed text-base-content/75 wrap-break-word" data-lines="3" dir="auto"><%- (L._post?.["group"]?.["group_description"]) ?? '' %></div>
+                <% } %>
+                <!-- description -->
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (L._post?.["post_type"] == "event" && L._post?.["event"]) { %>
+          <div class="mx-4 mt-3">
+            <div class="post-media module overflow-hidden rounded-box border border-base-300 bg-base-100">
+              <!-- event cover -->
+              <a class="post-event-cover relative isolate block aspect-[2/1] overflow-hidden bg-base-200" href="<%- (L.system?.["system_url"]) ?? '' %>/events/<%- (L._post?.["event"]?.["event_id"]) ?? '' %>" aria-label="<%- (L._post?.["event"]?.["event_title"]) ?? '' %>">
+                <% if (L._post?.["event"]?.["event_cover"]) { %>
+                  <img class="size-full object-cover transition-transform duration-500 ease-out hover:scale-[1.03] motion-reduce:transition-none" src="<%- _mediaUrl(L.system?.["system_uploads"], (L._post?.["event"]?.["event_cover"])) %>" alt="<%- (L._post?.["event"]?.["event_title"]) ?? '' %>" loading="lazy">
+                <% } else { %>
+                  <span class="flex size-full items-center justify-center text-base-content/25" aria-hidden="true"><span class="icon-[tabler--calendar-event] size-14"></span></span>
+                <% } %>
+                <span class="date pointer-events-none absolute start-3 top-3 flex w-12 flex-col overflow-hidden rounded-field bg-base-100 text-center shadow-md">
+                  <span class="month bg-primary py-0.5 text-[0.6875rem] leading-4 font-semibold tracking-wide text-primary-content uppercase"><%- (_mod(L._post?.["event"]?.["event_start_date"], "date_format", "%b")) ?? '' %></span>
+                  <span class="day py-1 text-lg leading-6 font-bold text-base-content"><%- (_mod(L._post?.["event"]?.["event_start_date"], "date_format", "%e")) ?? '' %></span>
+                </span>
+                <span class="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
+                  <span class="inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-field bg-black/70 text-white"><span class="icon-[tabler--calendar-event] size-4" aria-hidden="true"></span><%- (__("Event")) ?? '' %></span>
+                  <% if (L._post?.["event"]?.["event_is_online"]) { %>
+                    <span class="inline-flex min-w-0 items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-field bg-black/70 text-white"><span class="icon-[tabler--world] size-4 shrink-0" aria-hidden="true"></span><span class="truncate"><%- (__("Online Event")) ?? '' %></span></span>
+                  <% } else if (L._post?.["event"]?.["event_location"]) { %>
+                    <span class="inline-flex min-w-0 items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-field bg-black/70 text-white" title="<%- (L._post?.["event"]?.["event_location"]) ?? '' %>"><span class="icon-[tabler--map-pin] size-4 shrink-0" aria-hidden="true"></span><span class="truncate"><%- (L._post?.["event"]?.["event_location"]) ?? '' %></span></span>
+                  <% } %>
+                </span>
+              </a>
+              <!-- event cover -->
+
+              <div class="post-media-meta p-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <!-- title -->
+                    <h3 class="text-base leading-snug font-semibold wrap-break-word">
+                      <a class="text-base-content! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/events/<%- (L._post?.["event"]?.["event_id"]) ?? '' %>"><%- (L._post?.["event"]?.["event_title"]) ?? '' %></a>
+                    </h3>
+                    <!-- title -->
+
+                    <!-- meta -->
+                    <div class="mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-sm text-base-content/60">
+                      <span class="inline-flex items-center gap-1"><span class="icon-[tabler--clock] size-4 shrink-0" aria-hidden="true"></span><%- (_mod(L._post?.["event"]?.["event_start_date"], "date_format", "%e %b %Y, %I:%M %p")) ?? '' %></span>
+                      <button type="button" class="js_modal inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-base-content" data-url="modules/who_interested.php?event_id=<%- (L._post?.["event"]?.["event_id"]) ?? '' %>">
+                        <span class="icon-[tabler--star] size-4 shrink-0" aria-hidden="true"></span><%- (L._post?.["event"]?.["event_interested_formatted"]) ?? '' %> <%- (__("interested")) ?? '' %>
+                      </button>
+                    </div>
+                    <!-- meta -->
+                  </div>
+                  <div class="shrink-0">
+                    <% if (L._post?.["event"]?.["i_joined"]?.["is_interested"]) { %>
+                      <%- _inc("__connection_button.tpl", { "_state": ("event_interested"), "_id": (L._post?.["event"]?.["event_id"]) }) %>
+                    <% } else { %>
+                      <%- _inc("__connection_button.tpl", { "_state": ("event_interest"), "_id": (L._post?.["event"]?.["event_id"]) }) %>
+                    <% } %>
+                  </div>
+                </div>
+
+                <!-- description -->
+                <% if (L._post?.["event"]?.["event_description"]) { %>
+                  <div class="js_readmore mt-2.5 text-sm leading-relaxed text-base-content/75 wrap-break-word" data-lines="3" dir="auto"><%- (L._post?.["event"]?.["event_description"]) ?? '' %></div>
+                <% } %>
+                <!-- description -->
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (L._post?.["preview_lock"] && !L._shared) { %>
+          <!-- locked preview -->
+        </div>
+        <div class="hidden group-has-[.lock-preview-input:checked]/preview:block">
+          <% if (L._post?.["preview_lock"] == "payment") { %>
+            <%- _inc("_need_payment.tpl", { "post_id": (L._post?.["post_id"]), "post_type": (L._post?.["post_type"]), "price": (L._post?.["post_price"]), "discounted_price": (L._post?.["post_price_discounted"]), "paid_text": (L._post?.["paid_text"]), "paid_image": (L._post?.["paid_image"]), "_framed": (true), "_preview": (true) }) %>
+          <% } else { %>
+            <%- _inc("_need_subscription.tpl", { "node_type": (L._post?.["preview_subscription_type"]), "node_id": (L._post?.["preview_subscription_id"]), "price": (L._post?.["preview_subscription_price"]), "discount_enabled": (L._post?.["preview_subscription_discount_enabled"]), "discount_percent": (L._post?.["preview_subscription_discount_percent"]), "subscriptions_image": (L._post?.["subscriptions_image"]), "_framed": (true), "_preview": (true) }) %>
+          <% } %>
+        </div>
+      </div>
+      <!-- locked preview -->
+    <% } %>
+
+  <% } %>
+
+<% } else { %>
+
+  <% if (L._post?.["needs_age_verification"]) { %>
+    <%- _inc("_need_age_verification.tpl", { "_framed": (true) }) %>
+  <% } else if (L._post?.["needs_payment"]) { %>
+    <%- _inc("_need_payment.tpl", { "post_id": (L._post?.["post_id"]), "post_type": (L._post?.["post_type"]), "price": (L._post?.["post_price"]), "discounted_price": (L._post?.["post_price_discounted"]), "paid_text": (L._post?.["paid_text"]), "paid_image": (L._post?.["paid_image"]), "_framed": (true) }) %>
+  <% } else if (L._post?.["needs_subscription"]) { %>
+    <%- _inc("_need_subscription.tpl", { "node_type": (L._post?.["needs_subscription_type"]), "node_id": (L._post?.["needs_subscription_id"]), "price": (L._post?.["needs_subscription_price"]), "discount_enabled": (L._post?.["needs_subscription_discount_enabled"]), "discount_percent": (L._post?.["needs_subscription_discount_percent"]), "subscriptions_image": (L._post?.["subscriptions_image"]), "_framed": (true) }) %>
+  <% } %>
+
+<% } %>

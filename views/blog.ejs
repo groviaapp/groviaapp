@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="bg-mode p-4 rounded">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <h1 class="h4 mb-0">Latest blogs</h1>
+                        <button aria-controls="offcanvasRightSidebar" class="btn btn-primary-soft btn-sm d-lg-none" data-bs-target="#offcanvasRightSidebar" data-bs-toggle="offcanvas" type="button">
+                            <i class="bi bi-people-fill me-1"></i>Discover &amp; News
+                        </button>
+                    </div>
+                    <% if (!blogs || blogs.length === 0) { %>
+                        <p class="text-secondary small">No blog posts published yet.</p>
+                    <% } else { %>
+                        <% blogs.forEach(function(b) { %>
+                        <div class="card bg-transparent border-0 mb-4">
+                            <div class="row g-3">
+                                <div class="col-4"><img class="rounded img-fluid" src="<%= b.coverUrl || '/images/post/4by3/03.jpg' %>" alt=""/></div>
+                                <div class="col-8">
+                                    <span class="badge bg-danger bg-opacity-10 text-danger mb-2 fw-bold"><%= b.category %></span>
+                                    <h5><a href="/blog/<%= b.slug %>" class="btn-link stretched-link text-reset fw-bold"><%= b.title %></a></h5>
+                                    <p class="small mb-2"><%= b.excerpt %></p>
+                                    <small class="text-secondary"><i class="bi bi-calendar-date pe-1"></i><%= new Date(b.publishedAt || b.createdAt).toLocaleDateString() %> · <%= b.readMinutes || 5 %> min read</small>
+                                </div>
+                            </div>
+                        </div>
+                        <hr class="my-3"/>
+                        <% }) %>
+                    <% } %>
+                </div>
+            </div>
+            <%- include('partials/right-sidebar') %>
+        </div>
+    </div>
+</main>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<%- include('partials/footer-script') %>
+</body>
+</html>

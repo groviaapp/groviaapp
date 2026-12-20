@@ -1,0 +1,59 @@
+<% if (L._tpl == "box") { %>
+  <li class="flex flex-col items-center gap-3 rounded-box border border-base-300 <% if (L._darker) { %>bg-base-200<% } else { %>bg-base-100<% } %> p-4 text-center">
+    <a class="shrink-0" href="<%- (L.system?.["system_url"]) ?? '' %>/groups/<%- (L._group?.["group_name"]) ?? '' %><% if (L._search) { %>?ref=qs<% } %>">
+      <img class="size-20 rounded-full object-cover" alt="<%- (L._group?.["group_title"]) ?? '' %>" src="<%- (L._group?.["group_picture"]) ?? '' %>" />
+    </a>
+    <div class="w-full min-w-0">
+      <a class="block truncate font-semibold text-base-content! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/groups/<%- (L._group?.["group_name"]) ?? '' %><% if (L._search) { %>?ref=qs<% } %>" title="<%- (L._group?.["group_title"]) ?? '' %>"><%- (_mod(L._group?.["group_title"], "truncate", 30)) ?? '' %></a>
+      <% if (L._group?.["monetization_plan"]) { %>
+        <div class="mt-2">
+          <span class="badge badge-soft badge-info"><%- (print_money(L._group?.["monetization_plan"]?.["price"])) ?? '' %> / <%- _inc("__period.tpl", { "_num": (L._group?.["monetization_plan"]?.["period_num"]), "_period": (L._group?.["monetization_plan"]?.["period"]) }) %></span>
+        </div>
+      <% } else { %>
+        <div class="mt-1 text-sm text-base-content/60"><%- (L._group?.["group_members"]) ?? '' %> <%- (__("Members")) ?? '' %></div>
+      <% } %>
+    </div>
+    <div class="mt-auto flex flex-wrap items-center justify-center gap-2">
+      <% if (L._connection == "unsubscribe") { %>
+        <% if (L.user?._data?.["user_id"] == L._group?.["plan_user_id"]) { %>
+          <button type="button" class="heroui button button--danger-soft button--sm rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] js_unsubscribe-plan" data-id="<%- (L._group?.["plan_id"]) ?? '' %>">
+            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span><%- (__("Unsubscribe")) ?? '' %>
+          </button>
+        <% } %>
+      <% } else { %>
+        <% if (L._group?.["i_joined"] == "approved") { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("group_joined"), "_id": (L._group?.["group_id"]), "_privacy": (L._group?.["group_privacy"]) }) %>
+        <% } else if (L._group?.["i_joined"] == "pending") { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("group_pending"), "_id": (L._group?.["group_id"]), "_privacy": (L._group?.["group_privacy"]) }) %>
+        <% } else if (L.user?._data?.["user_id"] == L._group?.["group_admin"]) { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("group_join"), "_id": (L._group?.["group_id"]), "_privacy": ("public") }) %>
+        <% } else { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("group_join"), "_id": (L._group?.["group_id"]), "_privacy": (L._group?.["group_privacy"]), "_questions": (L._group?.["group_questions_enabled"]) }) %>
+        <% } %>
+      <% } %>
+    </div>
+  </li>
+<% } else if (L._tpl == "list") { %>
+  <li class="feeds-item flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-base-200">
+    <a class="shrink-0" href="<%- (L.system?.["system_url"]) ?? '' %>/groups/<%- (L._group?.["group_name"]) ?? '' %><% if (L._search) { %>?ref=qs<% } %>">
+      <img class="<% if (L._small) { %>size-10<% } else { %>size-12<% } %> rounded-full object-cover" src="<%- (L._group?.["group_picture"]) ?? '' %>" alt="<%- (L._group?.["group_title"]) ?? '' %>">
+    </a>
+    <div class="min-w-0 flex-1">
+      <span class="name block min-w-0">
+        <a class="block truncate text-sm font-semibold text-base-content! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/groups/<%- (L._group?.["group_name"]) ?? '' %><% if (L._search) { %>?ref=qs<% } %>" title="<%- (L._group?.["group_title"]) ?? '' %>"><%- (_mod(L._group?.["group_title"], "truncate", 30)) ?? '' %></a>
+      </span>
+      <div class="text-sm text-base-content/60"><%- (L._group?.["group_members"]) ?? '' %> <%- (__("Members")) ?? '' %></div>
+    </div>
+    <div class="ms-auto flex shrink-0 flex-wrap items-center gap-2">
+      <% if (L._group?.["i_joined"] == "approved") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("group_joined"), "_id": (L._group?.["group_id"]), "_privacy": (L._group?.["group_privacy"]) }) %>
+      <% } else if (L._group?.["i_joined"] == "pending") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("group_pending"), "_id": (L._group?.["group_id"]), "_privacy": (L._group?.["group_privacy"]) }) %>
+      <% } else if (L.user?._data?.["user_id"] == L._group?.["group_admin"]) { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("group_join"), "_id": (L._group?.["group_id"]), "_privacy": ("public") }) %>
+      <% } else { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("group_join"), "_id": (L._group?.["group_id"]), "_privacy": (L._group?.["group_privacy"]), "_questions": (L._group?.["group_questions_enabled"]) }) %>
+      <% } %>
+    </div>
+  </li>
+<% } %>

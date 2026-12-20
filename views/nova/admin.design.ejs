@@ -1,0 +1,323 @@
+<section class="admin-settings-page" aria-labelledby="design-settings-title">
+  <div class="admin-settings-heading grid gap-1.5">
+    <h1 id="design-settings-title" class="text-2xl font-semibold"><%- (__("Design")) ?? '' %></h1>
+    <p class="text-base-content/60 text-sm"><%- (__("Customize your website branding and custom code.")) ?? '' %></p>
+  </div>
+  <nav class="tabs admin-settings-nav" role="tablist" aria-label="<%- (__("Design")) ?? '' %>" aria-orientation="vertical">
+    <button type="button" id="design-tab-general" class="tab active-tab:tab-active active" data-tab="#General" aria-controls="General" role="tab" aria-selected="true"><span class="icon-[tabler--layout] size-4" aria-hidden="true"></span><%- (__("General")) ?? '' %></button>
+    <button type="button" id="design-tab-landing" class="tab active-tab:tab-active" data-tab="#Landing" aria-controls="Landing" role="tab" aria-selected="false"><span class="icon-[tabler--home] size-4" aria-hidden="true"></span><%- (__("Landing")) ?? '' %></button>
+    <button type="button" id="design-tab-code" class="tab active-tab:tab-active" data-tab="#CustomCode" aria-controls="CustomCode" role="tab" aria-selected="false"><span class="icon-[tabler--code] size-4" aria-hidden="true"></span><%- (__("Custom Code")) ?? '' %></button>
+    <button type="button" id="design-tab-modules" class="tab active-tab:tab-active" data-tab="#ModuleNames" aria-controls="ModuleNames" role="tab" aria-selected="false"><span class="icon-[tabler--tag] size-4" aria-hidden="true"></span><%- (__("Module Names")) ?? '' %></button>
+  </nav>
+
+  <div id="General" class="admin-settings-panel js_admin-settings-panel" role="tabpanel" aria-labelledby="design-tab-general" tabindex="0">
+    <form class="js_ajax-forms" data-url="admin/design.php?edit=general">
+      <div class="admin-settings-layout block">
+        <div class="admin-settings-form flex min-w-0 flex-col gap-4">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="design-general-logos">
+              <h3 id="design-general-logos" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Logos")) ?? '' %></h3>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field" role="group" aria-labelledby="system_logo-label">
+                <div class="label-text" id="system_logo-label"><%- (__("Logo")) ?? '' %> (<%- (__("Light Mode")) ?? '' %>)</div>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <% if (L.system?.["system_logo"] == "") { %>
+                    <%- _inc("__x_image.tpl", { "_x_name": ("system_logo"), "_x_fit": ("contain") }) %>
+                  <% } else { %>
+                    <%- _inc("__x_image.tpl", { "_x_name": ("system_logo"), "_x_value": (L.system?.["system_logo"]), "_x_fit": ("contain") }) %>
+                  <% } %>
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field" role="group" aria-labelledby="system_logo_dark-label">
+                <div class="label-text" id="system_logo_dark-label"><%- (__("Logo")) ?? '' %> (<%- (__("Dark Mode")) ?? '' %>)</div>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <% if (L.system?.["system_logo_dark"] == "") { %>
+                    <%- _inc("__x_image.tpl", { "_x_name": ("system_logo_dark"), "_x_fit": ("contain") }) %>
+                  <% } else { %>
+                    <%- _inc("__x_image.tpl", { "_x_name": ("system_logo_dark"), "_x_value": (L.system?.["system_logo_dark"]), "_x_fit": ("contain") }) %>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="design-general-favicon">
+              <h3 id="design-general-favicon" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Favicon")) ?? '' %></h3>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("star"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="system_favicon_default"><%- (__("Default Favicon")) ?? '' %></label>
+                  <div id="system_favicon_default-help" class="admin-setting-help text-sm leading-relaxed">
+                    <%- (__("Use the default")) ?? '' %> (<a target="_blank" href="/images/favicon.svg"><%- (__("preview")) ?? '' %></a>) (<%- (__("Disable it to use your custom uploaded image")) ?? '' %>)
+                  </div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="system_favicon_default" id="system_favicon_default" <% if (L.system?.["system_favicon_default"]) { %>checked<% } %> aria-describedby="system_favicon_default-help">
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field" role="group" aria-labelledby="system_favicon-label">
+                <div class="label-text" id="system_favicon-label"><%- (__("Custom Favicon")) ?? '' %></div>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <% if (L.system?.["system_favicon"] == "") { %>
+                    <%- _inc("__x_image.tpl", { "_x_name": ("system_favicon"), "_x_fit": ("contain") }) %>
+                  <% } else { %>
+                    <%- _inc("__x_image.tpl", { "_x_name": ("system_favicon"), "_x_value": (L.system?.["system_favicon"]), "_x_fit": ("contain") }) %>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="design-general-og">
+              <h3 id="design-general-og" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Open Graph Image")) ?? '' %></h3>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("social_share"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="system_ogimage_default"><%- (__("Default OG-Image")) ?? '' %></label>
+                  <div id="system_ogimage_default-help" class="admin-setting-help text-sm leading-relaxed">
+                    <%- (__("Use the default")) ?? '' %> (<a target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/content/themes/<%- (L.system?.["theme"]) ?? '' %>/images/og-image.jpg"><%- (__("preview")) ?? '' %></a>) (<%- (__("Disable it to use your custom uploaded image")) ?? '' %>)
+                  </div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="system_ogimage_default" id="system_ogimage_default" <% if (L.system?.["system_ogimage_default"]) { %>checked<% } %> aria-describedby="system_ogimage_default-help">
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field" role="group" aria-labelledby="system_ogimage-label">
+                <div class="label-text" id="system_ogimage-label"><%- (__("Custom OG-Image")) ?? '' %></div>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <% if (L.system?.["system_ogimage"] == "") { %>
+                    <%- _inc("__x_image.tpl", { "_x_name": ("system_ogimage"), "_x_fit": ("contain") }) %>
+                  <% } else { %>
+                    <%- _inc("__x_image.tpl", { "_x_name": ("system_ogimage"), "_x_value": (L.system?.["system_ogimage"]), "_x_fit": ("contain") }) %>
+                  <% } %>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="system_ogimage-help"><%- (__("The perfect size for your og-image should be (wdith: 590px & height: 300px)")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="design-general-themes-demo">
+              <h3 id="design-general-themes-demo" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Themes Demo")) ?? '' %></h3>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("themes_switcher"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="themes_demo_enabled"><%- (__("Themes Demo")) ?? '' %></label>
+                  <div id="themes_demo_enabled-help" class="admin-setting-help text-sm leading-relaxed">
+                    <%- (__("Show a floating button that lets everyone preview the enabled themes and their landing pages")) ?? '' %>
+                  </div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="themes_demo_enabled" id="themes_demo_enabled" <% if (L.system?.["themes_demo_enabled"]) { %>checked<% } %> aria-describedby="themes_demo_enabled-help">
+                </div>
+              </div>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("profile"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="themes_demo_hide_loggedin"><%- (__("Hide After Login")) ?? '' %></label>
+                  <div id="themes_demo_hide_loggedin-help" class="admin-setting-help text-sm leading-relaxed">
+                    <%- (__("Hide the themes button after the user signs in")) ?? '' %>
+                  </div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="themes_demo_hide_loggedin" id="themes_demo_hide_loggedin" <% if (L.system?.["themes_demo_hide_loggedin"]) { %>checked<% } %> aria-describedby="themes_demo_hide_loggedin-help">
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div id="Landing" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="design-tab-landing" tabindex="0">
+    <form class="js_ajax-forms" data-url="admin/design.php?edit=landing">
+      <div class="admin-settings-layout block">
+        <div class="admin-settings-form flex min-w-0 flex-col gap-4">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="design-landing-badges">
+              <h3 id="design-landing-badges" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("App Store Badges")) ?? '' %></h3>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("playstore"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="play_store_badge_enabled"><%- (__("Google Play Store Badge")) ?? '' %></label>
+                  <div id="play_store_badge_enabled-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Show Google Play Store badge on the landing page")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="play_store_badge_enabled" id="play_store_badge_enabled" <% if (L.system?.["play_store_badge_enabled"]) { %>checked<% } %> aria-describedby="play_store_badge_enabled-help">
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="play_store_link"><%- (__("Google Play Store Link")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="play_store_link" id="play_store_link" value="<%- (L.system?.["play_store_link"]) ?? '' %>" aria-describedby="play_store_link-help">
+                  <div class="admin-setting-help text-sm leading-relaxed" id="play_store_link-help"><%- (__("The app link on Google Play Store")) ?? '' %></div>
+                </div>
+              </div>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("appgallery"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="appgallery_badge_enabled"><%- (__("Huawei AppGallery Badge")) ?? '' %></label>
+                  <div id="appgallery_badge_enabled-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Show Huawei AppGallery badge on the landing page")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="appgallery_badge_enabled" id="appgallery_badge_enabled" <% if (L.system?.["appgallery_badge_enabled"]) { %>checked<% } %> aria-describedby="appgallery_badge_enabled-help">
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="appgallery_store_link"><%- (__("Huawei AppGallery Link")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="appgallery_store_link" id="appgallery_store_link" value="<%- (L.system?.["appgallery_store_link"]) ?? '' %>" aria-describedby="appgallery_store_link-help">
+                  <div class="admin-setting-help text-sm leading-relaxed" id="appgallery_store_link-help"><%- (__("The app link on Huawei AppGallery")) ?? '' %></div>
+                </div>
+              </div>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("appstore"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="app_store_badge_enabled"><%- (__("Apple App Store Badge")) ?? '' %></label>
+                  <div id="app_store_badge_enabled-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Show Apple App Store badge on the landing page")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="app_store_badge_enabled" id="app_store_badge_enabled" <% if (L.system?.["app_store_badge_enabled"]) { %>checked<% } %> aria-describedby="app_store_badge_enabled-help">
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="app_store_link"><%- (__("Apple App Store Link")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="app_store_link" id="app_store_link" value="<%- (L.system?.["app_store_link"]) ?? '' %>" aria-describedby="app_store_link-help">
+                  <div class="admin-setting-help text-sm leading-relaxed" id="app_store_link-help"><%- (__("The app link on Apple App Store")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="design-landing-app-qr">
+              <h3 id="design-landing-app-qr" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Scan to Get the App")) ?? '' %></h3>
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon"><span class="icon-[tabler--qrcode] size-6" aria-hidden="true"></span></div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="app_qr_enabled"><%- (__("App QR Code")) ?? '' %></label>
+                  <div id="app_qr_enabled-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Show a QR code on desktop that opens the right app store on the scanning phone")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="app_qr_enabled" id="app_qr_enabled" <% if (L.system?.["app_qr_enabled"]) { %>checked<% } %> aria-describedby="app_qr_enabled-help">
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div id="CustomCode" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="design-tab-code" tabindex="0">
+    <form class="js_ajax-forms" data-url="admin/design.php?edit=code">
+      <div class="admin-settings-layout block">
+        <div class="admin-settings-form flex min-w-0 flex-col gap-4">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="design-code-js">
+              <h3 id="design-code-js" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Custom JavaScript")) ?? '' %></h3>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="custome_js_header"><%- (__("Header Custom JavaScript")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <textarea class="textarea w-full" name="custome_js_header" id="custome_js_header" aria-describedby="custome_js_header-help"><%- (L.system?.["custome_js_header"]) ?? '' %></textarea>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="custome_js_header-help"><%- (__("The code will be added in head tag")) ?? '' %></div>
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="custome_js_footer"><%- (__("Footer Custom JavaScript")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <textarea class="textarea w-full" name="custome_js_footer" id="custome_js_footer" aria-describedby="custome_js_footer-help"><%- (L.system?.["custome_js_footer"]) ?? '' %></textarea>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="custome_js_footer-help"><%- (__("The code will be added at the end of body tag")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div id="ModuleNames" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="design-tab-modules" tabindex="0">
+    <form class="js_ajax-forms" data-url="admin/design.php?edit=module_names">
+      <div class="admin-settings-layout block">
+        <div class="admin-settings-form flex min-w-0 flex-col gap-4">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="design-modules-names">
+              <h3 id="design-modules-names" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Module Names")) ?? '' %></h3>
+              <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Rename the modules across your website, the new names apply to the English language only and the admin panel keeps the original names")) ?? '' %> (<%- (__("Leave a field empty to use the default name")) ?? '' %>)</div>
+              <!-- modules names -->
+              <% { const __entries_1 = _each(L.module_names); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._module = __v_1; L._key = __k_1; L.__loop__module = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                <div class="flex flex-col gap-4 rounded-[14px] border border-base-300 p-3 lg:flex-row lg:items-center" role="group" aria-labelledby="module-name-<%- (L._key) ?? '' %>-label">
+                  <div class="flex min-w-0 items-center gap-3 lg:w-48 lg:shrink-0">
+                    <span class="<%- (L._module?.["icon"]) ?? '' %> size-5 shrink-0 text-base-content/70" aria-hidden="true"></span>
+                    <span class="min-w-0 flex-1 truncate text-sm font-medium" id="module-name-<%- (L._key) ?? '' %>-label" title="<%- (L._module?.["label"]) ?? '' %>"><%- (L._module?.["label"]) ?? '' %></span>
+                  </div>
+                  <div class="grid min-w-0 flex-1 grid-cols-1 items-start gap-4 sm:grid-cols-2">
+                    <% { const __entries_2 = _each(L._module?.["terms"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._name = __v_2; L._term = __k_2; L.__loop__name = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                      <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                        <label class="label-text" for="module-name-<%- (L._key) ?? '' %>-<%- (L._term) ?? '' %>"><% if (L._term == "singular") { %><%- (__("Singular")) ?? '' %><% } else if (L._term == "plural") { %><%- (__("Plural")) ?? '' %><% } else { %><%- (__("Name")) ?? '' %><% } %></label>
+                        <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                          <input type="text" class="input w-full" name="module_names[<%- (L._key) ?? '' %>][<%- (L._term) ?? '' %>]" id="module-name-<%- (L._key) ?? '' %>-<%- (L._term) ?? '' %>" value="<%- (L._name?.["value"]) ?? '' %>" placeholder="<%- (L._name?.["default"]) ?? '' %>" maxlength="32" autocomplete="off">
+                        </div>
+                      </div>
+                    <% } } } %>
+                  </div>
+                </div>
+              <% } } } %>
+              <!-- modules names -->
+            </div>
+
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>

@@ -1,0 +1,342 @@
+<section class="admin-settings-page admin-list-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-updates-title">
+  <header class="admin-list-heading flex items-start justify-between gap-4 max-md:flex-col lg:col-span-full lg:row-start-1">
+    <div class="admin-settings-heading grid gap-1.5">
+      <h1 id="admin-updates-title" class="text-2xl font-semibold"><%- (__("Update Center")) ?? '' %></h1>
+      <p class="text-base-content/60 text-sm"><%- (__("Keep Grovia, your themes and your plugins on their latest versions.")) ?? '' %></p>
+    </div>
+    <div class="admin-list-heading-actions flex shrink-0 flex-wrap items-center justify-end gap-2">
+      <button type="button" class="btn btn-outline js_updates-check" data-auto="<% if (L.updates_check_due && !L.updates_job) { %>1<% } else { %>0<% } %>">
+        <span class="icon-[tabler--refresh] size-4" aria-hidden="true"></span>
+        <%- (__("Check Again")) ?? '' %>
+      </button>
+      <% if (L.sub_view == "" && L.updates_all && !L.updates_db_pending) { %>
+        <button type="button" class="btn btn-primary js_updates-start" data-items="<%- (L.updates_all) ?? '' %>" <% if (L.updates_job && !L.updates_job?.["finished"]) { %>disabled<% } %>>
+          <span class="icon-[tabler--download] size-4" aria-hidden="true"></span>
+          <%- (__("Update All")) ?? '' %>
+        </button>
+      <% } %>
+    </div>
+  </header>
+
+  <nav class="tabs admin-settings-nav" aria-label="<%- (__("Update Center")) ?? '' %>">
+    <a class="tab<% if (L.sub_view == "") { %> tab-active<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/updates" <% if (L.sub_view == "") { %>aria-current="page"<% } %>>
+      <span class="icon-[tabler--cloud-download] size-4" aria-hidden="true"></span><%- (__("Updates")) ?? '' %>
+      <% if (L.updates?.["count"]) { %><span class="badge badge-soft badge-sm rounded-full"><%- (L.updates?.["count"]) ?? '' %></span><% } %>
+    </a>
+    <a class="tab<% if (L.sub_view == "history") { %> tab-active<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/updates/history" <% if (L.sub_view == "history") { %>aria-current="page"<% } %>>
+      <span class="icon-[tabler--history] size-4" aria-hidden="true"></span><%- (__("History")) ?? '' %>
+    </a>
+  </nav>
+
+  <% if (L.sub_view == "history") { %>
+    <div class="admin-settings-panel flex min-w-0 flex-col gap-6">
+      <% if (L.updates_history) { %>
+        <!-- history -->
+        <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none js_admin-bulk" aria-label="<%- (__("History")) ?? '' %>" data-handle="updates_history">
+          <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("updates_history") }) %>
+          <div class="admin-list-table-wrap w-full overflow-x-auto">
+            <table class="table js_dataTable admin-list-table">
+              <thead>
+                <tr>
+                  <th data-orderable="false" class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+                  <th><%- (__("Item")) ?? '' %></th>
+                  <th><%- (__("Version")) ?? '' %></th>
+                  <th><%- (__("Status")) ?? '' %></th>
+                  <th><%- (__("By")) ?? '' %></th>
+                  <th><%- (__("Date")) ?? '' %></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% { const __entries_1 = _each(L.updates_history); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.row = __v_1;  L.__loop_row = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                  <tr>
+                    <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["update_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> #<%- (L.row?.["update_id"]) ?? '' %>"></td>
+                    <td>
+                      <span class="admin-list-identity-text grid min-w-32 max-w-md gap-0.5">
+                        <span class="admin-list-name truncate text-sm font-semibold" title="<% if (L.row?.["type"] == "core") { %>Grovia<% } else { %><%- (_mod(L.row?.["slug"], "escape")) ?? '' %><% } %>"><% if (L.row?.["type"] == "core") { %>Grovia<% } else { %><%- (_mod(L.row?.["slug"], "escape")) ?? '' %><% } %></span>
+                        <span class="admin-list-id text-xs"><% if (L.row?.["type"] == "core") { %><%- (__("Core")) ?? '' %><% } else if (L.row?.["type"] == "theme") { %><%- (__("Theme")) ?? '' %><% } else { %><%- (__("Plugin")) ?? '' %><% } %></span>
+                      </span>
+                    </td>
+                    <td class="whitespace-nowrap">
+                      <span class="inline-flex items-center gap-1.5">
+                        <span class="badge badge-soft badge-sm rounded-full">v<%- (_mod(L.row?.["version_from"], "escape")) ?? '' %></span>
+                        <span class="icon-[tabler--arrow-right] text-base-content/50 size-3.5 rtl:-scale-x-100" aria-hidden="true"></span>
+                        <span class="badge badge-soft badge-primary badge-sm rounded-full">v<%- (_mod(L.row?.["version_to"], "escape")) ?? '' %></span>
+                      </span>
+                    </td>
+                    <td>
+                      <% if (L.row?.["status"] == "done") { %>
+                        <span class="badge badge-soft badge-success badge-sm rounded-full"><%- (__("Updated")) ?? '' %></span>
+                      <% } else if (L.row?.["status"] == "restored") { %>
+                        <span class="badge badge-soft badge-warning badge-sm rounded-full"><%- (__("Restored")) ?? '' %></span>
+                      <% } else if (L.row?.["status"] == "canceled") { %>
+                        <span class="badge badge-soft badge-sm rounded-full"><%- (__("Canceled")) ?? '' %></span>
+                      <% } else { %>
+                        <span class="badge badge-soft badge-error badge-sm rounded-full" title="<%- (_mod(L.row?.["message"], "escape")) ?? '' %>"><%- (__("Failed")) ?? '' %></span>
+                      <% } %>
+                    </td>
+                    <td><% if (L.row?.["user_name"]) { %><%- (_mod(L.row?.["user_name"], "escape")) ?? '' %><% } else { %>&mdash;<% } %></td>
+                    <td class="whitespace-nowrap" data-order="<%- (_mod(L.row?.["finished_at"], "escape")) ?? '' %>"><%- (_mod(L.row?.["finished_at"], "date_format", "%e %b %Y, %H:%M")) ?? '' %></td>
+                  </tr>
+                <% } } } %>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <!-- history -->
+      <% } else { %>
+        <section class="card flex min-h-[240px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none">
+          <div class="mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+            <span class="icon-[tabler--history] size-6" aria-hidden="true"></span>
+          </div>
+          <h2 class="font-semibold"><%- (__("No updates yet")) ?? '' %></h2>
+          <p class="text-base-content/60 text-sm"><%- (__("Updates installed on this website will be listed here.")) ?? '' %></p>
+        </section>
+      <% } %>
+    </div>
+  <% } else { %>
+    <div class="admin-settings-panel flex min-w-0 flex-col gap-6">
+      <% if (L.updates_db_pending) { %>
+        <!-- database update -->
+        <div class="alert alert-warning" role="alert">
+          <div class="flex min-w-0 grow items-center justify-between gap-4 max-md:flex-col max-md:items-start">
+            <div class="grid gap-1">
+              <span class="font-semibold"><%- (__("Database update required")) ?? '' %></span>
+              <span class="text-sm"><%- (__("Grovia was updated to")) ?? '' %> <%- (L.smarty?.const?.SYS_VER) ?? '' %>. <%- (__("Your site is in maintenance mode for visitors until the database is updated.")) ?? '' %></span>
+            </div>
+            <button type="button" class="btn btn-warning shrink-0 js_updates-database" <% if (L.updates_job && !L.updates_job?.["finished"]) { %>disabled<% } %>>
+              <span class="icon-[tabler--database] size-4" aria-hidden="true"></span>
+              <%- (__("Update Database")) ?? '' %>
+            </button>
+          </div>
+        </div>
+        <!-- database update -->
+      <% } %>
+
+      <% if (L.updates_ended) { %>
+        <div class="alert alert-warning" role="alert">
+          <div class="flex min-w-0 grow items-center justify-between gap-4 max-md:flex-col max-md:items-start">
+            <span class="text-sm"><%- (__("Your license updates period has ended. Renew your support to get new updates.")) ?? '' %></span>
+            <a class="btn btn-outline btn-sm shrink-0" href="/admincp/updates" target="_blank" rel="noopener">
+              <%- (__("Renew Support")) ?? '' %>
+              <span class="icon-[tabler--arrow-up-right] size-4 rtl:-scale-x-100" aria-hidden="true"></span>
+            </a>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- stats -->
+      <div class="admin-stats grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-5">
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon is-info icon-[tabler--versions] size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1"><span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Installed Version")) ?? '' %>"><%- (__("Installed Version")) ?? '' %></span><p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (L.smarty?.const?.SYS_VER) ?? '' %></p></div>
+        </article>
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon <% if (L.updates?.["count"]) { %>is-warning icon-[tabler--cloud-download]<% } else { %>is-success icon-[tabler--cloud-check]<% } %> size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1"><span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Available Updates")) ?? '' %>"><%- (__("Available Updates")) ?? '' %></span><p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.updates?.["count"], "number_format")) ?? '' %></p></div>
+        </article>
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon is-neutral icon-[tabler--clock-check] size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1"><span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Last Checked")) ?? '' %>"><%- (__("Last Checked")) ?? '' %></span><p class="admin-stat-value m-0 truncate text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"<% if (L.updates?.["checked_at"]) { %> title="<%- (_mod(L.updates?.["checked_at"], "date_format", "%e %B %Y, %H:%M")) ?? '' %>"<% } %>><% if (L.updates?.["checked_at"]) { %><%- (_mod(L.updates?.["checked_at"], "date_format", "%e %b, %H:%M")) ?? '' %><% } else { %>&mdash;<% } %></p></div>
+        </article>
+      </div>
+      <!-- stats -->
+
+      <!-- run -->
+      <section class="group card min-w-0 border border-base-300 bg-base-100 shadow-none js_updates-run <% if (!L.updates_job) { %>hidden<% } %>" data-status="<% if (L.updates_job) { %><%- (L.updates_job?.["status"]) ?? '' %><% } %>" data-restore-title="<%- (__("Restore Backup")) ?? '' %>" data-restore-message="<%- (__("This puts back the files and database from before the update. Are you sure you want to do this?")) ?? '' %>">
+        <div class="card-body flex flex-col gap-4 p-6">
+          <div class="flex items-center gap-3">
+            <div class="bg-primary/10 text-primary group-data-[status=done]:bg-success/10 group-data-[status=done]:text-success group-data-[status=failed]:bg-error/10 group-data-[status=failed]:text-error flex size-10 shrink-0 items-center justify-center rounded-[10px]" aria-hidden="true">
+              <span class="inline-flex group-data-[status=done]:hidden group-data-[status=failed]:hidden"><span class="icon-[tabler--progress-down] size-5"></span></span>
+              <span class="hidden group-data-[status=done]:inline-flex"><span class="icon-[tabler--circle-check] size-5"></span></span>
+              <span class="hidden group-data-[status=failed]:inline-flex"><span class="icon-[tabler--alert-triangle] size-5"></span></span>
+            </div>
+            <div class="min-w-0 grow">
+              <h2 class="m-0 text-base font-semibold js_updates-label"><% if (L.updates_job) { %><%- (L.updates_job?.["label"]) ?? '' %><% } %></h2>
+              <p class="text-base-content/60 m-0 hidden text-sm group-data-[status=done]:block"><%- (__("Everything was installed and your website is up to date.")) ?? '' %></p>
+            </div>
+            <span class="shrink-0 text-lg font-semibold tabular-nums"><span class="js_updates-percent"><% if (L.updates_job) { %><%- (L.updates_job?.["progress"]) ?? '' %><% } else { %>0<% } %></span>%</span>
+          </div>
+          <div class="progress h-2 w-full overflow-hidden rounded-full bg-base-300" role="progressbar" aria-label="<%- (__("Update progress")) ?? '' %>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<% if (L.updates_job) { %><%- (L.updates_job?.["progress"]) ?? '' %><% } else { %>0<% } %>">
+            <div class="progress-bar h-full bg-primary transition-all group-data-[status=done]:bg-success group-data-[status=failed]:bg-error js_updates-progress" style="width: <% if (L.updates_job) { %><%- (L.updates_job?.["progress"]) ?? '' %><% } else { %>0<% } %>%;"></div>
+          </div>
+          <div class="alert alert-error alert-danger text-sm whitespace-pre-line [overflow-wrap:anywhere] js_updates-error" role="alert"<% if (!L.updates_job || !L.updates_job?.["error"] || L.updates_job?.["status"] != "failed") { %> style="display: none;"<% } %>><% if (L.updates_job) { %><%- (_mod(L.updates_job?.["error"], "escape")) ?? '' %><% } %></div>
+          <ul class="text-base-content/70 m-0 grid max-h-48 list-none gap-1 overflow-y-auto rounded-lg border border-base-300 bg-base-200 p-3 font-mono text-xs js_updates-log">
+            <% if (L.updates_job) { %>
+              <% { const __entries_2 = _each(L.updates_job?.["log"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.line = __v_2;  L.__loop_line = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %><li><%- (_mod(L.line, "escape")) ?? '' %></li><% } } } %>
+            <% } %>
+          </ul>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="btn btn-primary btn-sm js_updates-retry <% if (!L.updates_job || L.updates_job?.["status"] != "failed") { %>hidden<% } %>">
+              <span class="icon-[tabler--reload] size-4" aria-hidden="true"></span>
+              <%- (__("Retry")) ?? '' %>
+            </button>
+            <button type="button" class="btn btn-outline btn-sm js_updates-cancel <% if (!L.updates_job || !L.updates_job?.["cancelable"]) { %>hidden<% } %>">
+              <%- (__("Cancel")) ?? '' %>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm js_updates-cancel <% if (!L.updates_job || (L.updates_job?.["status"] != "done" && L.updates_job?.["status"] != "restored")) { %>hidden<% } %>">
+              <span class="icon-[tabler--check] size-4" aria-hidden="true"></span>
+              <%- (__("Done")) ?? '' %>
+            </button>
+            <button type="button" class="btn btn-text btn-sm ms-auto js_updates-restore <% if (!L.updates_job || !L.updates_job?.["restorable"]) { %>hidden<% } %>">
+              <span class="icon-[tabler--history] size-4" aria-hidden="true"></span>
+              <%- (__("Restore Backup")) ?? '' %>
+            </button>
+          </div>
+        </div>
+      </section>
+      <!-- run -->
+
+      <!-- options -->
+      <section class="card min-w-0 border border-base-300 bg-base-100 shadow-none">
+        <div class="card-body flex flex-row items-center gap-4 p-5 lg:px-6">
+          <div class="bg-info/10 text-info flex size-10 shrink-0 items-center justify-center rounded-[10px]" aria-hidden="true">
+            <span class="icon-[tabler--database-export] size-5"></span>
+          </div>
+          <div class="min-w-0 grow">
+            <label class="admin-setting-label block text-sm font-semibold leading-normal" for="updates_backup_db"><%- (__("Back up the database first")) ?? '' %></label>
+            <div class="admin-setting-help text-base-content/60 text-sm leading-relaxed" id="updates_backup_db-help"><%- (__("Files are always backed up. A database backup lets you restore everything if an update fails, but takes longer on large sites.")) ?? '' %></div>
+          </div>
+          <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px] js_updates-backup-db" id="updates_backup_db" aria-describedby="updates_backup_db-help">
+        </div>
+      </section>
+      <!-- options -->
+
+      <!-- grovia -->
+      <section class="card min-w-0 border border-base-300 bg-base-100 shadow-none">
+        <div class="card-body flex flex-col gap-4 p-5 lg:p-6">
+          <div class="flex items-center gap-3 max-md:flex-wrap">
+            <div class="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-[10px]" aria-hidden="true">
+              <span class="icon-[tabler--bolt] size-5"></span>
+            </div>
+            <div class="min-w-0 grow">
+              <h2 class="m-0 text-base font-semibold">Grovia</h2>
+              <p class="text-base-content/60 m-0 text-sm">
+                <%- (__("Installed version")) ?? '' %> <%- (L.smarty?.const?.SYS_VER) ?? '' %>
+                <% if (L.updates?.["core"]) { %>
+                  &middot; <%- (__("Latest version")) ?? '' %> <%- (L.updates?.["core"]?.["latest"]) ?? '' %>
+                <% } %>
+              </p>
+            </div>
+            <div class="flex shrink-0 flex-wrap items-center gap-2">
+              <% if (L.updates?.["core"] && L.updates?.["core"]?.["target"] && !L.updates?.["core"]?.["requirements"]) { %>
+                <button type="button" class="btn btn-primary btn-sm js_updates-start" data-items="core" <% if (L.updates_db_pending || (L.updates_job && !L.updates_job?.["finished"])) { %>disabled<% } %>>
+                  <span class="icon-[tabler--download] size-4" aria-hidden="true"></span>
+                  <%- (__("Update to")) ?? '' %> <%- (L.updates?.["core"]?.["target"]) ?? '' %>
+                </button>
+              <% } else if (!L.updates?.["core"] && L.updates?.["checked_at"]) { %>
+                <span class="badge badge-soft badge-success badge-sm rounded-full"><%- (__("Up to date")) ?? '' %></span>
+              <% } %>
+            </div>
+          </div>
+
+          <% if (L.updates?.["core"]) { %>
+            <% if (L.updates?.["core"]?.["requirements"]) { %>
+              <div class="alert alert-warning text-sm [overflow-wrap:anywhere]"><% { const __entries_3 = _each(L.updates?.["core"]?.["requirements"]); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.requirement = __v_3;  L.__loop_requirement = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %><%- (L.requirement) ?? '' %><% if (!(L.__loop_requirement?.last)) { %><br><% } %><% } } } %></div>
+            <% } %>
+            <% if (L.updates?.["core"]?.["updates_ended"]) { %>
+              <div class="alert alert-warning text-sm"><%- (__("Some versions were released after your updates period ended and can't be installed.")) ?? '' %></div>
+            <% } %>
+            <ul class="m-0 grid list-none gap-0 divide-y divide-base-300 rounded-[10px] border border-base-300 p-0">
+              <% { const __entries_4 = _each(L.updates?.["core"]?.["versions"]); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L.version = __v_4;  L.__loop_version = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+                <li class="flex items-start justify-between gap-4 px-4 py-3 max-md:flex-col">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="badge badge-soft badge-primary badge-sm rounded-full">v<%- (_mod(L.version?.["version"], "escape")) ?? '' %></span>
+                      <% if (L.version?.["title"]) { %><span class="text-sm font-semibold"><%- (_mod(L.version?.["title"], "escape")) ?? '' %></span><% } %>
+                      <% if (!L.version?.["allowed"]) { %><span class="badge badge-soft badge-warning badge-sm rounded-full"><%- (__("Renew to install")) ?? '' %></span><% } %>
+                    </div>
+                    <% if (L.version?.["summary"]) { %>
+                      <p class="text-base-content/60 m-0 mt-1 line-clamp-2 text-sm" title="<%- (_mod(L.version?.["summary"], "escape")) ?? '' %>"><%- (_mod(L.version?.["summary"], "escape")) ?? '' %></p>
+                    <% } %>
+                  </div>
+                  <div class="text-base-content/60 flex shrink-0 items-center gap-3 text-xs">
+                    <% if (L.version?.["released_at"]) { %><span><%- (_mod(L.version?.["released_at"], "date_format", "%e %b %Y")) ?? '' %></span><% } %>
+                    <% if (L.version?.["changelog_url"]) { %>
+                      <a class="link link-hover inline-flex items-center gap-1" href="<%- (_mod(L.version?.["changelog_url"], "escape")) ?? '' %>" target="_blank" rel="noopener"><%- (__("Changelog")) ?? '' %><span class="icon-[tabler--arrow-up-right] size-3.5 rtl:-scale-x-100" aria-hidden="true"></span></a>
+                    <% } %>
+                  </div>
+                </li>
+              <% } } } %>
+            </ul>
+            <% if (L.updates?.["core"]?.["size"]) { %>
+              <p class="text-base-content/60 m-0 text-xs"><%- (__("Download size")) ?? '' %> {($updates['core']['size']/1048576)|string_format:"%.1f"} MB</p>
+            <% } %>
+          <% } %>
+        </div>
+      </section>
+      <!-- grovia -->
+
+      <% { const __entries_5 = _each(["themes", "plugins"]); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L.group = __v_5;  L.__loop_group = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+        <!-- <%- (L.group) ?? '' %> -->
+        <section class="card min-w-0 border border-base-300 bg-base-100 shadow-none">
+          <div class="card-body flex flex-col gap-4 p-5 lg:p-6">
+            <div class="flex items-center gap-3">
+              <div class="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-[10px]" aria-hidden="true">
+                <span class="<% if (L.group == "themes") { %>icon-[tabler--palette]<% } else { %>icon-[tabler--puzzle]<% } %> size-5"></span>
+              </div>
+              <div class="min-w-0 grow">
+                <h2 class="m-0 text-base font-semibold"><% if (L.group == "themes") { %><%- (__("Themes")) ?? '' %><% } else { %><%- (__("Plugins")) ?? '' %><% } %></h2>
+                <p class="text-base-content/60 m-0 text-sm">
+                  <% if (L.updates?.[L.group]) { %>
+                    <%- (_mod(L.updates?.[L.group], "count")) ?? '' %> <%- (__("updates available")) ?? '' %>
+                  <% } else if (L.group == "themes") { %>
+                    <%- (__("All themes are up to date.")) ?? '' %>
+                  <% } else { %>
+                    <%- (__("All plugins are up to date.")) ?? '' %>
+                  <% } %>
+                </p>
+              </div>
+              <% if (!L.updates?.[L.group] && L.updates?.["checked_at"]) { %>
+                <span class="badge badge-soft badge-success badge-sm rounded-full shrink-0"><%- (__("Up to date")) ?? '' %></span>
+              <% } %>
+            </div>
+            <% if (L.updates?.[L.group]) { %>
+              <ul class="m-0 grid list-none gap-0 divide-y divide-base-300 rounded-[10px] border border-base-300 p-0">
+                <% { const __entries_6 = _each(L.updates?.[L.group]); if (__entries_6.length > 0) { for (let __idx_6 = 0; __idx_6 < __entries_6.length; __idx_6++) { const [__k_6, __v_6] = __entries_6[__idx_6]; L.row = __v_6;  L.__loop_row = { index: __idx_6, iteration: __idx_6 + 1, first: __idx_6 === 0, last: __idx_6 === __entries_6.length - 1, total: __entries_6.length, key: __k_6 }; %>
+                  <li class="flex items-center justify-between gap-4 px-4 py-3 max-md:flex-col max-md:items-start">
+                    <div class="flex min-w-0 items-center gap-3">
+                      <% if (L.row?.["icon"]) { %>
+                        <img class="border-base-300 size-10 shrink-0 rounded-[10px] border object-cover" src="<%- (L.row?.["icon"]) ?? '' %>" alt="" loading="lazy">
+                      <% } else { %>
+                        <div class="border-base-300 bg-base-200 flex size-10 shrink-0 items-center justify-center rounded-[10px] border" aria-hidden="true">
+                          <span class="<% if (L.group == "themes") { %>icon-[tabler--palette]<% } else { %>icon-[tabler--puzzle]<% } %> size-5"></span>
+                        </div>
+                      <% } %>
+                      <div class="min-w-0">
+                        <div class="truncate font-semibold" title="<%- (_mod(L.row?.["title"], "escape")) ?? '' %>"><%- (_mod(L.row?.["title"], "escape")) ?? '' %></div>
+                        <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                          <span class="badge badge-soft badge-sm rounded-full">v<%- (_mod(L.row?.["installed"], "escape")) ?? '' %></span>
+                          <span class="icon-[tabler--arrow-right] text-base-content/50 size-3.5 rtl:-scale-x-100" aria-hidden="true"></span>
+                          <span class="badge badge-soft badge-primary badge-sm rounded-full">v<%- (_mod(L.row?.["latest"], "escape")) ?? '' %></span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex shrink-0 flex-wrap items-center gap-2">
+                      <% if (L.row?.["blocked_by_core"] && !L.row?.["target"]) { %>
+                        <span class="badge badge-soft badge-warning badge-sm rounded-full"><%- (__("Requires Grovia")) ?? '' %> <%- (_mod(L.row?.["blocked_by_core"], "escape")) ?? '' %> &middot; <%- (__("update Sngine first")) ?? '' %></span>
+                      <% } else if (L.row?.["updates_ended"] && !L.row?.["target"]) { %>
+                        <span class="badge badge-soft badge-warning badge-sm rounded-full"><%- (__("Renew to install")) ?? '' %></span>
+                      <% } else if (L.row?.["requirements"]) { %>
+                        <span class="badge badge-soft badge-warning badge-sm rounded-full"><% { const __entries_7 = _each(L.row?.["requirements"]); if (__entries_7.length > 0) { for (let __idx_7 = 0; __idx_7 < __entries_7.length; __idx_7++) { const [__k_7, __v_7] = __entries_7[__idx_7]; L.requirement = __v_7;  L.__loop_requirement = { index: __idx_7, iteration: __idx_7 + 1, first: __idx_7 === 0, last: __idx_7 === __entries_7.length - 1, total: __entries_7.length, key: __k_7 }; %><%- (L.requirement) ?? '' %><% if (!(L.__loop_requirement?.last)) { %>, <% } %><% } } } %></span>
+                      <% } %>
+                      <% if (L.row?.["target"]) { %>
+                        <% if (L.row?.["needs_core"]) { %>
+                          <span class="badge badge-soft badge-sm rounded-full"><%- (__("Installs after Grovia")) ?? '' %></span>
+                        <% } %>
+                        <button type="button" class="btn btn-primary btn-sm js_updates-start" data-items="<% if (L.row?.["needs_core"]) { %>core,<% } %><% if (L.group == "themes") { %>theme<% } else { %>plugin<% } %>:<%- (L.row?.["slug"]) ?? '' %>" <% if (L.updates_db_pending || (L.updates_job && !L.updates_job?.["finished"])) { %>disabled<% } %>>
+                          <span class="icon-[tabler--download] size-4" aria-hidden="true"></span>
+                          <%- (__("Update to")) ?? '' %> <%- (_mod(L.row?.["target"], "escape")) ?? '' %>
+                        </button>
+                      <% } %>
+                    </div>
+                  </li>
+                <% } } } %>
+              </ul>
+            <% } %>
+          </div>
+        </section>
+        <!-- <%- (L.group) ?? '' %> -->
+      <% } } } %>
+    </div>
+  <% } %>
+</section>

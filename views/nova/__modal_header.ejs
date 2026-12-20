@@ -1,0 +1,16 @@
+<div class="modal__header mb-4 flex-row items-center gap-3 [&+.modal\_\_body]:mt-0">
+  <% if (L._icon) { %>
+    <span class="modal__icon size-9 rounded-lg <% if (L._danger) { %>bg-error/10 text-error<% } else { %>bg-base-200 text-base-content<% } %>" aria-hidden="true">
+      <span class="<%- (L._icon) ?? '' %> size-5"></span>
+    </span>
+  <% } %>
+  <div class="min-w-0 flex-1">
+    <h6 class="modal__heading"><%- (L._title) ?? '' %></h6>
+    <% if (L._text) { %>
+      <p class="text-sm text-base-content/60"><%- (L._text) ?? '' %></p>
+    <% } %>
+  </div>
+  <% if (!L._no_close) { %>
+    <%- _inc("__close_button.tpl", { "extra_class": ("static") }) %>
+  <% } %>
+</div>

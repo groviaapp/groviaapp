@@ -1,0 +1,209 @@
+/* Grovia Brand Theme — Primary App Blue (#0F6FEC) + Logo Coral Dot Accents */
+:root,
+[data-bs-theme=light],
+[data-bs-theme=dark] {
+  --bs-primary: #0f6fec !important;
+  --bs-primary-rgb: 15, 111, 236 !important;
+  --bs-link-color: #0f6fec !important;
+  --bs-link-hover-color: #0c59bd !important;
+  --bs-link-color-rgb: 15, 111, 236 !important;
+  --bs-link-hover-color-rgb: 12, 89, 189;
+  --bs-nav-pills-link-active-bg: #0f6fec !important;
+  --bg-spark-coral: #f43f6b;
+  --bg-spark-amber: #ffa23a;
+  --bg-brand-gradient: linear-gradient(135deg, #0f6fec 0%, #f43f6b 65%, #ffa23a 100%);
+  --bs-body-font-size: 1rem;
+  --bs-body-line-height: 1.55;
+}
+
+:root,
+[data-bs-theme=light] {
+  --bs-heading-color: #0d131a;
+  --bs-emphasis-color: #0d131a;
+  --bs-emphasis-color-rgb: 13, 19, 26;
+  --bs-body-color: #272e3a;
+  --bs-body-color-rgb: 39, 46, 58;
+  --bs-secondary: #4b5563;
+  --bs-secondary-rgb: 75, 85, 99;
+  --bs-secondary-color: #4b5563;
+  --bs-secondary-color-rgb: 75, 85, 99;
+  --bs-tertiary-color: #5d6778;
+  --bs-tertiary-color-rgb: 93, 103, 120;
+}
+
+[data-bs-theme=dark] {
+  --bs-heading-color: #f8fafc;
+  --bs-emphasis-color: #ffffff;
+  --bs-emphasis-color-rgb: 255, 255, 255;
+  --bs-body-color: #e2e8f0;
+  --bs-body-color-rgb: 226, 232, 240;
+  --bs-secondary: #b4bcc8;
+  --bs-secondary-rgb: 180, 188, 200;
+  --bs-secondary-color: #b4bcc8;
+  --bs-secondary-color-rgb: 180, 188, 200;
+  --bs-tertiary-color: #94a3b8;
+  --bs-tertiary-color-rgb: 148, 163, 184;
+  --bs-link-color: #4f9ef8 !important;
+  --bs-link-hover-color: #7ab6ff !important;
+  --bs-link-color-rgb: 79, 158, 248 !important;
+}
+
+/* Balanced typography scale & hierarchical contrast */
+body {
+  font-size: var(--bs-body-font-size);
+  line-height: var(--bs-body-line-height);
+  color: var(--bs-body-color);
+}
+
+h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6,
+.card-title, .modal-title {
+  color: var(--bs-heading-color);
+}
+
+.h6, h6 {
+  font-size: 1rem;
+}
+
+small, .small {
+  font-size: 0.875rem;
+}
+
+.smaller {
+  font-size: 0.785rem !important;
+  font-weight: 500;
+}
+
+.card-body p,
+.js-trans-body,
+.form-control,
+.form-select {
+  color: var(--bs-body-color);
+}
+
+.text-secondary {
+  color: rgba(var(--bs-secondary-rgb), var(--bs-text-opacity, 1)) !important;
+}
+
+.text-muted,
+.text-body-secondary,
+.nav-divider .nav-link,
+.nav-divider .nav-item {
+  color: var(--bs-tertiary-color) !important;
+}
+
+/* Primary component overrides */
+.navbar {
+  --bs-navbar-hover-color: var(--bs-primary);
+  --bs-navbar-active-color: var(--bs-primary);
+}
+
+.navbar-dark {
+  --bs-navbar-hover-color: var(--bs-primary) !important;
+  --bs-navbar-active-color: var(--bs-primary) !important;
+}
+
+.nav {
+  --bs-nav-link-hover-color: var(--bs-link-hover-color);
+}
+
+.nav.nav-bottom-line .nav-link.active,
+.nav.nav-bottom-line .nav-link:hover {
+  color: var(--bs-primary);
+}
+
+.nav.nav-bottom-line .nav-link.active {
+  border-bottom-color: var(--bs-primary);
+}
+
+.dropdown-menu {
+  --bs-dropdown-link-hover-color: var(--bs-primary) !important;
+  --bs-dropdown-link-active-color: var(--bs-primary) !important;
+}
+
+.btn-primary {
+  --bs-btn-color: #ffffff;
+  --bs-btn-bg: #0f6fec;
+  --bs-btn-border-color: #0f6fec;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: #0c59bd;
+  --bs-btn-hover-border-color: #0c59bd;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: #0a4ea6;
+  --bs-btn-active-border-color: #0a4ea6;
+  --bs-btn-disabled-bg: #0f6fec;
+  --bs-btn-disabled-border-color: #0f6fec;
+}
+
+.btn-link {
+  --bs-btn-color: var(--bs-link-color);
+  --bs-link-color: var(--bs-link-color);
+  --bs-btn-hover-color: var(--bs-link-hover-color);
+  --bs-btn-active-color: var(--bs-link-hover-color);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #0f6fec;
+  --bs-btn-border-color: #0f6fec;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: #0f6fec;
+  --bs-btn-hover-border-color: #0f6fec;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: #0f6fec;
+  --bs-btn-active-border-color: #0f6fec;
+  --bs-btn-disabled-color: #0f6fec;
+  --bs-btn-disabled-border-color: #0f6fec;
+}
+
+.btn-primary-soft {
+  color: #0f6fec;
+  background-color: rgba(15, 111, 236, 0.1);
+}
+
+[data-bs-theme=dark] .btn-primary-soft {
+  color: #5ea5ff;
+  background-color: rgba(15, 111, 236, 0.18);
+}
+
+.btn-primary-soft:hover,
+.btn-primary-soft:focus,
+.btn-primary-soft.active {
+  color: #ffffff !important;
+  background-color: #0f6fec !important;
+  border-color: #0f6fec !important;
+}
+
+.fill-primary {
+  fill: #0f6fec !important;
+}
+
+.nav-pills {
+  --bs-nav-pills-link-active-bg: #0f6fec;
+  --bs-nav-pills-link-active-color: #ffffff;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: rgba(15, 111, 236, 0.65);
+  box-shadow: 0 0 0 0.2rem rgba(15, 111, 236, 0.18);
+}
+
+.text-bg-primary {
+  background-color: #0f6fec !important;
+}
+
+.form-check-input:checked {
+  background-color: #0f6fec;
+  border-color: #0f6fec;
+}
+
+.choices.is-focused .choices__inner {
+  border-color: #0f6fec;
+}
+
+.avatar-story .avatar-img {
+  border-color: #0f6fec !important;
+}
+
+.badge-notif {
+  background: var(--bg-spark-coral, #f43f6b);
+}

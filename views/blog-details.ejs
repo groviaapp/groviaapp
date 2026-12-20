@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8 mx-auto vstack gap-4">
+                <% if (!blog) { %>
+                <div class="card card-body text-center py-5"><h5>Blog post not found</h5><a href="/blog" class="btn btn-primary-soft btn-sm mx-auto">Back to Blog</a></div>
+                <% } else { %>
+                <div class="card card-body">
+                    <img alt="" class="rounded" src="<%= blog.coverUrl || '/images/post/16by9/big/03.jpg' %>"/>
+                    <div class="mt-4">
+                        <span class="badge bg-danger bg-opacity-10 text-danger mb-2 fw-bold"><%= blog.category %></span>
+                        <h1 class="mb-2 h2"><%= blog.title %></h1>
+                        <ul class="nav nav-stack gap-3 align-items-center mb-4">
+                            <li class="nav-item">by <%= blog.authorId?.firstName || 'Admin' %> <%= blog.authorId?.lastName || '' %></li>
+                            <li class="nav-item"><i class="bi bi-calendar-date pe-1"></i><%= new Date(blog.publishedAt || blog.createdAt).toLocaleDateString() %></li>
+                            <li class="nav-item"><i class="bi bi-clock pe-1"></i><%= blog.readMinutes || 5 %> min read</li>
+                        </ul>
+                        <div><%- blog.bodyHtml %></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header pb-0 border-0"><h4><%= (comments || []).length %> comments</h4></div>
+                    <div class="card-body">
+                        <% (comments || []).forEach(function(c) { %>
+                        <div class="my-3 d-flex">
+                            <img alt="avatar" class="avatar avatar-md rounded-circle me-3" src="<%= c.authorId?.avatarUrl || '/images/avatar/04.jpg' %>"/>
+                            <div>
+                                <h6 class="m-0"><%= c.authorId?.firstName || 'Member' %> <small class="text-secondary fw-normal ms-2"><%= timeAgo(c.createdAt) %></small></h6>
+                                <p class="mb-0 small"><%= c.content %></p>
+                            </div>
+                        </div>
+                        <% }) %>
+                        <% if (currentUser) { %>
+                        <hr class="my-4"/>
+                        <h5>Leave a reply</h5>
+                        <form id="blogCommentForm" data-blog-id="<%= blog._id %>" class="row g-3 mt-1">
+                            <div class="col-12"><textarea name="content" class="form-control" rows="3" placeholder="Your comment..." required></textarea></div>
+                            <div class="col-12"><button class="btn btn-primary" type="submit">Post comment</button></div>
+                        </form>
+                        <% } %>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</main>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+document.getElementById('blogCommentForm')?.addEventListener('submit', async function(e) {
+  e.preventDefault();
+  try {
+    await window.SocialApp.apiFetch('/api/blog/' + this.dataset.blogId + '/comments', {
+      method: 'POST',
+      body: JSON.stringify({ content: this.querySelector('textarea').value }),
+    });
+    location.reload();
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+</script>
+</body>
+</html>

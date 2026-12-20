@@ -1,0 +1,51 @@
+<% L._explore_ads = ((L.user?._logged_in && (L.system?.["ads_enabled"] || L.system?.["wallet_enabled"] || L.user?._data?.["can_boost_posts"] || L.user?._data?.["can_boost_pages"] || L.user?._data?.["can_boost_groups"] || L.user?._data?.["can_boost_events"]))); %>
+<!-- explore -->
+<div class="dropdown inline-flex max-lg:[--strategy:static] lg:relative [--offset:10] [--placement:bottom-end]">
+  <span class="heroui inline-flex">
+    <button type="button" class="dropdown-toggle site-topbar-icon button button--tertiary button--icon-only rounded-2xl! corner-squircle supports-[corner-shape:squircle]:rounded-[2rem]!" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Explore")) ?? '' %>">
+      <span class="icon-[tabler--layout-grid] size-5" aria-hidden="true"></span>
+    </button>
+  </span>
+  <div class="dropdown-menu dropdown-open:opacity-100 hidden max-h-[calc(100dvh-5rem)] w-[min(46rem,calc(100vw-2rem))] overflow-y-auto p-4 max-lg:absolute max-lg:inset-x-0 max-lg:top-full max-lg:mt-0 max-lg:w-auto max-lg:rounded-t-none max-lg:border-x-0 max-lg:border-t-0 border border-base-content/15 shadow-lg shadow-black/10 dark:shadow-black/25" role="menu">
+    <h2 class="px-3 pb-3 text-xl font-bold"><%- (__("Explore")) ?? '' %></h2>
+    <div class="grid gap-4 <% if (L._explore_ads) { %>md:grid-cols-[minmax(0,1fr)_15rem]<% } %>">
+
+      <!-- explore links -->
+      <ul class="flex flex-col gap-0.5">
+        <% L._explore = (_mod(L.system?.["explore"], "explore_items", L.system?.["explore_hidden"])); %>
+        <% { const __entries_1 = _each(L._explore); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._item = __v_1;  L.__loop__item = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+          <%- _inc("__explore_link.tpl", { "_url": (L._item?.["url"]), "_module": (L._item?.["module"]), "_icon": (L._item?.["icon"]), "_color": (L._item?.["color"]), "_label": (L._item?.["label"]), "_desc": (L._item?.["description"]), "_active": ((L.page == L._item?.["page"] && (!L._item?.["views"] || in_array(L.view, L._item?.["views"])))) }) %>
+        <% } } } %>
+        <% if (L.static_pages) { %>
+          <% { const __entries_2 = _each(L.static_pages); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.static_page = __v_2;  L.__loop_static_page = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+            <% if (L.static_page?.["page_in_sidebar"]) { %>
+              <%- _inc("__explore_link.tpl", { "_url": (L.static_page?.["url"]), "_image": (L.static_page?.["page_icon"]), "_icon": ("icon-[tabler--file-text]"), "_color": ("bg-base-200 text-base-content/70"), "_label": (__(L.static_page?.["page_title"])), "_active": ((L.page == "static_page" && L.static_page?.["page_id"] == L.static_page_id)) }) %>
+            <% } %>
+          <% } } } %>
+        <% } %>
+      </ul>
+      <!-- explore links -->
+
+      <% if (L._explore_ads) { %>
+        <div class="flex flex-col gap-4 md:border-s md:border-base-300 md:ps-4">
+          <!-- advertising -->
+          <ul class="flex flex-col gap-0.5">
+            <li class="px-3 pb-1 text-[11px] font-medium uppercase tracking-wider text-base-content/40"><%- (__("Advertising")) ?? '' %></li>
+            <% if (L.system?.["wallet_enabled"]) { %>
+              <%- _inc("__explore_side_link.tpl", { "_url": (((L.system?.["system_url"]) + "/wallet")), "_module": ("wallet"), "_icon": ("icon-[tabler--wallet]"), "_label": (__("Wallet")), "_active": ((L.page == "wallet")) }) %>
+            <% } %>
+            <% if (L.system?.["ads_enabled"]) { %>
+              <%- _inc("__explore_side_link.tpl", { "_url": (((L.system?.["system_url"]) + "/ads")), "_module": ("ads"), "_icon": ("icon-[tabler--speakerphone]"), "_label": (__("Ads Manager")), "_active": ((L.page == "ads")) }) %>
+            <% } %>
+            <% if (L.user?._data?.["can_boost_posts"] || L.user?._data?.["can_boost_pages"] || L.user?._data?.["can_boost_groups"] || L.user?._data?.["can_boost_events"]) { %>
+              <%- _inc("__explore_side_link.tpl", { "_url": (((L.system?.["system_url"]) + "/boosted/posts")), "_module": ("boosted"), "_icon": ("icon-[tabler--rocket]"), "_label": (__("Boosted")), "_active": ((L.page == "index" && (L.view == "boosted_posts" || L.view == "boosted_pages" || L.view == "boosted_groups" || L.view == "boosted_events"))) }) %>
+            <% } %>
+          </ul>
+          <!-- advertising -->
+        </div>
+      <% } %>
+
+    </div>
+  </div>
+</div>
+<!-- explore -->

@@ -1,0 +1,7 @@
+<% if (L._link?.["image_url"]) { %>
+  <img class="<%- (L._class) ?? '' %> shrink-0 object-contain" src="<%- (L._link?.["image_url"]) ?? '' %>" alt="<%- (L._link?.["title"]) ?? '' %>">
+<% } else if (L._link?.["icon"]) { %>
+  <%- _inc("__svg_icons.tpl", { "icon": (L._link?.["icon"]), "width": (L._size), "height": (L._size) }) %>
+<% } else { %>
+  <span class="icon-[tabler--link] <%- (L._class) ?? '' %> shrink-0" aria-hidden="true"></span>
+<% } %>

@@ -1,0 +1,47 @@
+<ul class="flex flex-col gap-2">
+  <% { const __entries_1 = _each(L.user?.connected_accounts()); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.connected_account = __v_1;  L.__loop_connected_account = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+    <% if (L.system?.["show_usernames_enabled"]) { %>
+      <% L._account_name = (L.connected_account?.["user_name"]); %>
+    <% } else { %>
+      <% L._account_name = (_mod(_mod(L.connected_account?.["user_firstname"], "cat", " "), "cat", L.connected_account?.["user_lastname"])); %>
+    <% } %>
+    <% L._account_active = ((L.connected_account?.["user_id"] == L.user?._data?.["user_id"])); %>
+    <li class="<% if (L._account_active) { %>order-first<% } %>">
+      <button type="button" class="js_connected-account-switch group flex w-full items-center gap-3 rounded-[1rem] border p-3 text-start transition-colors <% if (L._account_active) { %>border-primary/40 bg-primary/5<% } else { %>border-base-content/10 hover:border-base-content/20 hover:bg-base-200/60<% } %>" data-uid="<%- (L.connected_account?.["user_id"]) ?? '' %>" <% if (L._account_active) { %>aria-current="true"<% } %>>
+        <img class="size-12 shrink-0 rounded-full object-cover <% if (L._account_active) { %>ring-2 ring-primary ring-offset-2 ring-offset-base-100<% } %>" src="<%- (L.connected_account?.["user_picture"]) ?? '' %>" alt="">
+        <span class="flex min-w-0 flex-1 flex-col">
+          <span class="flex min-w-0 items-center gap-1">
+            <span class="truncate text-sm font-semibold text-base-content" title="<%- (L._account_name) ?? '' %>"><%- (L._account_name) ?? '' %></span>
+            <% if (L.connected_account?.["user_verified"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("verified"), "_badge_type": ("user") }) %>
+            <% } %>
+            <% if (L.connected_account?.["user_subscribed"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("pro"), "_badge_package": (L.connected_account?.["package_name"]) }) %>
+            <% } %>
+          </span>
+          <% if (!L.system?.["show_usernames_enabled"]) { %>
+            <span class="truncate text-xs text-base-content/50" title="@<%- (L.connected_account?.["user_name"]) ?? '' %>">@<%- (L.connected_account?.["user_name"]) ?? '' %></span>
+          <% } %>
+        </span>
+        <% if (L._account_active) { %>
+          <span class="badge badge-soft badge-primary badge-sm shrink-0 gap-1 rounded-full">
+            <span class="icon-[tabler--check] size-3.5" aria-hidden="true"></span>
+            <%- (__("Active")) ?? '' %>
+          </span>
+        <% } else { %>
+          <span class="icon-[tabler--chevron-right] size-5 shrink-0 text-base-content/30 transition group-hover:translate-x-0.5 group-hover:text-base-content/60 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true"></span>
+        <% } %>
+      </button>
+    </li>
+  <% } } } %>
+  <% if (L._add_account && L.user?._data?.["user_id"] == L.user?._data?.["user_master_account"]) { %>
+    <li>
+      <button type="button" class="js_modal group flex w-full items-center gap-3 rounded-[1rem] border border-dashed border-base-content/20 p-3 text-start transition-colors hover:border-primary/50 hover:bg-primary/5" data-url="#account-connector">
+        <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-base-200 text-base-content/60 transition-colors group-hover:bg-primary/10 group-hover:text-primary" aria-hidden="true">
+          <span class="icon-[tabler--plus] size-5"></span>
+        </span>
+        <span class="flex-1 text-sm font-semibold text-base-content"><%- (__("Add Account")) ?? '' %></span>
+      </button>
+    </li>
+  <% } %>
+</ul>

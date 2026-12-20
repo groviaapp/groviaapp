@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta', { pageTitle: 'Ads Manager - Grovia' }) %>
+    <link href="/vendor/dropzone/dist/dropzone.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <%- include('partials/left-sidebar') %>
+
+            <div class="col-md-8 col-lg-9 vstack gap-4">
+                <% if (paymentNotice) { %>
+                <div class="alert alert-<%= paymentNotice.variant %> alert-dismissible fade show mb-0" role="alert">
+                    <i class="bi <%= paymentNotice.variant === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill' %> me-2"></i>
+                    <%= paymentNotice.message %>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <% } %>
+
+                <div class="card">
+                    <div class="card-header border-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <h1 class="h4 card-title mb-0">Sponsored Ads Manager</h1>
+                            <p class="small text-secondary mb-0">Create campaigns or boost any of your posts, target cities/states/countries or show everywhere, and monitor spend.</p>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Ad Billing Currency">
+                                <button type="button" class="btn <%= displayCurrency === 'USD' ? 'btn-primary' : 'btn-outline-secondary' %> js-switch-ad-currency" data-currency="USD" title="View & pay in US Dollars">USD ($)</button>
+                                <button type="button" class="btn <%= displayCurrency === 'NGN' ? 'btn-primary' : 'btn-outline-secondary' %> js-switch-ad-currency" data-currency="NGN" title="View & pay in Nigerian Naira">NGN (&#8358;)</button>
+                            </div>
+                            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalCreateAd" id="openCreateAdBtn">
+                                <i class="bi bi-plus-circle me-1"></i> Create / Boost Ad
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body pt-0">
+                        <div class="row g-3">
+                            <div class="col-6 col-xl-3">
+                                <div class="border rounded p-3 h-100">
+                                    <small class="text-secondary d-block">Active / Total Ads</small>
+                                    <h4 class="mb-0 mt-1"><span class="text-success"><%= adStats.active || 0 %></span> <small class="fs-6 text-secondary">/ <%= adStats.total || 0 %></small></h4>
+                                </div>
+                            </div>
+                            <div class="col-6 col-xl-3">
+                                <div class="border rounded p-3 h-100">
+                                    <small class="text-secondary d-block">Views &amp; Impressions</small>
+                                    <h4 class="mb-0 mt-1 text-primary"><%= formatCompact((adStats.views || 0) + (adStats.impressions || 0)) %></h4>
+                                    <small class="smaller text-secondary"><%= formatCompact(adStats.impressions || 0) %> imp · <%= formatCompact(adStats.views || 0) %> views</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-xl-3">
+                                <div class="border rounded p-3 h-100">
+                                    <small class="text-secondary d-block">Clicks &amp; Engagements</small>
+                                    <h4 class="mb-0 mt-1"><%= formatCompact((adStats.clicks || 0) + (adStats.engagements || 0)) %></h4>
+                                    <small class="smaller text-secondary"><%= adStats.ctr %>% CTR · <%= formatCompact(adStats.engagements || 0) %> eng</small>
+                                </div>
+                            </div>
+                            <div class="col-6 col-xl-3">
+                                <div class="border rounded p-3 h-100">
+                                    <small class="text-secondary d-block">Funds Remaining (<%= displayCurrency %>)</small>
+                                    <h4 class="mb-0 mt-1 text-success"><%= displayRates.symbol %><%= Number(adStats.remaining || 0).toLocaleString() %></h4>
+                                    <small class="smaller text-secondary">Spent: <%= displayRates.symbol %><%= Number(adStats.spent || 0).toLocaleString() %></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header border-0 pb-0">
+                        <ul class="nav nav-tabs nav-bottom-line">
+                            <li class="nav-item"><a class="nav-link active js-ad-filter" data-filter="all" href="#">All (<%= campaigns.length %>)</a></li>
+                            <li class="nav-item"><a class="nav-link js-ad-filter" data-filter="approved" href="#">Active</a></li>
+                            <li class="nav-item"><a class="nav-link js-ad-filter" data-filter="pending_review" href="#">Pending Approval</a></li>
+                            <li class="nav-item"><a class="nav-link js-ad-filter" data-filter="pending_payment" href="#">Unpaid</a></li>
+                            <li class="nav-item"><a class="nav-link js-ad-filter" data-filter="completed" href="#">Completed</a></li>
+                            <li class="nav-item"><a class="nav-link js-ad-filter" data-filter="rejected" href="#">Rejected</a></li>
+                        </ul>
+                    </div>
+                    <div class="card-body">
+                        <% if (!campaigns || campaigns.length === 0) { %>
+                        <div class="text-center py-5">
+                            <i class="bi bi-megaphone display-5 text-secondary"></i>
+                            <h6 class="mt-3 mb-1">No sponsored campaigns yet</h6>
+                            <p class="small text-secondary mb-3">Create an ad or boost any existing post directly in the community feed and placements.</p>
+                            <button class="btn btn-sm btn-primary-soft" data-bs-toggle="modal" data-bs-target="#modalCreateAd">Launch your first ad</button>
+                        </div>
+                        <% } else { %>
+                        <div class="vstack gap-3" id="userAdsList">
+                            <% campaigns.forEach(function(ad) {
+                                const ctr = ad.impressions > 0 ? ((ad.clicks / ad.impressions) * 100).toFixed(2) : '0.00';
+                                const budget = Number(ad.budgetAmount || 0);
+                                const spent = Math.round(Number(ad.spentAmount || 0) * 100) / 100;
+                                const remaining = Math.max(0, Math.round((budget - spent) * 100) / 100);
+                                const spendPct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+                                const statusBadgeMap = {
+                                    approved: { cls: 'success', text: 'Active' },
+                                    pending_review: { cls: 'warning', text: 'Pending Approval' },
+                                    pending_payment: { cls: 'secondary', text: 'Awaiting Payment' },
+                                    paused: { cls: 'info', text: 'Paused' },
+                                    rejected: { cls: 'danger', text: 'Rejected' },
+                                    completed: { cls: 'secondary', text: 'Completed' },
+                                };
+                                const sb = statusBadgeMap[ad.status] || { cls: 'secondary', text: ad.status };
+                            %>
+                            <div class="border rounded p-3 js-user-ad-row" data-status="<%= ad.status %>">
+                                <div class="d-flex flex-column flex-md-row gap-3 align-items-md-center">
+                                    <% if (ad.imageUrl) { %>
+                                    <img src="<%= ad.imageUrl %>" alt="<%= ad.sponsorName %>" class="rounded flex-shrink-0" style="width: 120px; height: 84px; object-fit: cover;"/>
+                                    <% } else { %>
+                                    <div class="rounded bg-light border d-flex flex-column align-items-center justify-content-center text-secondary flex-shrink-0" style="width: 120px; height: 84px;">
+                                        <i class="bi bi-image fs-4 opacity-50"></i>
+                                        <small style="font-size: 11px;">No image</small>
+                                    </div>
+                                    <% } %>
+                                    <div class="flex-grow-1 overflow-hidden" style="min-width: 0;">
+                                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                            <h6 class="mb-0 text-truncate"><%= ad.sponsorName %></h6>
+                                            <span class="badge bg-<%= sb.cls %> bg-opacity-10 text-<%= sb.cls %>"><%= sb.text %></span>
+                                            <% if (ad.sourcePostId) { %><span class="badge bg-primary bg-opacity-10 text-primary"><i class="bi bi-rocket-takeoff me-1"></i>Boosted Post</span><% } %>
+                                            <span class="badge bg-light text-body"><%= ad.paymentStatus === 'paid' ? 'Paid' : 'Unpaid' %> · <%= ad.currency %> <%= budget.toLocaleString() %></span>
+                                        </div>
+                                        <p class="small text-body mb-1 text-truncate"><%= ad.content %></p>
+                                        <div class="small text-secondary d-flex flex-wrap gap-3 mb-2">
+                                            <span><i class="bi bi-eye me-1"></i><%= ad.impressions || 0 %> imp · <%= ad.views || 0 %> views</span>
+                                            <span><i class="bi bi-heart me-1"></i><%= ad.engagements || 0 %> eng</span>
+                                            <span><i class="bi bi-cursor me-1"></i><%= ad.clicks || 0 %> clicks (<%= ctr %>% CTR)</span>
+                                            <span><i class="bi bi-geo-alt me-1"></i><%= ad.targetScope === 'all' ? 'All locations' : ((ad.targetGeo?.label || ad.targetLocations?.join(', ')) || 'Targeted area') %></span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress flex-grow-1" style="height: 6px;">
+                                                <div class="progress-bar bg-<%= spendPct >= 90 ? 'danger' : 'primary' %>" style="width: <%= spendPct %>%"></div>
+                                            </div>
+                                            <small class="smaller text-secondary text-nowrap">Spent <%= ad.currency %> <%= spent.toLocaleString() %> / <%= budget.toLocaleString() %> (<%= ad.currency %> <%= remaining.toLocaleString() %> left)</small>
+                                        </div>
+                                        <% if (ad.status === 'rejected' && ad.rejectionReason) { %>
+                                        <div class="small text-danger mt-1"><i class="bi bi-exclamation-circle me-1"></i>Reason: <%= ad.rejectionReason %></div>
+                                        <% } %>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                                        <% if (ad.paymentStatus !== 'paid' && ad.status === 'pending_payment') { %>
+                                        <button type="button" class="btn btn-sm btn-primary js-ad-pay-btn" data-id="<%= ad._id %>">
+                                            <i class="bi bi-credit-card me-1"></i>Pay with Paystack
+                                        </button>
+                                        <% } %>
+                                        <% if (ad.status === 'approved' || ad.status === 'paused') { %>
+                                        <button type="button" class="btn btn-sm btn-primary-soft js-ad-toggle-pause" data-id="<%= ad._id %>" data-next-status="<%= ad.status === 'approved' ? 'paused' : 'approved' %>">
+                                            <%= ad.status === 'approved' ? 'Pause' : 'Resume' %>
+                                        </button>
+                                        <% } %>
+                                        <% if (ad.linkedPostId) { %>
+                                        <a href="/posts/<%= ad.linkedPostId %>" class="btn btn-sm btn-light" target="_blank">Preview</a>
+                                        <% } %>
+                                        <button type="button" class="btn btn-sm btn-danger-soft js-ad-delete" data-id="<%= ad._id %>" title="Delete Campaign"><i class="bi bi-trash"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <% }) %>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Create / Boost Sponsored Ad Modal -->
+<div class="modal fade" id="modalCreateAd" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <form class="modal-content" id="createAdForm">
+            <div class="modal-header">
+                <h5 class="modal-title">Create or Boost Sponsored Ad</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <!-- Mode Switch: New Ad vs Boost Own Post -->
+                    <div class="col-12">
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check js-ad-mode-radio" name="adCreationMode" id="adModeNew" value="new" <%= !boostPost ? 'checked' : '' %>/>
+                            <label class="btn btn-outline-primary btn-sm" for="adModeNew"><i class="bi bi-plus-circle me-1"></i>Create Custom Ad</label>
+                            <input type="radio" class="btn-check js-ad-mode-radio" name="adCreationMode" id="adModeBoost" value="boost" <%= boostPost ? 'checked' : '' %>/>
+                            <label class="btn btn-outline-primary btn-sm" for="adModeBoost"><i class="bi bi-rocket-takeoff me-1"></i>Boost Existing Post</label>
+                        </div>
+                    </div>
+
+                    <div class="col-12 <%= boostPost ? '' : 'd-none' %>" id="boostPostSelectorWrap">
+                        <label class="form-label small fw-semibold">Choose one of your posts to boost</label>
+                        <select name="sourcePostId" id="boostSourcePostSelect" class="form-select">
+                            <option value="">-- Select a post --</option>
+                            <% (userPosts || []).forEach(function(up) {
+                                const snippet = (up.content || up.title || 'Post').slice(0, 75);
+                                const img = up.media && up.media[0] ? (up.media[0].thumbUrl || up.media[0].url) : '';
+                                const selected = boostPost && String(boostPost._id) === String(up._id);
+                            %>
+                            <option value="<%= up._id %>"
+                                    data-content="<%= encodeURIComponent(up.content || up.title || '') %>"
+                                    data-image="<%= encodeURIComponent(img) %>"
+                                    <%= selected ? 'selected' : '' %>>
+                                [<%= up.type %>] <%= snippet %> (<%= up.likesCount || 0 %> likes)
+                            </option>
+                            <% }) %>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Sponsor / Brand Name <span class="text-danger">*</span></label>
+                        <input type="text" name="sponsorName" id="adSponsorNameInput" class="form-control" placeholder="e.g. Grovia Studio" value="<%= currentUser?.fullName || '' %>" required maxlength="100"/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Footer Note / Tagline</label>
+                        <input type="text" name="footerNote" class="form-control" placeholder="e.g. Limited time offer" maxlength="120"/>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Ad Copy <span class="text-danger">*</span></label>
+                        <textarea name="content" id="adContentTextarea" class="form-control" rows="2" placeholder="Describe what people should know about your offer..." required maxlength="1000"><%= boostPost ? (boostPost.content || boostPost.title || '') : '' %></textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">CTA Button Label</label>
+                        <select name="ctaLabel" id="adCtaLabelSelect" class="form-select">
+                            <option value="Learn more">Learn more</option>
+                            <option value="View post" <%= boostPost ? 'selected' : '' %>>View post</option>
+                            <option value="Download now">Download now</option>
+                            <option value="Shop now">Shop now</option>
+                            <option value="Sign up">Sign up</option>
+                            <option value="Book now">Book now</option>
+                            <option value="Contact us">Contact us</option>
+                        </select>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Destination URL <span class="text-danger">*</span></label>
+                        <input type="url" name="ctaUrl" id="adCtaUrlInput" class="form-control" placeholder="https://yourwebsite.com/offer" value="<%= boostPost ? ('/posts/' + boostPost._id) : '' %>" required maxlength="400"/>
+                    </div>
+
+                    <!-- Ad Placements (Facebook-style multi-placement) -->
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Ad Placements</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input js-ad-placement" type="checkbox" value="feed" id="plFeed" checked/>
+                                <label class="form-check-label small" for="plFeed">News Feed</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input js-ad-placement" type="checkbox" value="right_rail" id="plRight" checked/>
+                                <label class="form-check-label small" for="plRight">Right Sidebar</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input js-ad-placement" type="checkbox" value="video_feed" id="plVideo" checked/>
+                                <label class="form-check-label small" for="plVideo">Videos Tab</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input js-ad-placement" type="checkbox" value="discovery" id="plDiscovery" checked/>
+                                <label class="form-check-label small" for="plDiscovery">Events &amp; Groups Discovery</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Target Audience Location + Map Selector -->
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Target Audience Location</label>
+                        <div class="d-flex flex-wrap gap-3 mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input js-ad-target-scope" type="radio" name="targetScope" id="adTargetAll" value="all" checked/>
+                                <label class="form-check-label small" for="adTargetAll">Show Everywhere (All Locations)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input js-ad-target-scope" type="radio" name="targetScope" id="adTargetSpecific" value="targeted"/>
+                                <label class="form-check-label small" for="adTargetSpecific">Specific City / State / Country</label>
+                            </div>
+                        </div>
+                        <div class="d-none border rounded p-3 bg-light" id="adTargetMapBox">
+                            <div class="position-relative js-geo-picker-box" id="createAdMapPicker">
+                                <div class="input-group input-group-sm mb-2">
+                                    <input name="targetLocation" id="adTargetLocationInput" class="form-control js-geo-address-input" placeholder="Search city, state, or country (e.g. Victoria Island, Lagos, Nigeria)" type="text" autocomplete="off"/>
+                                    <button type="button" class="btn btn-white border js-geo-pin-btn" title="Pin location on map"><i class="bi bi-geo-alt"></i></button>
+                                    <button type="button" class="btn btn-primary-soft js-geo-locate-btn" title="Use my current location"><i class="bi bi-crosshair me-1"></i>Use GPS</button>
+                                </div>
+                                <input type="hidden" name="geoLat" class="js-geo-lat"/>
+                                <input type="hidden" name="geoLng" class="js-geo-lng"/>
+                                <input type="hidden" name="geoCity" class="js-geo-city"/>
+                                <input type="hidden" name="geoState" class="js-geo-state"/>
+                                <input type="hidden" name="geoCountry" class="js-geo-country"/>
+                                <div class="kivi-suggest-dropdown d-none js-geo-suggestions"></div>
+                                <div class="kivi-map-shell">
+                                    <div class="kivi-map-viewport kivi-map-viewport--themed" style="height: 170px;">
+                                        <div class="kivi-map-loader d-none"><span class="spinner-border spinner-border-sm text-primary"></span><small>Updating map pin...</small></div>
+                                        <button type="button" class="kivi-map-mode-pill js-map-theme-toggle"><i class="bi bi-moon-stars"></i> <span>Dark Map</span></button>
+                                        <iframe id="createAdMapFrame" title="Target location map" height="170" loading="lazy" src="https://maps.google.com/maps?q=Lagos,+Nigeria&amp;t=&amp;z=11&amp;ie=UTF8&amp;iwloc=&amp;output=embed"></iframe>
+                                    </div>
+                                    <div class="kivi-map-toolbar">
+                                        <span class="text-truncate js-geo-toolbar-label"><i class="bi bi-geo-alt-fill text-primary me-1"></i>Pin target city, state, or country on map</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 rounded border bg-light">
+                            <div class="small">
+                                <span class="fw-semibold">Pricing Currency:</span>
+                                <span class="text-secondary ms-1" id="adModalCurrencyHint">
+                                    <%= displayCurrency === 'USD' ? (isOutsideNigeria ? 'Showing USD ($) based on your region — switch to Naira anytime.' : 'Showing USD ($) pricing.') : 'Showing NGN (₦) pricing.' %>
+                                </span>
+                            </div>
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Campaign Currency">
+                                <button type="button" class="btn <%= displayCurrency === 'USD' ? 'btn-primary' : 'btn-outline-secondary' %> js-modal-ad-currency" data-currency="USD">USD ($)</button>
+                                <button type="button" class="btn <%= displayCurrency === 'NGN' ? 'btn-primary' : 'btn-outline-secondary' %> js-modal-ad-currency" data-currency="NGN">NGN (&#8358;)</button>
+                            </div>
+                            <input type="hidden" name="currency" id="adSelectedCurrencyInput" value="<%= displayCurrency %>"/>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Duration (Days)</label>
+                        <input type="number" name="durationDays" id="adDurationDaysInput" class="form-control" min="1" max="90" value="7" required/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" id="adBudgetAmountLabel">Campaign Budget (<%= displayCurrency %>)</label>
+                        <input type="number" name="budgetAmount" id="adBudgetAmountInput" class="form-control" min="<%= displayRates.adDailyRate %>" step="<%= displayCurrency === 'USD' ? '0.5' : '10' %>" value="<%= displayCurrency === 'USD' ? Math.round(7 * displayRates.adDailyRate * 100) / 100 : Math.round(7 * displayRates.adDailyRate) %>" required/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small text-secondary">Usage Deduction Rates</label>
+                        <div class="small border rounded p-2 bg-light" id="adRatesBreakdownBox">
+                            <div>Imp: <%= displayRates.symbol %><%= displayRates.adCostPerImpression %> · View: <%= displayRates.symbol %><%= displayRates.adCostPerView %></div>
+                            <div>Click: <%= displayRates.symbol %><%= displayRates.adCostPerClick %> · Eng: <%= displayRates.symbol %><%= displayRates.adCostPerEngagement %></div>
+                        </div>
+                    </div>
+
+                    <!-- Ad Creative Image (Empty Image Placeholder by Default) -->
+                    <div class="col-12">
+                        <label class="form-label">Ad Creative Image</label>
+                        <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+                            <% const _initImg = boostPost && boostPost.media && boostPost.media[0] ? (boostPost.media[0].thumbUrl || boostPost.media[0].url) : ''; %>
+                            <div id="adEmptyPlaceholderBox" class="rounded bg-light border d-flex flex-column align-items-center justify-content-center text-secondary flex-shrink-0 <%= _initImg ? 'd-none' : '' %>" style="width: 144px; height: 96px;">
+                                <i class="bi bi-image display-6 opacity-50"></i>
+                                <small style="font-size: 11px;">No image</small>
+                            </div>
+                            <img id="adImagePreview" src="<%= _initImg %>" alt="Ad preview" class="rounded border flex-shrink-0 <%= _initImg ? '' : 'd-none' %>" style="width: 144px; height: 96px; object-fit: cover;"/>
+                            <div class="flex-grow-1">
+                                <input type="file" id="adCreativeFileInput" class="form-control form-control-sm mb-2" accept="image/*"/>
+                                <input type="hidden" name="imageUrl" id="adImageUrlInput" value="<%= _initImg %>"/>
+                                <input type="hidden" name="mediaAssetId" id="adMediaAssetIdInput" value=""/>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-secondary">Optional banner creative (leave empty for placeholder).</small>
+                                    <button type="button" id="clearAdImageBtn" class="btn btn-xs btn-light <%= _initImg ? '' : 'd-none' %>">Remove image</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="submitCreateAdBtn">Save Campaign</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+(function() {
+  const pricingTable = {
+    NGN: {
+      currency: 'NGN',
+      symbol: '\u20A6',
+      step: '10',
+      dailyRate: <%= Number((displayCurrency === 'NGN' ? displayRates.adDailyRate : Math.round(displayRates.adDailyRate * displayRates.ngnPerUsdRate)) || 100) %>,
+      imp: <%= Number((displayCurrency === 'NGN' ? displayRates.adCostPerImpression : Math.max(0.01, Math.round(displayRates.adCostPerImpression * displayRates.ngnPerUsdRate * 100) / 100)) || 0.05) %>,
+      view: <%= Number((displayCurrency === 'NGN' ? displayRates.adCostPerView : Math.max(0.01, Math.round(displayRates.adCostPerView * displayRates.ngnPerUsdRate * 100) / 100)) || 0.1) %>,
+      click: <%= Number((displayCurrency === 'NGN' ? displayRates.adCostPerClick : Math.max(0.05, Math.round(displayRates.adCostPerClick * displayRates.ngnPerUsdRate * 100) / 100)) || 1) %>,
+      eng: <%= Number((displayCurrency === 'NGN' ? displayRates.adCostPerEngagement : Math.max(0.05, Math.round(displayRates.adCostPerEngagement * displayRates.ngnPerUsdRate * 100) / 100)) || 0.5) %>,
+    },
+    USD: {
+      currency: 'USD',
+      symbol: '$',
+      step: '0.5',
+      dailyRate: <%= Number((displayCurrency === 'USD' ? displayRates.adDailyRate : Math.max(0.5, Math.round((displayRates.adDailyRate / displayRates.ngnPerUsdRate) * 100) / 100)) || 0.5) %>,
+      imp: <%= Number((displayCurrency === 'USD' ? displayRates.adCostPerImpression : Math.max(0.001, Math.round((displayRates.adCostPerImpression / displayRates.ngnPerUsdRate) * 10000) / 10000)) || 0.001) %>,
+      view: <%= Number((displayCurrency === 'USD' ? displayRates.adCostPerView : Math.max(0.001, Math.round((displayRates.adCostPerView / displayRates.ngnPerUsdRate) * 10000) / 10000)) || 0.001) %>,
+      click: <%= Number((displayCurrency === 'USD' ? displayRates.adCostPerClick : Math.max(0.01, Math.round((displayRates.adCostPerClick / displayRates.ngnPerUsdRate) * 100) / 100)) || 0.01) %>,
+      eng: <%= Number((displayCurrency === 'USD' ? displayRates.adCostPerEngagement : Math.max(0.005, Math.round((displayRates.adCostPerEngagement / displayRates.ngnPerUsdRate) * 1000) / 1000)) || 0.005) %>,
+    },
+  };
+  let activeCurrency = '<%= displayCurrency === "USD" ? "USD" : "NGN" %>';
+  const durInput = document.getElementById('adDurationDaysInput');
+  const budgetInput = document.getElementById('adBudgetAmountInput');
+  const currencyInput = document.getElementById('adSelectedCurrencyInput');
+  const budgetLabel = document.getElementById('adBudgetAmountLabel');
+  const ratesBox = document.getElementById('adRatesBreakdownBox');
+  const currencyHint = document.getElementById('adModalCurrencyHint');
+
+  function applyModalCurrency(cur, { persist = false } = {}) {
+    const chosen = pricingTable[cur] ? cur : 'NGN';
+    activeCurrency = chosen;
+    const p = pricingTable[chosen];
+    if (currencyInput) currencyInput.value = chosen;
+    if (budgetLabel) budgetLabel.textContent = `Campaign Budget (${chosen})`;
+    const days = Math.min(90, Math.max(1, parseInt(durInput?.value || '7', 10) || 1));
+    const suggested = chosen === 'USD' ? Math.round(days * p.dailyRate * 100) / 100 : Math.round(days * p.dailyRate);
+    if (budgetInput) {
+      budgetInput.min = String(p.dailyRate);
+      budgetInput.step = p.step;
+      budgetInput.value = String(suggested);
+    }
+    if (ratesBox) {
+      ratesBox.innerHTML = `<div>Imp: ${p.symbol}${p.imp} \u00B7 View: ${p.symbol}${p.view}</div><div>Click: ${p.symbol}${p.click} \u00B7 Eng: ${p.symbol}${p.eng}</div>`;
+    }
+    if (currencyHint) {
+      currencyHint.textContent = chosen === 'USD' ? 'Showing USD ($) pricing — switch to Naira anytime.' : 'Showing NGN (\u20A6) pricing — switch to USD anytime.';
+    }
+    document.querySelectorAll('.js-modal-ad-currency').forEach((btn) => {
+      const isMatch = btn.dataset.currency === chosen;
+      btn.classList.toggle('btn-primary', isMatch);
+      btn.classList.toggle('btn-outline-secondary', !isMatch);
+    });
+    if (persist) {
+      window.SocialApp?.apiFetch('/api/preferences/currency', {
+        method: 'POST',
+        body: JSON.stringify({ currency: chosen }),
+      }).catch(() => {});
+    }
+  }
+
+  document.querySelectorAll('.js-switch-ad-currency').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const nextCur = btn.dataset.currency;
+      if (!nextCur) return;
+      try {
+        await window.SocialApp.apiFetch('/api/preferences/currency', {
+          method: 'POST',
+          body: JSON.stringify({ currency: nextCur }),
+        });
+        location.reload();
+      } catch (err) {
+        window.SocialApp.showToast(err.message, 'danger');
+      }
+    });
+  });
+
+  document.querySelectorAll('.js-modal-ad-currency').forEach((btn) => {
+    btn.addEventListener('click', () => applyModalCurrency(btn.dataset.currency, { persist: true }));
+  });
+
+  durInput?.addEventListener('input', () => {
+    const p = pricingTable[activeCurrency] || pricingTable.NGN;
+    const days = Math.min(90, Math.max(1, parseInt(durInput.value || '7', 10) || 1));
+    if (budgetInput) {
+      budgetInput.value = String(activeCurrency === 'USD' ? Math.round(days * p.dailyRate * 100) / 100 : Math.round(days * p.dailyRate));
+    }
+  });
+
+  function setAdPreviewImage(url) {
+    const imgEl = document.getElementById('adImagePreview');
+    const phEl = document.getElementById('adEmptyPlaceholderBox');
+    const urlInp = document.getElementById('adImageUrlInput');
+    const clrBtn = document.getElementById('clearAdImageBtn');
+    if (urlInp) urlInp.value = url || '';
+    if (url) {
+      if (imgEl) { imgEl.src = url; imgEl.classList.remove('d-none'); }
+      if (phEl) phEl.classList.add('d-none');
+      if (clrBtn) clrBtn.classList.remove('d-none');
+    } else {
+      if (imgEl) { imgEl.src = ''; imgEl.classList.add('d-none'); }
+      if (phEl) phEl.classList.remove('d-none');
+      if (clrBtn) clrBtn.classList.add('d-none');
+    }
+  }
+
+  document.getElementById('clearAdImageBtn')?.addEventListener('click', () => {
+    setAdPreviewImage('');
+    const aid = document.getElementById('adMediaAssetIdInput');
+    if (aid) aid.value = '';
+    const fi = document.getElementById('adCreativeFileInput');
+    if (fi) fi.value = '';
+  });
+
+  // Toggle Create Custom Ad vs Boost Post
+  document.querySelectorAll('.js-ad-mode-radio').forEach((r) => {
+    r.addEventListener('change', () => {
+      const isBoost = document.getElementById('adModeBoost')?.checked;
+      document.getElementById('boostPostSelectorWrap')?.classList.toggle('d-none', !isBoost);
+      if (!isBoost) {
+        const sel = document.getElementById('boostSourcePostSelect');
+        if (sel) sel.value = '';
+      }
+    });
+  });
+
+  document.getElementById('boostSourcePostSelect')?.addEventListener('change', function() {
+    const opt = this.options[this.selectedIndex];
+    if (!opt || !this.value) return;
+    const rawContent = decodeURIComponent(opt.dataset.content || '');
+    const rawImg = decodeURIComponent(opt.dataset.image || '');
+    const ta = document.getElementById('adContentTextarea');
+    if (ta) ta.value = rawContent;
+    const ctaUrl = document.getElementById('adCtaUrlInput');
+    if (ctaUrl) ctaUrl.value = `${window.location.origin}/posts/${this.value}`;
+    const ctaLbl = document.getElementById('adCtaLabelSelect');
+    if (ctaLbl) ctaLbl.value = 'View post';
+    setAdPreviewImage(rawImg);
+  });
+
+  // Toggle Target Scope All vs Targeted Map
+  document.querySelectorAll('.js-ad-target-scope').forEach((r) => {
+    r.addEventListener('change', () => {
+      const isTargeted = document.getElementById('adTargetSpecific')?.checked;
+      document.getElementById('adTargetMapBox')?.classList.toggle('d-none', !isTargeted);
+    });
+  });
+
+  document.getElementById('adCreativeFileInput')?.addEventListener('change', async function() {
+    const file = this.files?.[0];
+    if (!file) return;
+    try {
+      const up = await window.SocialApp.uploadFileToR2(file, 'post');
+      document.getElementById('adMediaAssetIdInput').value = up.assetId || '';
+      setAdPreviewImage(up.url);
+      window.SocialApp.showToast('Ad image uploaded.', 'success');
+    } catch (err) {
+      window.SocialApp.showToast(err.message, 'danger');
+    }
+  });
+
+  document.getElementById('createAdForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const fd = new FormData(this);
+    const payload = Object.fromEntries(fd.entries());
+    payload.placements = Array.from(this.querySelectorAll('.js-ad-placement:checked')).map((c) => c.value);
+    payload.targetScope = document.getElementById('adTargetSpecific')?.checked ? 'targeted' : 'all';
+    if (payload.ctaUrl && payload.ctaUrl.startsWith('/')) {
+      payload.ctaUrl = window.location.origin + payload.ctaUrl;
+    }
+    const btn = document.getElementById('submitCreateAdBtn');
+    if (btn) btn.disabled = true;
+    try {
+      await window.SocialApp.apiFetch('/api/ads', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      window.SocialApp.showToast('Campaign created! Complete Paystack payment to submit for approval.', 'success');
+      location.reload();
+    } catch (err) {
+      window.SocialApp.showToast(err.message, 'danger');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+
+  document.querySelectorAll('.js-ad-filter').forEach((tab) => {
+    tab.addEventListener('click', function(e) {
+      e.preventDefault();
+      document.querySelectorAll('.js-ad-filter').forEach((t) => t.classList.remove('active'));
+      this.classList.add('active');
+      const filter = this.dataset.filter;
+      document.querySelectorAll('.js-user-ad-row').forEach((row) => {
+        row.classList.toggle('d-none', filter !== 'all' && row.dataset.status !== filter);
+      });
+    });
+  });
+
+  document.addEventListener('click', async (e) => {
+    const payBtn = e.target.closest('.js-ad-pay-btn');
+    if (payBtn) {
+      payBtn.disabled = true;
+      try {
+        const res = await window.SocialApp.apiFetch(`/api/ads/${payBtn.dataset.id}/pay`, { method: 'POST' });
+        if (res.authorizationUrl) {
+          window.location.href = res.authorizationUrl;
+          return;
+        }
+        window.SocialApp.showToast(res.message || 'Payment initialized.', 'info');
+      } catch (err) {
+        window.SocialApp.showToast(err.message, 'danger');
+        payBtn.disabled = false;
+      }
+      return;
+    }
+
+    const pauseBtn = e.target.closest('.js-ad-toggle-pause');
+    if (pauseBtn) {
+      try {
+        await window.SocialApp.apiFetch(`/api/ads/${pauseBtn.dataset.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: pauseBtn.dataset.nextStatus }),
+        });
+        location.reload();
+      } catch (err) {
+        window.SocialApp.showToast(err.message, 'danger');
+      }
+      return;
+    }
+
+    const delBtn = e.target.closest('.js-ad-delete');
+    if (delBtn) {
+      if (!confirm('Delete this ad campaign?')) return;
+      try {
+        await window.SocialApp.apiFetch(`/api/ads/${delBtn.dataset.id}`, { method: 'DELETE' });
+        location.reload();
+      } catch (err) {
+        window.SocialApp.showToast(err.message, 'danger');
+      }
+    }
+  });
+
+  <% if (boostPost) { %>
+  window.addEventListener('DOMContentLoaded', () => {
+    const ctaUrl = document.getElementById('adCtaUrlInput');
+    if (ctaUrl && ctaUrl.value.startsWith('/')) ctaUrl.value = window.location.origin + ctaUrl.value;
+    const modalEl = document.getElementById('modalCreateAd');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+      new bootstrap.Modal(modalEl).show();
+    }
+  });
+  <% } %>
+})();
+</script>
+</body>
+</html>

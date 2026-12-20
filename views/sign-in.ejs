@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+
+    <!-- Plugins CSS -->
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<!-- **************** MAIN CONTENT START **************** -->
+<main>
+    <!-- Container START -->
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100 py-3">
+            <!-- Main content START -->
+            <div class="col-sm-10 col-md-8 col-lg-7 col-xl-6 col-xxl-5">
+                <!-- Sign in START -->
+                <div class="card card-body text-center p-4 p-sm-5">
+                    <div class="mb-2">
+                        <a class="d-inline-flex align-items-center text-decoration-none" href="/">
+                            <img alt="Grovia" class="light-mode-item" style="height:44px;width:auto;" src="/images/logo.svg"/>
+                            <img alt="Grovia" class="dark-mode-item" style="height:44px;width:auto;" src="/images/logo-dark.svg"/>
+                        </a>
+                    </div>
+                    <!-- Title -->
+                    <h1 class="mb-2">Sign in</h1>
+                    <p class="mb-0">Don't have an account?<a href="/sign-up"> Click here to sign up</a></p>
+                    <% if (typeof authError !== 'undefined' && authError) { %>
+                    <div class="alert alert-danger mt-3 mb-0 small text-start"><%= authError %></div>
+                    <% } %>
+                    <!-- Form START -->
+                    <form class="mt-sm-4" action="/auth/sign-in" method="POST">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+                        <!-- Email -->
+                        <div class="mb-3 input-group-lg">
+                            <input class="form-control" name="email" value="<%= typeof emailValue !== 'undefined' ? emailValue : '' %>" placeholder="Enter email or @username" type="text" required/>
+                        </div>
+                        <!-- New password -->
+                        <div class="mb-3 position-relative">
+                            <!-- Password -->
+                            <div class="input-group input-group-lg">
+                                <input class="form-control fakepassword" id="psw-input" name="password" placeholder="Enter password"
+                                       type="password" required/>
+                                <span class="input-group-text p-0">
+<i class="fakepasswordicon fa-solid fa-eye-slash cursor-pointer p-2 w-40px"></i>
+</span>
+                            </div>
+                        </div>
+                        <% if (typeof requires2FA !== 'undefined' && requires2FA) { %>
+                        <div class="mb-3 input-group-lg">
+                            <input class="form-control" name="totpCode" placeholder="Enter 6-digit 2FA or backup code" type="text" required/>
+                        </div>
+                        <% } %>
+                        <!-- Remember me -->
+                        <div class="mb-3 d-sm-flex justify-content-between">
+                            <div>
+                                <input class="form-check-input" id="rememberCheck" name="rememberMe" value="1" type="checkbox"/>
+                                <label class="form-check-label" for="rememberCheck">Remember me?</label>
+                            </div>
+                            <a href="/forgot-password">Forgot password?</a>
+                        </div>
+                        <!-- Button -->
+                        <div class="d-grid">
+                            <button class="btn btn-lg btn-primary" type="submit">Login</button>
+                        </div>
+                        <!-- Copyright -->
+                        <p class="mb-0 mt-3">©<%= typeof currentYear !== 'undefined' ? currentYear : new Date().getFullYear() %> <a href="/" target="_blank">Grovia.</a> All
+                            rights reserved</p>
+                    </form>
+                    <!-- Form END -->
+                </div>
+                <!-- Sign in START -->
+            </div>
+        </div> <!-- Row END -->
+    </div>
+    <!-- Container END -->
+</main>
+<!-- **************** MAIN CONTENT END **************** -->
+<!-- =======================
+JS libraries, plugins and custom scripts -->
+<!-- Bootstrap JS -->
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Vendors -->
+<script src="/vendor/pswmeter/pswmeter.min.js"></script>
+<!-- Theme Functions -->
+<script src="/js/functions.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<% if (L._movies) { %>
+  <!-- movies row -->
+  <section class="flex flex-col gap-4">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="flex min-w-0 items-center gap-2.5 text-lg font-semibold">
+        <span class="<% if (L._icon) { %><%- (L._icon) ?? '' %><% } else { %>icon-[tabler--movie]<% } %> size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+        <span class="truncate" title="<%- (L._title) ?? '' %>"><%- (L._title) ?? '' %></span>
+      </h2>
+      <div class="flex shrink-0 items-center gap-2">
+        <% if (L._link) { %>
+          <a class="heroui button button--ghost button--sm gap-1 px-2 text-base-content/70 hover:text-primary" href="<%- (L._link) ?? '' %>">
+            <%- (__("See All")) ?? '' %>
+            <span class="icon-[tabler--chevron-right] size-4 rtl:rotate-180" aria-hidden="true"></span>
+          </a>
+        <% } %>
+      </div>
+    </div>
+
+    <div data-carousel='{ "loadingClasses": "opacity-0", "isDraggable": true, "slidesQty": { "xs": 2, "sm": 3, "md": 4, "lg": 4, "xl": 5 }, "isRTL": <% if (L.system?.["language"]?.["dir"] == "RTL") { %>true<% } else { %>false<% } %> }' class="relative">
+      <div class="carousel rounded-none bg-transparent">
+        <div class="carousel-body peer cursor-grab opacity-0 [&.opacity-0]:absolute [&.opacity-0]:inset-x-0 [&.opacity-0]:top-0 carousel-dragging:cursor-grabbing carousel-dragging:transition-none">
+          <% { const __entries_1 = _each(L._movies); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._movie = __v_1;  L.__loop__movie = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+            <div class="carousel-slide pe-4">
+              <%- _inc("__movies_card.tpl", { "_movie": (L._movie) }) %>
+            </div>
+          <% } } } %>
+        </div>
+        <%- _inc("__carousel_skeleton.tpl", { "_type": ("movies") }) %>
+      </div>
+
+      <% if (count(L._movies) > 2) { %>
+        <!-- arrows -->
+        <button type="button" disabled class="carousel-prev disabled absolute -start-4 bottom-14 z-10 inline-flex size-10 items-center justify-center rounded-full border border-base-300 bg-base-100 text-base-content shadow-md transition hover:bg-base-300 carousel-disabled:pointer-events-none carousel-disabled:opacity-0<% if (count(L._movies) == 3) { %> sm:hidden<% } else if (count(L._movies) == 4) { %> md:hidden<% } else if (count(L._movies) == 5) { %> xl:hidden<% } %>" aria-label='<%- (__("Previous")) ?? '' %>'>
+          <span class="icon-[tabler--chevron-left] size-5 rtl:rotate-180" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="carousel-next absolute -end-1 bottom-14 z-10 inline-flex size-10 items-center justify-center rounded-full border border-base-300 bg-base-100 text-base-content shadow-md transition hover:bg-base-300 carousel-disabled:pointer-events-none carousel-disabled:opacity-0<% if (count(L._movies) == 3) { %> sm:hidden<% } else if (count(L._movies) == 4) { %> md:hidden<% } else if (count(L._movies) == 5) { %> xl:hidden<% } %>" aria-label='<%- (__("Next")) ?? '' %>'>
+          <span class="icon-[tabler--chevron-right] size-5 rtl:rotate-180" aria-hidden="true"></span>
+        </button>
+        <!-- arrows -->
+      <% } %>
+    </div>
+  </section>
+  <!-- movies row -->
+<% } %>

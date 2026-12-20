@@ -1,0 +1,500 @@
+<!-- profile header -->
+<section class="rounded-3xl bg-base-100 pb-4 sm:pb-6" aria-labelledby="profile-name">
+  <!-- profile-cover -->
+  <div class="profile-cover-wrapper group/cover relative aspect-[3/1] overflow-hidden rounded-t-3xl bg-linear-to-br from-primary/35 via-primary/10 to-base-200 sm:aspect-[18/5] [&>img]:absolute [&>img]:start-0 [&>img]:top-0 [&>img]:w-full [&>.js\_position-cover-cropped]:h-full [&>.js\_position-cover-cropped]:object-cover [&>.js\_position-cover-full]:h-auto [&>.js\_position-cover-full]:cursor-move [&>.js\_position-cover-full]:touch-none [&>.js\_position-cover-full]:select-none">
+    <% if (L.profile?.["user_cover_id"]) { %>
+      <!-- full-cover -->
+      <img alt="" class="js_position-cover-full hidden" src="<%- (L.profile?.["user_cover_full"]) ?? '' %>">
+      <!-- full-cover -->
+
+      <!-- cropped-cover -->
+      <img class="js_position-cover-cropped <% if (L.user?._logged_in && L.profile?.["user_cover_lightbox"]) { %>js_lightbox cursor-pointer<% } %>" data-init-position="<%- (L.profile?.["user_cover_position"]) ?? '' %>" data-id="<%- (L.profile?.["user_cover_id"]) ?? '' %>" data-image="<%- (L.profile?.["user_cover_full"]) ?? '' %>" data-context="album" src="<%- (L.profile?.["user_cover"]) ?? '' %>" alt="<%- (L.profile?.["name"]) ?? '' %>">
+      <!-- cropped-cover -->
+    <% } %>
+    <% if (L.profile?.["user_id"] == L.user?._data?.["user_id"]) { %>
+      <!-- pending review -->
+      <% if (L.profile?.["photos_pending"]?.["cover"]) { %>
+        <span class="badge badge-warning absolute start-3 top-3 z-20 gap-1 rounded-full shadow-sm sm:start-5 sm:top-5" title="<%- (__("Your new cover photo will be shown after it has been reviewed")) ?? '' %>"><span class="icon-[tabler--clock] size-3.5" aria-hidden="true"></span><%- (__("Pending review")) ?? '' %></span>
+      <% } %>
+      <!-- pending review -->
+      <!-- buttons -->
+      <div class="absolute end-3 top-3 z-20 flex flex-wrap items-center justify-end gap-2 sm:end-5 sm:top-5">
+        <div class="profile-cover-change dropdown relative inline-flex pointer-events-none opacity-0 transition-opacity group-hover/cover:pointer-events-auto group-hover/cover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 dropdown-open:pointer-events-auto dropdown-open:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 [--placement:bottom-end] [--strategy:fixed]">
+          <button type="button" class="dropdown-toggle heroui button button--tertiary button--sm button--icon-only size-7.5 rounded-full border-transparent bg-base-100 text-base-content shadow-sm" aria-haspopup="menu" aria-expanded="false" aria-label='<%- (__("Edit Cover")) ?? '' %>' id="profile-cover-menu"><span class="icon-[tabler--edit] size-4" aria-hidden="true"></span></button>
+          <div class="dropdown-menu dropdown-open:opacity-100 z-50 hidden w-60 max-w-[calc(100vw-2rem)] rounded-2xl border border-base-300 bg-base-100 p-2 shadow-lg [&_.x-uploader]:relative [&_.x-uploader:hover>.dropdown-item]:bg-neutral/10 [&_.x-uploader:focus-within>.dropdown-item]:bg-neutral/10 [&_.x-uploader]:cursor-pointer [&_.x-uploader]:overflow-hidden [&_.x-uploader>input[type=file]]:absolute [&_.x-uploader>input[type=file]]:inset-0 [&_.x-uploader>input[type=file]]:z-10 [&_.x-uploader>input[type=file]]:size-full [&_.x-uploader>input[type=file]]:cursor-pointer [&_.x-uploader>input[type=file]]:opacity-0" aria-labelledby="profile-cover-menu">
+            <!-- upload -->
+            <div class="dropdown-item flex h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-medium js_x-uploader" data-handle="cover-user">
+              <span class="icon-[tabler--upload] size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+              <span><%- (__("Upload Photo")) ?? '' %></span>
+            </div>
+            <!-- upload -->
+            <!-- select -->
+            <button type="button" class="js_modal dropdown-close dropdown-item flex h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-medium" data-url="users/photos.php?filter=cover&type=user&id=<%- (L.profile?.["user_id"]) ?? '' %>">
+              <span class="icon-[tabler--photo] size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+              <span><%- (__("Select Photo")) ?? '' %></span>
+            </button>
+            <!-- select -->
+            <div class="profile-cover-position <% if (!L.profile?.["user_cover"]) { %>hidden<% } %>">
+              <input class="js_position-picture-val" type="hidden" name="position-picture-val">
+              <button type="button" class="dropdown-item dropdown-close flex h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-medium js_init-position-picture" data-handle="user" data-id="<%- (L.profile?.["user_id"]) ?? '' %>">
+                <span class="icon-[tabler--crop] size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+                <span><%- (__("Reposition")) ?? '' %></span>
+              </button>
+            </div>
+            <div class="profile-cover-delete border-t border-base-300 pt-1 <% if (!L.profile?.["user_cover"]) { %>hidden<% } %>">
+              <button type="button" class="dropdown-item dropdown-close flex h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-medium text-error! hover:bg-error/10! focus-visible:bg-error/10! js_delete-cover" data-handle="cover-user">
+                <span class="icon-[tabler--trash] size-5 shrink-0" aria-hidden="true"></span>
+                <span><%- (__("Delete")) ?? '' %></span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="profile-cover-position-buttons hidden">
+          <button type="button" class="heroui button button--tertiary button--sm button--icon-only size-7.5 rounded-full border-transparent bg-base-100 text-base-content shadow-sm js_save-position-picture" aria-label='<%- (__("Save")) ?? '' %>'><span class="icon-[tabler--check] size-4" aria-hidden="true"></span></button>
+        </div>
+        <div class="profile-cover-position-buttons hidden">
+          <button type="button" class="heroui button button--tertiary button--sm button--icon-only size-7.5 rounded-full border-transparent bg-base-100 text-base-content shadow-sm js_cancel-position-picture" aria-label='<%- (__("Cancel")) ?? '' %>'><span class="icon-[tabler--x] size-4" aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <!-- buttons -->
+
+      <!-- loaders -->
+      <div class="profile-cover-change-loader absolute inset-0 z-30 hidden bg-base-100/80 px-8 pt-[12%]">
+        <div class="progress x-progress h-2 w-full bg-base-300">
+          <div class="progress-bar h-full rounded-full bg-primary" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+      </div>
+      <div class="profile-cover-position-loader pointer-events-none absolute inset-x-3 bottom-3 z-10 hidden rounded-field bg-black/60 px-3 py-2 text-center text-xs text-white">
+        <span class="icon-[tabler--arrows-move] me-1 inline-block size-4 align-middle" aria-hidden="true"></span><%- (__("Drag to reposition cover")) ?? '' %>
+      </div>
+      <!-- loaders -->
+    <% } %>
+  </div>
+  <!-- profile-cover -->
+
+  <div class="grid min-w-0 gap-6 px-4 sm:px-6 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-8 xl:grid-cols-[13rem_minmax(0,1fr)]">
+    <!-- profile-avatar -->
+    <div class="profile-avatar-wrapper group/avatar relative z-10 -mt-12 size-32 shrink-0 rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[3rem] bg-base-200 ring-8 ring-base-100 sm:-mt-16 sm:size-40 xl:-mt-20 xl:size-52 [&>img]:size-full [&>img]:rounded-[inherit] [&>img]:corner-squircle [&>img]:object-cover" <% if (L.profile?.["stories"]?.["active"]) { %>data-user-id="<%- (L.profile?.["user_id"]) ?? '' %>" data-seen="<%- L.profile?.["stories"]?.["seen"] ? 'true' : 'false' %>"<% } %>>
+      <% if (L.profile?.["stories"]?.["active"]) { %>
+        <span class="js_story-ring profile-story-ring absolute -inset-1.5 -z-10 rounded-[inherit] corner-squircle bg-linear-to-tr <% if (L.profile?.["stories"]?.["seen"]) { %>from-base-content/25 to-base-content/25<% } else { %>from-amber-400 via-rose-500 to-fuchsia-600<% } %>" data-user-id="<%- (L.profile?.["user_id"]) ?? '' %>" data-seen="<%- L.profile?.["stories"]?.["seen"] ? 'true' : 'false' %>" aria-hidden="true"></span>
+        <div class="dropdown absolute inset-0 rounded-[inherit] corner-squircle [--placement:bottom-start] [--strategy:fixed]">
+          <button type="button" class="dropdown-toggle block size-full cursor-pointer overflow-hidden rounded-[inherit] corner-squircle focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (L.profile?.["name"]) ?? '' %>" id="profile-story-menu">
+            <img class="size-full rounded-[inherit] corner-squircle object-cover" src="<%- (L.profile?.["user_picture"]) ?? '' %>" alt="<%- (L.profile?.["name"]) ?? '' %>">
+          </button>
+          <div class="dropdown-menu dropdown-open:opacity-100 z-50 hidden w-60 max-w-[calc(100vw-2rem)] rounded-2xl border border-base-300 bg-base-100 p-2 shadow-lg" role="menu" aria-orientation="vertical" aria-labelledby="profile-story-menu">
+            <button type="button" class="js_story-open dropdown-close dropdown-item flex h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-medium" role="menuitem" data-user-id="<%- (L.profile?.["user_id"]) ?? '' %>">
+              <span class="icon-[tabler--history-toggle] size-5 shrink-0 text-primary" aria-hidden="true"></span>
+              <span><%- (__("View story")) ?? '' %></span>
+            </button>
+            <% if (L.profile?.["user_picture_id"] && L.user?._logged_in && L.profile?.["user_picture_lightbox"]) { %>
+              <button type="button" class="js_lightbox dropdown-close dropdown-item flex h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-medium" role="menuitem" data-id="<%- (L.profile?.["user_picture_id"]) ?? '' %>" data-context="album" data-image="<%- (L.profile?.["user_picture_full"]) ?? '' %>">
+                <span class="icon-[tabler--user-square] size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+                <span><%- (__("See profile picture")) ?? '' %></span>
+              </button>
+            <% } else if (!L.profile?.["user_picture_default"]) { %>
+              <button type="button" class="js_lightbox-nodata dropdown-close dropdown-item flex h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-medium" role="menuitem" data-image="<%- (L.profile?.["user_picture"]) ?? '' %>">
+                <span class="icon-[tabler--user-square] size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+                <span><%- (__("See profile picture")) ?? '' %></span>
+              </button>
+            <% } %>
+          </div>
+        </div>
+      <% } else { %>
+        <img <% if (L.profile?.["user_picture_id"]) { %> <% if (L.user?._logged_in && L.profile?.["user_picture_lightbox"]) { %>class="js_lightbox size-full cursor-pointer rounded-[inherit] corner-squircle object-cover" <% } else { %>class="size-full rounded-[inherit] corner-squircle object-cover" <% } %> data-id="<%- (L.profile?.["user_picture_id"]) ?? '' %>" data-context="album" data-image="<%- (L.profile?.["user_picture_full"]) ?? '' %>" <% } else if (!L.profile?.["user_picture_default"]) { %> class="js_lightbox-nodata size-full cursor-pointer rounded-[inherit] corner-squircle object-cover" data-image="<%- (L.profile?.["user_picture"]) ?? '' %>" <% } else { %> class="size-full rounded-[inherit] corner-squircle object-cover" <% } %> src="<%- (L.profile?.["user_picture"]) ?? '' %>" alt="<%- (L.profile?.["name"]) ?? '' %>">
+      <% } %>
+
+      <!-- plugins -->
+      <%- hook("profile_avatar", '') %>
+      <!-- plugins -->
+
+      <% if (L.profile?.["user_id"] == L.user?._data?.["user_id"]) { %>
+        <!-- pending review -->
+        <% if (L.profile?.["photos_pending"]?.["picture"]) { %>
+          <span class="badge badge-warning badge-sm absolute inset-x-0 top-2 z-20 mx-auto w-fit gap-1 rounded-full shadow-sm" title="<%- (__("Your new profile picture will be shown after it has been reviewed")) ?? '' %>"><span class="icon-[tabler--clock] size-3.5" aria-hidden="true"></span><%- (__("Pending review")) ?? '' %></span>
+        <% } %>
+        <!-- pending review -->
+        <!-- buttons -->
+        <div class="absolute end-2 bottom-2 z-20 sm:end-3 sm:bottom-3">
+          <div class="profile-avatar-change dropdown relative inline-flex pointer-events-none opacity-0 transition-opacity group-hover/avatar:pointer-events-auto group-hover/avatar:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 dropdown-open:pointer-events-auto dropdown-open:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 [--placement:bottom-start] [--strategy:fixed]">
+            <button type="button" class="dropdown-toggle heroui button button--tertiary button--sm button--icon-only size-7.5 rounded-full border-transparent bg-base-100 text-base-content shadow-sm" aria-haspopup="menu" aria-expanded="false" aria-label='<%- (__("Edit Picture")) ?? '' %>' id="profile-avatar-menu"><span class="icon-[tabler--edit] size-4" aria-hidden="true"></span></button>
+            <div class="dropdown-menu dropdown-open:opacity-100 z-50 hidden w-60 max-w-[calc(100vw-2rem)] rounded-2xl border border-base-300 bg-base-100 p-2 shadow-lg [&_.x-uploader]:relative [&_.x-uploader:hover>.dropdown-item]:bg-neutral/10 [&_.x-uploader:focus-within>.dropdown-item]:bg-neutral/10 [&_.x-uploader]:cursor-pointer [&_.x-uploader]:overflow-hidden [&_.x-uploader>input[type=file]]:absolute [&_.x-uploader>input[type=file]]:inset-0 [&_.x-uploader>input[type=file]]:z-10 [&_.x-uploader>input[type=file]]:size-full [&_.x-uploader>input[type=file]]:cursor-pointer [&_.x-uploader>input[type=file]]:opacity-0" aria-labelledby="profile-avatar-menu">
+              <!-- upload -->
+              <div class="dropdown-item flex h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-medium js_x-uploader" data-handle="picture-user">
+                <span class="icon-[tabler--upload] size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+                <span><%- (__("Upload Photo")) ?? '' %></span>
+              </div>
+              <!-- upload -->
+              <!-- select -->
+              <button type="button" class="js_modal dropdown-close dropdown-item flex h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-medium" data-url="users/photos.php?filter=avatar&type=user&id=<%- (L.profile?.["user_id"]) ?? '' %>">
+                <span class="icon-[tabler--photo] size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+                <span><%- (__("Select Photo")) ?? '' %></span>
+              </button>
+              <!-- select -->
+              <!-- plugins -->
+              <%- hook("profile_avatar_menu", '') %>
+              <!-- plugins -->
+              <div class="profile-avatar-crop <% if (L.profile?.["user_picture_default"] || !L.profile?.["user_picture_id"]) { %>hidden<% } %>">
+                <button type="button" class="dropdown-item dropdown-close flex h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-medium js_init-crop-picture" data-image="<%- (L.profile?.["user_picture_full"]) ?? '' %>" data-handle="user" data-id="<%- (L.profile?.["user_id"]) ?? '' %>">
+                  <span class="icon-[tabler--crop] size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+                  <span><%- (__("Crop")) ?? '' %></span>
+                </button>
+              </div>
+              <div class="profile-avatar-delete border-t border-base-300 pt-1 <% if (L.profile?.["user_picture_default"]) { %>hidden<% } %>">
+                <button type="button" class="dropdown-item dropdown-close flex h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-medium text-error! hover:bg-error/10! focus-visible:bg-error/10! js_delete-picture" data-handle="picture-user">
+                  <span class="icon-[tabler--trash] size-5 shrink-0" aria-hidden="true"></span>
+                  <span><%- (__("Delete")) ?? '' %></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- buttons -->
+        <!-- loaders -->
+        <div class="profile-avatar-change-loader absolute inset-0 z-30 hidden rounded-[inherit] corner-squircle bg-base-100/80 px-3 pt-[45%]">
+          <div class="progress x-progress h-2 w-full bg-base-300">
+            <div class="progress-bar h-full rounded-full bg-primary" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </div>
+        <!-- loaders -->
+      <% } %>
+    </div>
+    <!-- profile-avatar -->
+
+    <div class="min-w-0 sm:pt-6 xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-x-6">
+      <!-- profile-name -->
+      <div class="min-w-0 xl:col-start-1">
+        <h1 class="inline-flex flex-wrap items-center gap-1.5 text-2xl sm:text-3xl font-bold tracking-tight" id="profile-name">
+          <a class="min-w-0 text-base-content! [overflow-wrap:anywhere]" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.profile?.["user_name"]) ?? '' %>"><%- (L.profile?.["name"]) ?? '' %></a>
+          <span class="inline-flex flex-wrap items-center gap-1.5 align-middle">
+            <% if (L.profile?.["user_verified"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("verified"), "_badge_type": ("user"), "_badge_size": (22) }) %>
+            <% } %>
+            <% if (L.profile?.["user_country"] || L.profile?.["user_country_flag"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("country"), "_badge_flag": (L.profile?.["user_country_flag"]), "_badge_country_code": (L.profile?.["user_country_code"]), "_badge_country_name": (L.profile?.["user_country"]), "_badge_size": (22) }) %>
+            <% } %>
+            <% if (L.profile?.["user_group"] == 1 || L.profile?.["user_is_admin"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("admin"), "_badge_size": (22) }) %>
+            <% } else if (L.profile?.["user_group"] == 2 || L.profile?.["user_is_moderator"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("moderator"), "_badge_size": (22) }) %>
+            <% } %>
+            <% if (L.profile?.["user_subscribed"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("pro"), "_badge_package": (L.profile?.["package_name"]), "_badge_href": (((L.system?.["system_url"]) + "/packages")), "_badge_size": (22) }) %>
+            <% } %>
+          </span>
+        </h1>
+        <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-base-content/60">
+          <span class="break-all" dir="auto">@<%- (L.profile?.["user_name"]) ?? '' %></span>
+          <% if (L.profile?.["user_group"] == 1 || L.profile?.["user_is_admin"]) { %>
+            <span class="badge badge-soft badge-error badge-sm inline-flex items-center gap-1.5 rounded-full font-medium" title="<%- (__("Administrator")) ?? '' %>" data-permanent="true">
+              <%- _inc("__svg_icons.tpl", { "icon": ("admin_badge"), "width": ("14px"), "height": ("14px") }) %>
+              <span><%- (__("Administrator")) ?? '' %></span>
+            </span>
+          <% } else if (L.profile?.["user_group"] == 2 || L.profile?.["user_is_moderator"]) { %>
+            <span class="badge badge-soft badge-secondary badge-sm inline-flex items-center gap-1.5 rounded-full font-medium" title="<%- (__("Moderator")) ?? '' %>">
+              <%- _inc("__svg_icons.tpl", { "icon": ("moderator_badge"), "width": ("14px"), "height": ("14px") }) %>
+              <span><%- (__("Moderator")) ?? '' %></span>
+            </span>
+          <% } %>
+          <% if (L.profile?.["user_is_founder"]) { %>
+            <span class="badge badge-soft badge-warning badge-sm inline-flex items-center gap-1.5 rounded-full font-medium" title="<%- (__("Founding Member")) ?? '' %>">
+              <%- _inc("__svg_icons.tpl", { "icon": ("founder_badge"), "width": ("14px"), "height": ("14px") }) %>
+              <span><%- (__("Founding Member")) ?? '' %></span>
+            </span>
+          <% } %>
+          <% if (L.profile?.["user_trusted"]) { %>
+            <span class="badge badge-soft badge-success badge-sm inline-flex items-center gap-1.5 rounded-full font-medium" title="<%- (__("Trusted Member")) ?? '' %>">
+              <%- _inc("__svg_icons.tpl", { "icon": ("trusted_badge"), "width": ("14px"), "height": ("14px") }) %>
+              <span><%- (__("Trusted Member")) ?? '' %></span>
+            </span>
+          <% } %>
+          <% if (L.profile?.["user_subscribed"]) { %>
+            <a class="badge badge-soft badge-primary badge-sm inline-flex items-center gap-1.5 rounded-full font-medium hover:brightness-95" href="<%- (L.system?.["system_url"]) ?? '' %>/packages" title="<%- (__("Pro Member")) ?? '' %>">
+              <%- _inc("__svg_icons.tpl", { "icon": ("pro_badge"), "width": ("14px"), "height": ("14px") }) %>
+              <span><%- (__("Pro Member")) ?? '' %></span>
+            </a>
+          <% } %>
+          <% if (L.profile?.["user_country"]) { %>
+            <% const __pIso = String(L.profile?.["user_country_code"] || "ng").toLowerCase(); %>
+            <span class="badge badge-soft badge-sm inline-flex items-center gap-1.5 rounded-full font-medium text-base-content/80" title="<%- (L.profile?.["user_country"]) ?? '' %>">
+              <img src="/images/flags/<%- /^[a-z]{2}$/.test(__pIso) ? __pIso : 'globe' %>.svg" alt="" class="inline-block h-3 w-4.5 rounded-[2px] object-cover ring-1 ring-black/15">
+              <span><%- (L.profile?.["user_country"]) ?? '' %></span>
+            </span>
+          <% } %>
+          <% if (L.profile?.["custom_user_group"]) { %>
+            <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (__(L.profile?.["custom_user_group"]?.["user_group_title"])) ?? '' %></span>
+          <% } %>
+        </div>
+      </div>
+      <!-- profile-name -->
+
+      <!-- profile-stats -->
+      <div class="mt-2 flex xl:col-span-2 flex-wrap items-center gap-x-1.5 text-sm font-semibold text-base-content">
+        <a class="link link-animated font-semibold! text-base-content!" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.profile?.["user_name"]) ?? '' %>/followers"><span class="tabular-nums"><%- (abbreviate_count(L.profile?.["followers_count"])) ?? '' %></span> <%- (__("followers")) ?? '' %></a>
+        <span class="text-base-content/40" aria-hidden="true">&middot;</span>
+        <a class="link link-animated font-semibold! text-base-content!" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.profile?.["user_name"]) ?? '' %>/followings"><span class="tabular-nums"><%- (abbreviate_count(L.profile?.["followings_count"])) ?? '' %></span> <%- (__("following")) ?? '' %></a>
+        <% if (L.system?.["friends_enabled"]) { %>
+          <span class="text-base-content/40" aria-hidden="true">&middot;</span>
+          <a class="link link-animated font-semibold! text-base-content!" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.profile?.["user_name"]) ?? '' %>/friends"><span class="tabular-nums"><%- (abbreviate_count(L.profile?.["friends_count"])) ?? '' %></span> <%- (__("friends")) ?? '' %></a>
+        <% } %>
+      </div>
+      <!-- profile-stats -->
+
+      <!-- profile-meta -->
+      <% L._show_work = ((L.system?.["work_info_enabled"] && !is_empty(L.profile?.["user_work_title"]) && (L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.["user_privacy_work"] == "public" || (L.profile?.["user_privacy_work"] == "friends" && L.profile?.["we_friends"])))); %>
+      <% L._show_location = ((L.system?.["location_info_enabled"] && !is_empty(L.profile?.["user_current_city"]) && (L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.["user_privacy_location"] == "public" || (L.profile?.["user_privacy_location"] == "friends" && L.profile?.["we_friends"])))); %>
+      <% L._show_education = ((L.system?.["education_info_enabled"] && !is_empty(L.profile?.["user_edu_school"]) && (L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.["user_privacy_education"] == "public" || (L.profile?.["user_privacy_education"] == "friends" && L.profile?.["we_friends"])))); %>
+      <% L._show_website = ((L.system?.["website_info_enabled"] && !is_empty(L.profile?.["user_website"]))); %>
+      <% if (L._show_work || L._show_location || L._show_education || L._show_website) { %>
+        <ul class="mt-2 flex xl:col-span-2 flex-wrap items-center gap-x-4 gap-y-1 text-sm text-base-content">
+          <% if (L._show_work) { %>
+            <li class="inline-flex min-w-0 items-center gap-1.5">
+              <span class="icon-[tabler--briefcase-filled] size-4 shrink-0" aria-hidden="true"></span>
+              <span class="min-w-0 [overflow-wrap:anywhere]">
+                <%- (L.profile?.["user_work_title"]) ?? '' %>
+                <% if (L.profile?.["user_work_place"]) { %>
+                  <%- (__("at")) ?? '' %>
+                  <% if (L.profile?.["user_work_url"]) { %>
+                    <a class="link link-animated text-base-content!" target="_blank" rel="nofollow noopener" href="<%- (L.profile?.["user_work_url"]) ?? '' %>"><%- (L.profile?.["user_work_place"]) ?? '' %></a>
+                  <% } else { %>
+                    <span class="font-medium"><%- (L.profile?.["user_work_place"]) ?? '' %></span>
+                  <% } %>
+                <% } %>
+              </span>
+            </li>
+          <% } %>
+          <% if (L._show_location) { %>
+            <li class="inline-flex min-w-0 items-center gap-1.5">
+              <span class="icon-[tabler--map-pin-filled] size-4 shrink-0" aria-hidden="true"></span>
+              <span class="min-w-0 [overflow-wrap:anywhere]"><%- (L.profile?.["user_current_city"]) ?? '' %></span>
+            </li>
+          <% } %>
+          <% if (L._show_education) { %>
+            <li class="flex basis-full min-w-0 items-center gap-1.5">
+              <span class="icon-[tabler--school] size-4 shrink-0" aria-hidden="true"></span>
+              <span class="min-w-0 [overflow-wrap:anywhere]"><% if (L.profile?.["user_edu_major"]) { %><%- (__("Studied")) ?? '' %> <%- (L.profile?.["user_edu_major"]) ?? '' %> <%- (__("at")) ?? '' %> <% } %><span class="font-medium"><%- (L.profile?.["user_edu_school"]) ?? '' %></span></span>
+            </li>
+          <% } %>
+          <% if (L._show_website) { %>
+            <li class="flex basis-full min-w-0 items-center gap-1.5">
+              <span class="icon-[tabler--link] size-4 shrink-0" aria-hidden="true"></span>
+              <a class="link link-animated min-w-0 font-normal! text-base-content! [overflow-wrap:anywhere]" target="_blank" rel="nofollow ugc noopener" href="<%- (L.profile?.["user_website"]) ?? '' %>"><%- (_mod(_mod(L.profile?.["user_website"], "regex_replace", "#^https?://(www\\.)?#i", ""), "regex_replace", "#/$#", "")) ?? '' %></a>
+            </li>
+          <% } %>
+        </ul>
+      <% } %>
+      <!-- profile-meta -->
+
+      <!-- mutual friends -->
+      <% if (L.profile?.["mutual_friends_count"] && L.profile?.["mutual_friends_count"] > 0) { %>
+        <div class="mt-4 flex xl:col-span-2">
+          <button type="button" class="js_modal inline-flex items-center gap-2.5 text-sm text-base-content/60 hover:text-primary" data-url="users/mutual_friends.php?uid=<%- (L.profile?.["user_id"]) ?? '' %>">
+            <% if (L.profile?.["mutual_friends"]) { %>
+              <span class="avatar-group -space-x-3">
+                <% { const __entries_1 = _each(L.profile?.["mutual_friends"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._mutual_friend = __v_1;  L.__loop__mutual_friend = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                  <% if ((L.__loop__mutual_friend?.iteration) > 3) { %><% break; %><% } %>
+                  <span class="avatar">
+                    <span class="size-8 rounded-full ring-2 ring-base-100">
+                      <img src="<%- (L._mutual_friend?.["user_picture"]) ?? '' %>" alt="" loading="lazy">
+                    </span>
+                  </span>
+                <% } } } %>
+              </span>
+            <% } %>
+            <span><%- (L.profile?.["mutual_friends_count"]) ?? '' %> <%- (__("mutual friends")) ?? '' %></span>
+          </button>
+        </div>
+      <% } %>
+      <!-- mutual friends -->
+
+      <!-- highlights -->
+      <% if (L.profile?.["stories"]?.["highlights"]) { %>
+        <div class="mt-5 min-w-0 border-t border-base-300 pt-4 xl:col-span-2">
+          <h2 class="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-base-content/50 uppercase">
+            <span class="icon-[tabler--star] size-4" aria-hidden="true"></span>
+            <%- (__("Highlights")) ?? '' %>
+          </h2>
+          <div class="-mx-1 mt-2 flex touch-pan-x gap-4 overflow-x-auto overscroll-x-contain scroll-smooth p-1 [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden!">
+            <% { const __entries_2 = _each(L.profile?.["stories"]?.["highlights"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.highlight = __v_2;  L.__loop_highlight = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+              <button type="button" class="js_story-open flex w-18 shrink-0 flex-col items-center gap-1.5" data-highlight-id="<%- (L.highlight?.["highlight_id"]) ?? '' %>">
+                <span class="flex size-16 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-primary to-accent text-white ring-2 ring-base-300 ring-offset-2 ring-offset-base-100 transition active:scale-95">
+                  <% if (L.highlight?.["cover"]) { %>
+                    <img class="size-full object-cover" src="<%- (L.highlight?.["cover"]) ?? '' %>" alt="" loading="lazy">
+                  <% } else { %>
+                    <span class="icon-[tabler--star] size-6" aria-hidden="true"></span>
+                  <% } %>
+                </span>
+                <span class="w-full truncate text-center text-xs font-medium" title="<%- (L.highlight?.["title"]) ?? '' %>"><%- (L.highlight?.["title"]) ?? '' %></span>
+              </button>
+            <% } } } %>
+          </div>
+        </div>
+      <% } %>
+      <!-- highlights -->
+
+      <!-- profile-buttons -->
+      <div class="profile-buttons-wrapper mt-5 flex w-full flex-wrap items-center gap-2 max-sm:[&>[data-size]:not(.button--icon-only)]:grow max-sm:[&>[data-size]:not(.button--icon-only)]:basis-[calc(50%-0.25rem)] xl:col-start-2 xl:row-start-1 xl:mt-0 xl:w-auto xl:justify-end xl:self-center">
+        <% if (L.user?._logged_in) { %>
+          <% if (L.user?._data?.["user_id"] != L.profile?.["user_id"]) { %>
+            <!-- add friend -->
+            <% if (L.system?.["friends_enabled"]) { %>
+              <% if (L.profile?.["we_friends"]) { %>
+                <%- _inc("__connection_button.tpl", { "_state": ("friends"), "_uid": (L.profile?.["user_id"]), "_btn_size": ("md") }) %>
+              <% } else if (L.profile?.["he_request"]) { %>
+                <%- _inc("__connection_button.tpl", { "_state": ("friend_request"), "_uid": (L.profile?.["user_id"]), "_btn_size": ("md") }) %>
+              <% } else if (L.profile?.["i_request"]) { %>
+                <%- _inc("__connection_button.tpl", { "_state": ("friend_sent"), "_uid": (L.profile?.["user_id"]), "_btn_size": ("md") }) %>
+              <% } else if (!L.profile?.["friendship_declined"]) { %>
+                <%- _inc("__connection_button.tpl", { "_state": ("friend_add"), "_uid": (L.profile?.["user_id"]), "_btn_size": ("md") }) %>
+              <% } %>
+            <% } %>
+            <!-- add friend -->
+
+            <!-- follow -->
+            <% if (L.profile?.["i_follow"]) { %>
+              <%- _inc("__connection_button.tpl", { "_state": ("following"), "_uid": (L.profile?.["user_id"]), "_btn_size": ("md") }) %>
+            <% } else { %>
+              <%- _inc("__connection_button.tpl", { "_state": ("follow"), "_uid": (L.profile?.["user_id"]), "_btn_size": ("md") }) %>
+            <% } %>
+            <!-- follow -->
+
+            <!-- message -->
+            <% if (L.system?.["chat_enabled"] && L.profile?.["user_privacy_chat"] == "public" || (L.profile?.["user_privacy_chat"] == "friends" && L.profile?.["we_friends"])) { %>
+              <button type="button" class="heroui button button--tertiary max-sm:flex-1 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] js_chat-start" data-uid="<%- (L.profile?.["user_id"]) ?? '' %>" data-name="<%- (L.profile?.["name"]) ?? '' %>" data-link="<%- (L.profile?.["user_name"]) ?? '' %>" data-picture="<%- (L.profile?.["user_picture"]) ?? '' %>">
+                <span class="icon-[tabler--message-circle] size-4" aria-hidden="true"></span>
+                <span><%- (__("Message")) ?? '' %></span>
+                <% if (L.profile?.["chat_price"]) { %><small class="badge badge-sm rounded-2xl"><%- (print_money(L.profile?.["chat_price"])) ?? '' %></small><% } %>
+              </button>
+            <% } %>
+            <!-- message -->
+
+            <!-- poke & report & block menu -->
+            <div class="dropdown relative inline-flex shrink-0 [--placement:bottom-end]">
+              <button type="button" class="dropdown-toggle heroui button button--tertiary button--icon-only size-10 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" aria-haspopup="menu" aria-expanded="false" aria-label='<%- (__("More")) ?? '' %>' id="profile-actions-menu">
+                <span class="icon-[tabler--dots] size-4" aria-hidden="true"></span>
+              </button>
+              <div class="dropdown-menu dropdown-open:opacity-100 z-50 hidden w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-base-300 bg-base-100 p-2 shadow-lg" aria-labelledby="profile-actions-menu">
+                <!-- poke -->
+                <% if (L.system?.["pokes_enabled"] && !L.profile?.["i_poked"]) { %>
+                  <% if (L.profile?.["user_privacy_poke"] == "public" || (L.profile?.["user_privacy_poke"] == "friends" && L.profile?.["we_friends"])) { %>
+                    <button type="button" class="dropdown-item flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-medium js_poke" data-id="<%- (L.profile?.["user_id"]) ?? '' %>" data-name="<%- (L.profile?.["name"]) ?? '' %>">
+                      <span class="icon-[tabler--hand-finger] mt-px size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+                      <span class="min-w-0">
+                        <span class="block"><%- (__("Poke")) ?? '' %></span>
+                        <span class="block text-[0.6875rem] leading-4 font-normal whitespace-normal text-base-content/60"><%- (__("Let them know you are here")) ?? '' %></span>
+                      </span>
+                    </button>
+                  <% } %>
+                <% } %>
+                <!-- poke -->
+                <!-- share -->
+                <button type="button" class="js_modal dropdown-close dropdown-item flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-medium" data-url="modules/share.php?node_type=user&node_username=<%- (L.profile?.["user_name"]) ?? '' %>">
+                  <span class="icon-[tabler--share-3] mt-px size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+                  <span class="min-w-0">
+                        <span class="block"><%- (__("Share")) ?? '' %></span>
+                        <span class="block text-[0.6875rem] leading-4 font-normal whitespace-normal text-base-content/60"><%- (__("Share this profile")) ?? '' %></span>
+                      </span>
+                </button>
+                <!-- share -->
+                <!-- report -->
+                <button type="button" class="js_modal dropdown-close dropdown-item flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-medium" data-url="data/report.php?do=create&handle=user&id=<%- (L.profile?.["user_id"]) ?? '' %>">
+                  <span class="icon-[tabler--flag] mt-px size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+                  <span class="min-w-0">
+                        <span class="block"><%- (__("Report")) ?? '' %></span>
+                        <span class="block text-[0.6875rem] leading-4 font-normal whitespace-normal text-base-content/60"><%- (__("Report this to admins")) ?? '' %></span>
+                      </span>
+                </button>
+                <!-- report -->
+                <!-- block -->
+                <button type="button" class="dropdown-close dropdown-item flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-medium js_block-user" data-uid="<%- (L.profile?.["user_id"]) ?? '' %>">
+                  <span class="icon-[tabler--ban] mt-px size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+                  <span class="min-w-0">
+                        <span class="block"><%- (__("Block")) ?? '' %></span>
+                        <span class="block text-[0.6875rem] leading-4 font-normal whitespace-normal text-base-content/60"><%- (__("This user won't be able to reach you")) ?? '' %></span>
+                      </span>
+                </button>
+                <!-- block -->
+                <!-- manage -->
+                <% if (L.user?._is_admin || L.user?._is_moderator) { %>
+                  <div class="my-1 border-t border-base-300"></div>
+                <% } %>
+                <% if (L.user?._is_admin) { %>
+                  <a class="dropdown-close dropdown-item flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-medium text-base-content!" href="<%- (L.system?.["system_url"]) ?? '' %>/admincp/users/edit/<%- (L.profile?.["user_id"]) ?? '' %>">
+                    <span class="icon-[tabler--user-cog] mt-px size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+                    <span class="min-w-0">
+                      <span class="block"><%- (__("Manage")) ?? '' %></span>
+                      <span class="block text-[0.6875rem] leading-4 font-normal whitespace-normal text-base-content/60"><%- (__("Edit in Admin Panel")) ?? '' %></span>
+                    </span>
+                  </a>
+                <% } else if (L.user?._is_moderator) { %>
+                  <a class="dropdown-close dropdown-item flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-medium text-base-content!" href="<%- (L.system?.["system_url"]) ?? '' %>/modcp/users/edit/<%- (L.profile?.["user_id"]) ?? '' %>">
+                    <span class="icon-[tabler--user-cog] mt-px size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+                    <span class="min-w-0">
+                      <span class="block"><%- (__("Manage")) ?? '' %></span>
+                      <span class="block text-[0.6875rem] leading-4 font-normal whitespace-normal text-base-content/60"><%- (__("Edit in Moderator Panel")) ?? '' %></span>
+                    </span>
+                  </a>
+                <% } %>
+                <!-- manage -->
+              </div>
+            </div>
+            <!-- poke & report & block menu -->
+          <% } else { %>
+            <!-- edit -->
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/profile" class="heroui button button--tertiary w-full sm:w-auto rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]">
+              <span class="icon-[tabler--edit] size-4" aria-hidden="true"></span>
+              <%- (__("Edit Profile")) ?? '' %>
+            </a>
+            <!-- edit -->
+            <% if (L.system?.["profile_lock_enabled"] && L.system?.["friends_enabled"]) { %>
+              <!-- lock profile -->
+              <button type="button" class="js_modal heroui button button--tertiary w-full sm:w-auto rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" data-url="#profile-lock">
+                <span class="<% if (L.profile?.["user_profile_locked"]) { %>icon-[tabler--shield-lock]<% } else { %>icon-[tabler--lock]<% } %> size-4" aria-hidden="true"></span>
+                <% if (L.profile?.["user_profile_locked"]) { %><%- (__("Locked")) ?? '' %><% } else { %><%- (__("Lock Profile")) ?? '' %><% } %>
+              </button>
+              <!-- lock profile -->
+            <% } %>
+          <% } %>
+        <% } %>
+      </div>
+      <!-- profile-buttons -->
+
+      <!-- support -->
+      <% if (L.user?._logged_in && L.user?._data?.["user_id"] != L.profile?.["user_id"]) { %>
+        <% if (L.profile?.["has_subscriptions_plans"] || (L.profile?.["can_receive_tips"] && L.profile?.["user_tips_enabled"]) || (L.system?.["gifts_enabled"] && L.user?._data?.["can_send_gifts"] && (L.profile?.["user_privacy_gifts"] == "public" || (L.profile?.["user_privacy_gifts"] == "friends" && L.profile?.["we_friends"])))) { %>
+          <div class="mt-4 flex flex-wrap xl:col-span-2 items-center gap-2 border-t border-base-300 pt-4">
+            <!-- subscribe -->
+            <% if (L.profile?.["has_subscriptions_plans"]) { %>
+              <button type="button" class="js_modal heroui button button--primary h-auto min-h-10 max-w-full rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] py-2 whitespace-normal" data-url="monetization/controller.php?do=get_plans&node_id=<%- (L.profile?.["user_id"]) ?? '' %>&node_type=profile" data-size="large">
+                <span class="icon-[tabler--crown] size-4" aria-hidden="true"></span>
+                <span><%- (__("SUBSCRIBE FOR")) ?? '' %> <% if (L.profile?.["user_monetization_discount_enabled"]) { %><%- (print_money(L.profile?.["user_monetization_min_price"] * (1 - L.profile?.["user_monetization_discount_percent"] / 100))) ?? '' %><% } %><% if (L.profile?.["user_monetization_discount_enabled"]) { %><span class="ms-1 line-through opacity-70"><% } %><%- (print_money(L.profile?.["user_monetization_min_price"])) ?? '' %><% if (L.profile?.["user_monetization_discount_enabled"]) { %></span><% } %></span>
+              </button>
+            <% } %>
+            <!-- subscribe -->
+
+            <div class="flex flex-wrap gap-2 max-sm:w-full max-sm:flex-nowrap max-sm:*:flex-1">
+              <!-- tips -->
+              <% if (L.profile?.["can_receive_tips"] && L.profile?.["user_tips_enabled"]) { %>
+                <button type="button" class="js_modal heroui button button--tertiary rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] group relative overflow-visible border-0 pe-16 bg-linear-to-r from-orange-500 to-rose-500 text-white hover:brightness-105" data-url="#send-tip" data-options='{ "id": "<%- (L.profile?.["user_id"]) ?? '' %>"}'>
+                  <img class="pointer-events-none absolute -top-1.5 end-3 size-10 -rotate-12 drop-shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 rtl:rotate-12" src="<%- (L.system?.["system_url"]) ?? '' %>/content/themes/<%- (L.system?.["theme"]) ?? '' %>/images/svg/buttons/coin.svg" alt="" aria-hidden="true">
+                  <%- (__("Send a Tip")) ?? '' %>
+                </button>
+              <% } %>
+              <!-- tips -->
+
+              <!-- gifts -->
+              <% if (L.system?.["gifts_enabled"] && L.user?._data?.["can_send_gifts"] && (L.profile?.["user_privacy_gifts"] == "public" || (L.profile?.["user_privacy_gifts"] == "friends" && L.profile?.["we_friends"]))) { %>
+                <button type="button" class="js_modal heroui button button--tertiary rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] group relative overflow-visible border-0 pe-16 bg-linear-to-r from-fuchsia-500 to-violet-600 text-white hover:brightness-105" data-url="#gifts" data-options='{ "uid": "<%- (L.profile?.["user_id"]) ?? '' %>" }'>
+                  <img class="pointer-events-none absolute -top-3 end-1.5 size-12 -rotate-12 drop-shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 rtl:rotate-12" src="<%- (L.system?.["system_url"]) ?? '' %>/content/themes/<%- (L.system?.["theme"]) ?? '' %>/images/svg/buttons/gift.svg" alt="" aria-hidden="true">
+                  <%- (__("Send a Gift")) ?? '' %>
+                </button>
+              <% } %>
+              <!-- gifts -->
+            </div>
+          </div>
+        <% } %>
+      <% } %>
+      <!-- support -->
+    </div>
+  </div>
+</section>
+<!-- profile header -->

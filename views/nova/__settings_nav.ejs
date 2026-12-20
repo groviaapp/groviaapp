@@ -1,0 +1,195 @@
+<nav aria-label="<%- (__("Settings")) ?? '' %>">
+  <ul class="menu menu-sm w-full gap-0.5 p-0">
+    <li class="menu-title px-3 pt-3 pb-1 text-[11px]! font-medium! uppercase tracking-wider text-base-content/40!"><span><%- (__("Account")) ?? '' %></span></li>
+    <%- _inc("__settings_nav_item.tpl", { "_key": ("account"), "_icon": ("icon-[tabler--settings]"), "_active": ((L.view == "")), "_url": (((L.system?.["system_url"]) + "/settings")), "_title": (__("Account Settings")) }) %>
+
+    <li class="space-y-0.5">
+      <button type="button" id="settings-profile-toggle" class="collapse-toggle collapse-open:bg-base-content/10 <% if (L.view == "profile") { %>collapse-open<% } %>" data-collapse="#settings-profile-menu" aria-expanded="<% if (L.view == "profile") { %>true<% } else { %>false<% } %>" aria-controls="settings-profile-menu">
+        <span class="icon-[tabler--user-edit] size-5 shrink-0" aria-hidden="true"></span>
+        <span class="grow"><%- (__("Edit Profile")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-down] collapse-open:rotate-180 size-4 shrink-0" aria-hidden="true"></span>
+      </button>
+      <ul id="settings-profile-menu" class="collapse <% if (L.view != "profile") { %>hidden<% } %> w-auto space-y-0.5 overflow-hidden transition-[height] duration-300" aria-labelledby="settings-profile-toggle">
+        <li>
+          <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/profile" class="<% if (L.view == "profile" && L.sub_view == "") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "profile" && L.sub_view == "") { %>aria-current="page" <% } %>><%- (__("Basic")) ?? '' %></a>
+        </li>
+        <% if (L.system?.["work_info_enabled"]) { %>
+          <li>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/profile/work" class="<% if (L.view == "profile" && L.sub_view == "work") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "profile" && L.sub_view == "work") { %>aria-current="page" <% } %>><%- (__("Work")) ?? '' %></a>
+          </li>
+        <% } %>
+        <% if (L.system?.["location_info_enabled"]) { %>
+          <li>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/profile/location" class="<% if (L.view == "profile" && L.sub_view == "location") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "profile" && L.sub_view == "location") { %>aria-current="page" <% } %>><%- (__("Location")) ?? '' %></a>
+          </li>
+        <% } %>
+        <% if (L.system?.["education_info_enabled"]) { %>
+          <li>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/profile/education" class="<% if (L.view == "profile" && L.sub_view == "education") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "profile" && L.sub_view == "education") { %>aria-current="page" <% } %>><%- (__("Education")) ?? '' %></a>
+          </li>
+        <% } %>
+        <% if (L.custom_fields?.["other"]) { %>
+          <li>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/profile/other" class="<% if (L.view == "profile" && L.sub_view == "other") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "profile" && L.sub_view == "other") { %>aria-current="page" <% } %>><%- (__("Other")) ?? '' %></a>
+          </li>
+        <% } %>
+        <% if (L.system?.["social_links_enabled"]) { %>
+          <li>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/profile/social" class="<% if (L.view == "profile" && L.sub_view == "social") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "profile" && L.sub_view == "social") { %>aria-current="page" <% } %>><%- (__("Social Links")) ?? '' %></a>
+          </li>
+        <% } %>
+        <% if (L.system?.["system_profile_background_enabled"]) { %>
+          <li>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/profile/design" class="<% if (L.view == "profile" && L.sub_view == "design") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "profile" && L.sub_view == "design") { %>aria-current="page" <% } %>><%- (__("Design")) ?? '' %></a>
+          </li>
+        <% } %>
+      </ul>
+    </li>
+    <%- _inc("__settings_nav_plugins.tpl", { "_after": ("profile") }) %>
+
+    <% if (L.system?.["verification_requests"]) { %>
+      <%- _inc("__settings_nav_item.tpl", { "_key": ("verification"), "_icon": ("icon-[tabler--rosette-discount-check]"), "_active": ((L.view == "verification")), "_url": (((L.system?.["system_url"]) + "/settings/verification")), "_title": (__("Verification")) }) %>
+    <% } %>
+    <% if (L.system?.["switch_accounts_enabled"]) { %>
+      <%- _inc("__settings_nav_item.tpl", { "_key": ("accounts"), "_icon": ("icon-[tabler--users]"), "_active": ((L.view == "accounts")), "_url": (((L.system?.["system_url"]) + "/settings/accounts")), "_title": (__("Connected Accounts")) }) %>
+    <% } %>
+    <% if (L.system?.["social_login_enabled"] && (L.system?.["apple_login_enabled"] || L.system?.["facebook_login_enabled"] || L.system?.["google_login_enabled"] || L.system?.["discord_login_enabled"] || L.system?.["twitter_login_enabled"] || L.system?.["linkedin_login_enabled"] || L.system?.["vkontakte_login_enabled"] || L.system?.["wordpress_login_enabled"] || L.system?.["sngine_login_enabled"])) { %>
+      <%- _inc("__settings_nav_item.tpl", { "_key": ("linked"), "_icon": ("icon-[tabler--link]"), "_active": ((L.view == "linked")), "_url": (((L.system?.["system_url"]) + "/settings/linked")), "_title": (__("Linked Accounts")) }) %>
+    <% } %>
+    <% if (L.user?._data?.["can_invite_users"]) { %>
+      <%- _inc("__settings_nav_item.tpl", { "_key": ("invitations"), "_icon": ("icon-[tabler--mail-forward]"), "_active": ((L.view == "invitations")), "_url": (((L.system?.["system_url"]) + "/settings/invitations")), "_title": (__("Invitations")) }) %>
+    <% } %>
+
+    <li class="menu-title px-3 pt-3 pb-1 text-[11px]! font-medium! uppercase tracking-wider text-base-content/40!"><span><%- (__("Privacy & Security")) ?? '' %></span></li>
+    <li class="space-y-0.5">
+      <button type="button" id="settings-security-toggle" class="collapse-toggle collapse-open:bg-base-content/10 <% if (L.view == "security") { %>collapse-open<% } %>" data-collapse="#settings-security-menu" aria-expanded="<% if (L.view == "security") { %>true<% } else { %>false<% } %>" aria-controls="settings-security-menu">
+        <span class="icon-[tabler--shield-lock] size-5 shrink-0" aria-hidden="true"></span>
+        <span class="grow"><%- (__("Security Settings")) ?? '' %></span>
+        <span class="icon-[tabler--chevron-down] collapse-open:rotate-180 size-4 shrink-0" aria-hidden="true"></span>
+      </button>
+      <ul id="settings-security-menu" class="collapse <% if (L.view != "security") { %>hidden<% } %> w-auto space-y-0.5 overflow-hidden transition-[height] duration-300" aria-labelledby="settings-security-toggle">
+        <li>
+          <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/security/password" class="<% if (L.view == "security" && L.sub_view == "password") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "security" && L.sub_view == "password") { %>aria-current="page" <% } %>><%- (__("Password")) ?? '' %></a>
+        </li>
+        <li>
+          <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/security/sessions" class="<% if (L.view == "security" && L.sub_view == "sessions") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "security" && L.sub_view == "sessions") { %>aria-current="page" <% } %>><%- (__("Manage Sessions")) ?? '' %></a>
+        </li>
+        <% if (L.system?.["two_factor_enabled"]) { %>
+          <li>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/security/two-factor" class="<% if (L.view == "security" && L.sub_view == "two-factor") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "security" && L.sub_view == "two-factor") { %>aria-current="page" <% } %>><%- (__("Two-Factor Authentication")) ?? '' %></a>
+          </li>
+        <% } %>
+      </ul>
+    </li>
+    <%- _inc("__settings_nav_plugins.tpl", { "_after": ("security") }) %>
+    <%- _inc("__settings_nav_item.tpl", { "_key": ("notifications"), "_icon": ("icon-[tabler--bell]"), "_active": ((L.view == "notifications")), "_url": (((L.system?.["system_url"]) + "/settings/notifications")), "_title": (__("Notifications")) }) %>
+    <%- _inc("__settings_nav_item.tpl", { "_key": ("privacy"), "_icon": ("icon-[tabler--lock]"), "_active": ((L.view == "privacy")), "_url": (((L.system?.["system_url"]) + "/settings/privacy")), "_title": (__("Privacy")) }) %>
+    <%- _inc("__settings_nav_item.tpl", { "_key": ("blocking"), "_icon": ("icon-[tabler--ban]"), "_active": ((L.view == "blocking")), "_url": (((L.system?.["system_url"]) + "/settings/blocking")), "_title": (__("Blocking")) }) %>
+
+    <% if (L.system?.["packages_enabled"] || L.user?._data?.["can_monetize_content"] || L.system?.["affiliates_enabled"] || L.system?.["points_enabled"] || L.user?._data?.["can_sell_products"] || L.user?._data?.["can_raise_funding"] || L.system?.["coinpayments_enabled"] || L.system?.["bank_transfers_enabled"]) { %>
+      <li class="menu-title px-3 pt-3 pb-1 text-[11px]! font-medium! uppercase tracking-wider text-base-content/40!"><span><%- (__("Membership & Earnings")) ?? '' %></span></li>
+    <% } %>
+    <% if (L.system?.["packages_enabled"]) { %>
+      <%- _inc("__settings_nav_item.tpl", { "_key": ("membership"), "_icon": ("icon-[tabler--crown]"), "_active": ((L.view == "membership" && L.sub_view != "card")), "_url": (((L.system?.["system_url"]) + "/settings/membership")), "_title": (__("Membership")) }) %>
+      <% if (L.system?.["packages_member_card_enabled"]) { %>
+        <%- _inc("__settings_nav_item.tpl", { "_key": ("membership_card"), "_icon": ("icon-[tabler--id-badge-2]"), "_active": ((L.view == "membership" && L.sub_view == "card")), "_url": (((L.system?.["system_url"]) + "/settings/membership/card")), "_title": (__("Membership Card")) }) %>
+      <% } %>
+    <% } %>
+
+    <% if (L.user?._data?.["can_monetize_content"]) { %>
+      <li class="space-y-0.5">
+        <button type="button" id="settings-monetization-toggle" class="collapse-toggle collapse-open:bg-base-content/10 <% if (L.view == "monetization") { %>collapse-open<% } %>" data-collapse="#settings-monetization-menu" aria-expanded="<% if (L.view == "monetization") { %>true<% } else { %>false<% } %>" aria-controls="settings-monetization-menu">
+          <span class="icon-[tabler--coin] size-5 shrink-0" aria-hidden="true"></span>
+          <span class="grow"><%- (__("Monetization")) ?? '' %></span>
+          <span class="icon-[tabler--chevron-down] collapse-open:rotate-180 size-4 shrink-0" aria-hidden="true"></span>
+        </button>
+        <ul id="settings-monetization-menu" class="collapse <% if (L.view != "monetization") { %>hidden<% } %> w-auto space-y-0.5 overflow-hidden transition-[height] duration-300" aria-labelledby="settings-monetization-toggle">
+          <li>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/monetization" class="<% if (L.view == "monetization" && L.sub_view == "") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "monetization" && L.sub_view == "") { %>aria-current="page" <% } %>><%- (__("Settings")) ?? '' %></a>
+          </li>
+          <li>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/monetization/coupons" class="<% if (L.view == "monetization" && L.sub_view == "coupons") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "monetization" && L.sub_view == "coupons") { %>aria-current="page" <% } %>><%- (__("Coupons")) ?? '' %></a>
+          </li>
+          <% if (L.system?.["monetization_money_withdraw_enabled"]) { %>
+            <li>
+              <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/monetization/payments" class="<% if (L.view == "monetization" && L.sub_view == "payments") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "monetization" && L.sub_view == "payments") { %>aria-current="page" <% } %>><%- (__("Payments")) ?? '' %></a>
+            </li>
+          <% } %>
+          <li>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/monetization/earnings" class="<% if (L.view == "monetization" && L.sub_view == "earnings") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "monetization" && L.sub_view == "earnings") { %>aria-current="page" <% } %>><%- (__("Earnings")) ?? '' %></a>
+          </li>
+        </ul>
+      </li>
+      <%- _inc("__settings_nav_plugins.tpl", { "_after": ("monetization") }) %>
+    <% } %>
+
+    <% if (L.system?.["affiliates_enabled"]) { %>
+      <li class="space-y-0.5">
+        <button type="button" id="settings-affiliates-toggle" class="collapse-toggle collapse-open:bg-base-content/10 <% if (L.view == "affiliates") { %>collapse-open<% } %>" data-collapse="#settings-affiliates-menu" aria-expanded="<% if (L.view == "affiliates") { %>true<% } else { %>false<% } %>" aria-controls="settings-affiliates-menu">
+          <span class="icon-[tabler--affiliate] size-5 shrink-0" aria-hidden="true"></span>
+          <span class="grow"><%- (__("Affiliates")) ?? '' %></span>
+          <span class="icon-[tabler--chevron-down] collapse-open:rotate-180 size-4 shrink-0" aria-hidden="true"></span>
+        </button>
+        <ul id="settings-affiliates-menu" class="collapse <% if (L.view != "affiliates") { %>hidden<% } %> w-auto space-y-0.5 overflow-hidden transition-[height] duration-300" aria-labelledby="settings-affiliates-toggle">
+          <li>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/affiliates" class="<% if (L.view == "affiliates" && L.sub_view == "") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "affiliates" && L.sub_view == "") { %>aria-current="page" <% } %>><%- (__("My Affiliates")) ?? '' %></a>
+          </li>
+          <% if (L.system?.["affiliates_money_withdraw_enabled"]) { %>
+            <li>
+              <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/affiliates/payments" class="<% if (L.view == "affiliates" && L.sub_view == "payments") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "affiliates" && L.sub_view == "payments") { %>aria-current="page" <% } %>><%- (__("Payments")) ?? '' %></a>
+            </li>
+          <% } %>
+        </ul>
+      </li>
+      <%- _inc("__settings_nav_plugins.tpl", { "_after": ("affiliates") }) %>
+    <% } %>
+
+    <% if (L.system?.["points_enabled"]) { %>
+      <li class="space-y-0.5">
+        <button type="button" id="settings-points-toggle" class="collapse-toggle collapse-open:bg-base-content/10 <% if (L.view == "points") { %>collapse-open<% } %>" data-collapse="#settings-points-menu" aria-expanded="<% if (L.view == "points") { %>true<% } else { %>false<% } %>" aria-controls="settings-points-menu">
+          <span class="icon-[tabler--star] size-5 shrink-0" aria-hidden="true"></span>
+          <span class="grow"><%- (__("Points")) ?? '' %></span>
+          <span class="icon-[tabler--chevron-down] collapse-open:rotate-180 size-4 shrink-0" aria-hidden="true"></span>
+        </button>
+        <ul id="settings-points-menu" class="collapse <% if (L.view != "points") { %>hidden<% } %> w-auto space-y-0.5 overflow-hidden transition-[height] duration-300" aria-labelledby="settings-points-toggle">
+          <li>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/points" class="<% if (L.view == "points" && L.sub_view == "") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "points" && L.sub_view == "") { %>aria-current="page" <% } %>><%- (__("My Points")) ?? '' %></a>
+          </li>
+          <% if (L.system?.["points_per_currency"] > 0 && L.system?.["points_money_withdraw_enabled"]) { %>
+            <li>
+              <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/points/payments" class="<% if (L.view == "points" && L.sub_view == "payments") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.view == "points" && L.sub_view == "payments") { %>aria-current="page" <% } %>><%- (__("Payments")) ?? '' %></a>
+            </li>
+          <% } %>
+        </ul>
+      </li>
+      <%- _inc("__settings_nav_plugins.tpl", { "_after": ("points") }) %>
+    <% } %>
+
+    <% if (L.user?._data?.["can_sell_products"] && L.system?.["market_shopping_cart_enabled"]) { %>
+      <%- _inc("__settings_nav_item.tpl", { "_key": ("market"), "_icon": ("icon-[tabler--building-store]"), "_active": ((L.view == "market")), "_url": (((L.system?.["system_url"]) + "/settings/market")), "_title": (__("Marketplace")) }) %>
+    <% } %>
+    <% if (L.user?._data?.["can_raise_funding"]) { %>
+      <%- _inc("__settings_nav_item.tpl", { "_key": ("funding"), "_icon": ("icon-[tabler--heart-handshake]"), "_active": ((L.view == "funding")), "_url": (((L.system?.["system_url"]) + "/settings/funding")), "_title": (__("Funding")) }) %>
+    <% } %>
+    <% if (L.system?.["coinpayments_enabled"]) { %>
+      <%- _inc("__settings_nav_item.tpl", { "_key": ("coinpayments"), "_icon": ("icon-[tabler--currency-bitcoin]"), "_active": ((L.view == "coinpayments")), "_url": (((L.system?.["system_url"]) + "/settings/coinpayments")), "_title": (__("CoinPayments")) }) %>
+    <% } %>
+    <% if (L.system?.["bank_transfers_enabled"]) { %>
+      <%- _inc("__settings_nav_item.tpl", { "_key": ("bank"), "_icon": ("icon-[tabler--building-bank]"), "_active": ((L.view == "bank")), "_url": (((L.system?.["system_url"]) + "/settings/bank")), "_title": (__("Bank Transfers")) }) %>
+    <% } %>
+
+    <li class="menu-title px-3 pt-3 pb-1 text-[11px]! font-medium! uppercase tracking-wider text-base-content/40!"><span><%- (__("Tools & Data")) ?? '' %></span></li>
+    <% if (L.system?.["developers_apps_enabled"]) { %>
+      <%- _inc("__settings_nav_item.tpl", { "_key": ("apps"), "_icon": ("icon-[tabler--apps]"), "_active": ((L.view == "apps")), "_url": (((L.system?.["system_url"]) + "/settings/apps")), "_title": (__("Apps")) }) %>
+    <% } %>
+    <%- _inc("__settings_nav_item.tpl", { "_key": ("addresses"), "_icon": ("icon-[tabler--map-pin]"), "_active": ((L.view == "addresses")), "_url": (((L.system?.["system_url"]) + "/settings/addresses")), "_title": (__("Your Addresses")) }) %>
+    <% if (L.system?.["download_info_enabled"]) { %>
+      <%- _inc("__settings_nav_item.tpl", { "_key": ("information"), "_icon": ("icon-[tabler--file-download]"), "_active": ((L.view == "information")), "_url": (((L.system?.["system_url"]) + "/settings/information")), "_title": (__("Your Information")) }) %>
+    <% } %>
+    <%- _inc("__settings_nav_plugins.tpl", { "_after": ("") }) %>
+    <%- hook("settings_nav", '') %>
+    <% if (L.system?.["delete_accounts_enabled"]) { %>
+      <%- _inc("__settings_nav_item.tpl", { "_danger": (true), "_icon": ("icon-[tabler--user-off]"), "_active": ((L.view == "delete")), "_url": (((L.system?.["system_url"]) + "/settings/delete")), "_title": (__("Delete Account")) }) %>
+    <% } %>
+  </ul>
+</nav>

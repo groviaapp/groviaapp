@@ -1,0 +1,126 @@
+<!-- section head -->
+<div class="flex min-h-18 flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+  <!-- section title -->
+  <h2 class="flex items-center gap-2 text-sm font-semibold<% if (L._group == "attendees") { %> max-sm:sr-only<% } %>"><%- (L._title) ?? '' %></h2>
+  <!-- section title -->
+
+  <% if (L._group == "attendees") { %>
+    <!-- section tabs dropdown -->
+    <div class="dropdown relative z-20 flex w-full sm:hidden [--placement:bottom-start] [--strategy:absolute]">
+      <button id="section-attendees-dropdown" type="button" class="dropdown-toggle flex h-11 w-full items-center gap-2 rounded-full bg-base-content/5 px-4 text-sm font-medium text-base-content transition hover:bg-base-content/10" aria-haspopup="menu" aria-expanded="false">
+        <span class="min-w-0 truncate text-start" title="<% if (L.view == "interested") { %><%- (__("Interested")) ?? '' %><% } else if (L.view == "invited") { %><%- (__("Invited")) ?? '' %><% } else { %><%- (__("Going")) ?? '' %><% } %>"><% if (L.view == "interested") { %><%- (__("Interested")) ?? '' %><% } else if (L.view == "invited") { %><%- (__("Invited")) ?? '' %><% } else { %><%- (__("Going")) ?? '' %><% } %></span>
+        <span class="badge badge-soft badge-primary badge-sm rounded-full"><% if (L.view == "interested") { %><%- (_mod(L.event?.["event_interested"], "default", 0)) ?? '' %><% } else if (L.view == "invited") { %><%- (_mod(L.event?.["event_invited"], "default", 0)) ?? '' %><% } else { %><%- (_mod(L.event?.["event_going"], "default", 0)) ?? '' %><% } %></span>
+        <span class="icon-[tabler--chevron-down] ms-auto size-4 shrink-0 opacity-60" aria-hidden="true"></span>
+      </button>
+      <div class="dropdown-menu dropdown-open:opacity-100 hidden w-full p-1" role="menu" aria-labelledby="section-attendees-dropdown">
+        <a class="dropdown-item<% if (L.view == "going") { %> dropdown-active<% } else { %> text-inherit! hover:bg-primary/5 focus-visible:bg-primary/5<% } %>" role="menuitem" href="<%- (L._base) ?? '' %>/going" <% if (L.view == "going") { %>aria-current="page"<% } %>>
+          <span class="grow"><%- (__("Going")) ?? '' %></span>
+          <span class="badge badge-soft badge-sm rounded-full"><%- (_mod(L.event?.["event_going"], "default", 0)) ?? '' %></span>
+        </a>
+        <a class="dropdown-item<% if (L.view == "interested") { %> dropdown-active<% } else { %> text-inherit! hover:bg-primary/5 focus-visible:bg-primary/5<% } %>" role="menuitem" href="<%- (L._base) ?? '' %>/interested" <% if (L.view == "interested") { %>aria-current="page"<% } %>>
+          <span class="grow"><%- (__("Interested")) ?? '' %></span>
+          <span class="badge badge-soft badge-sm rounded-full"><%- (_mod(L.event?.["event_interested"], "default", 0)) ?? '' %></span>
+        </a>
+        <a class="dropdown-item<% if (L.view == "invited") { %> dropdown-active<% } else { %> text-inherit! hover:bg-primary/5 focus-visible:bg-primary/5<% } %>" role="menuitem" href="<%- (L._base) ?? '' %>/invited" <% if (L.view == "invited") { %>aria-current="page"<% } %>>
+          <span class="grow"><%- (__("Invited")) ?? '' %></span>
+          <span class="badge badge-soft badge-sm rounded-full"><%- (_mod(L.event?.["event_invited"], "default", 0)) ?? '' %></span>
+        </a>
+      </div>
+    </div>
+    <!-- section tabs dropdown -->
+  <% } %>
+
+  <% if (L._group && L._actions) { %>
+    <!-- section toolbar -->
+    <div class="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+      <div class="flex min-w-0 flex-wrap items-center gap-2"><%- (L._actions) ?? '' %></div>
+  <% } %>
+  <% if (L._group && !(L._group == "members" && !L.group?.["has_subscriptions_plans"]) && !(L._group == "videos" && (!L.system?.["videos_enabled"] || !L.system?.["reels_enabled"]))) { %>
+    <!-- section tabs -->
+    <ul class="m-0 <% if (L._group == "attendees") { %>max-sm:hidden <% } %>flex max-w-full list-none items-center gap-1 overflow-x-auto rounded-full bg-base-content/5 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <% if (L._group == "photos") { %>
+        <li class="shrink-0">
+          <a class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary <% if (L.view == "photos") { %>bg-base-100 text-base-content! shadow-sm<% } else { %>text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L._base) ?? '' %>/photos" <% if (L.view == "photos") { %>aria-current="page"<% } %>>
+            <%- (__("Photos")) ?? '' %>
+          </a>
+        </li>
+        <li class="shrink-0">
+          <a class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary <% if (L.view == "albums" || L.view == "album") { %>bg-base-100 text-base-content! shadow-sm<% } else { %>text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L._base) ?? '' %>/albums" <% if (L.view == "albums" || L.view == "album") { %>aria-current="page"<% } %>>
+            <%- (__("Albums")) ?? '' %>
+          </a>
+        </li>
+      <% } else if (L._group == "videos") { %>
+        <% if (L.system?.["videos_enabled"]) { %>
+          <li class="shrink-0">
+            <a class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary <% if (L.view == "videos") { %>bg-base-100 text-base-content! shadow-sm<% } else { %>text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L._base) ?? '' %>/videos" <% if (L.view == "videos") { %>aria-current="page"<% } %>>
+              <%- (__("Videos")) ?? '' %>
+            </a>
+          </li>
+        <% } %>
+        <% if (L.system?.["reels_enabled"]) { %>
+          <li class="shrink-0">
+            <a class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary <% if (L.view == "reels") { %>bg-base-100 text-base-content! shadow-sm<% } else { %>text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L._base) ?? '' %>/reels" <% if (L.view == "reels") { %>aria-current="page"<% } %>>
+              <%- (__("Reels")) ?? '' %>
+            </a>
+          </li>
+        <% } %>
+      <% } else if (L._group == "attendees") { %>
+        <li class="shrink-0">
+          <a class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary <% if (L.view == "going") { %>bg-base-100 text-base-content! shadow-sm<% } else { %>text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L._base) ?? '' %>/going" <% if (L.view == "going") { %>aria-current="page"<% } %>>
+            <%- (__("Going")) ?? '' %>
+            <span class="badge badge-soft badge-sm rounded-full"><%- (_mod(L.event?.["event_going"], "default", 0)) ?? '' %></span>
+          </a>
+        </li>
+        <li class="shrink-0">
+          <a class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary <% if (L.view == "interested") { %>bg-base-100 text-base-content! shadow-sm<% } else { %>text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L._base) ?? '' %>/interested" <% if (L.view == "interested") { %>aria-current="page"<% } %>>
+            <%- (__("Interested")) ?? '' %>
+            <span class="badge badge-soft badge-sm rounded-full"><%- (_mod(L.event?.["event_interested"], "default", 0)) ?? '' %></span>
+          </a>
+        </li>
+        <li class="shrink-0">
+          <a class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary <% if (L.view == "invited") { %>bg-base-100 text-base-content! shadow-sm<% } else { %>text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L._base) ?? '' %>/invited" <% if (L.view == "invited") { %>aria-current="page"<% } %>>
+            <%- (__("Invited")) ?? '' %>
+            <span class="badge badge-soft badge-sm rounded-full"><%- (_mod(L.event?.["event_invited"], "default", 0)) ?? '' %></span>
+          </a>
+        </li>
+      <% } else if (L._group == "events") { %>
+        <li class="shrink-0">
+          <a class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary <% if (L.events_filter == "upcoming") { %>bg-base-100 text-base-content! shadow-sm<% } else { %>text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L._base) ?? '' %>/events" <% if (L.events_filter == "upcoming") { %>aria-current="page"<% } %>>
+            <%- (__("Upcoming")) ?? '' %>
+          </a>
+        </li>
+        <li class="shrink-0">
+          <a class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary <% if (L.events_filter == "past") { %>bg-base-100 text-base-content! shadow-sm<% } else { %>text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L._base) ?? '' %>/events/past" <% if (L.events_filter == "past") { %>aria-current="page"<% } %>>
+            <%- (__("Past")) ?? '' %>
+          </a>
+        </li>
+      <% } else if (L._group == "members") { %>
+        <li class="shrink-0">
+          <a class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary <% if (L.view == "members") { %>bg-base-100 text-base-content! shadow-sm<% } else { %>text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L._base) ?? '' %>/members" <% if (L.view == "members") { %>aria-current="page"<% } %>>
+            <%- (__("Members")) ?? '' %>
+            <span class="badge badge-soft badge-sm rounded-full"><%- (_mod(L.group?.["group_members"], "default", 0)) ?? '' %></span>
+          </a>
+        </li>
+        <% if (L.group?.["has_subscriptions_plans"]) { %>
+          <li class="shrink-0">
+            <a class="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary <% if (L.view == "subscribers") { %>bg-base-100 text-base-content! shadow-sm<% } else { %>text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L._base) ?? '' %>/subscribers" <% if (L.view == "subscribers") { %>aria-current="page"<% } %>>
+              <%- (__("Subscribers")) ?? '' %>
+            </a>
+          </li>
+        <% } %>
+      <% } %>
+    </ul>
+    <!-- section tabs -->
+  <% } %>
+  <% if (L._group && L._actions) { %>
+    </div>
+    <!-- section toolbar -->
+  <% } %>
+
+  <% if (L._actions && !L._group) { %>
+    <!-- section actions -->
+    <div class="flex min-w-0 flex-wrap items-center gap-2"><%- (L._actions) ?? '' %></div>
+    <!-- section actions -->
+  <% } %>
+</div>
+<!-- section head -->

@@ -1,0 +1,45 @@
+<section class="card flex h-[75vh] min-h-[32rem] flex-row overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-none">
+
+  <!-- threads -->
+  <div class="<% if (L.conversation) { %>hidden lg:flex<% } else { %>flex<% } %> h-full min-h-0 w-full shrink-0 flex-col border-e border-base-300 lg:w-72 xl:w-80">
+    <div class="flex shrink-0 items-center gap-2 px-4 pb-3 pt-4">
+      <h2 class="card-title min-w-0 grow text-lg"><%- (__("Messages")) ?? '' %></h2>
+      <% if (!L.spage?.["page_messages_enabled"]) { %>
+        <a class="badge badge-soft badge-warning rounded-full" href="<%- (L.system?.["system_url"]) ?? '' %>/pages/<%- (L.spage?.["page_name"]) ?? '' %>/settings" title='<%- (__("Messages are turned off")) ?? '' %>'><%- (__("Off")) ?? '' %></a>
+      <% } %>
+    </div>
+    <div class="js_page-inbox min-h-0 flex-1 overflow-y-auto px-2 pb-2" data-page-id="<%- (L.spage?.["page_id"]) ?? '' %>">
+      <% if (L.conversations?.["data"]) { %>
+        <ul class="m-0 flex list-none flex-col gap-1 p-0">
+          <% { const __entries_1 = _each(L.conversations?.["data"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._conversation = __v_1;  L.__loop__conversation = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+            <%- _inc("__feeds_conversation.tpl", { "conversation": (L._conversation), "_active_cid": (L.conversation?.["conversation_id"]) }) %>
+          <% } } } %>
+        </ul>
+        <% if (L.conversations?.["has_more"]) { %>
+          <!-- see-more -->
+          <div class="see-more js_see-more mx-1 mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-2.5 text-xs font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="page_conversations" data-id="<%- (L.spage?.["page_id"]) ?? '' %>">
+            <span><%- (__("Load Older Threads")) ?? '' %></span>
+            <div class="loading loading-spinner loading-sm hidden"></div>
+          </div>
+          <!-- see-more -->
+        <% } %>
+      <% } else { %>
+        <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--message-circle-off]"), "_empty_title": (__("No messages")) }) %>
+      <% } %>
+    </div>
+  </div>
+  <!-- threads -->
+
+  <!-- conversation -->
+  <div class="js_conversation-container <% if (L.conversation) { %>flex<% } else { %>hidden lg:flex<% } %> min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+    <% if (L.conversation) { %>
+      <%- _inc("ajax.chat.conversation.tpl", {}) %>
+    <% } else { %>
+      <div class="flex h-full min-h-0 flex-col items-center justify-center bg-linear-to-b from-base-200/40 to-base-100">
+        <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--message-circle]"), "_empty_title": (__("No Conversation Selected")), "_empty_text": (__("Choose a thread to reply as your page")) }) %>
+      </div>
+    <% } %>
+  </div>
+  <!-- conversation -->
+
+</section>

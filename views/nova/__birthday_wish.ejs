@@ -1,0 +1,30 @@
+<!-- birthday wish -->
+<div class="js_birthday-wish flex min-w-0 flex-col gap-2.5" data-uid="<%- (L._birthday?.["user_id"]) ?? '' %>">
+  <form class="js_birthday-wish-form x-form flex items-end gap-2">
+    <div class="relative min-w-0 grow">
+      <textarea class="textarea block field-sizing-content max-h-32 min-h-11 w-full resize-none rounded-[1.375rem] py-2.25 pe-11 leading-6 [--border:1px]" name="message" rows="1" aria-label='<%- (__("Write a birthday wish")) ?? '' %>' placeholder='<%- (__("Write a birthday wish")) ?? '' %>'><%- (L._birthday?.["birthday_wishes"]?.["default"]) ?? '' %></textarea>
+      <div class="absolute end-1.75 bottom-1.75 flex">
+        <%- _inc("__emoji_trigger.tpl", {}) %>
+      </div>
+    </div>
+    <button type="submit" class="heroui button button--primary button--icon-only size-11 shrink-0 rounded-full" aria-label='<%- (__("Send")) ?? '' %>' title='<%- (__("Send")) ?? '' %>'>
+      <span class="icon-[tabler--send] size-5 rtl:-scale-x-100" aria-hidden="true"></span>
+    </button>
+  </form>
+  <div class="js_birthday-wish-chips flex flex-wrap gap-2">
+    <% { const __entries_1 = _each(L._birthday?.["birthday_wishes"]?.["suggestions"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._wish = __v_1;  L.__loop__wish = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+      <button type="button" class="js_birthday-wish-chip heroui button button--outline button--sm max-w-full rounded-full font-normal" title="<%- (L._wish) ?? '' %>">
+        <span class="truncate"><%- (L._wish) ?? '' %></span>
+      </button>
+    <% } } } %>
+  </div>
+  <div class="js_birthday-wish-sent hidden">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[1.25rem] bg-success/10 px-4 py-3 text-sm text-success">
+      <span class="icon-[tabler--circle-check] size-5 shrink-0" aria-hidden="true"></span>
+      <span class="js_birthday-wish-timeline hidden"><%- (__("Your wish was posted on their timeline")) ?? '' %></span>
+      <span class="js_birthday-wish-chat hidden"><%- (__("Your wish was sent in a message")) ?? '' %></span>
+      <a class="js_birthday-wish-link ms-auto font-semibold text-success! hover:underline" href="#"><%- (__("View")) ?? '' %></a>
+    </div>
+  </div>
+</div>
+<!-- birthday wish -->

@@ -1,0 +1,3 @@
+<% { const __entries_1 = _each(_mod(L._after, "settings_nav_items")); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._plugin_item = __v_1;  L.__loop__plugin_item = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+  <%- _inc("__settings_nav_item.tpl", { "_key": (""), "_danger": (false), "_icon": (L._plugin_item?.["icon"]), "_active": ((L._plugin_item?.["active"] || (L._plugin_item?.["page"] && L._plugin_item?.["page"] == L.page))), "_url": (L._plugin_item?.["url"]), "_title": (L._plugin_item?.["title"]) }) %>
+<% } } } %>

@@ -1,0 +1,114 @@
+<!-- toolbar -->
+<div class="card min-w-0 border border-base-300 bg-base-100 shadow-none">
+  <div class="flex flex-wrap items-center justify-between gap-3 p-2">
+    <nav class="tabs admin-settings-nav admin-form-tabs w-auto! min-w-0 max-sm:hidden!" aria-label="<% if (L.toolbar?.["type"] == "theme") { %><%- (__("Themes")) ?? '' %><% } else { %><%- (__("Plugins")) ?? '' %><% } %>">
+      <a class="tab<% if (L.toolbar?.["view"] == "all") { %> tab-active<% } %>" href="<%- (L.toolbar?.["base"]) ?? '' %>" <% if (L.toolbar?.["view"] == "all") { %>aria-current="page"<% } %>>
+        <span class="<% if (L.toolbar?.["type"] == "theme") { %>icon-[tabler--palette]<% } else { %>icon-[tabler--puzzle]<% } %> size-4" aria-hidden="true"></span><%- (__("All")) ?? '' %>
+        <span class="badge badge-soft badge-sm rounded-full"><%- (L.toolbar?.["counts"]?.["all"]) ?? '' %></span>
+      </a>
+      <% if (L.toolbar?.["type"] == "plugin") { %>
+        <a class="tab<% if (L.toolbar?.["view"] == "active") { %> tab-active<% } %>" href="<%- (L.toolbar?.["base"]) ?? '' %>?status=active" <% if (L.toolbar?.["view"] == "active") { %>aria-current="page"<% } %>>
+          <span class="icon-[tabler--circle-check] size-4" aria-hidden="true"></span><%- (__("Active")) ?? '' %>
+          <span class="badge badge-soft badge-success badge-sm rounded-full"><%- (L.toolbar?.["counts"]?.["active"]) ?? '' %></span>
+        </a>
+        <a class="tab<% if (L.toolbar?.["view"] == "inactive") { %> tab-active<% } %>" href="<%- (L.toolbar?.["base"]) ?? '' %>?status=inactive" <% if (L.toolbar?.["view"] == "inactive") { %>aria-current="page"<% } %>>
+          <span class="icon-[tabler--circle-dashed] size-4" aria-hidden="true"></span><%- (__("Inactive")) ?? '' %>
+          <span class="badge badge-soft badge-sm rounded-full"><%- (L.toolbar?.["counts"]?.["inactive"]) ?? '' %></span>
+        </a>
+      <% } %>
+      <a class="tab<% if (L.toolbar?.["view"] == "updates") { %> tab-active<% } %>" href="<%- (L.toolbar?.["base"]) ?? '' %>?status=updates" <% if (L.toolbar?.["view"] == "updates") { %>aria-current="page"<% } %>>
+        <span class="icon-[tabler--refresh] size-4" aria-hidden="true"></span><%- (__("Updates")) ?? '' %>
+        <span class="badge badge-soft <% if (L.toolbar?.["counts"]?.["updates"]) { %>badge-warning<% } %> badge-sm rounded-full"><%- (L.toolbar?.["counts"]?.["updates"]) ?? '' %></span>
+      </a>
+      <a class="tab<% if (L.toolbar?.["view"] == "browse") { %> tab-active<% } %>" href="<%- (L.toolbar?.["base"]) ?? '' %>/browse" <% if (L.toolbar?.["view"] == "browse") { %>aria-current="page"<% } %>>
+        <span class="icon-[tabler--building-store] size-4" aria-hidden="true"></span><%- (__("Marketplace")) ?? '' %>
+        <% if (L.toolbar?.["catalog_total"] !== null) { %>
+          <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (L.toolbar?.["catalog_total"]) ?? '' %></span>
+        <% } %>
+      </a>
+    </nav>
+    <% const __capPrev_1 = __append; let __capBuf_1 = ''; __append = (s) => { __capBuf_1 += (s ?? ''); }; %>
+      <li><a class="dropdown-item px-2<% if (L.toolbar?.["view"] == "all") { %> dropdown-active<% } %>" role="menuitem" href="<%- (L.toolbar?.["base"]) ?? '' %>" <% if (L.toolbar?.["view"] == "all") { %>aria-current="page"<% } %>><span class="<% if (L.toolbar?.["type"] == "theme") { %>icon-[tabler--palette]<% } else { %>icon-[tabler--puzzle]<% } %> size-4" aria-hidden="true"></span><%- (__("All")) ?? '' %><span class="badge badge-soft badge-sm ms-auto rounded-full"><%- (L.toolbar?.["counts"]?.["all"]) ?? '' %></span></a></li>
+      <% if (L.toolbar?.["type"] == "plugin") { %>
+        <li><a class="dropdown-item px-2<% if (L.toolbar?.["view"] == "active") { %> dropdown-active<% } %>" role="menuitem" href="<%- (L.toolbar?.["base"]) ?? '' %>?status=active" <% if (L.toolbar?.["view"] == "active") { %>aria-current="page"<% } %>><span class="icon-[tabler--circle-check] size-4" aria-hidden="true"></span><%- (__("Active")) ?? '' %><span class="badge badge-soft badge-success badge-sm ms-auto rounded-full"><%- (L.toolbar?.["counts"]?.["active"]) ?? '' %></span></a></li>
+        <li><a class="dropdown-item px-2<% if (L.toolbar?.["view"] == "inactive") { %> dropdown-active<% } %>" role="menuitem" href="<%- (L.toolbar?.["base"]) ?? '' %>?status=inactive" <% if (L.toolbar?.["view"] == "inactive") { %>aria-current="page"<% } %>><span class="icon-[tabler--circle-dashed] size-4" aria-hidden="true"></span><%- (__("Inactive")) ?? '' %><span class="badge badge-soft badge-sm ms-auto rounded-full"><%- (L.toolbar?.["counts"]?.["inactive"]) ?? '' %></span></a></li>
+      <% } %>
+      <li><a class="dropdown-item px-2<% if (L.toolbar?.["view"] == "updates") { %> dropdown-active<% } %>" role="menuitem" href="<%- (L.toolbar?.["base"]) ?? '' %>?status=updates" <% if (L.toolbar?.["view"] == "updates") { %>aria-current="page"<% } %>><span class="icon-[tabler--refresh] size-4" aria-hidden="true"></span><%- (__("Updates")) ?? '' %><span class="badge badge-soft <% if (L.toolbar?.["counts"]?.["updates"]) { %>badge-warning<% } %> badge-sm ms-auto rounded-full"><%- (L.toolbar?.["counts"]?.["updates"]) ?? '' %></span></a></li>
+      <li><a class="dropdown-item px-2<% if (L.toolbar?.["view"] == "browse") { %> dropdown-active<% } %>" role="menuitem" href="<%- (L.toolbar?.["base"]) ?? '' %>/browse" <% if (L.toolbar?.["view"] == "browse") { %>aria-current="page"<% } %>><span class="icon-[tabler--building-store] size-4" aria-hidden="true"></span><%- (__("Marketplace")) ?? '' %><% if (L.toolbar?.["catalog_total"] !== null) { %><span class="badge badge-soft badge-primary badge-sm ms-auto rounded-full"><%- (L.toolbar?.["catalog_total"]) ?? '' %></span><% } %></a></li>
+    <% __append = __capPrev_1; L.extensions_menu = __capBuf_1; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["extensions_menu"] = __capBuf_1; } %>
+    <%- _inc("__admin.tabs_menu.tpl", { "_id": ("admin-extensions-menu"), "_label": (((L.toolbar?.["type"] == "theme") ? __("Themes") : __("Plugins"))), "_icon": (((L.toolbar?.["view"] == "active") ? "icon-[tabler--circle-check]" : ((L.toolbar?.["view"] == "inactive") ? "icon-[tabler--circle-dashed]" : ((L.toolbar?.["view"] == "updates") ? "icon-[tabler--refresh]" : ((L.toolbar?.["view"] == "browse") ? "icon-[tabler--building-store]" : ((L.toolbar?.["type"] == "theme") ? "icon-[tabler--palette]" : "icon-[tabler--puzzle]")))))), "_title": (((L.toolbar?.["view"] == "active") ? __("Active") : ((L.toolbar?.["view"] == "inactive") ? __("Inactive") : ((L.toolbar?.["view"] == "updates") ? __("Updates") : ((L.toolbar?.["view"] == "browse") ? __("Marketplace") : __("All")))))), "_items": (L.smarty?.capture?.extensions_menu) }) %>
+    <div class="flex items-center gap-2 max-sm:w-full">
+      <!-- layout -->
+      <% const __capPrev_2 = __append; let __capBuf_2 = ''; __append = (s) => { __capBuf_2 += (s ?? ''); }; %><%- (L.toolbar?.["base"]) ?? '' %><% if (L.toolbar?.["view"] == "browse") { %>/browse<% } %>?<% if (L.toolbar?.["view"] != "all" && L.toolbar?.["view"] != "browse") { %>status=<%- (L.toolbar?.["view"]) ?? '' %>&<% } %><% if (L.toolbar?.["query"]) { %>query=<%- (_mod(L.toolbar?.["query"], "escape", "url")) ?? '' %>&<% } %><% if (L.toolbar?.["view"] == "browse" && L.browse?.["catalog"]?.["page"] > 1) { %>page=<%- (L.browse?.["catalog"]?.["page"]) ?? '' %>&<% } %><% __append = __capPrev_2; L.layout_url = __capBuf_2; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["layout_url"] = __capBuf_2; } %>
+      <div class="flex shrink-0 items-center gap-1 max-sm:hidden" role="group" aria-label="<%- (__("View")) ?? '' %>">
+        <a class="btn btn-square <% if (L.toolbar?.["layout"] == "grid") { %>btn-soft btn-primary<% } else { %>btn-text<% } %>" href="<%- (L.layout_url) ?? '' %>layout=grid" title="<%- (__("Grid View")) ?? '' %>" aria-label="<%- (__("Grid View")) ?? '' %>" <% if (L.toolbar?.["layout"] == "grid") { %>aria-current="true"<% } %>>
+          <span class="icon-[tabler--layout-grid] size-4.5" aria-hidden="true"></span>
+        </a>
+        <a class="btn btn-square <% if (L.toolbar?.["layout"] == "list") { %>btn-soft btn-primary<% } else { %>btn-text<% } %>" href="<%- (L.layout_url) ?? '' %>layout=list" title="<%- (__("List View")) ?? '' %>" aria-label="<%- (__("List View")) ?? '' %>" <% if (L.toolbar?.["layout"] == "list") { %>aria-current="true"<% } %>>
+          <span class="icon-[tabler--layout-list] size-4.5" aria-hidden="true"></span>
+        </a>
+      </div>
+      <!-- layout -->
+      <form class="input min-w-0 max-sm:flex-1 sm:w-64" action="<%- (L.toolbar?.["base"]) ?? '' %><% if (L.toolbar?.["view"] == "browse") { %>/browse<% } %>" method="get" role="search">
+        <% if (L.toolbar?.["view"] != "all" && L.toolbar?.["view"] != "browse") { %>
+          <input type="hidden" name="status" value="<%- (L.toolbar?.["view"]) ?? '' %>">
+        <% } %>
+        <span class="icon-[tabler--search] text-base-content/80 my-auto me-3 size-4 shrink-0" aria-hidden="true"></span>
+        <input type="search" class="grow" name="query" value="<%- (_mod(L.toolbar?.["query"], "escape")) ?? '' %>" placeholder="<% if (L.toolbar?.["type"] == "theme") { %><%- (__("Search themes")) ?? '' %><% } else { %><%- (__("Search plugins")) ?? '' %><% } %>" aria-label="<%- (__("Search")) ?? '' %>" autocomplete="off">
+      </form>
+    </div>
+  </div>
+</div>
+<!-- toolbar -->
+
+<!-- status -->
+<div class="card min-w-0 border border-base-300 bg-base-100 shadow-none">
+  <div class="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+    <div class="flex min-w-0 items-center gap-3">
+      <% if (L.toolbar?.["view"] == "browse") { %>
+        <div class="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-[10px]" aria-hidden="true">
+          <span class="icon-[tabler--building-store] size-5"></span>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-semibold"><%- (__("Zamblek Marketplace")) ?? '' %></div>
+          <div class="text-base-content/60 text-sm"><%- (__("Prices and access shown for your license. Bought something? Refresh to see it.")) ?? '' %></div>
+        </div>
+      <% } else { %>
+        <div class="<% if (L.toolbar?.["counts"]?.["updates"]) { %>bg-warning/10 text-warning<% } else { %>bg-success/10 text-success<% } %> flex size-10 shrink-0 items-center justify-center rounded-[10px]" aria-hidden="true">
+          <span class="<% if (L.toolbar?.["counts"]?.["updates"]) { %>icon-[tabler--cloud-download]<% } else { %>icon-[tabler--cloud-check]<% } %> size-5"></span>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-semibold">
+            <% if (!L.toolbar?.["checked_at"]) { %>
+              <%- (__("Updates have not been checked yet")) ?? '' %>
+            <% } else if (L.toolbar?.["counts"]?.["updates"]) { %>
+              <%- (L.toolbar?.["counts"]?.["updates"]) ?? '' %> <%- (__("updates available")) ?? '' %>
+            <% } else { %>
+              <%- (__("Everything is up to date")) ?? '' %>
+            <% } %>
+          </div>
+          <div class="text-base-content/60 text-sm">
+            <% if (L.toolbar?.["checked_at"]) { %><%- (__("Last checked")) ?? '' %> <%- (_mod(L.toolbar?.["checked_at"], "date_format", "%e %B %Y, %H:%M")) ?? '' %><% } else { %><%- (__("Check now to see new versions and licenses")) ?? '' %><% } %>
+          </div>
+        </div>
+      <% } %>
+    </div>
+    <div class="flex shrink-0 flex-wrap items-center gap-2 max-md:w-full">
+      <% if (L.toolbar?.["view"] == "browse") { %>
+        <a class="btn btn-outline btn-sm max-md:w-full" href="<%- (L.toolbar?.["base"]) ?? '' %>/browse?<% if (L.toolbar?.["query"]) { %>query=<%- (_mod(L.toolbar?.["query"], "escape", "url")) ?? '' %>&<% } %>refresh=1">
+          <span class="icon-[tabler--refresh] size-4" aria-hidden="true"></span><%- (__("Refresh")) ?? '' %>
+        </a>
+      <% } else { %>
+        <button type="button" class="btn btn-outline btn-sm max-md:w-full js_updates-check" data-auto="0">
+          <span class="icon-[tabler--refresh] size-4" aria-hidden="true"></span><%- (__("Check for updates")) ?? '' %>
+        </button>
+        <% if (L.toolbar?.["counts"]?.["updates"]) { %>
+          <a class="btn btn-primary btn-sm max-md:w-full" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/updates">
+            <span class="icon-[tabler--download] size-4" aria-hidden="true"></span><%- (__("Open Update Center")) ?? '' %>
+          </a>
+        <% } %>
+      <% } %>
+    </div>
+  </div>
+</div>
+<!-- status -->

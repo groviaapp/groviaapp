@@ -1,0 +1,145 @@
+<% if (L.node_type == "message") { %>
+  <%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--message-report]"), "_title": (__("Reported Message")), "_text": (L.conversation?.["name"]) }) %>
+<% } else { %>
+  <%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--messages]"), "_title": (__("Reported Conversation")), "_text": (L.conversation?.["name"]) }) %>
+<% } %>
+<div class="modal__body flex min-w-0 flex-col gap-4">
+  <!-- report -->
+  <div class="flex min-w-0 flex-col gap-3 rounded-2xl border border-base-300 bg-base-200/50 p-3">
+    <div class="flex min-w-0 items-start gap-3">
+      <a class="shrink-0" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.report?.["user_name"]) ?? '' %>">
+        <img class="size-9 rounded-full border border-base-300 object-cover" src="<%- (L.report?.["user_picture"]) ?? '' %>" alt="" width="36" height="36" loading="lazy">
+      </a>
+      <div class="grid min-w-0 flex-1 gap-1">
+        <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <a class="truncate text-sm font-semibold" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.report?.["user_name"]) ?? '' %>" title="<%- (L.report?.["user_fullname"]) ?? '' %>"><%- (L.report?.["user_fullname"]) ?? '' %></a>
+          <span class="text-xs text-base-content/55"><%- (_mod(L.report?.["time"], "date_format", "%e %B %Y %H:%M")) ?? '' %></span>
+          <% if (L.report?.["category_name"]) { %>
+            <span class="badge badge-soft badge-warning badge-sm rounded-full"><%- (__(L.report?.["category_name"])) ?? '' %></span>
+          <% } %>
+        </div>
+        <% if (L.report?.["reason"]) { %>
+          <p class="text-sm leading-relaxed break-words whitespace-pre-line text-base-content/80" dir="auto"><%- (L.report?.["reason"]) ?? '' %></p>
+        <% } else { %>
+          <p class="text-sm text-base-content/50"><%- (__("No reason provided")) ?? '' %></p>
+        <% } %>
+      </div>
+    </div>
+    <% if (L.reported_message) { %>
+      <!-- reported message -->
+      <div class="flex min-w-0 flex-col gap-2 border-t border-base-300 pt-3">
+        <div class="flex min-w-0 items-center gap-2">
+          <a class="shrink-0" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.reported_message?.["user_name"]) ?? '' %>">
+            <img class="size-6 rounded-full object-cover" src="<%- (L.reported_message?.["user_picture"]) ?? '' %>" alt="" width="24" height="24" loading="lazy">
+          </a>
+          <a class="truncate text-xs font-semibold" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.reported_message?.["user_name"]) ?? '' %>" title="<%- (L.reported_message?.["user_fullname"]) ?? '' %>"><%- (L.reported_message?.["user_fullname"]) ?? '' %></a>
+          <span class="shrink-0 text-[11px] text-base-content/50"><%- (_mod(L.reported_message?.["time"], "date_format", "%e %B %Y %H:%M")) ?? '' %></span>
+          <span class="badge badge-error badge-xs ms-auto shrink-0 gap-1 rounded-full"><span class="icon-[tabler--flag-filled] size-3" aria-hidden="true"></span><%- (__("Reported")) ?? '' %></span>
+        </div>
+        <div class="flex min-w-0 flex-col items-start gap-1 ps-8">
+          <%- _inc("__report_message.content.tpl", { "message": (L.reported_message), "_is_reporter": (false) }) %>
+        </div>
+      </div>
+      <!-- reported message -->
+    <% } %>
+  </div>
+  <!-- report -->
+
+  <!-- conversation -->
+  <div class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-base-300">
+    <div class="flex min-w-0 items-center gap-3 border-b border-base-300 bg-base-100 px-3 py-2">
+      <span class="text-sm font-semibold"><% if (L.node_type == "message") { %><%- (__("Conversation Context")) ?? '' %><% } else { %><%- (__("Latest Messages")) ?? '' %><% } %></span>
+      <% if (L.conversation?.["participants"]) { %>
+        <div class="ms-auto flex min-w-0 items-center gap-2">
+          <div class="flex shrink-0 -space-x-2 rtl:space-x-reverse">
+            <% { const __entries_1 = _each(L.conversation?.["participants"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.participant = __v_1;  L.__loop_participant = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+              <% if ((L.__loop_participant?.iteration) <= 5) { %>
+                <a class="block" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.participant?.["user_name"]) ?? '' %>" title="<%- (L.participant?.["user_fullname"]) ?? '' %>">
+                  <img class="size-7 rounded-full object-cover ring-2 ring-base-100" src="<%- (L.participant?.["user_picture"]) ?? '' %>" alt="<%- (L.participant?.["user_fullname"]) ?? '' %>" width="28" height="28" loading="lazy">
+                </a>
+              <% } %>
+            <% } } } %>
+          </div>
+          <span class="shrink-0 text-xs text-base-content/60"><%- (_mod(L.conversation?.["participants"], "count")) ?? '' %> <%- (__("Members")) ?? '' %></span>
+        </div>
+      <% } %>
+    </div>
+    <% if (L.messages) { %>
+      <div class="flex min-h-40 flex-col-reverse overflow-y-auto overscroll-contain bg-base-200/40 <% if (L.node_type == "message") { %>max-h-[min(26rem,45dvh)]<% } else { %>max-h-[min(34rem,60dvh)]<% } %>">
+        <ul class="m-0 flex list-none flex-col p-3 sm:p-4">
+          <% L._prev_day = (""); %>
+          <% L._prev_user = (""); %>
+          <% { const __entries_2 = _each(L.messages); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.message = __v_2;  L.__loop_message = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+            <% L._day = (_mod(L.message?.["time"], "date_format", "%Y-%m-%d")); %>
+            <% L._is_reporter = ((L.message?.["user_id"] == L.report?.["user_id"])); %>
+            <% L._is_reported = ((L.highlighted_id && L.message?.["message_id"] == L.highlighted_id)); %>
+            <% L._is_first = ((L._day != L._prev_day || L.message?.["user_id"] != L._prev_user)); %>
+            <% if (L._day != L._prev_day) { %>
+              <!-- day -->
+              <li class="flex items-center gap-3 py-3 first:pt-0">
+                <span class="h-px flex-1 bg-base-300"></span>
+                <span class="text-[11px] font-medium text-base-content/55"><%- (_mod(L.message?.["time"], "date_format", "%e %B %Y")) ?? '' %></span>
+                <span class="h-px flex-1 bg-base-300"></span>
+              </li>
+              <!-- day -->
+            <% } %>
+            <li class="flex min-w-0 items-end gap-2 <% if (L._day != L._prev_day) { %>mt-0<% } else if (L._is_first) { %>mt-3<% } else { %>mt-1<% } %> <% if (L._is_reporter) { %>flex-row-reverse<% } %>">
+              <% if (!L._is_reporter) { %>
+                <span class="w-8 shrink-0">
+                  <% if (L._is_first) { %>
+                    <a class="block" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.message?.["user_name"]) ?? '' %>">
+                      <img class="size-8 rounded-full object-cover" src="<%- (L.message?.["user_picture"]) ?? '' %>" alt="" width="32" height="32" loading="lazy">
+                    </a>
+                  <% } %>
+                </span>
+              <% } %>
+              <div class="flex min-w-0 max-w-[80%] flex-col gap-1 <% if (L._is_reporter) { %>items-end<% } else { %>items-start<% } %>">
+                <% if (L._is_first || L._is_reported) { %>
+                  <div class="flex min-w-0 max-w-full items-center gap-1.5 px-1 <% if (L._is_reporter) { %>flex-row-reverse<% } %>">
+                    <a class="truncate text-xs font-semibold text-base-content/70" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.message?.["user_name"]) ?? '' %>" title="<%- (L.message?.["user_fullname"]) ?? '' %>"><%- (L.message?.["user_fullname"]) ?? '' %></a>
+                    <% if (L._is_reporter) { %>
+                      <span class="badge badge-soft badge-xs shrink-0 rounded-full"><%- (__("Reporter")) ?? '' %></span>
+                    <% } %>
+                    <% if (L._is_reported) { %>
+                      <span class="badge badge-error badge-xs shrink-0 gap-1 rounded-full"><span class="icon-[tabler--flag-filled] size-3" aria-hidden="true"></span><%- (__("Reported")) ?? '' %></span>
+                    <% } %>
+                  </div>
+                <% } %>
+                <% if (L.message?.["reply"]) { %>
+                  <div class="flex min-w-0 max-w-64 items-stretch gap-2 rounded-xl bg-base-100/70 px-2 py-1.5">
+                    <span class="w-0.5 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
+                    <span class="min-w-0">
+                      <% if (L.message?.["reply"]?.["user_fullname"]) { %>
+                        <span class="block truncate text-[11px] font-semibold text-primary" title="<%- (L.message?.["reply"]?.["user_fullname"]) ?? '' %>"><%- (L.message?.["reply"]?.["user_fullname"]) ?? '' %></span>
+                      <% } %>
+                      <span class="block truncate text-xs text-base-content/60" title="<%- (_mod(L.message?.["reply"]?.["snippet"], "escape", "html")) ?? '' %>"><%- (_mod(L.message?.["reply"]?.["snippet"], "escape", "html")) ?? '' %></span>
+                    </span>
+                  </div>
+                <% } %>
+                <div class="flex min-w-0 max-w-full flex-col gap-1 <% if (L._is_reporter) { %>items-end<% } else { %>items-start<% } %> <% if (L._is_reported) { %>rounded-[1.25rem] p-1 ring-2 ring-error/60<% } %>">
+                  <%- _inc("__report_message.content.tpl", { "_is_reporter": (L._is_reporter) }) %>
+                </div>
+                <div class="flex items-center gap-2 px-1 text-[11px] leading-4 text-base-content/45">
+                  <span title="<%- (_mod(L.message?.["time"], "date_format", "%e %B %Y %H:%M")) ?? '' %>"><%- (_mod(L.message?.["time"], "date_format", "%H:%M")) ?? '' %></span>
+                  <% if (L.message?.["is_paid"] == "1") { %>
+                    <span class="badge badge-soft badge-warning h-5 gap-1 rounded-full px-1.5 text-[10px] font-semibold">
+                      <span class="icon-[tabler--coin] size-3" aria-hidden="true"></span><%- (print_money(L.message?.["message_price"])) ?? '' %>
+                    </span>
+                  <% } %>
+                </div>
+              </div>
+            </li>
+            <% L._prev_day = (L._day); %>
+            <% L._prev_user = (L.message?.["user_id"]); %>
+          <% } } } %>
+        </ul>
+      </div>
+    <% } else { %>
+      <div class="flex min-h-40 flex-col items-center justify-center gap-2 bg-base-200/40 p-6 text-center">
+        <span class="icon-[tabler--message-off] size-8 text-base-content/40" aria-hidden="true"></span>
+        <p class="text-sm text-base-content/60"><%- (__("No messages")) ?? '' %></p>
+      </div>
+    <% } %>
+  </div>
+  <!-- conversation -->
+</div>

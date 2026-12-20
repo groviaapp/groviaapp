@@ -1,0 +1,24 @@
+<div class="pointer-events-none fixed inset-x-0 top-4 z-50 flex flex-col items-center gap-3 px-4 sm:top-6">
+  <% { const __entries_1 = _each(L.announcements); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.announcement = __v_1;  L.__loop_announcement = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+    <div class="js_announcement pointer-events-auto flex w-full max-w-xl items-start gap-3 rounded-2xl border border-base-300 bg-base-100/95 p-4 text-start shadow-xl backdrop-blur-md transition duration-500 ease-out starting:-translate-y-4 starting:opacity-0" role="status">
+      <% if (L.announcement?.["type"] == "success") { %>
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"><span class="icon-[tabler--circle-check] size-5" aria-hidden="true"></span></span>
+      <% } else if (L.announcement?.["type"] == "warning") { %>
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning"><span class="icon-[tabler--alert-triangle] size-5" aria-hidden="true"></span></span>
+      <% } else if (L.announcement?.["type"] == "danger") { %>
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-error/15 text-error"><span class="icon-[tabler--alert-circle] size-5" aria-hidden="true"></span></span>
+      <% } else { %>
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-info/15 text-info"><span class="icon-[tabler--info-circle] size-5" aria-hidden="true"></span></span>
+      <% } %>
+      <div class="min-w-0 grow self-center [overflow-wrap:anywhere]">
+        <% if (L.announcement?.["title"]) { %><div class="font-semibold text-base-content"><%- (L.announcement?.["title"]) ?? '' %></div><% } %>
+        <div class="max-h-40 overflow-y-auto text-sm text-base-content/70 [&_a]:link [&_a]:link-primary"><%- (L.announcement?.["code"]) ?? '' %></div>
+      </div>
+      <% if (L.announcement?.["closable"]) { %>
+        <button type="button" class="js_announcment-remover heroui button button--ghost button--sm button--icon-only size-7.5 rounded-full shrink-0 text-base-content/60" data-id="<%- (L.announcement?.["announcement_id"]) ?? '' %>" aria-label='<%- (__("Close")) ?? '' %>' title='<%- (__("Close")) ?? '' %>'>
+          <span class="icon-[tabler--x] size-4" aria-hidden="true"></span>
+        </button>
+      <% } %>
+    </div>
+  <% } } } %>
+</div>

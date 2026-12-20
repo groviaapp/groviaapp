@@ -1,0 +1,30 @@
+<li class="flex gap-3 py-5 first:pt-0 last:pb-0 sm:gap-4">
+  <a class="shrink-0" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._birthday?.["user_name"]) ?? '' %>">
+    <img class="size-12 rounded-full object-cover sm:size-16" src="<%- (L._birthday?.["user_picture"]) ?? '' %>" alt="" loading="lazy">
+  </a>
+  <div class="flex min-w-0 grow flex-col gap-3">
+    <div class="flex items-start gap-3">
+      <div class="min-w-0 grow">
+        <div class="flex min-w-0 items-center gap-1">
+          <span class="name js_user-popover inline-flex min-w-0" data-uid="<%- (L._birthday?.["user_id"]) ?? '' %>">
+            <a class="truncate font-semibold text-base-content! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._birthday?.["user_name"]) ?? '' %>" title="<%- (L._birthday?.["user_fullname"]) ?? '' %>"><%- (L._birthday?.["user_fullname"]) ?? '' %></a>
+          </span>
+          <% if (L._birthday?.["user_verified"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("verified"), "_badge_type": ("user") }) %>
+          <% } %>
+        </div>
+        <div class="text-sm text-base-content/60"><%- (L._birthday?.["birthday_label"]) ?? '' %></div>
+      </div>
+      <% if (L._birthday?.["birthday_age"]) { %>
+        <span class="shrink-0 text-sm text-base-content/60">
+          <% if (L._birthday_type == "today") { %>
+            <%- (_mod(__("Turns %s"), "replace", "%s", L._birthday?.["birthday_age"])) ?? '' %>
+          <% } else { %>
+            <%- (_mod(__("%s years old"), "replace", "%s", L._birthday?.["birthday_age"])) ?? '' %>
+          <% } %>
+        </span>
+      <% } %>
+    </div>
+    <%- _inc("__birthday_wish.tpl", {}) %>
+  </div>
+</li>

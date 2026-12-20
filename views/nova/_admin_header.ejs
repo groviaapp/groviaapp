@@ -1,0 +1,942 @@
+<body data-chat-enabled="<%- (L.user?._data?.["user_chat_enabled"]) ?? '' %>" class="admin-shell font-sans antialiased [--plyr-color-main:var(--color-primary)]">
+
+  <div class="admin-frame flex min-h-dvh flex-col bg-base-200">
+
+    <!-- header -->
+    <div class="admin-topbar bg-base-100 border-base-300 sticky top-0 z-50 flex border-b">
+      <div class="w-full min-w-0">
+        <nav class="navbar h-full min-h-0 gap-2 px-4 py-0">
+
+          <!-- desktop sidebar toggle -->
+          <button type="button" id="admin-sidebar-toggle" class="btn btn-text btn-square btn-sm me-2 hidden lg:inline-flex"
+                  aria-expanded="true" aria-controls="layout-toggle" aria-label="<%- (__("Collapse sidebar")) ?? '' %>"
+                  data-label-collapse="<%- (__("Collapse sidebar")) ?? '' %>" data-label-expand="<%- (__("Expand sidebar")) ?? '' %>">
+            <span class="icon-[tabler--layout-sidebar] size-5" aria-hidden="true"></span>
+          </button>
+          <!-- sidebar toggle (mobile) -->
+          <button type="button" class="btn btn-square btn-sm admin-topbar-icon me-2 lg:hidden"
+                  aria-haspopup="dialog" aria-expanded="false" aria-controls="layout-toggle"
+                  data-overlay="#layout-toggle" aria-label="<%- (__("Menu")) ?? '' %>">
+            <span class="icon-[tabler--menu-2] size-4.5"></span>
+          </button>
+          <!-- sidebar toggle (mobile) -->
+
+          <span class="admin-topbar-title" title="<%- (_mod(L.page_title, "replace", "&rsaquo;", "›")) ?? '' %>"><%- (_mod(L.page_title, "replace", "&rsaquo;", "›")) ?? '' %></span>
+
+          <div class="grow"></div>
+
+          <!-- command palette trigger -->
+          <button type="button" id="admin-palette-trigger" class="admin-topbar-search"
+                  aria-haspopup="dialog" aria-expanded="false" aria-controls="admin-palette"
+                  data-overlay="#admin-palette" aria-label="<%- (__("Search")) ?? '' %>">
+            <span class="icon-[tabler--search] size-4.5 shrink-0" aria-hidden="true"></span>
+            <span class="admin-topbar-search-label"><%- (__("Search…")) ?? '' %></span>
+            <kbd class="kbd kbd-xs admin-topbar-search-kbd" aria-hidden="true"><span class="js_palette-mod">Ctrl</span> K</kbd>
+          </button>
+          <!-- command palette trigger -->
+
+          <div class="admin-topbar-chrome js_admin-topbar-chrome">
+            <a class="btn btn-square btn-sm admin-topbar-icon" href="<%- (L.system?.["system_url"]) ?? '' %>" target="_blank" title="<%- (__("Visit Website")) ?? '' %>" aria-label="<%- (__("Visit Website")) ?? '' %>">
+              <span class="icon-[tabler--world] size-4.5" aria-hidden="true"></span>
+            </a>
+            <%- _inc("_admin_header.friend_requests.tpl", {}) %>
+            <%- _inc("_admin_header.messages.tpl", {}) %>
+            <%- _inc("_admin_header.notifications.tpl", {}) %>
+          </div>
+
+        </nav>
+      </div>
+    </div>
+    <!-- header -->
+
+    <!-- sidebar -->
+    <aside id="layout-toggle"
+           class="admin-sidebar overlay overlay-open:translate-x-0 drawer drawer-start inset-y-0 start-0 hidden h-full [--auto-close:lg] sm:w-64 lg:block lg:translate-x-0 lg:shadow-none"
+           aria-label="<%- (__("Sidebar")) ?? '' %>" tabindex="-1">
+      <div class="drawer-body border-base-content/20 h-full border-e p-0">
+        <div class="flex h-full max-h-full flex-col">
+
+          <button type="button" class="btn btn-text btn-circle btn-sm absolute end-3 top-3 lg:hidden"
+                  aria-label="<%- (__("Close")) ?? '' %>" data-overlay="#layout-toggle">
+            <span class="icon-[tabler--x] size-5"></span>
+          </button>
+
+          <!-- brand -->
+          <a class="admin-sidebar-brand" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>" aria-label="<%- (__(L.system?.["system_title"])) ?? '' %> — <%- (__("Admin Panel")) ?? '' %>">
+            <% if (L.system?.["system_logo"]) { %>
+              <img class="admin-sidebar-logo<% if (L.system?.["system_logo_dark"]) { %> admin-sidebar-logo-light<% } %>" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["system_logo"])) %>" alt="">
+              <% if (L.system?.["system_logo_dark"]) { %>
+                <img class="admin-sidebar-logo admin-sidebar-logo-dark" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["system_logo_dark"])) %>" alt="">
+              <% } %>
+            <% } else { %>
+              <img class="admin-sidebar-logo" src="/images/favicon.svg" alt="">
+            <% } %>
+            <span class="admin-sidebar-brand-text">
+              <span class="admin-sidebar-brand-name"><%- (__(L.system?.["system_title"])) ?? '' %></span>
+              <span class="admin-sidebar-brand-sub"><%- (__("Admin Panel")) ?? '' %></span>
+            </span>
+          </a>
+          <!-- brand -->
+
+          <div class="js_admin-sidebar-scroll min-h-0 flex-1 overflow-y-auto pt-2">
+            <ul class="accordion menu menu-sm gap-0.5 px-4" id="admin-nav">
+              <!-- System -->
+              <li class="admin-nav-heading js_admin-nav-heading"><%- (__("System")) ?? '' %></li>
+              <!-- Dashboard -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>" class="px-2<% if (L.view == "dashboard") { %> menu-active<% } %>"><span class="icon-[tabler--gauge] size-4.5 shrink-0"></span><span class="grow"><%- (__("Dashboard")) ?? '' %></span></a>
+              </li>
+              <!-- Dashboard -->
+              <% if (L.user?._is_admin) { %>
+              <!-- Settings -->
+              <li class="accordion-item<% if (L.view == "settings") { %> active<% } %>" id="nav-settings">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-settings-collapse" aria-expanded="<% if (L.view == "settings") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--settings] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Settings")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-settings-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "settings") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-settings" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings" class="px-2<% if (L.view == "settings" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("System Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/posts" class="px-2<% if (L.view == "settings" && L.sub_view == "posts") { %> menu-active<% } %>"><span class="grow"><%- (__("Posts Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/ai" class="px-2<% if (L.view == "settings" && L.sub_view == "ai") { %> menu-active<% } %>"><span class="grow"><%- (__("AI Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/registration" class="px-2<% if (L.view == "settings" && L.sub_view == "registration") { %> menu-active<% } %>"><span class="grow"><%- (__("Registration Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/accounts" class="px-2<% if (L.view == "settings" && L.sub_view == "accounts") { %> menu-active<% } %>"><span class="grow"><%- (__("Accounts Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/email" class="px-2<% if (L.view == "settings" && L.sub_view == "email") { %> menu-active<% } %>"><span class="grow"><%- (__("Email Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/sms" class="px-2<% if (L.view == "settings" && L.sub_view == "sms") { %> menu-active<% } %>"><span class="grow"><%- (__("SMS Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/notifications" class="px-2<% if (L.view == "settings" && L.sub_view == "notifications") { %> menu-active<% } %>"><span class="grow"><%- (__("Notifications Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/chat" class="px-2<% if (L.view == "settings" && L.sub_view == "chat") { %> menu-active<% } %>"><span class="grow"><%- (__("Chat Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/live" class="px-2<% if (L.view == "settings" && L.sub_view == "live") { %> menu-active<% } %>"><span class="grow"><%- (__("Live Stream Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/uploads" class="px-2<% if (L.view == "settings" && L.sub_view == "uploads") { %> menu-active<% } %>"><span class="grow"><%- (__("Uploads Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/payments" class="px-2<% if (L.view == "settings" && L.sub_view == "payments") { %> menu-active<% } %>"><span class="grow"><%- (__("Payments Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/security" class="px-2<% if (L.view == "settings" && L.sub_view == "security") { %> menu-active<% } %>"><span class="grow"><%- (__("Security Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/limits" class="px-2<% if (L.view == "settings" && L.sub_view == "limits") { %> menu-active<% } %>"><span class="grow"><%- (__("Limits Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/socket" class="px-2<% if (L.view == "settings" && L.sub_view == "socket") { %> menu-active<% } %>"><span class="grow"><%- (__("Socket.io Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/redis" class="px-2<% if (L.view == "settings" && L.sub_view == "redis") { %> menu-active<% } %>"><span class="grow"><%- (__("Redis Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/analytics" class="px-2<% if (L.view == "settings" && L.sub_view == "analytics") { %> menu-active<% } %>"><span class="grow"><%- (__("Analytics Settings")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <!-- Settings -->
+              <!-- Design -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/design" class="px-2<% if (L.view == "design") { %> menu-active<% } %>"><span class="icon-[tabler--brush] size-4.5 shrink-0"></span><span class="grow"><%- (__("Design")) ?? '' %></span></a>
+              </li>
+              <!-- Design -->
+              <!-- Themes -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/themes" class="px-2<% if (L.view == "themes") { %> menu-active<% } %>"><span class="icon-[tabler--device-desktop] size-4.5 shrink-0"></span><span class="grow"><%- (__("Themes")) ?? '' %></span></a>
+              </li>
+              <!-- Themes -->
+              <!-- Languages -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/languages" class="px-2<% if (L.view == "languages") { %> menu-active<% } %>"><span class="icon-[tabler--language] size-4.5 shrink-0"></span><span class="grow"><%- (__("Languages")) ?? '' %></span></a>
+              </li>
+              <!-- Languages -->
+              <!-- Countries -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/countries" class="px-2<% if (L.view == "countries") { %> menu-active<% } %>"><span class="icon-[tabler--world] size-4.5 shrink-0"></span><span class="grow"><%- (__("Countries")) ?? '' %></span></a>
+              </li>
+              <!-- Countries -->
+              <!-- Currencies -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/currencies" class="px-2<% if (L.view == "currencies") { %> menu-active<% } %>"><span class="icon-[tabler--cash] size-4.5 shrink-0"></span><span class="grow"><%- (__("Currencies")) ?? '' %></span></a>
+              </li>
+              <!-- Currencies -->
+              <!-- Genders -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/genders" class="px-2<% if (L.view == "genders") { %> menu-active<% } %>"><span class="icon-[tabler--gender-bigender] size-4.5 shrink-0"></span><span class="grow"><%- (__("Genders")) ?? '' %></span></a>
+              </li>
+              <!-- Genders -->
+              <% } %>
+              <!-- System -->
+              <!-- Users -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_users_permission"])) { %>
+              <li class="admin-nav-heading js_admin-nav-heading"><%- (__("Users")) ?? '' %></li>
+              <!-- Users -->
+              <li class="accordion-item<% if (L.view == "users") { %> active<% } %>" id="nav-users">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-users-collapse" aria-expanded="<% if (L.view == "users") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--user] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Users")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-users-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "users") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-users" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users" class="px-2<% if (L.view == "users" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("List Users")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/moderators" class="px-2<% if (L.view == "users" && L.sub_view == "moderators") { %> menu-active<% } %>"><span class="grow"><%- (__("List Moderators")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/admins" class="px-2<% if (L.view == "users" && L.sub_view == "admins") { %> menu-active<% } %>"><span class="grow"><%- (__("List Admins")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/online" class="px-2<% if (L.view == "users" && L.sub_view == "online") { %> menu-active<% } %>"><span class="grow"><%- (__("List Online")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/banned" class="px-2<% if (L.view == "users" && L.sub_view == "banned") { %> menu-active<% } %>"><span class="grow"><%- (__("List Banned")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/not_activated" class="px-2<% if (L.view == "users" && L.sub_view == "not_activated") { %> menu-active<% } %>"><span class="grow"><%- (__("List Not Activated")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/pending" class="px-2<% if (L.view == "users" && L.sub_view == "pending") { %> menu-active<% } %>"><span class="grow"><%- (__("List Pending")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/stats" class="px-2<% if (L.view == "users" && L.sub_view == "stats") { %> menu-active<% } %>"><span class="grow"><%- (__("List Users Stats")) ?? '' %></span></a></li>
+                    <% if (L.user?._is_admin) { %>
+                      <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/add" class="px-2<% if (L.view == "users" && L.sub_view == "add") { %> menu-active<% } %>"><span class="grow"><%- (__("Add New User")) ?? '' %></span></a></li>
+                      <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/import" class="px-2<% if (L.view == "users" && L.sub_view == "import") { %> menu-active<% } %>"><span class="grow"><%- (__("Import Users")) ?? '' %></span></a></li>
+                    <% } %>
+                  </ul>
+                </div>
+              </li>
+              <!-- Users -->
+              <% if (L.user?._is_admin) { %>
+              <!-- Users Groups -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users_groups" class="px-2<% if (L.view == "users_groups") { %> menu-active<% } %>"><span class="icon-[tabler--users] size-4.5 shrink-0"></span><span class="grow"><%- (__("Users Groups")) ?? '' %></span></a>
+              </li>
+              <!-- Users Groups -->
+              <% } %>
+              <% if (L.user?._is_admin) { %>
+              <!-- Permissions Groups -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/permissions_groups" class="px-2<% if (L.view == "permissions_groups") { %> menu-active<% } %>"><span class="icon-[tabler--key] size-4.5 shrink-0"></span><span class="grow"><%- (__("Permissions Groups")) ?? '' %></span></a>
+              </li>
+              <!-- Permissions Groups -->
+              <% } %>
+              <!-- Users -->
+              <% } %>
+              <!-- Modules -->
+              <li class="admin-nav-heading js_admin-nav-heading"><%- (__("Modules")) ?? '' %></li>
+              <!-- Stories -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_stories_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "stories") { %> active<% } %>" id="nav-stories">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-stories-collapse" aria-expanded="<% if (L.view == "stories") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--history-toggle] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Stories")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-stories-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "stories") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-stories" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <% if (L.user?._is_admin) { %>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/stories" class="px-2<% if (L.view == "stories" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("Settings")) ?? '' %></span></a></li>
+                    <% } %>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/stories/music" class="px-2<% if (L.view == "stories" && (L.sub_view == "music" || L.sub_view == "add_music" || L.sub_view == "edit_music")) { %> menu-active<% } %>"><span class="grow"><%- (__("Music Library")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/stories/list" class="px-2<% if (L.view == "stories" && L.sub_view == "list") { %> menu-active<% } %>"><span class="grow"><%- (__("List Stories")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Stories -->
+              <!-- Posts -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_posts_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "posts") { %> active<% } %>" id="nav-posts">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-posts-collapse" aria-expanded="<% if (L.view == "posts") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--news] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Posts")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-posts-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "posts") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-posts" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/posts" class="px-2<% if (L.view == "posts" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("List Posts")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/posts/pending" class="px-2<% if (L.view == "posts" && L.sub_view == "pending") { %> menu-active<% } %>"><span class="grow"><%- (__("List Pending Posts")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/posts/videos_categories" class="px-2<% if (L.view == "posts" && L.sub_view == "videos_categories") { %> menu-active<% } %>"><span class="grow"><%- (__("List Videos Categories")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/posts/live_categories" class="px-2<% if (L.view == "posts" && L.sub_view == "live_categories") { %> menu-active<% } %>"><span class="grow"><%- (__("List Live Categories")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Posts -->
+              <!-- Pages -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_pages_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "pages") { %> active<% } %>" id="nav-pages">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-pages-collapse" aria-expanded="<% if (L.view == "pages") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--flag] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Pages")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-pages-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "pages") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-pages" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/pages" class="px-2<% if (L.view == "pages" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("List Pages")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/pages/categories" class="px-2<% if (L.view == "pages" && L.sub_view == "categories") { %> menu-active<% } %>"><span class="grow"><%- (__("List Categories")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Pages -->
+              <!-- Groups -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_groups_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "groups") { %> active<% } %>" id="nav-groups">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-groups-collapse" aria-expanded="<% if (L.view == "groups") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--users] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Groups")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-groups-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "groups") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-groups" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/groups" class="px-2<% if (L.view == "groups" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("List Groups")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/groups/categories" class="px-2<% if (L.view == "groups" && L.sub_view == "categories") { %> menu-active<% } %>"><span class="grow"><%- (__("List Categories")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Groups -->
+              <!-- Events -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_events_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "events") { %> active<% } %>" id="nav-events">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-events-collapse" aria-expanded="<% if (L.view == "events") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--calendar] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Events")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-events-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "events") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-events" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/events" class="px-2<% if (L.view == "events" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("List Events")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/events/categories" class="px-2<% if (L.view == "events" && L.sub_view == "categories") { %> menu-active<% } %>"><span class="grow"><%- (__("List Categories")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Events -->
+              <!-- Blogs -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_blogs_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "blogs") { %> active<% } %>" id="nav-blogs">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-blogs-collapse" aria-expanded="<% if (L.view == "blogs") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--brand-blogger] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Blogs")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-blogs-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "blogs") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-blogs" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/blogs" class="px-2<% if (L.view == "blogs" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("List Blogs")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/blogs/categories" class="px-2<% if (L.view == "blogs" && L.sub_view == "categories") { %> menu-active<% } %>"><span class="grow"><%- (__("List Categories")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Blogs -->
+              <!-- Offers -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_offers_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "offers") { %> active<% } %>" id="nav-offers">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-offers-collapse" aria-expanded="<% if (L.view == "offers") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--tag] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Offers")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-offers-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "offers") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-offers" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/offers" class="px-2<% if (L.view == "offers" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("List Offers")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/offers/categories" class="px-2<% if (L.view == "offers" && L.sub_view == "categories") { %> menu-active<% } %>"><span class="grow"><%- (__("List Categories")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Offers -->
+              <!-- Jobs -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_jobs_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "jobs") { %> active<% } %>" id="nav-jobs">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-jobs-collapse" aria-expanded="<% if (L.view == "jobs") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--briefcase] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Jobs")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-jobs-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "jobs") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-jobs" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/jobs" class="px-2<% if (L.view == "jobs" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("List Jobs")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/jobs/categories" class="px-2<% if (L.view == "jobs" && L.sub_view == "categories") { %> menu-active<% } %>"><span class="grow"><%- (__("List Categories")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Jobs -->
+              <!-- Courses -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_courses_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "courses") { %> active<% } %>" id="nav-courses">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-courses-collapse" aria-expanded="<% if (L.view == "courses") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--book] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Courses")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-courses-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "courses") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-courses" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/courses" class="px-2<% if (L.view == "courses" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("List Courses")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/courses/categories" class="px-2<% if (L.view == "courses" && L.sub_view == "categories") { %> menu-active<% } %>"><span class="grow"><%- (__("List Categories")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Courses -->
+              <!-- Forums -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_forums_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "forums") { %> active<% } %>" id="nav-forums">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-forums-collapse" aria-expanded="<% if (L.view == "forums") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--messages] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Forums")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-forums-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "forums") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-forums" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/forums" class="px-2<% if (L.view == "forums" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("List Forums")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/forums/threads" class="px-2<% if (L.view == "forums" && L.sub_view == "threads") { %> menu-active<% } %>"><span class="grow"><%- (__("List Threads")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/forums/replies" class="px-2<% if (L.view == "forums" && L.sub_view == "replies") { %> menu-active<% } %>"><span class="grow"><%- (__("List Replies")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Forums -->
+              <!-- Movies -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_movies_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "movies") { %> active<% } %>" id="nav-movies">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-movies-collapse" aria-expanded="<% if (L.view == "movies") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--movie] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Movies")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-movies-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "movies") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-movies" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/movies" class="px-2<% if (L.view == "movies" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("List Movies")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/movies/genres" class="px-2<% if (L.view == "movies" && L.sub_view == "genres") { %> menu-active<% } %>"><span class="grow"><%- (__("List Genres")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Movies -->
+              <!-- Games -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_games_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "games") { %> active<% } %>" id="nav-games">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-games-collapse" aria-expanded="<% if (L.view == "games") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--device-gamepad-2] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Games")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-games-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "games") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-games" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/games" class="px-2<% if (L.view == "games" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("List Games")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/games/genres" class="px-2<% if (L.view == "games" && L.sub_view == "genres") { %> menu-active<% } %>"><span class="grow"><%- (__("List Genres")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Games -->
+              <!-- Modules -->
+              <!-- Money -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_ads_permission"]) || (L.user?._is_moderator && L.system?.["mods_wallet_permission"]) || (L.user?._is_moderator && L.system?.["mods_pro_permission"]) || (L.user?._is_moderator && L.system?.["mods_affiliates_permission"]) || (L.user?._is_moderator && L.system?.["mods_points_permission"]) || (L.user?._is_moderator && L.system?.["mods_marketplace_permission"]) || (L.user?._is_moderator && L.system?.["mods_funding_permission"]) || (L.user?._is_moderator && L.system?.["mods_monetization_permission"]) || (L.user?._is_moderator && L.system?.["mods_dating_permission"]) || (L.user?._is_moderator && L.system?.["mods_tips_permission"])) { %>
+              <li class="admin-nav-heading js_admin-nav-heading"><%- (__("Money")) ?? '' %></li>
+              <!-- Earnings -->
+              <% if (L.user?._is_admin) { %>
+              <li class="accordion-item<% if (L.view == "earnings") { %> active<% } %>" id="nav-earnings">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-earnings-collapse" aria-expanded="<% if (L.view == "earnings") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--chart-line] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Earnings")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-earnings-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "earnings") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-earnings" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/earnings" class="px-2<% if (L.view == "earnings" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("Payments")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/earnings/commissions" class="px-2<% if (L.view == "earnings" && L.sub_view == "commissions") { %> menu-active<% } %>"><span class="grow"><%- (__("Commissions")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/earnings/packages" class="px-2<% if (L.view == "earnings" && L.sub_view == "packages") { %> menu-active<% } %>"><span class="grow"><%- (__("Pro Packages")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/earnings/movies" class="px-2<% if (L.view == "earnings" && L.sub_view == "movies") { %> menu-active<% } %>"><span class="grow"><%- (__("Movies")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/earnings/paid_modules" class="px-2<% if (L.view == "earnings" && L.sub_view == "paid_modules") { %> menu-active<% } %>"><span class="grow"><%- (__("Paid Modules")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Earnings -->
+              <!-- Payouts -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && (L.system?.["mods_wallet_permission"] || L.system?.["mods_affiliates_permission"] || L.system?.["mods_points_permission"] || L.system?.["mods_marketplace_permission"] || L.system?.["mods_funding_permission"] || L.system?.["mods_monetization_permission"]))) { %>
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/payouts" class="px-2<% if (L.view == "payouts") { %> menu-active<% } %>"><span class="icon-[tabler--send] size-4.5 shrink-0"></span><span class="grow"><%- (__("Payouts")) ?? '' %></span></a>
+              </li>
+              <% } %>
+              <!-- Payouts -->
+              <!-- Ads -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_ads_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "ads") { %> active<% } %>" id="nav-ads">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-ads-collapse" aria-expanded="<% if (L.view == "ads") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--target] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Ads")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-ads-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "ads") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-ads" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/ads" class="px-2<% if (L.view == "ads" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("Ads Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/ads/users_ads" class="px-2<% if (L.view == "ads" && L.sub_view == "users_ads") { %> menu-active<% } %>"><span class="grow"><%- (__("List Users Ads")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/ads/system_ads" class="px-2<% if (L.view == "ads" && L.sub_view == "system_ads") { %> menu-active<% } %>"><span class="grow"><%- (__("List System Ads")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Ads -->
+              <!-- Wallet -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_wallet_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "wallet") { %> active<% } %>" id="nav-wallet">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-wallet-collapse" aria-expanded="<% if (L.view == "wallet") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--wallet] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Wallet")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-wallet-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "wallet") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-wallet" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/wallet" class="px-2<% if (L.view == "wallet" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("Wallet Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/wallet/payments" class="px-2<% if (L.view == "wallet" && L.sub_view == "payments") { %> menu-active<% } %>"><span class="grow"><%- (__("Payment Requests")) ?? '' %></span><% if (L.wallet_payments_insights) { %><span class="badge badge-sm badge-error rounded-full"><%- (L.wallet_payments_insights) ?? '' %></span><% } %></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Wallet -->
+              <!-- Pro System -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_pro_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "pro") { %> active<% } %>" id="nav-pro">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-pro-collapse" aria-expanded="<% if (L.view == "pro") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--stack-2] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Pro System")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-pro-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "pro") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-pro" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/pro" class="px-2<% if (L.view == "pro" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("Pro Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/pro/packages" class="px-2<% if (L.view == "pro" && L.sub_view == "packages") { %> menu-active<% } %>"><span class="grow"><%- (__("List Packages")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/pro/subscribers" class="px-2<% if (L.view == "pro" && L.sub_view == "subscribers") { %> menu-active<% } %>"><span class="grow"><%- (__("List Subscribers")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Pro System -->
+              <!-- Affiliates -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_affiliates_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "affiliates") { %> active<% } %>" id="nav-affiliates">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-affiliates-collapse" aria-expanded="<% if (L.view == "affiliates") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--arrows-exchange] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Affiliates")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-affiliates-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "affiliates") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-affiliates" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/affiliates" class="px-2<% if (L.view == "affiliates" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("Affiliates Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/affiliates/payments" class="px-2<% if (L.view == "affiliates" && L.sub_view == "payments") { %> menu-active<% } %>"><span class="grow"><%- (__("Payment Requests")) ?? '' %></span><% if (L.affiliates_payments_insights) { %><span class="badge badge-sm badge-error rounded-full"><%- (L.affiliates_payments_insights) ?? '' %></span><% } %></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Affiliates -->
+              <!-- Points -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_points_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "points") { %> active<% } %>" id="nav-points">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-points-collapse" aria-expanded="<% if (L.view == "points") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--pig-money] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Points System")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-points-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "points") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-points" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/points" class="px-2<% if (L.view == "points" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("Points Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/points/payments" class="px-2<% if (L.view == "points" && L.sub_view == "payments") { %> menu-active<% } %>"><span class="grow"><%- (__("Payment Requests")) ?? '' %></span><% if (L.points_payments_insights) { %><span class="badge badge-sm badge-error rounded-full"><%- (L.points_payments_insights) ?? '' %></span><% } %></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Points -->
+              <!-- Paid Modules -->
+              <% if (L.user?._is_admin) { %>
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/paid_modules" class="px-2<% if (L.view == "paid_modules") { %> menu-active<% } %>"><span class="icon-[tabler--report-money] size-4.5 shrink-0"></span><span class="grow"><%- (__("Paid Modules")) ?? '' %></span></a>
+              </li>
+              <% } %>
+              <!-- Paid Modules -->
+              <!-- Market -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_marketplace_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "market") { %> active<% } %>" id="nav-market">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-market-collapse" aria-expanded="<% if (L.view == "market") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--shopping-bag] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Marketplace")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-market-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "market") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-market" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/market" class="px-2<% if (L.view == "market" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("Market Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/market/products" class="px-2<% if (L.view == "market" && L.sub_view == "products") { %> menu-active<% } %>"><span class="grow"><%- (__("List Products")) ?? '' %></span></a></li>
+                    <% if (L.licence_monetization) { %>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/market/orders" class="px-2<% if (L.view == "market" && L.sub_view == "orders") { %> menu-active<% } %>"><span class="grow"><%- (__("List Orders")) ?? '' %></span></a></li>
+                    <% } %>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/market/categories" class="px-2<% if (L.view == "market" && L.sub_view == "categories") { %> menu-active<% } %>"><span class="grow"><%- (__("List Categories")) ?? '' %></span></a></li>
+                    <% if (L.licence_monetization) { %>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/market/payments" class="px-2<% if (L.view == "market" && L.sub_view == "payments") { %> menu-active<% } %>"><span class="grow"><%- (__("Payment Requests")) ?? '' %></span><% if (L.marketplace_payments_insights) { %><span class="badge badge-sm badge-error rounded-full"><%- (L.marketplace_payments_insights) ?? '' %></span><% } %></a></li>
+                    <% } %>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Market -->
+              <!-- Funding -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_funding_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "funding") { %> active<% } %>" id="nav-funding">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-funding-collapse" aria-expanded="<% if (L.view == "funding") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--coin] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Funding")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-funding-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "funding") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-funding" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/funding" class="px-2<% if (L.view == "funding" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("Funding Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/funding/payments" class="px-2<% if (L.view == "funding" && L.sub_view == "payments") { %> menu-active<% } %>"><span class="grow"><%- (__("Payment Requests")) ?? '' %></span><% if (L.funding_payments_insights) { %><span class="badge badge-sm badge-error rounded-full"><%- (L.funding_payments_insights) ?? '' %></span><% } %></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/funding/requests" class="px-2<% if (L.view == "funding" && L.sub_view == "requests") { %> menu-active<% } %>"><span class="grow"><%- (__("Funding Requests")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/funding/categories" class="px-2<% if (L.view == "funding" && (L.sub_view == "categories" || L.sub_view == "add_category" || L.sub_view == "edit_category")) { %> menu-active<% } %>"><span class="grow"><%- (__("Categories")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Funding -->
+              <!-- Monetization -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_monetization_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "monetization") { %> active<% } %>" id="nav-monetization">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-monetization-collapse" aria-expanded="<% if (L.view == "monetization") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--coins] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Monetization")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-monetization-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "monetization") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-monetization" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/monetization" class="px-2<% if (L.view == "monetization" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("Monetization Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/monetization/payments" class="px-2<% if (L.view == "monetization" && L.sub_view == "payments") { %> menu-active<% } %>"><span class="grow"><%- (__("Payment Requests")) ?? '' %></span><% if (L.monetization_payments_insights) { %><span class="badge badge-sm badge-error rounded-full"><%- (L.monetization_payments_insights) ?? '' %></span><% } %></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Monetization -->
+              <!-- Dating -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_dating_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "dating") { %> active<% } %>" id="nav-dating">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-dating-collapse" aria-expanded="<% if (L.view == "dating") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--heart] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Dating")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-dating-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "dating") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-dating" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <% if (L.user?._is_admin) { %>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating" class="px-2<% if (L.view == "dating" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("Dashboard")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/settings" class="px-2<% if (L.view == "dating" && L.sub_view == "settings") { %> menu-active<% } %>"><span class="grow"><%- (__("Dating Settings")) ?? '' %></span></a></li>
+                    <% } %>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/photos" class="px-2<% if (L.view == "dating" && L.sub_view == "photos") { %> menu-active<% } %>"><span class="grow"><%- (__("Photos In Review")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/members" class="px-2<% if (L.view == "dating" && (L.sub_view == "members" || L.sub_view == "edit_member")) { %> menu-active<% } %>"><span class="grow"><%- (__("List Members")) ?? '' %></span></a></li>
+                    <% if (L.user?._is_admin) { %>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/interests" class="px-2<% if (L.view == "dating" && (L.sub_view == "interests" || L.sub_view == "add_interest" || L.sub_view == "edit_interest")) { %> menu-active<% } %>"><span class="grow"><%- (__("List Interests")) ?? '' %></span></a></li>
+                    <% } %>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Dating -->
+              <!-- Tips -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_tips_permission"])) { %>
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/tips" class="px-2<% if (L.view == "tips") { %> menu-active<% } %>"><span class="icon-[tabler--currency-dollar] size-4.5 shrink-0"></span><span class="grow"><%- (__("Tips")) ?? '' %></span></a>
+              </li>
+              <% } %>
+              <!-- Tips -->
+              <% } %>
+              <!-- Money -->
+              <!-- Payments -->
+              <% if (L.user?._is_admin || L.user?._is_moderator && L.system?.["mods_payments_permission"]) { %>
+              <li class="admin-nav-heading js_admin-nav-heading"><%- (__("Payments")) ?? '' %></li>
+              <!-- CoinPayments -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/coinpayments" class="px-2<% if (L.view == "coinpayments") { %> menu-active<% } %>"><span class="icon-[tabler--currency-bitcoin] size-4.5 shrink-0"></span><span class="grow"><%- (__("CoinPayments")) ?? '' %></span></a>
+              </li>
+              <!-- CoinPayments -->
+              <!-- Bank Receipts -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/bank" class="px-2<% if (L.view == "bank") { %> menu-active<% } %>"><span class="icon-[tabler--building-bank] size-4.5 shrink-0"></span><span class="grow"><%- (__("Bank Receipts")) ?? '' %></span><% if (L.bank_transfers_insights) { %><span class="badge badge-sm badge-error rounded-full"><%- (L.bank_transfers_insights) ?? '' %></span><% } %></a>
+              </li>
+              <!-- Bank Receipts -->
+              <% } %>
+              <!-- Payments -->
+              <!-- Customization -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_customization_permission"])) { %>
+              <li class="admin-nav-heading js_admin-nav-heading"><%- (__("Customization")) ?? '' %></li>
+              <!-- Custom Fields -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/custom_fields" class="px-2<% if (L.view == "custom_fields") { %> menu-active<% } %>"><span class="icon-[tabler--menu-2] size-4.5 shrink-0"></span><span class="grow"><%- (__("Custom Fields")) ?? '' %></span></a>
+              </li>
+              <!-- Custom Fields -->
+              <!-- Static Pages -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/static" class="px-2<% if (L.view == "static") { %> menu-active<% } %>"><span class="icon-[tabler--file] size-4.5 shrink-0"></span><span class="grow"><%- (__("Static Pages")) ?? '' %></span></a>
+              </li>
+              <!-- Static Pages -->
+              <!-- Colored Posts -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/colored_posts" class="px-2<% if (L.view == "colored_posts") { %> menu-active<% } %>"><span class="icon-[tabler--palette] size-4.5 shrink-0"></span><span class="grow"><%- (__("Colored Posts")) ?? '' %></span></a>
+              </li>
+              <!-- Colored Posts -->
+              <!-- Widgets -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/widgets" class="px-2<% if (L.view == "widgets") { %> menu-active<% } %>"><span class="icon-[tabler--puzzle] size-4.5 shrink-0"></span><span class="grow"><%- (__("Widgets")) ?? '' %></span></a>
+              </li>
+              <!-- Widgets -->
+              <!-- Reactions -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/reactions" class="px-2<% if (L.view == "reactions") { %> menu-active<% } %>"><span class="icon-[tabler--mood-smile] size-4.5 shrink-0"></span><span class="grow"><%- (__("Reactions")) ?? '' %></span></a>
+              </li>
+              <!-- Reactions -->
+              <!-- Stickers -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/stickers" class="px-2<% if (L.view == "stickers") { %> menu-active<% } %>"><span class="icon-[tabler--hand-love-you] size-4.5 shrink-0"></span><span class="grow"><%- (__("Stickers")) ?? '' %></span></a>
+              </li>
+              <!-- Stickers -->
+              <!-- Gifts -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/gifts" class="px-2<% if (L.view == "gifts") { %> menu-active<% } %>"><span class="icon-[tabler--gift] size-4.5 shrink-0"></span><span class="grow"><%- (__("Gifts")) ?? '' %></span></a>
+              </li>
+              <!-- Gifts -->
+              <!-- Merits -->
+              <% if (L.user?._is_admin) { %>
+              <li class="accordion-item<% if (L.view == "merits") { %> active<% } %>" id="nav-merits">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-merits-collapse" aria-expanded="<% if (L.view == "merits") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--star] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Merits")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-merits-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "merits") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-merits" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/merits" class="px-2<% if (L.view == "merits" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("Merits Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/merits/categories" class="px-2<% if (L.view == "merits" && L.sub_view == "categories") { %> menu-active<% } %>"><span class="grow"><%- (__("List Categories")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Merits -->
+              <% } %>
+              <!-- Customization -->
+              <!-- Developers -->
+              <% if (L.user?._is_admin || L.user?._is_moderator && L.system?.["mods_developers_permission"]) { %>
+              <li class="admin-nav-heading js_admin-nav-heading"><%- (__("Developers")) ?? '' %></li>
+              <!-- Developers -->
+              <li class="accordion-item<% if (L.view == "developers") { %> active<% } %>" id="nav-developers">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-developers-collapse" aria-expanded="<% if (L.view == "developers") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--stack-2] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Developers")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-developers-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "developers") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-developers" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/developers" class="px-2<% if (L.view == "developers" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("Developers Settings")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/developers/apps" class="px-2<% if (L.view == "developers" && L.sub_view == "apps") { %> menu-active<% } %>"><span class="grow"><%- (__("List Apps")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/developers/categories" class="px-2<% if (L.view == "developers" && L.sub_view == "categories") { %> menu-active<% } %>"><span class="grow"><%- (__("List Categories")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <!-- Developers -->
+              <% } %>
+              <!-- Developers -->
+              <!-- Support -->
+              <% if (L.system?.["support_center_enabled"]) { %>
+              <li class="admin-nav-heading js_admin-nav-heading"><%- (__("Support Center")) ?? '' %></li>
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/support" class="px-2<% if (L.view == "support") { %> menu-active<% } %>"><span class="icon-[tabler--headset] size-4.5 shrink-0"></span><span class="grow"><%- (__("Support Center")) ?? '' %></span></a>
+              </li>
+              <% } %>
+              <!-- Support -->
+              <!-- Moderation -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_reports_permission"]) || (L.user?._is_moderator && L.system?.["mods_spam_permission"]) || (L.user?._is_moderator && L.system?.["mods_blacklist_permission"]) || (L.user?._is_moderator && L.system?.["mods_verifications_permission"]) || (L.user?._is_moderator && L.system?.["mods_users_permission"])) { %>
+              <li class="admin-nav-heading js_admin-nav-heading"><%- (__("Moderation")) ?? '' %></li>
+              <!-- Reports -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_reports_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "reports") { %> active<% } %>" id="nav-reports">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-reports-collapse" aria-expanded="<% if (L.view == "reports") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--alert-triangle] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Reports")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-reports-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "reports") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-reports" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/reports" class="px-2<% if (L.view == "reports" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("List reports")) ?? '' %></span><% if (L.reports_insights) { %><span class="badge badge-sm badge-error rounded-full"><%- (L.reports_insights) ?? '' %></span><% } %></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/reports/categories" class="px-2<% if (L.view == "reports" && L.sub_view == "categories") { %> menu-active<% } %>"><span class="grow"><%- (__("List Categories")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Reports -->
+              <!-- Spam -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_spam_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "spam") { %> active<% } %>" id="nav-spam">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-spam-collapse" aria-expanded="<% if (L.view == "spam") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--shield-x] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Spam Control")) ?? '' %></span>
+                  <% if (L.view != "spam" && L.spam_insights?.["review"]) { %><span class="badge badge-sm badge-warning rounded-full"><%- (L.spam_insights?.["review"]) ?? '' %></span><% } %>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-spam-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "spam") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-spam" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <% if (L.user?._is_admin) { %>
+                      <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/settings" class="px-2<% if (L.view == "spam" && (L.sub_view == "settings" || L.sub_view == "rules" || L.sub_view == "guide")) { %> menu-active<% } %>"><span class="grow"><%- (__("Settings")) ?? '' %></span></a></li>
+                    <% } else { %>
+                      <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/rules" class="px-2<% if (L.view == "spam" && (L.sub_view == "rules" || L.sub_view == "guide")) { %> menu-active<% } %>"><span class="grow"><%- (__("Rules")) ?? '' %></span></a></li>
+                    <% } %>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam" class="px-2<% if (L.view == "spam" && (L.sub_view == "" || L.sub_view == "reported" || L.sub_view == "held")) { %> menu-active<% } %>"><span class="grow"><%- (__("Spam Review")) ?? '' %></span><% if (L.spam_insights?.["review"]) { %><span class="badge badge-sm badge-warning rounded-full"><%- (L.spam_insights?.["review"]) ?? '' %></span><% } %></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/spammers" class="px-2<% if (L.view == "spam" && (L.sub_view == "spammers")) { %> menu-active<% } %>"><span class="grow"><%- (__("Spammers")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/spam/marked" class="px-2<% if (L.view == "spam" && (L.sub_view == "marked" || L.sub_view == "log")) { %> menu-active<% } %>"><span class="grow"><%- (__("Spam History")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Spam -->
+              <!-- Blacklist -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_blacklist_permission"])) { %>
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/blacklist" class="px-2<% if (L.view == "blacklist") { %> menu-active<% } %>"><span class="icon-[tabler--circle-minus] size-4.5 shrink-0"></span><span class="grow"><%- (__("Blacklist")) ?? '' %></span></a>
+              </li>
+              <% } %>
+              <!-- Blacklist -->
+              <!-- Verification -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_verifications_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "verification") { %> active<% } %>" id="nav-verification">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-verification-collapse" aria-expanded="<% if (L.view == "verification") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--circle-check] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Verification")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-verification-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "verification") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-verification" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/verification" class="px-2<% if (L.view == "verification" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("List Requests")) ?? '' %></span><% if (L.verification_requests_insights) { %><span class="badge badge-sm badge-error rounded-full"><%- (L.verification_requests_insights) ?? '' %></span><% } %></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/verification/users" class="px-2<% if (L.view == "verification" && L.sub_view == "users") { %> menu-active<% } %>"><span class="grow"><%- (__("List Verified Users")) ?? '' %></span></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/verification/pages" class="px-2<% if (L.view == "verification" && L.sub_view == "pages") { %> menu-active<% } %>"><span class="grow"><%- (__("List Verified Pages")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Verification -->
+              <!-- Profile Photos -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_users_permission"])) { %>
+              <li class="accordion-item<% if (L.view == "profile_photos") { %> active<% } %>" id="nav-profile-photos">
+                <button type="button" class="accordion-toggle accordion-item-active:bg-neutral/10 inline-flex w-full items-center gap-2 p-2 text-start text-sm font-normal" aria-controls="nav-profile-photos-collapse" aria-expanded="<% if (L.view == "profile_photos") { %>true<% } else { %>false<% } %>">
+                  <span class="icon-[tabler--user-square-rounded] size-4.5 shrink-0"></span>
+                  <span class="grow"><%- (__("Profile Photos")) ?? '' %></span>
+                  <span class="icon-[tabler--chevron-right] accordion-item-active:rotate-90 size-4.5 shrink-0 transition-transform duration-300 rtl:rotate-180"></span>
+                </button>
+                <div id="nav-profile-photos-collapse" class="accordion-content mt-1 w-full overflow-hidden transition-[height] duration-300<% if (L.view == "profile_photos") { %><% } else { %> hidden<% } %>" aria-labelledby="nav-profile-photos" role="region">
+                  <ul class="space-y-1 ps-4">
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/profile_photos" class="px-2<% if (L.view == "profile_photos" && L.sub_view == "") { %> menu-active<% } %>"><span class="grow"><%- (__("Pending Review")) ?? '' %></span><% if (L.profile_photos_insights) { %><span class="badge badge-sm badge-error rounded-full"><%- (L.profile_photos_insights) ?? '' %></span><% } %></a></li>
+                    <li><a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/profile_photos/reasons" class="px-2<% if (L.view == "profile_photos" && (L.sub_view == "reasons" || L.sub_view == "add_reason" || L.sub_view == "edit_reason")) { %> menu-active<% } %>"><span class="grow"><%- (__("Decline Messages")) ?? '' %></span></a></li>
+                  </ul>
+                </div>
+              </li>
+              <% } %>
+              <!-- Profile Photos -->
+              <% } %>
+              <!-- Moderation -->
+              <!-- Tools -->
+              <% if (L.user?._is_admin) { %>
+              <li class="admin-nav-heading js_admin-nav-heading"><%- (__("Tools")) ?? '' %></li>
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/tools/faker" class="px-2<% if (L.view == "tools" && L.sub_view == "faker") { %> menu-active<% } %>"><span class="icon-[tabler--users-plus] size-4.5 shrink-0"></span><span class="grow"><%- (__("Fake Generator")) ?? '' %></span></a>
+              </li>
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/tools/auto-connect" class="px-2<% if (L.view == "tools" && L.sub_view == "auto-connect") { %> menu-active<% } %>"><span class="icon-[tabler--plug-connected] size-4.5 shrink-0"></span><span class="grow"><%- (__("Auto Connect")) ?? '' %></span></a>
+              </li>
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/tools/garbage-collector" class="px-2<% if (L.view == "tools" && L.sub_view == "garbage-collector") { %> menu-active<% } %>"><span class="icon-[tabler--trash] size-4.5 shrink-0"></span><span class="grow"><%- (__("Garbage Collector")) ?? '' %></span></a>
+              </li>
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/tools/search-index" class="px-2<% if (L.view == "tools" && L.sub_view == "search-index") { %> menu-active<% } %>"><span class="icon-[tabler--search] size-4.5 shrink-0"></span><span class="grow"><%- (__("Search Index")) ?? '' %></span></a>
+              </li>
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/sitemap" class="px-2<% if (L.view == "sitemap") { %> menu-active<% } %>"><span class="icon-[tabler--sitemap] size-4.5 shrink-0"></span><span class="grow"><%- (__("Sitemap")) ?? '' %></span></a>
+              </li>
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/tools/backups" class="px-2<% if (L.view == "tools" && L.sub_view == "backups") { %> menu-active<% } %>"><span class="icon-[tabler--database-export] size-4.5 shrink-0"></span><span class="grow"><%- (__("Backup Database & Files")) ?? '' %></span></a>
+              </li>
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/tools/cronjob" class="px-2<% if (L.view == "tools" && L.sub_view == "cronjob") { %> menu-active<% } %>"><span class="icon-[tabler--clock] size-4.5 shrink-0"></span><span class="grow"><%- (__("Cronjob")) ?? '' %></span></a>
+              </li>
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/tools/reset" class="px-2<% if (L.view == "tools" && L.sub_view == "reset") { %> menu-active<% } %>"><span class="icon-[tabler--refresh] size-4.5 shrink-0"></span><span class="grow"><%- (__("Factory Reset")) ?? '' %></span></a>
+              </li>
+              <% } %>
+              <!-- Tools -->
+              <!-- Reach -->
+              <% if (L.user?._is_admin || (L.user?._is_moderator && L.system?.["mods_reach_permission"])) { %>
+              <li class="admin-nav-heading js_admin-nav-heading"><%- (__("Reach")) ?? '' %></li>
+              <!-- Announcements -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/announcements" class="px-2<% if (L.view == "announcements") { %> menu-active<% } %>"><span class="icon-[tabler--speakerphone] size-4.5 shrink-0"></span><span class="grow"><%- (__("Announcements")) ?? '' %></span></a>
+              </li>
+              <!-- Announcements -->
+              <!-- Notifications -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/notifications" class="px-2<% if (L.view == "notifications") { %> menu-active<% } %>"><span class="icon-[tabler--bell] size-4.5 shrink-0"></span><span class="grow"><%- (__("Mass Notifications")) ?? '' %></span></a>
+              </li>
+              <!-- Notifications -->
+              <!-- Newsletter -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/newsletter" class="px-2<% if (L.view == "newsletter") { %> menu-active<% } %>"><span class="icon-[tabler--send] size-4.5 shrink-0"></span><span class="grow"><%- (__("Newsletter")) ?? '' %></span></a>
+              </li>
+              <!-- Newsletter -->
+              <% } %>
+              <!-- Reach -->
+              <!-- Plugins -->
+              <% if (L.user?._is_admin) { %>
+              <li class="admin-nav-heading js_admin-nav-heading"><%- (__("Plugins")) ?? '' %></li>
+              <!-- Manage Plugins -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/plugins" class="px-2<% if (L.view == "plugins") { %> menu-active<% } %>"><span class="icon-[tabler--puzzle] size-4.5 shrink-0"></span><span class="grow"><%- (__("Manage Plugins")) ?? '' %></span></a>
+              </li>
+              <!-- Manage Plugins -->
+              <!-- Plugins Pages -->
+              <% { const __entries_1 = _each(L.plugins_admin_nav); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.plugin_nav = __v_1;  L.__loop_plugin_nav = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                <li>
+                  <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/plugin/<%- (L.plugin_nav?.["slug"]) ?? '' %>/<%- (L.plugin_nav?.["page"]) ?? '' %>" class="px-2<% if (L.view == "plugin" && L.sub_view == L.plugin_nav?.["slug"] && L.plugin_page?.["page"] == L.plugin_nav?.["page"]) { %> menu-active<% } %>"><span class="icon-[tabler--plug-connected] size-4.5 shrink-0"></span><span class="grow truncate" title="<%- (L.plugin_nav?.["title"]) ?? '' %>"><%- (L.plugin_nav?.["title"]) ?? '' %></span></a>
+                </li>
+              <% } } } %>
+              <%- hook("admin_nav", '') %>
+              <!-- Plugins Pages -->
+              <% } %>
+              <!-- Plugins -->
+              <!-- Apps -->
+              <% if (L.user?._is_admin) { %>
+              <li class="admin-nav-heading js_admin-nav-heading"><%- (__("Apps")) ?? '' %></li>
+              <!-- PWA -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/pwa" class="px-2<% if (L.view == "pwa") { %> menu-active<% } %>"><span class="icon-[tabler--app-window] size-4.5 shrink-0"></span><span class="grow"><%- (__("PWA")) ?? '' %></span></a>
+              </li>
+              <!-- PWA -->
+              <!-- APIs Settings -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/apis" class="px-2<% if (L.view == "apis") { %> menu-active<% } %>"><span class="icon-[tabler--shape] size-4.5 shrink-0"></span><span class="grow"><%- (__("APIs Settings")) ?? '' %></span></a>
+              </li>
+              <!-- APIs Settings -->
+              <!-- Native Apps -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/apps" class="px-2<% if (L.view == "apps") { %> menu-active<% } %>"><span class="icon-[tabler--device-mobile] size-4.5 shrink-0"></span><span class="grow"><%- (__("Native Apps")) ?? '' %></span></a>
+              </li>
+              <!-- Native Apps -->
+              <% } %>
+              <!-- Apps -->
+              <!-- System -->
+              <% if (L.user?._is_admin) { %>
+              <li class="admin-nav-heading js_admin-nav-heading"><%- (__("Updates & License")) ?? '' %></li>
+              <!-- Update Center -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/updates" class="px-2 js_updates-nav<% if (L.view == "updates") { %> menu-active<% } %>" data-check-due="<% if (L.updates_check_due) { %>1<% } else { %>0<% } %>"><span class="icon-[tabler--refresh] size-4.5 shrink-0"></span><span class="grow"><%- (__("Update Center")) ?? '' %></span><% if (L.updates_insights) { %><span class="badge badge-sm badge-error rounded-full"><%- (L.updates_insights) ?? '' %></span><% } %></a>
+              </li>
+              <!-- Update Center -->
+              <!-- License -->
+              <li>
+                <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/license" class="px-2<% if (L.view == "license") { %> menu-active<% } %>"><span class="icon-[tabler--key] size-4.5 shrink-0"></span><span class="grow"><%- (__("License")) ?? '' %></span></a>
+              </li>
+              <!-- License -->
+              <!-- Changelog -->
+              <li>
+                <a href="/admincp/updates" class="px-2" target="_blank" rel="noopener"><span class="icon-[tabler--stopwatch] size-4.5 shrink-0"></span><span class="grow"><%- (__("Changelog")) ?? '' %></span><span class="icon-[tabler--arrow-up-right] size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true"></span></a>
+              </li>
+              <!-- Changelog -->
+              <!-- Need help -->
+              <li>
+                <a href="https://zamblek.com/support" class="px-2" target="_blank" rel="noopener"><span class="icon-[tabler--lifebuoy] size-4.5 shrink-0"></span><span class="grow"><%- (__("Need help?")) ?? '' %></span><span class="icon-[tabler--arrow-up-right] size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true"></span></a>
+              </li>
+              <!-- Need help -->
+              <!-- Build -->
+              <!-- Build -->
+              <% } %>
+              <!-- System -->            </ul>
+          </div>
+
+          <%- _inc("_admin_sidebar.account.tpl", {}) %>
+
+        </div>
+      </div>
+    </aside>
+    <!-- sidebar -->
+
+    <div class="admin-workspace flex min-w-0 grow flex-col">
+
+      <!-- page content -->
+      <main class="admin-main w-full min-w-0 flex-1 p-4 sm:p-6">

@@ -1,0 +1,48 @@
+<% L._orders = (L.dashboard?.["widgets"]?.["orders"]); %>
+<article class="card admin-dashboard-panel min-w-0 overflow-hidden bg-base-100 shadow-none">
+  <div class="flex flex-1 flex-col p-5 sm:p-6">
+    <header class="flex min-w-0 items-center gap-3">
+      <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-base-200 text-base-content/70">
+        <span class="icon-[tabler--shopping-cart] size-[18px]" aria-hidden="true"></span>
+      </span>
+      <div class="min-w-0">
+        <h2 class="m-0 truncate text-base font-semibold tracking-tight"><%- (__("Orders")) ?? '' %></h2>
+        <p class="m-0 text-xs text-base-content/55"><%- (__("Marketplace")) ?? '' %></p>
+      </div>
+    </header>
+    <div class="relative mt-4 flex-1">
+      <div class="<% if (L._orders?.["state"] != "ok") { %>pointer-events-none select-none opacity-50 blur-[3px] [mask-image:radial-gradient(ellipse_at_center,#000_35%,transparent_80%)]<% } %>" <% if (L._orders?.["state"] != "ok") { %>aria-hidden="true"<% } %>>
+        <div class="flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <p class="m-0 text-3xl font-semibold tracking-tight tabular-nums"><%- (_mod(L._orders?.["data"]?.["total"], "number_format")) ?? '' %></p>
+            <p class="m-0 text-xs text-base-content/55"><%- (__("Total Orders")) ?? '' %></p>
+            <p class="m-0 mt-2 text-xs text-base-content/55"><span class="font-medium text-base-content tabular-nums"><%- (_mod(L._orders?.["data"]?.["month"], "number_format")) ?? '' %></span> <%- (__("this month")) ?? '' %></p>
+          </div>
+          <div id="admin-chart-orders" class="h-[150px] w-[140px] shrink-0" aria-hidden="true"></div>
+        </div>
+        <% if (L._orders?.["data"]?.["rows"]) { %>
+          <ul class="m-0 mt-4 flex list-none flex-col gap-3 p-0">
+            <% { const __entries_1 = _each(L._orders?.["data"]?.["rows"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.row = __v_1;  L.__loop_row = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+              <li class="flex min-w-0 items-center gap-3">
+                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field <%- (L.row?.["tone"]) ?? '' %>"><span class="<%- (L.row?.["icon"]) ?? '' %> size-[18px]" aria-hidden="true"></span></span>
+                <span class="min-w-0 flex-1 truncate text-sm font-medium" title="<%- (L.row?.["label"]) ?? '' %>"><%- (L.row?.["label"]) ?? '' %></span>
+                <span class="shrink-0 text-sm font-medium tabular-nums"><%- (_mod(L.row?.["value"], "number_format")) ?? '' %></span>
+                <span class="w-12 shrink-0 text-end text-xs text-base-content/55 tabular-nums"><%- (L.row?.["percent"]) ?? '' %>%</span>
+              </li>
+            <% } } } %>
+          </ul>
+        <% } else { %>
+          <p class="m-0 py-8 text-center text-sm text-base-content/50"><%- (__("No data to show")) ?? '' %></p>
+        <% } %>
+      </div>
+      <% if (L._orders?.["state"] != "ok") { %>
+        <%- _inc("__admin_dashboard_lock.tpl", { "_gate": (L._orders?.["gate"]) }) %>
+      <% } %>
+    </div>
+  </div>
+  <% if (L._orders?.["state"] == "ok") { %>
+    <footer class="border-t border-base-300">
+      <a class="block px-5 py-3 text-center text-sm font-medium transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/market/orders"><%- (__("See All")) ?? '' %></a>
+    </footer>
+  <% } %>
+</article>

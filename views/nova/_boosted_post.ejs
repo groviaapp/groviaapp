@@ -1,0 +1,9 @@
+<% if (!L._no_title) { %>
+  <!-- posts-filter -->
+  <div class="posts-filter">
+    <span><%- (__("Promoted Posts")) ?? '' %></span>
+  </div>
+  <!-- posts-filter -->
+<% } %>
+
+<%- _inc("__feeds_post.tpl", { "standalone": (true), "boosted": (true) }) %>

@@ -1,0 +1,384 @@
+<section class="admin-settings-page admin-list-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-verification-title">
+  <header class="admin-list-heading flex items-start justify-between gap-4">
+    <div class="admin-settings-heading grid gap-1.5">
+      <h1 id="admin-verification-title" class="text-2xl font-semibold">
+        <% if (L.sub_view == "users") { %>
+          <%- (__("Verified Users")) ?? '' %>
+        <% } else if (L.sub_view == "pages") { %>
+          <%- (__("Verified Pages")) ?? '' %>
+        <% } else { %>
+          <%- (__("Verification Requests")) ?? '' %>
+        <% } %>
+      </h1>
+      <p class="text-base-content/60 text-sm">
+        <% if (L.sub_view == "users") { %>
+          <%- (__("Accounts carrying the verified badge.")) ?? '' %>
+        <% } else if (L.sub_view == "pages") { %>
+          <%- (__("Pages carrying the verified badge.")) ?? '' %>
+        <% } else { %>
+          <%- (__("Review the documents members submitted, then verify or decline.")) ?? '' %>
+        <% } %>
+      </p>
+    </div>
+
+    <% if (L.sub_view == "users" || L.sub_view == "pages") { %>
+      <div class="admin-list-heading-actions flex shrink-0 flex-wrap items-center justify-end gap-2">
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/verification" class="btn btn-outline">
+          <span class="icon-[tabler--arrow-left] size-4 rtl:rotate-180" aria-hidden="true"></span>
+          <%- (__("Go Back")) ?? '' %>
+        </a>
+      </div>
+    <% } %>
+  </header>
+
+  <% if (L.sub_view == "") { %>
+
+    <div class="admin-stats grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-5">
+      <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+        <span class="admin-stat-icon is-warning icon-[tabler--inbox] size-6 shrink-0" aria-hidden="true"></span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Pending Requests")) ?? '' %>"><%- (__("Pending Requests")) ?? '' %></span>
+          <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["requests"], "number_format")) ?? '' %></p>
+        </div>
+      </article>
+      <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+        <span class="admin-stat-icon is-info icon-[tabler--rosette-discount-check] size-6 shrink-0" aria-hidden="true"></span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Verified Users")) ?? '' %>"><%- (__("Verified Users")) ?? '' %></span>
+          <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["users"], "number_format")) ?? '' %></p>
+        </div>
+      </article>
+      <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+        <span class="admin-stat-icon is-success icon-[tabler--flag] size-6 shrink-0" aria-hidden="true"></span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Verified Pages")) ?? '' %>"><%- (__("Verified Pages")) ?? '' %></span>
+          <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["pages"], "number_format")) ?? '' %></p>
+        </div>
+      </article>
+    </div>
+
+    <% if (L.rows) { %>
+      <section class="card admin-list-table-card js_admin-bulk min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none" data-handle="verification_requests" aria-label="<%- (__("Verification Requests")) ?? '' %>">
+        <div class="js-flyonui-datatable-toolbar border-base-300 flex items-center justify-end gap-3 border-b px-5 py-3">
+          <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("verification_requests") }) %>
+          <%- (L.pager_sizes) ?? '' %>
+        </div>
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table admin-list-table">
+            <thead>
+              <tr>
+                <th class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+                <th><%- (__("Requester")) ?? '' %></th>
+                <th><%- (__("Type")) ?? '' %></th>
+                <th><%- (__("Documents")) ?? '' %></th>
+                <th><%- (__("Message")) ?? '' %></th>
+                <th><%- (__("Time")) ?? '' %></th>
+                <th class="text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_1 = _each(L.rows); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.row = __v_1;  L.__loop_row = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                <% const __capPrev_2 = __append; let __capBuf_2 = ''; __append = (s) => { __capBuf_2 += (s ?? ''); }; %>data-photo="<% if (L.row?.["photo"]) { %><%- _mediaUrl(L.system?.["system_uploads"], (L.row?.["photo"])) %><% } %>" data-passport="<% if (L.row?.["passport"]) { %><%- _mediaUrl(L.system?.["system_uploads"], (L.row?.["passport"])) %><% } %>" data-message="<%- (L.row?.["message"]) ?? '' %>"<% if (L.row?.["node_type"] == "page") { %> data-business-website="<%- (L.row?.["business_website"]) ?? '' %>" data-business-address="<%- (L.row?.["business_address"]) ?? '' %>"<% } %> data-handle="<%- (L.row?.["node_type"]) ?? '' %>" data-node-id="<%- (L.row?.["node_id"]) ?? '' %>" data-request-id="<%- (L.row?.["request_id"]) ?? '' %>"<% __append = __capPrev_2; L._documents = __capBuf_2; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_documents"] = __capBuf_2; } %>
+                <tr class="js_admin-verification-row" data-request-id="<%- (L.row?.["request_id"]) ?? '' %>">
+                  <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["request_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> #<%- (L.row?.["request_id"]) ?? '' %>"></td>
+                  <td>
+                    <% if (L.row?.["node_type"] == "page") { %>
+                      <a class="admin-list-identity flex min-w-0 items-center gap-3" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/pages/<%- (L.row?.["page_name"]) ?? '' %>">
+                        <img class="admin-list-avatar size-[30px] shrink-0 rounded-full border border-base-300 object-cover" src="<%- (L.row?.["page_picture"]) ?? '' %>" alt="" width="30" height="30" loading="lazy">
+                        <span class="admin-list-identity-text grid min-w-32 max-w-md gap-0.5">
+                          <span class="admin-list-name truncate text-sm font-semibold" title="<%- (L.row?.["page_title"]) ?? '' %>"><%- (L.row?.["page_title"]) ?? '' %></span>
+                          <span class="admin-list-id truncate text-xs" title="@<%- (L.row?.["page_name"]) ?? '' %>">@<%- (L.row?.["page_name"]) ?? '' %></span>
+                        </span>
+                      </a>
+                    <% } else { %>
+                      <a class="admin-list-identity flex min-w-0 items-center gap-3" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["user_name"]) ?? '' %>">
+                        <img class="admin-list-avatar size-[30px] shrink-0 rounded-full border border-base-300 object-cover" src="<%- (L.row?.["user_picture"]) ?? '' %>" alt="" width="30" height="30" loading="lazy">
+                        <span class="admin-list-identity-text grid min-w-32 max-w-md gap-0.5">
+                          <span class="admin-list-name truncate text-sm font-semibold" title="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %>"><% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %></span>
+                          <span class="admin-list-id truncate text-xs" title="@<%- (L.row?.["user_name"]) ?? '' %>">@<%- (L.row?.["user_name"]) ?? '' %></span>
+                        </span>
+                      </a>
+                    <% } %>
+                  </td>
+                  <td>
+                    <% if (L.row?.["node_type"] == "page") { %>
+                      <span class="badge badge-soft badge-info badge-sm rounded-full"><%- (__("Page")) ?? '' %></span>
+                    <% } else { %>
+                      <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (__("User")) ?? '' %></span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <% if (L.row?.["photo"] || L.row?.["passport"]) { %>
+                      <div class="flex items-center gap-2">
+                        <% if (L.row?.["photo"]) { %>
+                          <button type="button" class="shrink-0 cursor-pointer js_admin-verification-documents" title="<%- (__("View Verification Documents")) ?? '' %>" aria-label="<%- (__("View Verification Documents")) ?? '' %>" <%- (L._documents) ?? '' %>>
+                            <img class="size-12 max-w-none rounded-lg border border-base-300 object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.row?.["photo"])) %>" alt="" width="48" height="48" loading="lazy">
+                          </button>
+                        <% } %>
+                        <% if (L.row?.["passport"]) { %>
+                          <button type="button" class="shrink-0 cursor-pointer js_admin-verification-documents" title="<%- (__("View Verification Documents")) ?? '' %>" aria-label="<%- (__("View Verification Documents")) ?? '' %>" <%- (L._documents) ?? '' %>>
+                            <img class="size-12 max-w-none rounded-lg border border-base-300 object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.row?.["passport"])) %>" alt="" width="48" height="48" loading="lazy">
+                          </button>
+                        <% } %>
+                      </div>
+                    <% } else { %>
+                      <span class="text-base-content/50 text-xs"><%- (__("None")) ?? '' %></span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <% if (L.row?.["message"]) { %>
+                      <p class="m-0 line-clamp-2 min-w-40 max-w-xs text-sm whitespace-normal" title='<%- (L.row?.["message"]) ?? '' %>'><%- (L.row?.["message"]) ?? '' %></p>
+                    <% } else { %>
+                      <span class="text-base-content/50 text-xs"><%- (__("None")) ?? '' %></span>
+                    <% } %>
+                  </td>
+                  <td class="text-base-content/60 text-xs whitespace-nowrap"><%- (_mod(L.row?.["time"], "date_format", "%e %B %Y")) ?? '' %></td>
+                  <td>
+                    <div class="flex items-center justify-end gap-2">
+                      <button type="button" class="btn btn-outline btn-sm js_admin-verification-documents" <%- (L._documents) ?? '' %>>
+                        <span class="icon-[tabler--eye] size-4" aria-hidden="true"></span>
+                        <%- (__("View")) ?? '' %>
+                      </button>
+                      <button type="button" class="btn btn-outline btn-error btn-sm js_admin-unverify" data-handle="<%- (L.row?.["node_type"]) ?? '' %>" data-id="<%- (L.row?.["node_id"]) ?? '' %>">
+                        <span class="icon-[tabler--x] size-4" aria-hidden="true"></span>
+                        <%- (__("Decline")) ?? '' %>
+                      </button>
+                      <button type="button" class="btn btn-primary btn-sm js_admin-verify" data-handle="<%- (L.row?.["node_type"]) ?? '' %>" data-id="<%- (L.row?.["node_id"]) ?? '' %>">
+                        <span class="icon-[tabler--check] size-4" aria-hidden="true"></span>
+                        <%- (__("Verify")) ?? '' %>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (L.pager) { %>
+          <div class="admin-list-pager"><%- (L.pager) ?? '' %></div>
+        <% } %>
+      </section>
+    <% } else { %>
+      <section class="card admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none" aria-labelledby="admin-verification-empty-title">
+        <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+          <span class="icon-[tabler--inbox] size-6" aria-hidden="true"></span>
+        </div>
+        <h2 id="admin-verification-empty-title"><%- (__("No pending requests")) ?? '' %></h2>
+        <p><%- (__("Every verification request has been reviewed.")) ?? '' %></p>
+      </section>
+    <% } %>
+
+  <% } else if (L.sub_view == "users") { %>
+
+    <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none js_admin-bulk" aria-label="<%- (__("Verified Users")) ?? '' %>" data-handle="verified_users">
+      <!-- search form -->
+      <div class="js-flyonui-datatable-toolbar border-base-300 flex items-center justify-between gap-3 border-b px-5 py-3 max-md:flex-wrap">
+        <% if (L.rows) { %>
+          <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("verified_users") }) %>
+        <% } %>
+        <form class="input max-w-60" action="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/verification/users" method="get" role="search">
+          <span class="icon-[tabler--search] text-base-content/80 my-auto me-3 size-4 shrink-0" aria-hidden="true"></span>
+          <input type="search" class="grow" name="query" id="admin-verified-users-query" value="<%- (L.query) ?? '' %>" placeholder="<%- (__("Search")) ?? '' %>" title="<%- (__("Search by Username, First Name, Last Name or Email")) ?? '' %>" aria-label="<%- (__("Search by Username, First Name, Last Name or Email")) ?? '' %>" autocomplete="off">
+        </form>
+        <% if (L.pager_sizes) { %><%- (L.pager_sizes) ?? '' %><% } %>
+      </div>
+      <!-- search form -->
+
+      <% if (L.rows) { %>
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table admin-list-table">
+            <thead>
+              <tr>
+                <th class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+                <th><%- (__("User")) ?? '' %></th>
+                <th><%- (__("Username")) ?? '' %></th>
+                <th><%- (__("Joined")) ?? '' %></th>
+                <th class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_3 = _each(L.rows); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.row = __v_3;  L.__loop_row = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                <tr>
+                  <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["user_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> #<%- (L.row?.["user_id"]) ?? '' %>"></td>
+                  <td>
+                    <a class="admin-list-identity flex min-w-0 items-center gap-3" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["user_name"]) ?? '' %>">
+                      <img class="admin-list-avatar size-[30px] shrink-0 rounded-full border border-base-300 object-cover" src="<%- (L.row?.["user_picture"]) ?? '' %>" alt="" width="30" height="30" loading="lazy">
+                      <span class="admin-list-identity-text grid min-w-32 max-w-md gap-0.5">
+                        <span class="admin-list-name truncate text-sm font-semibold" title="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %>"><% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %></span>
+                        <span class="admin-list-id text-xs">#<%- (L.row?.["user_id"]) ?? '' %></span>
+                      </span>
+                    </a>
+                  </td>
+                  <td>
+                    <span class="badge badge-soft badge-info badge-sm gap-1 rounded-full">
+                      <span class="icon-[tabler--rosette-discount-check] size-3.5" aria-hidden="true"></span>
+                      <%- (L.row?.["user_name"]) ?? '' %>
+                    </span>
+                  </td>
+                  <td><%- (_mod(L.row?.["user_registered"], "date_format", "%e %B %Y")) ?? '' %></td>
+                  <td class="admin-list-actions-column w-14 text-end">
+                    <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                      <button id="verified-user-actions-<%- (L.row?.["user_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> #<%- (L.row?.["user_id"]) ?? '' %>">
+                        <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                      </button>
+                      <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="verified-user-actions-<%- (L.row?.["user_id"]) ?? '' %>">
+                        <li>
+                          <a class="dropdown-item px-2" role="menuitem" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["user_name"]) ?? '' %>">
+                            <span class="icon-[tabler--eye] size-4" aria-hidden="true"></span>
+                            <%- (__("View")) ?? '' %>
+                          </a>
+                        </li>
+                        <li>
+                          <a class="dropdown-item px-2" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/edit/<%- (L.row?.["user_id"]) ?? '' %>">
+                            <span class="icon-[tabler--edit] size-4" aria-hidden="true"></span>
+                            <%- (__("Edit")) ?? '' %>
+                          </a>
+                        </li>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="user" data-id="<%- (L.row?.["user_id"]) ?? '' %>">
+                            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                            <%- (__("Delete")) ?? '' %>
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (L.pager) { %>
+          <div class="admin-list-pager"><%- (L.pager) ?? '' %></div>
+        <% } %>
+      <% } else { %>
+        <div class="admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none admin-list-empty-inline min-h-60 border-0 bg-transparent" aria-labelledby="admin-verified-users-empty-title">
+          <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+            <span class="icon-[tabler--rosette-discount-check] size-6" aria-hidden="true"></span>
+          </div>
+          <h2 id="admin-verified-users-empty-title">
+            <% if (L.query) { %>
+              <%- (__("No users found")) ?? '' %>
+            <% } else { %>
+              <%- (__("No verified users yet")) ?? '' %>
+            <% } %>
+          </h2>
+          <p>
+            <% if (L.query) { %>
+              <%- (__("Try another username, name or email.")) ?? '' %>
+            <% } else { %>
+              <%- (__("Approve a verification request to add the badge to an account.")) ?? '' %>
+            <% } %>
+          </p>
+        </div>
+      <% } %>
+    </section>
+
+  <% } else if (L.sub_view == "pages") { %>
+
+    <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none js_admin-bulk" aria-label="<%- (__("Verified Pages")) ?? '' %>" data-handle="verified_pages">
+      <!-- search form -->
+      <div class="js-flyonui-datatable-toolbar border-base-300 flex items-center justify-between gap-3 border-b px-5 py-3 max-md:flex-wrap">
+        <% if (L.rows) { %>
+          <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("verified_pages") }) %>
+        <% } %>
+        <form class="input max-w-60" action="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/verification/pages" method="get" role="search">
+          <span class="icon-[tabler--search] text-base-content/80 my-auto me-3 size-4 shrink-0" aria-hidden="true"></span>
+          <input type="search" class="grow" name="query" id="admin-verified-pages-query" value="<%- (L.query) ?? '' %>" placeholder="<%- (__("Search")) ?? '' %>" title="<%- (__("Search by Page Title or Username")) ?? '' %>" aria-label="<%- (__("Search by Page Title or Username")) ?? '' %>" autocomplete="off">
+        </form>
+        <% if (L.pager_sizes) { %><%- (L.pager_sizes) ?? '' %><% } %>
+      </div>
+      <!-- search form -->
+
+      <% if (L.rows) { %>
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table admin-list-table">
+            <thead>
+              <tr>
+                <th class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+                <th><%- (__("Page")) ?? '' %></th>
+                <th><%- (__("Username")) ?? '' %></th>
+                <th><%- (__("Likes")) ?? '' %></th>
+                <th class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_4 = _each(L.rows); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L.row = __v_4;  L.__loop_row = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+                <tr>
+                  <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["page_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> #<%- (L.row?.["page_id"]) ?? '' %>"></td>
+                  <td>
+                    <a class="admin-list-identity flex min-w-0 items-center gap-3" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/pages/<%- (L.row?.["page_name"]) ?? '' %>">
+                      <img class="admin-list-avatar size-[30px] shrink-0 rounded-full border border-base-300 object-cover" src="<%- (L.row?.["page_picture"]) ?? '' %>" alt="" width="30" height="30" loading="lazy">
+                      <span class="admin-list-identity-text grid min-w-32 max-w-md gap-0.5">
+                        <span class="admin-list-name truncate text-sm font-semibold" title="<%- (L.row?.["page_title"]) ?? '' %>"><%- (L.row?.["page_title"]) ?? '' %></span>
+                        <span class="admin-list-id text-xs">#<%- (L.row?.["page_id"]) ?? '' %></span>
+                      </span>
+                    </a>
+                  </td>
+                  <td>
+                    <span class="badge badge-soft badge-info badge-sm gap-1 rounded-full">
+                      <span class="icon-[tabler--rosette-discount-check] size-3.5" aria-hidden="true"></span>
+                      <%- (L.row?.["page_name"]) ?? '' %>
+                    </span>
+                  </td>
+                  <td class="tabular-nums"><%- (_mod(L.row?.["page_likes"], "number_format")) ?? '' %></td>
+                  <td class="admin-list-actions-column w-14 text-end">
+                    <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                      <button id="verified-page-actions-<%- (L.row?.["page_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> #<%- (L.row?.["page_id"]) ?? '' %>">
+                        <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                      </button>
+                      <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="verified-page-actions-<%- (L.row?.["page_id"]) ?? '' %>">
+                        <li>
+                          <a class="dropdown-item px-2" role="menuitem" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/pages/<%- (L.row?.["page_name"]) ?? '' %>">
+                            <span class="icon-[tabler--eye] size-4" aria-hidden="true"></span>
+                            <%- (__("View")) ?? '' %>
+                          </a>
+                        </li>
+                        <li>
+                          <a class="dropdown-item px-2" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/pages/edit_page/<%- (L.row?.["page_id"]) ?? '' %>">
+                            <span class="icon-[tabler--edit] size-4" aria-hidden="true"></span>
+                            <%- (__("Edit")) ?? '' %>
+                          </a>
+                        </li>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="page" data-id="<%- (L.row?.["page_id"]) ?? '' %>">
+                            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                            <%- (__("Delete")) ?? '' %>
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (L.pager) { %>
+          <div class="admin-list-pager"><%- (L.pager) ?? '' %></div>
+        <% } %>
+      <% } else { %>
+        <div class="admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none admin-list-empty-inline min-h-60 border-0 bg-transparent" aria-labelledby="admin-verified-pages-empty-title">
+          <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+            <span class="icon-[tabler--flag] size-6" aria-hidden="true"></span>
+          </div>
+          <h2 id="admin-verified-pages-empty-title">
+            <% if (L.query) { %>
+              <%- (__("No pages found")) ?? '' %>
+            <% } else { %>
+              <%- (__("No verified pages yet")) ?? '' %>
+            <% } %>
+          </h2>
+          <p>
+            <% if (L.query) { %>
+              <%- (__("Try another page title or username.")) ?? '' %>
+            <% } else { %>
+              <%- (__("Approve a verification request to add the badge to a page.")) ?? '' %>
+            <% } %>
+          </p>
+        </div>
+      <% } %>
+    </section>
+
+  <% } %>
+</section>

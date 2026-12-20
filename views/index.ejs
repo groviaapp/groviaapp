@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <!-- Plugins CSS -->
+    <link href="/vendor/OverlayScrollbars-master/css/OverlayScrollbars.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/tiny-slider/dist/tiny-slider.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/choices.js/public/assets/styles/choices.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/glightbox-master/dist/css/glightbox.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/dropzone/dist/dropzone.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/flatpickr/dist/flatpickr.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/plyr/plyr.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/zuck.js/dist/zuck.min.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <%- include('partials/left-sidebar', { showRightSidebarToggle: true }) %>
+
+            <!-- Main content START -->
+            <div class="col-12 col-lg-6 vstack gap-4">
+                <!-- Story START -->
+                <div class="d-flex gap-2 mb-n3">
+                    <div class="position-relative">
+                        <div class="card border border-2 border-dashed h-150px px-4 px-sm-5 shadow-none d-flex align-items-center justify-content-center text-center">
+                            <div>
+                                <% if (currentUser) { %>
+                                <a class="stretched-link btn btn-light rounded-circle icon-md" href="#" data-bs-toggle="modal" data-bs-target="#modalCreateStory"><i class="fa-solid fa-plus"></i></a>
+                                <% } else { %>
+                                <a class="stretched-link btn btn-light rounded-circle icon-md" href="/sign-in?next=/"><i class="fa-solid fa-plus"></i></a>
+                                <% } %>
+                                <h6 class="mt-2 mb-0 small"><%= t('postStory') %></h6>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="storiesWrapper stories-square stories user-icon carousel scroll-enable" id="stories"></div>
+                </div>
+                <!-- Story END -->
+
+                <%- include('partials/share-feed', { composerUser: currentUser }) %>
+
+                <!-- Feed List START -->
+                <div id="feedPostsContainer" class="vstack gap-4">
+                    <% if (!posts || posts.length === 0) { %>
+                    <div class="card card-body text-center py-5">
+                        <i class="bi bi-newspaper display-4 text-secondary"></i>
+                        <h5 class="mt-3"><%= t('feedReadyTitle') %></h5>
+                        <p class="text-secondary small mb-0"><%= t('feedReadySubtitle') %></p>
+                    </div>
+                    <% } else { %>
+                        <% const suggestedAfterIdx = Math.min(2, posts.length - 1); %>
+                        <% posts.forEach(function(post, idx) { %>
+                            <%- include('partials/post-card', { post }) %>
+                            <% if (idx === 1 && peopleYouMayKnow && peopleYouMayKnow.length > 0) { %>
+                            <!-- People you may know START -->
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-center border-0 pb-0">
+                                    <h6 class="card-title mb-0"><%= t('peopleYouMayKnow') %></h6>
+                                    <a href="/my-profile-connections" class="btn btn-sm btn-primary-soft"><%= t('seeAll') %></a>
+                                </div>
+                                <div class="card-body">
+                                    <div class="tiny-slider arrow-hover overflow-hidden">
+                                        <div class="tiny-slider-inner" data-arrow="true" data-dots="false" data-edge="0" data-gutter="12" data-items-lg="2" data-items-md="2" data-items-sm="2" data-items-xl="3" data-items-xs="1" data-loop="false">
+                                            <% peopleYouMayKnow.forEach(function(person) {
+                                                 const pname = [person.firstName, person.lastName].filter(Boolean).join(' ');
+                                            %>
+                                            <div>
+                                                <div class="card shadow-none text-center">
+                                                    <div class="card-body p-2 pb-0">
+                                                        <div class="avatar avatar-xl">
+                                                            <a href="/u/<%= person.username %>"><img alt="" class="avatar-img rounded-circle" src="<%= person.avatarUrl || '/images/avatar/09.jpg' %>"/></a>
+                                                        </div>
+                                                        <h6 class="card-title mb-1 mt-3 text-truncate"><a href="/u/<%= person.username %>"><%= pname %><% if (isVerifiedUser(person)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %></a></h6>
+                                                        <p class="mb-0 small lh-sm"><%= person.mutualCount || 0 %> <%= t('mutualConnections') %></p>
+                                                    </div>
+                                                    <div class="card-footer p-2 border-0">
+                                                        <button class="btn btn-sm btn-primary-soft w-100 js-conn-request" data-user-id="<%= person._id %>"><%= t('addFriend') %></button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <% }) %>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- People you may know END -->
+                            <% } %>
+                            <% if (idx === suggestedAfterIdx && typeof suggestedStories !== 'undefined' && suggestedStories && suggestedStories.length > 0) { %>
+                            <!-- Suggested Stories START -->
+                            <div class="my-1" id="inlineSuggestedStoriesBlock">
+                                <h6 class="mb-3"><%= t('suggestedStories') %></h6>
+                                <div class="tiny-slider arrow-hover overflow-hidden">
+                                    <div class="tiny-slider-inner" data-arrow="true" data-autoplay="false" data-dots="true" data-edge="0" data-gutter="12" data-items-lg="3" data-items-md="3" data-items-sm="3" data-items-xl="4" data-items-xs="2" data-loop="false">
+                                        <% suggestedStories.forEach(function(storyItem) {
+                                             const sname = storyItem.fullName || [storyItem.firstName, storyItem.lastName].filter(Boolean).join(' ') || storyItem.username;
+                                             const bgImg = storyItem.previewUrl || storyItem.avatarUrl || '/images/post/1by1/02.jpg';
+                                        %>
+                                        <div>
+                                            <!-- Card START -->
+                                            <div class="card card-overlay-bottom border-0 position-relative h-150px overflow-hidden"
+                                                 style="background-image:url(<%= bgImg %>); background-position: center left; background-size: cover;"
+                                                 <% if (storyItem.mediaType === 'video' && !storyItem.hasImageThumb && storyItem.videoUrl) { %>data-video-thumb-src="<%= storyItem.videoUrl %>"<% } %>>
+                                                <% if (storyItem.mediaType === 'video') { %>
+                                                <span class="story-video-badge" title="Video status"><i class="bi bi-play-fill"></i></span>
+                                                <% } %>
+                                                <div class="card-img-overlay d-flex align-items-center p-2" style="min-width: 0;">
+                                                    <div class="w-100 mt-auto overflow-hidden" style="min-width: 0;">
+                                                        <!-- Name -->
+                                                        <a class="stretched-link text-white small d-block text-truncate w-100 js-play-story"
+                                                           href="/u/<%= storyItem.username %>"
+                                                           title="<%= sname %>"
+                                                           data-story-id="<%= storyItem.storyId %>"
+                                                           data-fallback-url="/u/<%= storyItem.username %>"><%= sname %></a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- Card END -->
+                                        </div>
+                                        <% }) %>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Suggested Stories END -->
+                            <% } %>
+                        <% }) %>
+                        <% if (posts.length === 1 && peopleYouMayKnow && peopleYouMayKnow.length > 0) { %>
+                        <!-- People you may know START -->
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center border-0 pb-0">
+                                <h6 class="card-title mb-0"><%= t('peopleYouMayKnow') %></h6>
+                                <a href="/my-profile-connections" class="btn btn-sm btn-primary-soft"><%= t('seeAll') %></a>
+                            </div>
+                            <div class="card-body">
+                                <div class="tiny-slider arrow-hover overflow-hidden">
+                                    <div class="tiny-slider-inner" data-arrow="true" data-dots="false" data-edge="0" data-gutter="12" data-items-lg="2" data-items-md="2" data-items-sm="2" data-items-xl="3" data-items-xs="1" data-loop="false">
+                                        <% peopleYouMayKnow.forEach(function(person) {
+                                             const pname = [person.firstName, person.lastName].filter(Boolean).join(' ');
+                                        %>
+                                        <div>
+                                            <div class="card shadow-none text-center">
+                                                <div class="card-body p-2 pb-0">
+                                                    <div class="avatar avatar-xl">
+                                                        <a href="/u/<%= person.username %>"><img alt="" class="avatar-img rounded-circle" src="<%= person.avatarUrl || '/images/avatar/09.jpg' %>"/></a>
+                                                    </div>
+                                                    <h6 class="card-title mb-1 mt-3 text-truncate"><a href="/u/<%= person.username %>"><%= pname %><% if (isVerifiedUser(person)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %></a></h6>
+                                                    <p class="mb-0 small lh-sm"><%= person.mutualCount || 0 %> <%= t('mutualConnections') %></p>
+                                                </div>
+                                                <div class="card-footer p-2 border-0">
+                                                    <button class="btn btn-sm btn-primary-soft w-100 js-conn-request" data-user-id="<%= person._id %>"><%= t('addFriend') %></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <% }) %>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- People you may know END -->
+                        <% } %>
+                    <% } %>
+                    <% if ((!posts || posts.length === 0) && typeof suggestedStories !== 'undefined' && suggestedStories && suggestedStories.length > 0) { %>
+                    <!-- Suggested Stories START -->
+                    <div class="my-1" id="inlineSuggestedStoriesBlock">
+                        <h6 class="mb-3"><%= t('suggestedStories') %></h6>
+                        <div class="tiny-slider arrow-hover overflow-hidden">
+                            <div class="tiny-slider-inner" data-arrow="true" data-autoplay="false" data-dots="true" data-edge="0" data-gutter="12" data-items-lg="3" data-items-md="3" data-items-sm="3" data-items-xl="4" data-items-xs="2" data-loop="false">
+                                <% suggestedStories.forEach(function(storyItem) {
+                                     const sname = storyItem.fullName || [storyItem.firstName, storyItem.lastName].filter(Boolean).join(' ') || storyItem.username;
+                                     const bgImg = storyItem.previewUrl || storyItem.avatarUrl || '/images/post/1by1/02.jpg';
+                                %>
+                                <div>
+                                    <div class="card card-overlay-bottom border-0 position-relative h-150px overflow-hidden"
+                                         style="background-image:url(<%= bgImg %>); background-position: center left; background-size: cover;"
+                                         <% if (storyItem.mediaType === 'video' && !storyItem.hasImageThumb && storyItem.videoUrl) { %>data-video-thumb-src="<%= storyItem.videoUrl %>"<% } %>>
+                                        <% if (storyItem.mediaType === 'video') { %>
+                                        <span class="story-video-badge" title="Video status"><i class="bi bi-play-fill"></i></span>
+                                        <% } %>
+                                        <div class="card-img-overlay d-flex align-items-center p-2" style="min-width: 0;">
+                                            <div class="w-100 mt-auto overflow-hidden" style="min-width: 0;">
+                                                <a class="stretched-link text-white small d-block text-truncate w-100 js-play-story"
+                                                   href="/u/<%= storyItem.username %>"
+                                                   title="<%= sname %>"
+                                                   data-story-id="<%= storyItem.storyId %>"
+                                                   data-fallback-url="/u/<%= storyItem.username %>"><%= sname %></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <% }) %>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Suggested Stories END -->
+                    <% } %>
+                </div>
+
+                <% if (typeof hasMore !== 'undefined' ? hasMore : nextCursor) { %>
+                <div class="d-grid js-infinite-feed"
+                     id="feedInfiniteSentinel"
+                     data-feed-container="#feedPostsContainer"
+                     data-cursor="<%= nextCursor || '' %>"
+                     data-has-more="1"
+                     data-limit="5">
+                    <button id="loadMoreFeedBtn" class="btn btn-loader btn-primary-soft js-feed-load-btn" type="button">
+                        <span class="load-text"><%= t('loadMore') %></span>
+                        <div class="load-icon d-none">
+                            <div class="spinner-grow spinner-grow-sm" role="status"><span class="visually-hidden">Loading...</span></div>
+                        </div>
+                    </button>
+                </div>
+                <% } %>
+            </div>
+            <!-- Main content END -->
+
+            <%- include('partials/right-sidebar') %>
+        </div>
+    </div>
+</main>
+
+<%- include('partials/chat-widget') %>
+<%- include('partials/feed-modals') %>
+
+<!-- JS libraries, plugins and custom scripts -->
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/tiny-slider/dist/tiny-slider.js"></script>
+<script src="/vendor/OverlayScrollbars-master/js/OverlayScrollbars.min.js"></script>
+<script src="/vendor/choices.js/public/assets/scripts/choices.min.js"></script>
+<script src="/vendor/glightbox-master/dist/js/glightbox.min.js"></script>
+<script src="/vendor/flatpickr/dist/flatpickr.min.js"></script>
+<script src="/vendor/plyr/plyr.js"></script>
+<script src="/vendor/dropzone/dist/min/dropzone.min.js"></script>
+<script src="/vendor/zuck.js/dist/zuck.min.js"></script>
+<script src="/js/zuck-stories.js"></script>
+<%- include('partials/footer-script') %>
+</body>
+</html>

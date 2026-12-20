@@ -1,0 +1,14 @@
+<% if (L.shortcuts) { %>
+  <ul class="flex flex-col">
+    <% { const __entries_1 = _each(L.shortcuts); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._shortcut = __v_1;  L.__loop__shortcut = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+      <%- _inc("__shortcut_row.tpl", {}) %>
+    <% } } } %>
+  </ul>
+  <% if (count(L.shortcuts) >= L.system?.["max_results"]) { %>
+    <%- _inc("__modal_see_more.tpl", { "_get": ("shortcuts"), "_query": (L.query) }) %>
+  <% } %>
+<% } else if (L.query != "") { %>
+  <%- _inc("_no_data.tpl", { "_empty_compact": (true), "_empty_icon": ("icon-[tabler--search]"), "_empty_title": (__("No results found")) }) %>
+<% } else { %>
+  <%- _inc("_no_data.tpl", { "_empty_compact": (true), "_empty_icon": ("icon-[tabler--bolt]"), "_empty_title": (__("No shortcuts yet")) }) %>
+<% } %>

@@ -1,0 +1,119 @@
+<section class="admin-dashboard flex flex-col gap-4 sm:gap-6" aria-labelledby="admin-dashboard-title">
+  <header class="admin-dashboard-heading flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+    <div class="grid min-w-0 gap-3">
+      <h1 id="admin-dashboard-title" class="text-2xl font-semibold tracking-tight">
+        <%- (__("Welcome back")) ?? '' %>, <% if (L.user?._data?.["user_firstname"]) { %><%- (L.user?._data?.["user_firstname"]) ?? '' %><% } else { %><%- (L.user?._data?.["user_name"]) ?? '' %><% } %>
+      </h1>
+      <div class="flex flex-wrap items-center gap-2">
+        <% if (L.user?._is_admin) { %>
+          <a class="group inline-flex items-center gap-2 rounded-full border border-base-300 bg-base-100 py-1 ps-2.5 pe-2 text-sm transition-colors hover:border-success/40 hover:bg-success/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/online">
+            <span class="relative flex size-2.5 shrink-0" aria-hidden="true">
+              <% if (L.insights?.["online"] > 0) { %><span class="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60"></span><% } %>
+              <span class="relative inline-flex size-2.5 rounded-full <% if (L.insights?.["online"] > 0) { %>bg-success<% } else { %>bg-base-content/30<% } %>"></span>
+            </span>
+            <span class="font-semibold tabular-nums"><%- (_mod(L.insights?.["online"], "number_format")) ?? '' %></span>
+            <span class="text-base-content/60"><%- (__("Online")) ?? '' %></span>
+            <span class="icon-[tabler--chevron-right] size-3.5 text-base-content/40 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true"></span>
+          </a>
+          <% if (L.system?.["users_approval_enabled"] && L.insights?.["pending"] > 0) { %>
+            <a class="group inline-flex items-center gap-2 rounded-full border border-base-300 bg-base-100 py-1 ps-2.5 pe-2 text-sm transition-colors hover:border-warning/40 hover:bg-warning/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users/pending">
+              <span class="inline-flex size-2.5 shrink-0 rounded-full bg-warning" aria-hidden="true"></span>
+              <span class="font-semibold tabular-nums"><%- (_mod(L.insights?.["pending"], "number_format")) ?? '' %></span>
+              <span class="text-base-content/60"><%- (__("Pending")) ?? '' %></span>
+              <span class="icon-[tabler--chevron-right] size-3.5 text-base-content/40 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true"></span>
+            </a>
+          <% } %>
+        <% } else { %>
+          <span class="inline-flex items-center gap-2 rounded-full border border-base-300 bg-base-100 px-3 py-1 text-sm">
+            <span class="icon-[tabler--news] size-4 text-base-content/60" aria-hidden="true"></span>
+            <span class="font-semibold tabular-nums"><%- (_mod(L.insights?.["posts"], "number_format")) ?? '' %></span>
+            <span class="text-base-content/60"><%- (__("Posts")) ?? '' %></span>
+          </span>
+        <% } %>
+      </div>
+    </div>
+    <p class="text-base-content/60 m-0 text-xs">
+      <%- (__("Updated")) ?? '' %> <span class="js_moment" data-time="<%- (L.dashboard?.["updated"]) ?? '' %>"><%- (L.dashboard?.["updated"]) ?? '' %></span>
+      <% if (L.user?._is_admin) { %>
+        · <a class="link link-animated" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>?refresh=<%- (L.secret) ?? '' %>"><%- (__("Refresh")) ?? '' %></a>
+      <% } %>
+    </p>
+  </header>
+
+  <% if (L.cronjob_message) { %>
+    <!-- cronjob -->
+    <div class="alert alert-soft <% if (L.cronjob_status == "stopped") { %>alert-error<% } else { %>alert-warning<% } %> items-center! max-sm:flex-wrap" role="alert">
+      <span class="min-w-0 flex-1 [overflow-wrap:anywhere]"><%- (L.cronjob_message) ?? '' %></span>
+      <a class="btn btn-outline btn-sm shrink-0 max-sm:w-full" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/tools/cronjob"><%- (__("Cronjob Settings")) ?? '' %></a>
+    </div>
+    <!-- cronjob -->
+  <% } %>
+
+  <% if (L.user?._is_admin) { %>
+    <%- _inc("__admin_dashboard_kpis.tpl", {}) %>
+  <% } else { %>
+    <div class="admin-dashboard-kpis grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-6">
+      <article class="card admin-dashboard-kpi flex min-w-0 flex-col gap-3 border border-base-300 bg-base-100 p-4 shadow-none sm:p-5 lg:p-6">
+        <div class="admin-dashboard-kpi-head flex min-w-0 items-center gap-2">
+          <span class="icon-[tabler--news] admin-dashboard-kpi-icon size-4 shrink-0" aria-hidden="true"></span>
+          <span class="admin-dashboard-kpi-label min-w-0 truncate text-[13px] font-medium" title="<%- (__("Posts")) ?? '' %>"><%- (__("Posts")) ?? '' %></span>
+        </div>
+        <p class="admin-dashboard-kpi-prev m-0 hidden text-xs leading-snug tabular-nums sm:block"><%- (_mod(L.insights?.["posts_month"], "number_format")) ?? '' %> <%- (__("this month")) ?? '' %></p>
+        <p class="admin-dashboard-kpi-value m-0 text-[1.75rem] font-semibold leading-tight tracking-tight tabular-nums sm:text-[2rem]"><%- (_mod(L.insights?.["posts"], "number_format")) ?? '' %></p>
+        <div class="admin-dashboard-kpi-footer mt-auto flex min-h-5 items-center justify-between gap-2.5">
+          <span class="admin-dashboard-kpi-note min-w-0 truncate" title="<%- (_mod(L.insights?.["comments"], "number_format")) ?? '' %> <%- (__("Comments")) ?? '' %>"><%- (_mod(L.insights?.["comments"], "number_format")) ?? '' %> <%- (__("Comments")) ?? '' %></span>
+          <a class="link link-animated admin-dashboard-action shrink-0 text-xs leading-snug" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/posts"><%- (__("Manage Posts")) ?? '' %></a>
+        </div>
+      </article>
+
+      <article class="card admin-dashboard-kpi flex min-w-0 flex-col gap-3 border border-base-300 bg-base-100 p-4 shadow-none sm:p-5 lg:p-6">
+        <div class="admin-dashboard-kpi-head flex min-w-0 items-center gap-2">
+          <span class="icon-[tabler--file-text] admin-dashboard-kpi-icon size-4 shrink-0" aria-hidden="true"></span>
+          <span class="admin-dashboard-kpi-label min-w-0 truncate text-[13px] font-medium" title="<%- (__("Pages")) ?? '' %>"><%- (__("Pages")) ?? '' %></span>
+        </div>
+        <p class="admin-dashboard-kpi-prev m-0 hidden text-xs leading-snug tabular-nums sm:block"><%- (_mod(L.insights?.["groups"], "number_format")) ?? '' %> <%- (__("Groups")) ?? '' %></p>
+        <p class="admin-dashboard-kpi-value m-0 text-[1.75rem] font-semibold leading-tight tracking-tight tabular-nums sm:text-[2rem]"><%- (_mod(L.insights?.["pages"], "number_format")) ?? '' %></p>
+        <div class="admin-dashboard-kpi-footer mt-auto flex min-h-5 items-center justify-between gap-2.5">
+          <span class="admin-dashboard-kpi-note min-w-0 truncate" title="<%- (_mod(L.insights?.["events"], "number_format")) ?? '' %> <%- (__("Events")) ?? '' %>"><%- (_mod(L.insights?.["events"], "number_format")) ?? '' %> <%- (__("Events")) ?? '' %></span>
+          <a class="link link-animated admin-dashboard-action shrink-0 text-xs leading-snug" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/pages"><%- (__("Manage Pages")) ?? '' %></a>
+        </div>
+      </article>
+
+      <article class="card admin-dashboard-kpi flex min-w-0 flex-col gap-3 border border-base-300 bg-base-100 p-4 shadow-none sm:p-5 lg:p-6">
+        <div class="admin-dashboard-kpi-head flex min-w-0 items-center gap-2">
+          <span class="icon-[tabler--users-group] admin-dashboard-kpi-icon size-4 shrink-0" aria-hidden="true"></span>
+          <span class="admin-dashboard-kpi-label min-w-0 truncate text-[13px] font-medium" title="<%- (__("Groups")) ?? '' %>"><%- (__("Groups")) ?? '' %></span>
+        </div>
+        <p class="admin-dashboard-kpi-prev m-0 hidden text-xs leading-snug tabular-nums sm:block"><%- (_mod(L.insights?.["events"], "number_format")) ?? '' %> <%- (__("Events")) ?? '' %></p>
+        <p class="admin-dashboard-kpi-value m-0 text-[1.75rem] font-semibold leading-tight tracking-tight tabular-nums sm:text-[2rem]"><%- (_mod(L.insights?.["groups"], "number_format")) ?? '' %></p>
+        <div class="admin-dashboard-kpi-footer mt-auto flex min-h-5 items-center justify-between gap-2.5">
+          <span class="admin-dashboard-kpi-note min-w-0 truncate" title="<%- (_mod(L.insights?.["pages"], "number_format")) ?? '' %> <%- (__("Pages")) ?? '' %>"><%- (_mod(L.insights?.["pages"], "number_format")) ?? '' %> <%- (__("Pages")) ?? '' %></span>
+          <a class="link link-animated admin-dashboard-action shrink-0 text-xs leading-snug" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/groups"><%- (__("Manage Groups")) ?? '' %></a>
+        </div>
+      </article>
+    </div>
+  <% } %>
+
+  <% if (L.user?._is_admin) { %>
+    <script type="application/json" id="admin-dashboard-data"><%- (L.dashboard_json) ?? '' %></script>
+
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-[repeat(3,minmax(0,1fr))_380px] xl:gap-6">
+      <%- _inc("__admin_dashboard_growth.tpl", {}) %>
+      <%- _inc("__admin_dashboard_attention.tpl", {}) %>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-[repeat(3,minmax(0,1fr))_380px] xl:gap-6">
+      <%- _inc("__admin_dashboard_earnings.tpl", {}) %>
+      <%- _inc("__admin_dashboard_orders.tpl", {}) %>
+    </div>
+
+    <%- _inc("__admin_dashboard_audience.tpl", {}) %>
+
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:gap-6 xl:grid-cols-[repeat(3,minmax(0,1fr))_380px]">
+      <%- _inc("__admin_dashboard_packages.tpl", {}) %>
+      <%- _inc("__admin_dashboard_ads.tpl", {}) %>
+    </div>
+
+    <%- _inc("__admin_dashboard_modules.tpl", {}) %>
+  <% } %>
+</section>

@@ -1,0 +1,360 @@
+<% if (!empty(L._editor)) { %>
+  <div class="admin-affiliate-levels grid gap-3">
+    <% { const __fStep_1 = (Number(1) || 1); const __fEnd_1 = (Number(10) || 0); for (L.level = Number(1) || 0; __fStep_1 > 0 ? L.level <= __fEnd_1 : L.level >= __fEnd_1; L.level += __fStep_1) { %>
+      <% if (L.level == 1) { %>
+        <% L.affiliate_price_field = ("affiliates_per_user"); %>
+        <% L.affiliate_percentage_field = ("affiliates_percentage"); %>
+      <% } else { %>
+        <% L.affiliate_price_field = (("affiliates_per_user_" + (L.level))); %>
+        <% L.affiliate_percentage_field = (("affiliates_percentage_" + (L.level))); %>
+      <% } %>
+      <fieldset class="admin-affiliate-level min-w-0<% if (L.level > 1 && L.system?.["affiliates_levels"] < L.level) { %> hidden<% } %>" <% if (L.level > 1) { %>id="affiliates-levels-<%- (L.level) ?? '' %>"<% } %>>
+        <legend><%- (__("level")) ?? '' %> <%- (L.level) ?? '' %></legend>
+        <div class="admin-affiliate-level-grid grid gap-4 md:grid-cols-2">
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2">
+            <label class="label-text" for="<%- (L.affiliate_price_field) ?? '' %>"><%- (__("Price/Referred")) ?? '' %></label>
+            <div class="join w-full min-w-0">
+              <span class="join-item flex min-w-10 shrink-0 items-center justify-center border border-e-0 border-base-300 bg-base-200 min-w-11 px-3 text-xs font-semibold text-base-content [[data-theme=admin-dark]_&]:border-base-content/30"><%- (L.system?.["system_currency"]) ?? '' %></span>
+              <input type="text" class="input join-item min-w-0 flex-1" name="<%- (L.affiliate_price_field) ?? '' %>" id="<%- (L.affiliate_price_field) ?? '' %>" value="<%- (L._affiliate?.[L.affiliate_price_field]) ?? '' %>">
+            </div>
+            <div class="admin-setting-help text-sm leading-relaxed"><%- (__("The fixed price for each new referred user")) ?? '' %></div>
+          </div>
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2">
+            <label class="label-text" for="<%- (L.affiliate_percentage_field) ?? '' %>"><%- (__("Percentage")) ?? '' %></label>
+            <div class="join w-full min-w-0">
+              <span class="join-item flex min-w-10 shrink-0 items-center justify-center border border-e-0 border-base-300 bg-base-200 min-w-11 px-3 text-xs font-semibold text-base-content [[data-theme=admin-dark]_&]:border-base-content/30">%</span>
+              <input type="text" class="input join-item min-w-0 flex-1" name="<%- (L.affiliate_percentage_field) ?? '' %>" id="<%- (L.affiliate_percentage_field) ?? '' %>" value="<%- (L._affiliate?.[L.affiliate_percentage_field]) ?? '' %>">
+            </div>
+            <div class="admin-setting-help text-sm leading-relaxed"><%- (__("The percentage from price for each new referred user")) ?? '' %></div>
+          </div>
+        </div>
+      </fieldset>
+    <% } } %>
+  </div>
+<% } else { %>
+<div class="heading-small mb20">
+  <%- (__("level 1")) ?? '' %>
+</div>
+<div class="pl-md-4">
+  <div class="row form-group">
+    <label class="col-md-3 form-label">
+      <%- (__("Price/Referred")) ?? '' %> (<%- (L.system?.["system_currency"]) ?? '' %>)
+    </label>
+    <div class="col-md-9">
+      <input type="text" class="form-control" name="affiliates_per_user" value="<%- (L._affiliate?.["affiliates_per_user"]) ?? '' %>">
+      <div class="form-text">
+        <%- (__("The fixed price for each new referred user")) ?? '' %> (<%- (__("level 1")) ?? '' %>)
+      </div>
+    </div>
+  </div>
+
+  <div class="row form-group">
+    <label class="col-md-3 form-label">
+      <%- (__("Percentage")) ?? '' %> (%)
+    </label>
+    <div class="col-md-9">
+      <input type="text" class="form-control" name="affiliates_percentage" value="<%- (L._affiliate?.["affiliates_percentage"]) ?? '' %>">
+      <div class="form-text">
+        <%- (__("The percentage from price for each new referred user")) ?? '' %> (<%- (__("level 1")) ?? '' %>)
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="<% if (L.system?.["affiliates_levels"] < 2) { %>hidden<% } %>" id="affiliates-levels-2">
+  <div class="divider dashed"></div>
+
+  <div class="heading-small mb20">
+    <%- (__("level 2")) ?? '' %>
+  </div>
+  <div class="pl-md-4">
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Price/Referred")) ?? '' %> (<%- (L.system?.["system_currency"]) ?? '' %>)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_per_user_2" value="<%- (L._affiliate?.["affiliates_per_user_2"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The fixed price for each new referred user")) ?? '' %> (<%- (__("level 2")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Percentage")) ?? '' %> (%)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_percentage_2" value="<%- (L._affiliate?.["affiliates_percentage_2"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The percentage from price for each new referred user")) ?? '' %> (<%- (__("level 2")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="<% if (L.system?.["affiliates_levels"] < 3) { %>hidden<% } %>" id="affiliates-levels-3">
+  <div class="divider dashed"></div>
+
+  <div class="heading-small mb20">
+    <%- (__("level 3")) ?? '' %>
+  </div>
+  <div class="pl-md-4">
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Price/Referred")) ?? '' %> (<%- (L.system?.["system_currency"]) ?? '' %>)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_per_user_3" value="<%- (L._affiliate?.["affiliates_per_user_3"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The fixed price for each new referred user")) ?? '' %> (<%- (__("level 3")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Percentage")) ?? '' %> (%)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_percentage_3" value="<%- (L._affiliate?.["affiliates_percentage_3"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The percentage from price for each new referred user")) ?? '' %> (<%- (__("level 3")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="<% if (L.system?.["affiliates_levels"] < 4) { %>hidden<% } %>" id="affiliates-levels-4">
+  <div class="divider dashed"></div>
+
+  <div class="heading-small mb20">
+    <%- (__("level 4")) ?? '' %>
+  </div>
+  <div class="pl-md-4">
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Price/Referred")) ?? '' %> (<%- (L.system?.["system_currency"]) ?? '' %>)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_per_user_4" value="<%- (L._affiliate?.["affiliates_per_user_4"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The fixed price for each new referred user")) ?? '' %> (<%- (__("level 4")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Percentage")) ?? '' %> (%)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_percentage_4" value="<%- (L._affiliate?.["affiliates_percentage_4"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The percentage from price for each new referred user")) ?? '' %> (<%- (__("level 4")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="<% if (L.system?.["affiliates_levels"] < 5) { %>hidden<% } %>" id="affiliates-levels-5">
+  <div class="divider dashed"></div>
+
+  <div class="heading-small mb20">
+    <%- (__("level 5")) ?? '' %>
+  </div>
+  <div class="pl-md-4">
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Price/Referred")) ?? '' %> (<%- (L.system?.["system_currency"]) ?? '' %>)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_per_user_5" value="<%- (L._affiliate?.["affiliates_per_user_5"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The fixed price for each new referred user")) ?? '' %> (<%- (__("level 5")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Percentage")) ?? '' %> (%)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_percentage_5" value="<%- (L._affiliate?.["affiliates_percentage_5"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The percentage from price for each new referred user")) ?? '' %> (<%- (__("level 5")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="<% if (L.system?.["affiliates_levels"] < 6) { %>hidden<% } %>" id="affiliates-levels-6">
+  <div class="divider dashed"></div>
+
+  <div class="heading-small mb20">
+    <%- (__("level 6")) ?? '' %>
+  </div>
+  <div class="pl-md-4">
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Price/Referred")) ?? '' %> (<%- (L.system?.["system_currency"]) ?? '' %>)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_per_user_6" value="<%- (L._affiliate?.["affiliates_per_user_6"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The fixed price for each new referred user")) ?? '' %> (<%- (__("level 6")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Percentage")) ?? '' %> (%)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_percentage_6" value="<%- (L._affiliate?.["affiliates_percentage_6"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The percentage from price for each new referred user")) ?? '' %> (<%- (__("level 6")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="<% if (L.system?.["affiliates_levels"] < 7) { %>hidden<% } %>" id="affiliates-levels-7">
+  <div class="divider dashed"></div>
+
+  <div class="heading-small mb20">
+    <%- (__("level 7")) ?? '' %>
+  </div>
+  <div class="pl-md-4">
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Price/Referred")) ?? '' %> (<%- (L.system?.["system_currency"]) ?? '' %>)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_per_user_7" value="<%- (L._affiliate?.["affiliates_per_user_7"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The fixed price for each new referred user")) ?? '' %> (<%- (__("level 7")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Percentage")) ?? '' %> (%)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_percentage_7" value="<%- (L._affiliate?.["affiliates_percentage_7"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The percentage from price for each new referred user")) ?? '' %> (<%- (__("level 7")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="<% if (L.system?.["affiliates_levels"] < 8) { %>hidden<% } %>" id="affiliates-levels-8">
+  <div class="divider dashed"></div>
+
+  <div class="heading-small mb20">
+    <%- (__("level 8")) ?? '' %>
+  </div>
+  <div class="pl-md-4">
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Price/Referred")) ?? '' %> (<%- (L.system?.["system_currency"]) ?? '' %>)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_per_user_8" value="<%- (L._affiliate?.["affiliates_per_user_8"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The fixed price for each new referred user")) ?? '' %> (<%- (__("level 8")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Percentage")) ?? '' %> (%)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_percentage_8" value="<%- (L._affiliate?.["affiliates_percentage_8"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The percentage from price for each new referred user")) ?? '' %> (<%- (__("level 8")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="<% if (L.system?.["affiliates_levels"] < 9) { %>hidden<% } %>" id="affiliates-levels-9">
+  <div class="divider dashed"></div>
+
+  <div class="heading-small mb20">
+    <%- (__("level 9")) ?? '' %>
+  </div>
+  <div class="pl-md-4">
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Price/Referred")) ?? '' %> (<%- (L.system?.["system_currency"]) ?? '' %>)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_per_user_9" value="<%- (L._affiliate?.["affiliates_per_user_9"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The fixed price for each new referred user")) ?? '' %> (<%- (__("level 9")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Percentage")) ?? '' %> (%)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_percentage_9" value="<%- (L._affiliate?.["affiliates_percentage_9"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The percentage from price for each new referred user")) ?? '' %> (<%- (__("level 9")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="<% if (L.system?.["affiliates_levels"] < 10) { %>hidden<% } %>" id="affiliates-levels-10">
+  <div class="divider dashed"></div>
+
+  <div class="heading-small mb20">
+    <%- (__("level 10")) ?? '' %>
+  </div>
+  <div class="pl-md-4">
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Price/Referred")) ?? '' %> (<%- (L.system?.["system_currency"]) ?? '' %>)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_per_user_10" value="<%- (L._affiliate?.["affiliates_per_user_10"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The fixed price for each new referred user")) ?? '' %> (<%- (__("level 10")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+
+    <div class="row form-group">
+      <label class="col-md-3 form-label">
+        <%- (__("Percentage")) ?? '' %> (%)
+      </label>
+      <div class="col-md-9">
+        <input type="text" class="form-control" name="affiliates_percentage_10" value="<%- (L._affiliate?.["affiliates_percentage_10"]) ?? '' %>">
+        <div class="form-text">
+          <%- (__("The percentage from price for each new referred user")) ?? '' %> (<%- (__("level 10")) ?? '' %>)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<% } %>

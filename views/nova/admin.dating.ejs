@@ -1,0 +1,1144 @@
+<% if (L.sub_view == "") { %>
+  <section class="admin-settings-page admin-list-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-dating-title">
+    <header class="admin-list-heading flex items-start justify-between gap-4">
+      <div class="admin-settings-heading grid gap-1.5">
+        <h1 id="admin-dating-title" class="text-2xl font-semibold"><%- (__("Dating")) ?? '' %></h1>
+        <p class="text-base-content/60 text-sm"><%- (__("Members, matches and earnings of the dating module.")) ?? '' %></p>
+      </div>
+      <div class="admin-list-heading-actions flex shrink-0 flex-wrap items-center justify-end gap-2">
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/settings" class="btn btn-outline">
+          <span class="icon-[tabler--settings] size-4" aria-hidden="true"></span>
+          <%- (__("Settings")) ?? '' %>
+        </a>
+      </div>
+    </header>
+
+    <% if (!L.system?.["dating_enabled"]) { %>
+      <div class="alert alert-soft alert-warning" role="status"><%- (__("Dating is disabled, enable it from the dating settings")) ?? '' %></div>
+    <% } %>
+
+    <div class="admin-stats grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+      <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+        <span class="admin-stat-icon is-info icon-[tabler--users] size-6 shrink-0" aria-hidden="true"></span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Members")) ?? '' %>"><%- (__("Members")) ?? '' %></span>
+          <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["members"], "number_format")) ?? '' %></p>
+        </div>
+      </article>
+      <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+        <span class="admin-stat-icon is-success icon-[tabler--user-check] size-6 shrink-0" aria-hidden="true"></span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Active Members")) ?? '' %>"><%- (__("Active Members")) ?? '' %></span>
+          <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["active"], "number_format")) ?? '' %></p>
+        </div>
+      </article>
+      <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+        <span class="admin-stat-icon is-info icon-[tabler--user-plus] size-6 shrink-0" aria-hidden="true"></span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("New This Week")) ?? '' %>"><%- (__("New This Week")) ?? '' %></span>
+          <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["new_members"], "number_format")) ?? '' %></p>
+        </div>
+      </article>
+      <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+        <span class="admin-stat-icon is-success icon-[tabler--heart-handshake] size-6 shrink-0" aria-hidden="true"></span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Matches")) ?? '' %>"><%- (__("Matches")) ?? '' %></span>
+          <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["matches"], "number_format")) ?? '' %></p>
+        </div>
+      </article>
+      <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+        <span class="admin-stat-icon is-warning icon-[tabler--photo-search] size-6 shrink-0" aria-hidden="true"></span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Photos In Review")) ?? '' %>"><%- (__("Photos In Review")) ?? '' %></span>
+          <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["pending_photos"], "number_format")) ?? '' %></p>
+        </div>
+      </article>
+      <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+        <span class="admin-stat-icon is-warning icon-[tabler--user-off] size-6 shrink-0" aria-hidden="true"></span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Suspended")) ?? '' %>"><%- (__("Suspended")) ?? '' %></span>
+          <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["suspended"], "number_format")) ?? '' %></p>
+        </div>
+      </article>
+      <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+        <span class="admin-stat-icon is-success icon-[tabler--coin] size-6 shrink-0" aria-hidden="true"></span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Earnings")) ?? '' %>"><%- (__("Earnings")) ?? '' %></span>
+          <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (print_money(L.insights?.["revenue"])) ?? '' %></p>
+        </div>
+      </article>
+      <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+        <span class="admin-stat-icon is-success icon-[tabler--calendar-dollar] size-6 shrink-0" aria-hidden="true"></span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Last 30 Days")) ?? '' %>"><%- (__("Last 30 Days")) ?? '' %></span>
+          <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (print_money(L.insights?.["revenue_month"])) ?? '' %></p>
+        </div>
+      </article>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none" aria-label="<%- (__("Earnings")) ?? '' %>">
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table admin-list-table min-w-0!">
+            <thead>
+              <tr>
+                <th><%- (__("Source")) ?? '' %></th>
+                <th><%- (__("Sales")) ?? '' %></th>
+                <th><%- (__("Earnings")) ?? '' %></th>
+              </tr>
+            </thead>
+            <tbody>
+                <tr>
+                  <td><span class="admin-list-name text-sm font-semibold"><%- (__("Super Likes")) ?? '' %></span></td>
+                  <td><%- (_mod(_mod(L.insights?.["items"]?.["super_likes"]?.["sales"], "default", 0), "number_format")) ?? '' %></td>
+                  <td><%- (print_money(_mod(L.insights?.["items"]?.["super_likes"]?.["total"], "default", 0))) ?? '' %></td>
+                </tr>
+                <tr>
+                  <td><span class="admin-list-name text-sm font-semibold"><%- (__("Boosts")) ?? '' %></span></td>
+                  <td><%- (_mod(_mod(L.insights?.["items"]?.["boost"]?.["sales"], "default", 0), "number_format")) ?? '' %></td>
+                  <td><%- (print_money(_mod(L.insights?.["items"]?.["boost"]?.["total"], "default", 0))) ?? '' %></td>
+                </tr>
+                <tr>
+                  <td><span class="admin-list-name text-sm font-semibold"><%- (__("Messages With a Like")) ?? '' %></span></td>
+                  <td><%- (_mod(_mod(L.insights?.["items"]?.["priority_message"]?.["sales"], "default", 0), "number_format")) ?? '' %></td>
+                  <td><%- (print_money(_mod(L.insights?.["items"]?.["priority_message"]?.["total"], "default", 0))) ?? '' %></td>
+                </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none" aria-label="<%- (__("Genders")) ?? '' %>">
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table admin-list-table min-w-0!">
+            <thead>
+              <tr>
+                <th><%- (__("Gender")) ?? '' %></th>
+                <th><%- (__("Members")) ?? '' %></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_1 = _each(L.insights?.["genders"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._gender = __v_1;  L.__loop__gender = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                <tr>
+                  <td><span class="admin-list-name text-sm font-semibold"><%- (__(L._gender?.["gender_name"])) ?? '' %></span></td>
+                  <td><%- (_mod(L._gender?.["count"], "number_format")) ?? '' %></td>
+                </tr>
+              <% } } else { %>
+                <tr>
+                  <td colspan="2" class="text-base-content/60 text-sm"><%- (__("No data to show")) ?? '' %></td>
+                </tr>
+              <% } } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+
+<% } else if (L.sub_view == "settings") { %>
+  <section class="admin-settings-page" aria-labelledby="admin-dating-title">
+    <div class="admin-settings-heading grid gap-1.5">
+      <h1 id="admin-dating-title" class="text-2xl font-semibold"><%- (__("Dating Settings")) ?? '' %></h1>
+      <p class="text-base-content/60 text-sm"><%- (__("Access, safety, limits and prices for the dating module.")) ?? '' %></p>
+    </div>
+
+    <div class="admin-settings-panel js_admin-settings-panel" id="General">
+      <form class="js_ajax-forms" data-url="admin/settings.php?edit=dating_settings">
+        <div class="admin-settings-layout block">
+          <div class="admin-settings-form flex min-w-0 flex-col gap-4">
+            <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+              <div class="admin-settings-section flex flex-col gap-5 p-6 admin-settings-section-plain">
+                <h2 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                  <span class="icon-[tabler--heart] size-5" aria-hidden="true"></span>
+                  <%- (__("General")) ?? '' %>
+                </h2>
+
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="dating_enabled"><%- (__("Dating")) ?? '' %></label>
+                    <div class="admin-setting-help text-sm leading-relaxed" id="dating_enabled-help"><%- (__("Turn the dating module on or off")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input type="checkbox" class="switch switch-primary" name="dating_enabled" id="dating_enabled" <% if (L.system?.["dating_enabled"]) { %>checked<% } %> aria-describedby="dating_enabled-help">
+                  </div>
+                </div>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="dating_max_distance"><%- (__("Max Distance")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="input w-full" name="dating_max_distance" id="dating_max_distance" value="<%- (L.system?.["dating_max_distance"]) ?? '' %>" aria-describedby="dating_max_distance-help" inputmode="numeric">
+                    <div id="dating_max_distance-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("The widest distance a member can search within")) ?? '' %></div>
+                  </div>
+                </div>
+
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="dating_worldwide"><%- (__("Worldwide Search")) ?? '' %></label>
+                    <div class="admin-setting-help text-sm leading-relaxed" id="dating_worldwide-help"><%- (__("Members see profiles from anywhere, not only near them or in their country")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input type="checkbox" class="switch switch-primary" name="dating_worldwide" id="dating_worldwide" <% if (L.system?.["dating_worldwide"]) { %>checked<% } %> aria-describedby="dating_worldwide-help">
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+              <div class="admin-settings-section flex flex-col gap-5 p-6 admin-settings-section-plain">
+                <h2 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                  <span class="icon-[tabler--shield-check] size-5" aria-hidden="true"></span>
+                  <%- (__("Safety")) ?? '' %>
+                </h2>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="dating_min_age"><%- (__("Minimum Age")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="input w-full" name="dating_min_age" id="dating_min_age" value="<%- (L.system?.["dating_min_age"]) ?? '' %>" aria-describedby="dating_min_age-help" inputmode="numeric">
+                    <div id="dating_min_age-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Members younger than this age can not join dating, 18 or more")) ?? '' %></div>
+                  </div>
+                </div>
+
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="dating_verified_only"><%- (__("Verified Members Only")) ?? '' %></label>
+                    <div class="admin-setting-help text-sm leading-relaxed" id="dating_verified_only-help"><%- (__("Only verified members can join and be seen in dating")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input type="checkbox" class="switch switch-primary" name="dating_verified_only" id="dating_verified_only" <% if (L.system?.["dating_verified_only"]) { %>checked<% } %> aria-describedby="dating_verified_only-help">
+                  </div>
+                </div>
+
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="dating_photos_approval"><%- (__("Photos Approval")) ?? '' %></label>
+                    <div class="admin-setting-help text-sm leading-relaxed" id="dating_photos_approval-help"><%- (__("New dating photos stay hidden until they are approved")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input type="checkbox" class="switch switch-primary" name="dating_photos_approval" id="dating_photos_approval" <% if (L.system?.["dating_photos_approval"]) { %>checked<% } %> aria-describedby="dating_photos_approval-help">
+                  </div>
+                </div>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="dating_max_photos"><%- (__("Max Photos")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="input w-full" name="dating_max_photos" id="dating_max_photos" value="<%- (L.system?.["dating_max_photos"]) ?? '' %>" aria-describedby="dating_max_photos-help" inputmode="numeric">
+                    <div id="dating_max_photos-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("The maximum number of photos in a dating profile")) ?? '' %></div>
+                  </div>
+                </div>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="dating_max_interests"><%- (__("Max Interests")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="input w-full" name="dating_max_interests" id="dating_max_interests" value="<%- (L.system?.["dating_max_interests"]) ?? '' %>" aria-describedby="dating_max_interests-help" inputmode="numeric">
+                    <div id="dating_max_interests-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("The maximum number of interests a member can select")) ?? '' %></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+              <div class="admin-settings-section flex flex-col gap-5 p-6 admin-settings-section-plain">
+                <h2 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                  <span class="icon-[tabler--gift] size-5" aria-hidden="true"></span>
+                  <%- (__("Free Plan")) ?? '' %>
+                </h2>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="dating_free_swipes"><%- (__("Daily Swipes")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="input w-full" name="dating_free_swipes" id="dating_free_swipes" value="<%- (L.system?.["dating_free_swipes"]) ?? '' %>" aria-describedby="dating_free_swipes-help" inputmode="numeric">
+                    <div id="dating_free_swipes-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("The number of swipes a member gets every 24 hours without a package")) ?? '' %></div>
+                  </div>
+                </div>
+
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="dating_free_likes_list"><%- (__("See Who Liked You")) ?? '' %></label>
+                    <div class="admin-setting-help text-sm leading-relaxed" id="dating_free_likes_list-help"><%- (__("Let every member see who liked them without a package")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input type="checkbox" class="switch switch-primary" name="dating_free_likes_list" id="dating_free_likes_list" <% if (L.system?.["dating_free_likes_list"]) { %>checked<% } %> aria-describedby="dating_free_likes_list-help">
+                  </div>
+                </div>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <div class="flex items-center gap-1">
+                    <label class="label-text" for="dating_ads_frequency"><%- (__("Ads Frequency")) ?? '' %></label>
+                    <% const __capPrev_2 = __append; let __capBuf_2 = ''; __append = (s) => { __capBuf_2 += (s ?? ''); }; %><%- (__("Ads come from the system ads with the Dating place, users ads campaigns are not shown")) ?? '' %> <a class="link link-primary" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/ads/system_ads"><%- (__("System Ads")) ?? '' %></a><% __append = __capPrev_2; L._tip = __capBuf_2; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_tip"] = __capBuf_2; } %>
+                    <%- _inc("__admin_tip.tpl", { "_tip_id": ("dating-ads-tip"), "_tip_text": (L._tip) }) %>
+                  </div>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="input w-full" name="dating_ads_frequency" id="dating_ads_frequency" value="<%- (L.system?.["dating_ads_frequency"]) ?? '' %>" aria-describedby="dating_ads_frequency-help" inputmode="numeric">
+                    <div id="dating_ads_frequency-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Show an ad after this number of profiles, 0 to disable")) ?? '' %></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <% if (L.system?.["wallet_enabled"]) { %>
+            <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+              <div class="admin-settings-section flex flex-col gap-5 p-6 admin-settings-section-plain">
+                <h2 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                  <span class="icon-[tabler--coin] size-5" aria-hidden="true"></span>
+                  <%- (__("Prices")) ?? '' %>
+                  <% const __capPrev_3 = __append; let __capBuf_3 = ''; __append = (s) => { __capBuf_3 += (s ?? ''); }; %><%- (__("These prices are paid from the wallet by any member and are the same for everyone, they are not part of the pro packages")) ?? '' %> <span class="mt-2 block"><%- (__("Super likes and boosts included in a pro package are used first, set them from the package settings")) ?? '' %> <a class="link link-primary" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/pro/packages"><%- (__("Pro Packages")) ?? '' %></a></span><% __append = __capPrev_3; L._tip = __capBuf_3; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_tip"] = __capBuf_3; } %>
+                  <%- _inc("__admin_tip.tpl", { "_tip_id": ("dating-prices-tip"), "_tip_text": (L._tip) }) %>
+                </h2>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="dating_super_likes_pack"><%- (__("Super Likes Pack")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="input w-full" name="dating_super_likes_pack" id="dating_super_likes_pack" value="<%- (L.system?.["dating_super_likes_pack"]) ?? '' %>" aria-describedby="dating_super_likes_pack-help" inputmode="numeric">
+                    <div id="dating_super_likes_pack-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("The number of super likes in a pack")) ?? '' %></div>
+                  </div>
+                </div>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="dating_super_likes_price"><%- (__("Super Likes Pack Price")) ?? '' %> (<%- (L.system?.["system_currency"]) ?? '' %>)</label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="input w-full" name="dating_super_likes_price" id="dating_super_likes_price" value="<%- (L.system?.["dating_super_likes_price"]) ?? '' %>" aria-describedby="dating_super_likes_price-help" inputmode="decimal">
+                    <div id="dating_super_likes_price-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("The price of a super likes pack from the wallet, 0 to disable")) ?? '' %></div>
+                  </div>
+                </div>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="dating_boost_minutes"><%- (__("Boost Minutes")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="input w-full" name="dating_boost_minutes" id="dating_boost_minutes" value="<%- (L.system?.["dating_boost_minutes"]) ?? '' %>" aria-describedby="dating_boost_minutes-help" inputmode="numeric">
+                    <div id="dating_boost_minutes-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("How long a boosted profile stays on top")) ?? '' %></div>
+                  </div>
+                </div>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="dating_boost_price"><%- (__("Boost Price")) ?? '' %> (<%- (L.system?.["system_currency"]) ?? '' %>)</label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="input w-full" name="dating_boost_price" id="dating_boost_price" value="<%- (L.system?.["dating_boost_price"]) ?? '' %>" aria-describedby="dating_boost_price-help" inputmode="decimal">
+                    <div id="dating_boost_price-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("The price of a boost from the wallet, 0 to disable")) ?? '' %></div>
+                  </div>
+                </div>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <div class="flex items-center gap-1">
+                    <label class="label-text" for="dating_priority_message_price"><%- (__("Message With a Like Price")) ?? '' %> (<%- (L.system?.["system_currency"]) ?? '' %>)</label>
+                    <% const __capPrev_4 = __append; let __capBuf_4 = ''; __append = (s) => { __capBuf_4 += (s ?? ''); }; %><%- (__("Members can only chat after a match, this lets a member pay to attach a short note to a like before matching")) ?? '' %> <span class="mt-2 block"><%- (__("The note shows at the top of the other member's likes, even if they can not see who liked them, and they can like back to match or pass")) ?? '' %></span> <span class="mt-2 block"><%- (__("The price is paid from the wallet for every message and no pro package includes it")) ?? '' %></span><% __append = __capPrev_4; L._tip = __capBuf_4; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_tip"] = __capBuf_4; } %>
+                    <%- _inc("__admin_tip.tpl", { "_tip_id": ("dating-message-tip"), "_tip_text": (L._tip) }) %>
+                  </div>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="input w-full" name="dating_priority_message_price" id="dating_priority_message_price" value="<%- (L.system?.["dating_priority_message_price"]) ?? '' %>" aria-describedby="dating_priority_message_price-help" inputmode="decimal">
+                    <div id="dating_priority_message_price-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("The price of sending a message with a like, 0 to disable")) ?? '' %></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <% } else { %>
+              <div class="alert alert-soft alert-info" role="status"><%- (__("Enable the wallet to sell super likes, boosts and messages with a like")) ?? '' %></div>
+              <input type="hidden" name="dating_super_likes_pack" value="<%- (L.system?.["dating_super_likes_pack"]) ?? '' %>">
+              <input type="hidden" name="dating_super_likes_price" value="<%- (L.system?.["dating_super_likes_price"]) ?? '' %>">
+              <input type="hidden" name="dating_boost_minutes" value="<%- (L.system?.["dating_boost_minutes"]) ?? '' %>">
+              <input type="hidden" name="dating_boost_price" value="<%- (L.system?.["dating_boost_price"]) ?? '' %>">
+              <input type="hidden" name="dating_priority_message_price" value="<%- (L.system?.["dating_priority_message_price"]) ?? '' %>">
+            <% } %>
+
+            <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+              <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-6">
+                <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                  <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                  <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+                </div>
+                <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                  <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+<% } else { %>
+  <section class="admin-settings-page admin-list-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-dating-title">
+    <% if (L.sub_view == "add_interest" || L.sub_view == "edit_interest") { %>
+      <div class="admin-form-layout mx-auto flex w-full max-w-[52rem] flex-col gap-6">
+    <% } %>
+
+    <% if (L.sub_view == "edit_member") { %>
+      <header class="admin-user-hero flex min-w-0 flex-col gap-5 border-b border-base-300 pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="admin-user-hero-identity flex min-w-0 items-center gap-4">
+          <a class="admin-user-summary-photo size-16 shrink-0 overflow-hidden rounded-full border border-base-300 bg-base-200 focus-visible:outline-2 focus-visible:outline-offset-2" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.data?.["user_name"]) ?? '' %>" target="_blank" aria-label="<%- (__("View Profile")) ?? '' %>: <% if (L.system?.["show_usernames_enabled"]) { %><%- (L.data?.["user_name"]) ?? '' %><% } else { %><%- (L.data?.["user_firstname"]) ?? '' %> <%- (L.data?.["user_lastname"]) ?? '' %><% } %>">
+            <img src="<%- (L.data?.["user_picture"]) ?? '' %>" alt="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L.data?.["user_name"]) ?? '' %><% } else { %><%- (L.data?.["user_firstname"]) ?? '' %> <%- (L.data?.["user_lastname"]) ?? '' %><% } %>">
+          </a>
+          <div class="min-w-0">
+            <h1 id="admin-dating-title" class="m-0 truncate text-2xl font-semibold" title="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L.data?.["user_name"]) ?? '' %><% } else { %><%- (L.data?.["user_firstname"]) ?? '' %> <%- (L.data?.["user_lastname"]) ?? '' %><% } %>">
+              <a class="text-inherit hover:underline focus-visible:underline focus-visible:outline-none" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.data?.["user_name"]) ?? '' %>" target="_blank"><% if (L.system?.["show_usernames_enabled"]) { %><%- (L.data?.["user_name"]) ?? '' %><% } else { %><%- (L.data?.["user_firstname"]) ?? '' %> <%- (L.data?.["user_lastname"]) ?? '' %><% } %></a>
+            </h1>
+            <div class="admin-user-hero-meta mt-1 flex min-w-0 flex-wrap items-center gap-2">
+              <a class="admin-user-summary-handle truncate" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.data?.["user_name"]) ?? '' %>" target="_blank" title="@<%- (L.data?.["user_name"]) ?? '' %>">@<%- (L.data?.["user_name"]) ?? '' %></a>
+              <% if (L.data?.["status"] == "active") { %>
+                <span class="badge badge-soft badge-success badge-sm rounded-full admin-user-hero-badge is-active"><%- (__("Active")) ?? '' %></span>
+              <% } else if (L.data?.["status"] == "paused") { %>
+                <span class="badge badge-soft badge-warning badge-sm rounded-full"><%- (__("Paused")) ?? '' %></span>
+              <% } else { %>
+                <span class="badge badge-soft badge-error badge-sm rounded-full"><%- (__("Suspended")) ?? '' %></span>
+              <% } %>
+              <% if (L.data?.["user_verified"]) { %>
+                <span class="badge badge-soft badge-info badge-sm rounded-full admin-user-hero-badge is-verified">
+                  <span class="icon-[tabler--rosette-discount-check] size-3.5" aria-hidden="true"></span>
+                  <%- (__("Verified")) ?? '' %>
+                </span>
+              <% } %>
+            </div>
+          </div>
+        </div>
+        <div class="admin-user-hero-actions flex shrink-0 flex-wrap items-center gap-2">
+          <a class="btn btn-outline" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/members">
+            <span class="icon-[tabler--arrow-left] size-4 rtl:rotate-180" aria-hidden="true"></span>
+            <%- (__("Go Back")) ?? '' %>
+          </a>
+        </div>
+      </header>
+    <% } else { %>
+    <header class="admin-list-heading flex items-start justify-between gap-4">
+      <div class="admin-settings-heading grid gap-1.5">
+        <h1 id="admin-dating-title" class="text-2xl font-semibold">
+          <% if (L.sub_view == "members") { %><%- (__("Dating Members")) ?? '' %>
+          <% } else if (L.sub_view == "photos") { %><%- (__("Photos In Review")) ?? '' %>
+          <% } else if (L.sub_view == "add_interest") { %><%- (__("Add New Interest")) ?? '' %>
+          <% } else if (L.sub_view == "edit_interest") { %><%- (__("Edit Interest")) ?? '' %>
+          <% } else { %><%- (__("Interests")) ?? '' %><% } %>
+        </h1>
+        <p class="text-base-content/60 text-sm">
+          <% if (L.sub_view == "members") { %><%- (__("Review dating profiles, suspend or remove them.")) ?? '' %>
+          <% } else if (L.sub_view == "photos") { %><%- (__("Approve or delete the photos members uploaded.")) ?? '' %>
+          <% } else if (L.sub_view == "add_interest") { %><%- (__("Create an interest members can pick.")) ?? '' %>
+          <% } else if (L.sub_view == "edit_interest") { %><%- (__("Update this interest and its position.")) ?? '' %>
+          <% } else { %><%- (__("The interests members can add to their dating profile.")) ?? '' %><% } %>
+        </p>
+      </div>
+
+      <div class="admin-list-heading-actions flex shrink-0 flex-wrap items-center justify-end gap-2">
+        <% if (L.sub_view == "interests") { %>
+          <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/add_interest" class="btn btn-primary">
+            <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+            <%- (__("Add New Interest")) ?? '' %>
+          </a>
+        <% } else if (L.sub_view == "add_interest" || L.sub_view == "edit_interest") { %>
+          <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/interests" class="btn btn-outline">
+            <span class="icon-[tabler--arrow-left] size-4 rtl:rotate-180" aria-hidden="true"></span>
+            <%- (__("Go Back")) ?? '' %>
+          </a>
+        <% } %>
+      </div>
+    </header>
+    <% } %>
+
+    <% if (L.sub_view == "photos") { %>
+      <% if (L.rows) { %>
+        <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none js_admin-bulk" aria-label="<%- (__("Photos In Review")) ?? '' %>" data-handle="dating_photos">
+          <div class="js-flyonui-datatable-toolbar border-base-300 flex items-center justify-between gap-3 border-b px-5 py-3 max-md:flex-wrap">
+            <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("dating_photos") }) %>
+            <% if (L.pager_sizes) { %><%- (L.pager_sizes) ?? '' %><% } %>
+          </div>
+          <div class="admin-list-table-wrap w-full overflow-x-auto">
+            <table class="table admin-list-table">
+              <thead>
+                <tr>
+                  <th class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+                  <th><%- (__("Photo")) ?? '' %></th>
+                  <th><%- (__("Member")) ?? '' %></th>
+                  <th><%- (__("Uploaded")) ?? '' %></th>
+                  <th class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% { const __entries_5 = _each(L.rows); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L.row = __v_5;  L.__loop_row = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+                  <tr>
+                    <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["photo_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> #<%- (L.row?.["photo_id"]) ?? '' %>"></td>
+                    <td>
+                      <button type="button" class="js_lightbox-nodata block h-20 w-15 cursor-pointer overflow-hidden rounded-lg bg-base-200" data-image="<%- _mediaUrl(L.system?.["system_uploads"], (L.row?.["source"])) %>" aria-label="<%- (__("View Photo")) ?? '' %>">
+                        <img class="size-full object-cover" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.row?.["source"])) %>" alt="" loading="lazy">
+                      </button>
+                    </td>
+                    <td>
+                      <a class="flex min-w-0 items-center gap-3" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["user_name"]) ?? '' %>">
+                        <img class="size-9 shrink-0 rounded-full object-cover" src="<%- (L.row?.["user_picture"]) ?? '' %>" alt="" loading="lazy">
+                        <span class="admin-list-name max-w-48 truncate text-sm font-semibold" title="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %>"><% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %></span>
+                      </a>
+                    </td>
+                    <td><%- (_mod(L.row?.["time"], "date_format", "%e %B %Y")) ?? '' %></td>
+                    <td class="admin-list-actions-column w-14 text-end">
+                      <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                        <button id="dating-photo-actions-<%- (L.row?.["photo_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> <% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %>">
+                          <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="dating-photo-actions-<%- (L.row?.["photo_id"]) ?? '' %>">
+                          <li>
+                            <form class="js_ajax-forms contents" data-url="admin/dating.php?do=approve_photo&amp;id=<%- (L.row?.["photo_id"]) ?? '' %>">
+                              <button type="submit" class="dropdown-item px-2" role="menuitem">
+                                <span class="icon-[tabler--check] size-4" aria-hidden="true"></span>
+                                <%- (__("Approve")) ?? '' %>
+                              </button>
+                            </form>
+                          </li>
+                          <li>
+                            <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="dating_photo" data-id="<%- (L.row?.["photo_id"]) ?? '' %>">
+                              <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                              <%- (__("Delete")) ?? '' %>
+                            </button>
+                          </li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+                <% } } } %>
+              </tbody>
+            </table>
+          </div>
+          <% if (L.pager) { %>
+            <div class="admin-list-pager"><%- (L.pager) ?? '' %></div>
+          <% } %>
+        </section>
+      <% } else { %>
+        <section class="card admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none">
+          <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+            <span class="icon-[tabler--photo-check] size-6" aria-hidden="true"></span>
+          </div>
+          <h2><%- (__("Nothing to review")) ?? '' %></h2>
+          <p><%- (__("New dating photos will show up here when photos approval is on.")) ?? '' %></p>
+        </section>
+      <% } %>
+
+    <% } else if (L.sub_view == "members") { %>
+      <div>
+        <nav class="tabs admin-settings-nav admin-form-tabs max-sm:hidden!" aria-label="<%- (__("Status")) ?? '' %>">
+          <a class="tab<% if (L.status == "") { %> tab-active<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/members<% if (L.query) { %>?query=<%- (L.query_url) ?? '' %><% } %>" <% if (L.status == "") { %>aria-current="page"<% } %>>
+            <span class="icon-[tabler--users] size-4" aria-hidden="true"></span><%- (__("All")) ?? '' %>
+          </a>
+          <a class="tab<% if (L.status == "active") { %> tab-active<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/members?status=active<% if (L.query) { %>&amp;query=<%- (L.query_url) ?? '' %><% } %>" <% if (L.status == "active") { %>aria-current="page"<% } %>>
+            <span class="icon-[tabler--circle-check] size-4" aria-hidden="true"></span><%- (__("Active")) ?? '' %>
+          </a>
+          <a class="tab<% if (L.status == "paused") { %> tab-active<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/members?status=paused<% if (L.query) { %>&amp;query=<%- (L.query_url) ?? '' %><% } %>" <% if (L.status == "paused") { %>aria-current="page"<% } %>>
+            <span class="icon-[tabler--player-pause] size-4" aria-hidden="true"></span><%- (__("Paused")) ?? '' %>
+          </a>
+          <a class="tab<% if (L.status == "suspended") { %> tab-active<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/members?status=suspended<% if (L.query) { %>&amp;query=<%- (L.query_url) ?? '' %><% } %>" <% if (L.status == "suspended") { %>aria-current="page"<% } %>>
+            <span class="icon-[tabler--user-off] size-4" aria-hidden="true"></span><%- (__("Suspended")) ?? '' %>
+          </a>
+        </nav>
+        <% const __capPrev_6 = __append; let __capBuf_6 = ''; __append = (s) => { __capBuf_6 += (s ?? ''); }; %>
+          <li><a class="dropdown-item px-2<% if (L.status == "") { %> dropdown-active<% } %>" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/members<% if (L.query) { %>?query=<%- (L.query_url) ?? '' %><% } %>" <% if (L.status == "") { %>aria-current="page"<% } %>><span class="icon-[tabler--users] size-4" aria-hidden="true"></span><%- (__("All")) ?? '' %></a></li>
+          <li><a class="dropdown-item px-2<% if (L.status == "active") { %> dropdown-active<% } %>" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/members?status=active<% if (L.query) { %>&amp;query=<%- (L.query_url) ?? '' %><% } %>" <% if (L.status == "active") { %>aria-current="page"<% } %>><span class="icon-[tabler--circle-check] size-4" aria-hidden="true"></span><%- (__("Active")) ?? '' %></a></li>
+          <li><a class="dropdown-item px-2<% if (L.status == "paused") { %> dropdown-active<% } %>" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/members?status=paused<% if (L.query) { %>&amp;query=<%- (L.query_url) ?? '' %><% } %>" <% if (L.status == "paused") { %>aria-current="page"<% } %>><span class="icon-[tabler--player-pause] size-4" aria-hidden="true"></span><%- (__("Paused")) ?? '' %></a></li>
+          <li><a class="dropdown-item px-2<% if (L.status == "suspended") { %> dropdown-active<% } %>" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/members?status=suspended<% if (L.query) { %>&amp;query=<%- (L.query_url) ?? '' %><% } %>" <% if (L.status == "suspended") { %>aria-current="page"<% } %>><span class="icon-[tabler--user-off] size-4" aria-hidden="true"></span><%- (__("Suspended")) ?? '' %></a></li>
+        <% __append = __capPrev_6; L.dating_status_menu = __capBuf_6; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["dating_status_menu"] = __capBuf_6; } %>
+        <%- _inc("__admin.tabs_menu.tpl", { "_id": ("admin-dating-status-menu"), "_label": (__("Status")), "_icon": (((L.status == "active") ? "icon-[tabler--circle-check]" : ((L.status == "paused") ? "icon-[tabler--player-pause]" : ((L.status == "suspended") ? "icon-[tabler--user-off]" : "icon-[tabler--users]")))), "_title": (((L.status == "active") ? __("Active") : ((L.status == "paused") ? __("Paused") : ((L.status == "suspended") ? __("Suspended") : __("All"))))), "_items": (L.smarty?.capture?.dating_status_menu) }) %>
+      </div>
+
+      <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none js_admin-bulk" aria-label="<%- (__("Dating Members")) ?? '' %>" data-handle="dating_members">
+        <div class="js-flyonui-datatable-toolbar border-base-300 flex items-center justify-between gap-3 border-b px-5 py-3 max-md:flex-wrap">
+          <% if (L.rows) { %>
+            <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("dating_members") }) %>
+          <% } %>
+          <form class="input max-w-60" action="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/members" method="get" role="search">
+            <span class="icon-[tabler--search] text-base-content/80 my-auto me-3 size-4 shrink-0" aria-hidden="true"></span>
+            <% if (L.status) { %><input type="hidden" name="status" value="<%- (L.status) ?? '' %>"><% } %>
+            <input type="search" class="grow" name="query" id="admin-dating-members-query" value="<%- (L.query) ?? '' %>" placeholder="<%- (__("Search")) ?? '' %>" title="<%- (__("Search by Username, First Name, Last Name, Email or Phone")) ?? '' %>" aria-label="<%- (__("Search by Username, First Name, Last Name, Email or Phone")) ?? '' %>" autocomplete="off">
+          </form>
+          <% if (L.pager_sizes) { %><%- (L.pager_sizes) ?? '' %><% } %>
+        </div>
+        <% if (L.rows) { %>
+          <div class="admin-list-table-wrap w-full overflow-x-auto">
+            <table class="table admin-list-table">
+              <thead>
+                <tr>
+                  <th class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+                  <th><%- (__("Member")) ?? '' %></th>
+                  <th><%- (__("Age")) ?? '' %></th>
+                  <th><%- (__("City")) ?? '' %></th>
+                  <th><%- (__("Likes")) ?? '' %></th>
+                  <th><%- (__("Matches")) ?? '' %></th>
+                  <th><%- (__("Reports")) ?? '' %></th>
+                  <th><%- (__("Status")) ?? '' %></th>
+                  <th><%- (__("Joined")) ?? '' %></th>
+                  <th class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% { const __entries_7 = _each(L.rows); if (__entries_7.length > 0) { for (let __idx_7 = 0; __idx_7 < __entries_7.length; __idx_7++) { const [__k_7, __v_7] = __entries_7[__idx_7]; L.row = __v_7;  L.__loop_row = { index: __idx_7, iteration: __idx_7 + 1, first: __idx_7 === 0, last: __idx_7 === __entries_7.length - 1, total: __entries_7.length, key: __k_7 }; %>
+                  <tr>
+                    <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["user_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> #<%- (L.row?.["user_id"]) ?? '' %>"></td>
+                    <td>
+                      <a class="flex min-w-0 items-center gap-3" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/edit_member/<%- (L.row?.["user_id"]) ?? '' %>">
+                        <img class="size-9 shrink-0 rounded-full object-cover" src="<%- (L.row?.["user_picture"]) ?? '' %>" alt="" loading="lazy">
+                        <span class="admin-list-name max-w-48 truncate text-sm font-semibold" title="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %>"><% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %></span>
+                      </a>
+                    </td>
+                    <td><%- (L.row?.["age"]) ?? '' %></td>
+                    <td><span class="block max-w-32 truncate" title="<%- (L.row?.["city"]) ?? '' %>"><%- (L.row?.["city"]) ?? '' %></span></td>
+                    <td><%- (_mod(L.row?.["likes"], "number_format")) ?? '' %></td>
+                    <td><%- (_mod(L.row?.["matches"], "number_format")) ?? '' %></td>
+                    <td><% if (L.row?.["reports"]) { %><span class="badge badge-soft badge-error badge-sm rounded-full"><%- (L.row?.["reports"]) ?? '' %></span><% } else { %>0<% } %></td>
+                    <td>
+                      <% if (L.row?.["status"] == "active") { %><span class="badge badge-soft badge-success badge-sm rounded-full"><%- (__("Active")) ?? '' %></span>
+                      <% } else if (L.row?.["status"] == "paused") { %><span class="badge badge-soft badge-sm rounded-full"><%- (__("Paused")) ?? '' %></span>
+                      <% } else { %><span class="badge badge-soft badge-error badge-sm rounded-full"><%- (__("Suspended")) ?? '' %></span><% } %>
+                    </td>
+                    <td><%- (_mod(L.row?.["time"], "date_format", "%e %B %Y")) ?? '' %></td>
+                    <td class="admin-list-actions-column w-14 text-end">
+                      <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                        <button id="dating-member-actions-<%- (L.row?.["user_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> <% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %>">
+                          <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="dating-member-actions-<%- (L.row?.["user_id"]) ?? '' %>">
+                          <li>
+                            <a class="dropdown-item px-2" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/edit_member/<%- (L.row?.["user_id"]) ?? '' %>">
+                              <span class="icon-[tabler--edit] size-4" aria-hidden="true"></span>
+                              <%- (__("Edit")) ?? '' %>
+                            </a>
+                          </li>
+                          <li>
+                            <form class="js_ajax-forms contents" data-url="admin/dating.php?do=<% if (L.row?.["status"] == "suspended") { %>unsuspend<% } else { %>suspend<% } %>&amp;id=<%- (L.row?.["user_id"]) ?? '' %>">
+                              <button type="submit" class="dropdown-item px-2" role="menuitem">
+                                <span class="<% if (L.row?.["status"] == "suspended") { %>icon-[tabler--user-check]<% } else { %>icon-[tabler--user-off]<% } %> size-4" aria-hidden="true"></span>
+                                <% if (L.row?.["status"] == "suspended") { %><%- (__("Unsuspend")) ?? '' %><% } else { %><%- (__("Suspend")) ?? '' %><% } %>
+                              </button>
+                            </form>
+                          </li>
+                          <li>
+                            <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="dating_profile" data-id="<%- (L.row?.["user_id"]) ?? '' %>">
+                              <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                              <%- (__("Delete")) ?? '' %>
+                            </button>
+                          </li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+                <% } } } %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <div class="admin-list-empty admin-list-empty-inline flex min-h-60 flex-col items-center justify-center px-6 py-10 text-center">
+            <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+              <span class="icon-[tabler--users] size-6" aria-hidden="true"></span>
+            </div>
+            <h2><% if (L.query) { %><%- (__("No members found")) ?? '' %><% } else { %><%- (__("No members yet")) ?? '' %><% } %></h2>
+            <p><% if (L.query) { %><%- (__("Try a different search.")) ?? '' %><% } else { %><%- (__("Dating profiles will show up here.")) ?? '' %><% } %></p>
+          </div>
+        <% } %>
+        <% if (L.rows && L.pager) { %>
+          <div class="admin-list-pager"><%- (L.pager) ?? '' %></div>
+        <% } %>
+      </section>
+
+    <% } else if (L.sub_view == "edit_member") { %>
+      <div class="admin-user-edit grid w-full gap-6">
+        <div class="admin-user-edit-aside flex min-w-0 flex-col gap-4 lg:sticky lg:top-[5.5rem]">
+          <!-- summary -->
+          <aside class="admin-user-summary flex min-w-0 flex-col gap-5 border border-base-300 bg-base-100 p-6" aria-label="<%- (__("Dating Profile")) ?? '' %>">
+            <div class="admin-user-sidebar-heading flex min-w-0 items-center gap-3">
+              <div class="admin-user-sidebar-heading-icon flex size-8 shrink-0 items-center justify-center rounded-md border border-base-300 bg-base-100">
+                <span class="icon-[tabler--user-heart] size-4" aria-hidden="true"></span>
+              </div>
+              <h2 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug"><%- (__("Dating Profile")) ?? '' %></h2>
+            </div>
+            <ul class="admin-user-summary-list grid gap-3">
+              <li>
+                <span class="admin-user-summary-label"><span class="icon-[tabler--id] size-3.5" aria-hidden="true"></span><%- (__("User ID")) ?? '' %></span>
+                <span class="admin-user-summary-value"><%- (L.data?.["user_id"]) ?? '' %></span>
+              </li>
+              <li>
+                <span class="admin-user-summary-label"><span class="icon-[tabler--heart] size-3.5" aria-hidden="true"></span><%- (__("Likes")) ?? '' %></span>
+                <span class="admin-user-summary-value"><%- (_mod(L.data?.["likes"], "number_format")) ?? '' %></span>
+              </li>
+              <li>
+                <span class="admin-user-summary-label"><span class="icon-[tabler--heart-handshake] size-3.5" aria-hidden="true"></span><%- (__("Matches")) ?? '' %></span>
+                <span class="admin-user-summary-value"><%- (_mod(L.data?.["matches"], "number_format")) ?? '' %></span>
+              </li>
+              <li>
+                <span class="admin-user-summary-label"><span class="icon-[tabler--flag] size-3.5" aria-hidden="true"></span><%- (__("Reports")) ?? '' %></span>
+                <span class="admin-user-summary-value"><%- (_mod(L.data?.["reports"], "number_format")) ?? '' %></span>
+              </li>
+              <li>
+                <span class="admin-user-summary-label"><span class="icon-[tabler--photo] size-3.5" aria-hidden="true"></span><%- (__("Photos")) ?? '' %></span>
+                <span class="admin-user-summary-value"><%- (_mod(L.data?.["photos"], "count")) ?? '' %></span>
+              </li>
+              <% if (L.data?.["boosted"]) { %>
+                <li>
+                  <span class="admin-user-summary-label"><span class="icon-[tabler--bolt] size-3.5" aria-hidden="true"></span><%- (__("Boosted Until")) ?? '' %></span>
+                  <span class="admin-user-summary-value"><%- (_mod(L.data?.["boosted_until"], "date_format", "%e %B %Y %H:%M")) ?? '' %></span>
+                </li>
+              <% } %>
+            </ul>
+            <div class="admin-user-summary-actions grid gap-2 border-t border-base-300 pt-5">
+              <a class="btn btn-outline w-full" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.data?.["user_name"]) ?? '' %>" target="_blank">
+                <span class="icon-[tabler--arrow-up-right] size-4 rtl:-scale-x-100" aria-hidden="true"></span>
+                <%- (__("View Profile")) ?? '' %>
+              </a>
+              <form class="js_ajax-forms contents" data-url="admin/dating.php?do=<% if (L.data?.["status"] == "active") { %>pause<% } else if (L.data?.["status"] == "paused") { %>resume<% } else { %>unsuspend<% } %>&amp;id=<%- (L.data?.["user_id"]) ?? '' %>">
+                <% if (L.data?.["status"] == "active") { %>
+                  <button type="submit" class="btn btn-outline w-full" title="<%- (__("Hide the profile from everyone, the matches stay")) ?? '' %>">
+                    <span class="icon-[tabler--player-pause] size-4" aria-hidden="true"></span>
+                    <%- (__("Pause Profile")) ?? '' %>
+                  </button>
+                <% } else if (L.data?.["status"] == "paused") { %>
+                  <button type="submit" class="btn btn-outline w-full" title="<%- (__("The profile is paused and hidden from everyone")) ?? '' %>">
+                    <span class="icon-[tabler--player-play] size-4" aria-hidden="true"></span>
+                    <%- (__("Resume Profile")) ?? '' %>
+                  </button>
+                <% } else { %>
+                  <button type="submit" class="btn btn-outline w-full" title="<%- (__("The profile is suspended, the member can not use dating")) ?? '' %>">
+                    <span class="icon-[tabler--lock-open] size-4" aria-hidden="true"></span>
+                    <%- (__("Unsuspend Profile")) ?? '' %>
+                  </button>
+                <% } %>
+              </form>
+              <% if (L.data?.["status"] != "suspended") { %>
+                <form class="js_ajax-forms contents" data-url="admin/dating.php?do=suspend&amp;id=<%- (L.data?.["user_id"]) ?? '' %>">
+                  <button type="submit" class="btn btn-outline w-full" title="<%- (__("Block the member from dating, the account stays active")) ?? '' %>">
+                    <span class="icon-[tabler--ban] size-4" aria-hidden="true"></span>
+                    <%- (__("Suspend Profile")) ?? '' %>
+                  </button>
+                </form>
+              <% } %>
+            </div>
+          </aside>
+          <!-- summary -->
+
+          <!-- danger zone -->
+          <section class="admin-user-danger flex min-w-0 flex-col gap-5 border border-base-300 bg-base-100 p-6" aria-labelledby="admin-dating-danger-title">
+            <div class="admin-user-sidebar-heading flex min-w-0 items-center gap-3">
+              <div class="admin-user-sidebar-heading-icon is-danger flex size-8 shrink-0 items-center justify-center rounded-md border bg-base-100">
+                <span class="icon-[tabler--alert-triangle] size-4" aria-hidden="true"></span>
+              </div>
+              <h2 id="admin-dating-danger-title" class="admin-user-danger-title m-0 text-sm font-semibold leading-snug text-error"><%- (__("Danger Zone")) ?? '' %></h2>
+            </div>
+            <p class="admin-setting-help m-0 text-sm leading-relaxed"><%- (__("Delete the dating profile, photos, likes and matches")) ?? '' %></p>
+            <div class="admin-user-summary-actions grid gap-2">
+              <button type="button" class="btn w-full text-error admin-user-danger-action js_admin-deleter" data-handle="dating_profile" data-id="<%- (L.data?.["user_id"]) ?? '' %>" data-redirect="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/members">
+                <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                <%- (__("Delete Profile")) ?? '' %>
+              </button>
+            </div>
+          </section>
+          <!-- danger zone -->
+        </div>
+
+        <div class="admin-user-edit-main flex min-w-0 flex-col gap-6">
+          <nav class="tabs admin-settings-nav admin-user-edit-nav" role="tablist" aria-label="<%- (__("Dating Profile")) ?? '' %>" aria-orientation="horizontal">
+            <button type="button" id="dating-member-tab-profile" class="tab active-tab:tab-active active" data-tab="#dating-member-profile" aria-controls="dating-member-profile" role="tab" aria-selected="true"><span class="icon-[tabler--user-heart] size-4" aria-hidden="true"></span><%- (__("Profile")) ?? '' %></button>
+            <button type="button" id="dating-member-tab-preferences" class="tab active-tab:tab-active" data-tab="#dating-member-preferences" aria-controls="dating-member-preferences" role="tab" aria-selected="false"><span class="icon-[tabler--adjustments-horizontal] size-4" aria-hidden="true"></span><%- (__("Preferences")) ?? '' %></button>
+            <button type="button" id="dating-member-tab-privacy" class="tab active-tab:tab-active" data-tab="#dating-member-privacy" aria-controls="dating-member-privacy" role="tab" aria-selected="false"><span class="icon-[tabler--lock] size-4" aria-hidden="true"></span><%- (__("Privacy")) ?? '' %></button>
+            <button type="button" id="dating-member-tab-photos" class="tab active-tab:tab-active" data-tab="#dating-member-photos" aria-controls="dating-member-photos" role="tab" aria-selected="false"><span class="icon-[tabler--photo] size-4" aria-hidden="true"></span><%- (__("Photos")) ?? '' %></button>
+          </nav>
+
+          <form class="js_ajax-forms contents" data-url="admin/dating.php?do=edit_member&amp;id=<%- (L.data?.["user_id"]) ?? '' %>">
+            <!-- profile -->
+            <div id="dating-member-profile" class="admin-settings-panel js_admin-settings-panel" role="tabpanel" aria-labelledby="dating-member-tab-profile" tabindex="0">
+              <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+                <div class="admin-settings-section flex flex-col gap-5 p-6">
+                  <h2 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                    <span class="icon-[tabler--circle-check] size-5" aria-hidden="true"></span>
+                    <%- (__("Profile Status")) ?? '' %>
+                  </h2>
+
+                  <div class="grid min-w-0 items-start gap-5 sm:grid-cols-2">
+                    <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                      <label class="label-text" for="dating-member-status"><%- (__("Status")) ?? '' %></label>
+                      <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                        <select class="select w-full" name="status" id="dating-member-status">
+                          <option <% if (L.data?.["status"] == "active") { %>selected<% } %> value="active"><%- (__("Active")) ?? '' %></option>
+                          <option <% if (L.data?.["status"] == "paused") { %>selected<% } %> value="paused"><%- (__("Paused")) ?? '' %></option>
+                          <option <% if (L.data?.["status"] == "suspended") { %>selected<% } %> value="suspended"><%- (__("Suspended")) ?? '' %></option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                      <label class="label-text" for="dating-member-super-likes"><%- (__("Purchased Super Likes")) ?? '' %></label>
+                      <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                        <input type="number" class="input w-full" name="super_likes_balance" id="dating-member-super-likes" min="0" value="<%- (L.data?.["super_likes_balance"]) ?? '' %>">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="admin-settings-section flex flex-col gap-5 p-6">
+                  <h2 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                    <span class="icon-[tabler--user-heart] size-5" aria-hidden="true"></span>
+                    <%- (__("Dating Profile")) ?? '' %>
+                  </h2>
+
+                  <div class="grid min-w-0 items-start gap-5 sm:grid-cols-2">
+                    <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                      <label class="label-text" for="dating-member-birthdate"><%- (__("Birthdate")) ?? '' %></label>
+                      <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                        <input type="date" class="input w-full" name="birthdate" id="dating-member-birthdate" value="<%- (L.data?.["birthdate"]) ?? '' %>">
+                      </div>
+                    </div>
+
+                    <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                      <label class="label-text" for="dating-member-gender"><%- (__("Gender")) ?? '' %></label>
+                      <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                        <select class="select w-full" name="gender" id="dating-member-gender">
+                          <% { const __entries_8 = _each(L.genders); if (__entries_8.length > 0) { for (let __idx_8 = 0; __idx_8 < __entries_8.length; __idx_8++) { const [__k_8, __v_8] = __entries_8[__idx_8]; L._gender = __v_8;  L.__loop__gender = { index: __idx_8, iteration: __idx_8 + 1, first: __idx_8 === 0, last: __idx_8 === __entries_8.length - 1, total: __entries_8.length, key: __k_8 }; %>
+                            <option <% if (L.data?.["gender"] == L._gender?.["gender_id"]) { %>selected<% } %> value="<%- (L._gender?.["gender_id"]) ?? '' %>"><%- (L._gender?.["gender_name"]) ?? '' %></option>
+                          <% } } } %>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                    <label class="label-text" for="dating-member-bio"><%- (__("About Me")) ?? '' %></label>
+                    <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                      <textarea class="textarea w-full" name="bio" id="dating-member-bio" rows="3" maxlength="500" dir="auto"><%- (L.data?.["bio"]) ?? '' %></textarea>
+                    </div>
+                  </div>
+
+                  <div class="grid min-w-0 items-start gap-5 sm:grid-cols-2">
+                    <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                      <label class="label-text" for="dating-member-country"><%- (__("Country")) ?? '' %></label>
+                      <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                        <select class="select w-full" name="country" id="dating-member-country">
+                          <option value="0"><%- (__("Select Country")) ?? '' %></option>
+                          <% { const __entries_9 = _each(L.countries); if (__entries_9.length > 0) { for (let __idx_9 = 0; __idx_9 < __entries_9.length; __idx_9++) { const [__k_9, __v_9] = __entries_9[__idx_9]; L._country = __v_9;  L.__loop__country = { index: __idx_9, iteration: __idx_9 + 1, first: __idx_9 === 0, last: __idx_9 === __entries_9.length - 1, total: __entries_9.length, key: __k_9 }; %>
+                            <option <% if (L.data?.["country_id"] == L._country?.["country_id"]) { %>selected<% } %> value="<%- (L._country?.["country_id"]) ?? '' %>"><%- (L._country?.["country_name_with_flag"]) ?? '' %></option>
+                          <% } } } %>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                      <label class="label-text" for="dating-member-city"><%- (__("City")) ?? '' %></label>
+                      <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                        <input type="text" class="input w-full" name="city" id="dating-member-city" maxlength="100" value="<%- (L.data?.["city"]) ?? '' %>">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <% if (L.dating_interests) { %>
+                  <div class="admin-settings-section flex flex-col gap-5 p-6">
+                    <h2 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                      <span class="icon-[tabler--sparkles] size-5" aria-hidden="true"></span>
+                      <%- (__("Interests")) ?? '' %>
+                    </h2>
+                    <div class="flex flex-wrap gap-2">
+                      <% { const __entries_10 = _each(L.dating_interests); if (__entries_10.length > 0) { for (let __idx_10 = 0; __idx_10 < __entries_10.length; __idx_10++) { const [__k_10, __v_10] = __entries_10[__idx_10]; L._interest = __v_10;  L.__loop__interest = { index: __idx_10, iteration: __idx_10 + 1, first: __idx_10 === 0, last: __idx_10 === __entries_10.length - 1, total: __entries_10.length, key: __k_10 }; %>
+                        <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-base-300 px-3 py-1.5 text-sm transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-content">
+                          <input type="checkbox" class="sr-only" name="interests[]" value="<%- (L._interest?.["interest_id"]) ?? '' %>" <% if (in_array(L._interest?.["interest_id"], L.data?.["interests"])) { %>checked<% } %>>
+                          <span aria-hidden="true"><%- (L._interest?.["icon"]) ?? '' %></span>
+                          <%- (__(L._interest?.["title"])) ?? '' %>
+                        </label>
+                      <% } } } %>
+                    </div>
+                  </div>
+                <% } %>
+
+                <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+                  <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                    <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                    <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+                  </div>
+                  <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                    <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <!-- profile -->
+
+            <!-- preferences -->
+            <div id="dating-member-preferences" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="dating-member-tab-preferences" tabindex="0">
+              <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+                <div class="admin-settings-section flex flex-col gap-5 p-6">
+                  <h2 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                    <span class="icon-[tabler--adjustments-horizontal] size-5" aria-hidden="true"></span>
+                    <%- (__("Who They Want to Meet")) ?? '' %>
+                  </h2>
+
+                  <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field <% if (L.system?.["genders_disabled"]) { %>hidden<% } %>" role="group" aria-labelledby="dating-member-show-label">
+                    <div class="label-text" id="dating-member-show-label"><%- (__("Looking For")) ?? '' %></div>
+                    <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                      <div class="flex flex-wrap gap-2">
+                        <% { const __entries_11 = _each(L.genders); if (__entries_11.length > 0) { for (let __idx_11 = 0; __idx_11 < __entries_11.length; __idx_11++) { const [__k_11, __v_11] = __entries_11[__idx_11]; L._gender = __v_11;  L.__loop__gender = { index: __idx_11, iteration: __idx_11 + 1, first: __idx_11 === 0, last: __idx_11 === __entries_11.length - 1, total: __entries_11.length, key: __k_11 }; %>
+                          <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-base-300 px-3 py-1.5 text-sm transition-colors hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-content">
+                            <input type="checkbox" class="sr-only" name="show_genders[]" value="<%- (L._gender?.["gender_id"]) ?? '' %>" <% if (in_array(L._gender?.["gender_id"], L.data?.["show_genders"])) { %>checked<% } %>>
+                            <%- (L._gender?.["gender_name"]) ?? '' %>
+                          </label>
+                        <% } } } %>
+                      </div>
+                      <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Leave empty to see everyone")) ?? '' %></div>
+                    </div>
+                  </div>
+
+                  <div class="grid min-w-0 items-start gap-5 sm:grid-cols-3">
+                    <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                      <label class="label-text" for="dating-member-min-age"><%- (__("Min Age")) ?? '' %></label>
+                      <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                        <input type="number" class="input w-full" name="min_age" id="dating-member-min-age" min="<%- (L.system?.["dating_min_age"]) ?? '' %>" max="99" value="<%- (L.data?.["min_age"]) ?? '' %>">
+                      </div>
+                    </div>
+
+                    <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                      <label class="label-text" for="dating-member-max-age"><%- (__("Max Age")) ?? '' %></label>
+                      <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                        <input type="number" class="input w-full" name="max_age" id="dating-member-max-age" min="<%- (L.system?.["dating_min_age"]) ?? '' %>" max="99" value="<%- (L.data?.["max_age"]) ?? '' %>">
+                      </div>
+                    </div>
+
+                    <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                      <label class="label-text" for="dating-member-distance"><%- (__("Max Distance")) ?? '' %></label>
+                      <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                        <label class="input w-full">
+                          <input type="number" class="grow" name="max_distance" id="dating-member-distance" min="1" max="<%- (L.system?.["dating_max_distance"]) ?? '' %>" value="<%- (L.data?.["max_distance"]) ?? '' %>">
+                          <span class="my-auto ms-2 shrink-0 text-sm text-base-content/60"><% if (L.system?.["system_distance"] == "mile") { %><%- (__("ML")) ?? '' %><% } else { %><%- (__("KM")) ?? '' %><% } %></span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+                  <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                    <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                    <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+                  </div>
+                  <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                    <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <!-- preferences -->
+
+            <!-- privacy -->
+            <div id="dating-member-privacy" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="dating-member-tab-privacy" tabindex="0">
+              <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+                <div class="admin-settings-section flex flex-col gap-5 p-6">
+                  <h2 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                    <span class="icon-[tabler--lock] size-5" aria-hidden="true"></span>
+                    <%- (__("Privacy")) ?? '' %>
+                  </h2>
+
+                  <div class="admin-setting-switch js_admin-setting-switch">
+                    <div class="admin-setting-icon">
+                      <span class="icon-[tabler--users-minus] size-6" aria-hidden="true"></span>
+                    </div>
+                    <div>
+                      <label class="admin-setting-label block text-sm font-medium leading-normal" for="dating-member-hide-from-friends"><%- (__("Hide from friends")) ?? '' %></label>
+                      <div id="dating-member-hide-from-friends-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("They will not see this member in dating and this member will not see them")) ?? '' %></div>
+                    </div>
+                    <div class="text-end">
+                      <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="hide_from_friends" id="dating-member-hide-from-friends" <% if (L.data?.["hide_from_friends"]) { %>checked<% } %> aria-describedby="dating-member-hide-from-friends-help">
+                    </div>
+                  </div>
+
+                  <div class="admin-setting-switch js_admin-setting-switch">
+                    <div class="admin-setting-icon">
+                      <span class="icon-[tabler--cake-off] size-6" aria-hidden="true"></span>
+                    </div>
+                    <div>
+                      <label class="admin-setting-label block text-sm font-medium leading-normal" for="dating-member-hide-age"><%- (__("Hide age")) ?? '' %></label>
+                      <div id="dating-member-hide-age-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Other members will not see this member's age")) ?? '' %></div>
+                    </div>
+                    <div class="text-end">
+                      <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="hide_age" id="dating-member-hide-age" <% if (L.data?.["hide_age"]) { %>checked<% } %> aria-describedby="dating-member-hide-age-help">
+                    </div>
+                  </div>
+
+                  <div class="admin-setting-switch js_admin-setting-switch">
+                    <div class="admin-setting-icon">
+                      <span class="icon-[tabler--map-pin-off] size-6" aria-hidden="true"></span>
+                    </div>
+                    <div>
+                      <label class="admin-setting-label block text-sm font-medium leading-normal" for="dating-member-hide-distance"><%- (__("Hide distance")) ?? '' %></label>
+                      <div id="dating-member-hide-distance-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("The exact location is never shown")) ?? '' %></div>
+                    </div>
+                    <div class="text-end">
+                      <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="hide_distance" id="dating-member-hide-distance" <% if (L.data?.["hide_distance"]) { %>checked<% } %> aria-describedby="dating-member-hide-distance-help">
+                    </div>
+                  </div>
+
+                  <div class="admin-setting-switch js_admin-setting-switch">
+                    <div class="admin-setting-icon">
+                      <span class="icon-[tabler--spy] size-6" aria-hidden="true"></span>
+                    </div>
+                    <div>
+                      <label class="admin-setting-label block text-sm font-medium leading-normal" for="dating-member-incognito"><%- (__("Incognito mode")) ?? '' %></label>
+                      <div id="dating-member-incognito-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Only the members they liked can see them, a pro package perk")) ?? '' %></div>
+                    </div>
+                    <div class="text-end">
+                      <input type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="incognito" id="dating-member-incognito" <% if (L.data?.["incognito"]) { %>checked<% } %> aria-describedby="dating-member-incognito-help">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+                  <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                    <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                    <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+                  </div>
+                  <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                    <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <!-- privacy -->
+          </form>
+
+          <!-- photos -->
+          <div id="dating-member-photos" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="dating-member-tab-photos" tabindex="0">
+            <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+              <div class="admin-settings-section flex flex-col gap-5 p-6">
+                <h2 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                  <span class="icon-[tabler--photo] size-5" aria-hidden="true"></span>
+                  <%- (__("Photos")) ?? '' %>
+                </h2>
+                <% if (L.data?.["photos"]) { %>
+                  <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+                    <% { const __entries_12 = _each(L.data?.["photos"]); if (__entries_12.length > 0) { for (let __idx_12 = 0; __idx_12 < __entries_12.length; __idx_12++) { const [__k_12, __v_12] = __entries_12[__idx_12]; L._photo = __v_12;  L.__loop__photo = { index: __idx_12, iteration: __idx_12 + 1, first: __idx_12 === 0, last: __idx_12 === __entries_12.length - 1, total: __entries_12.length, key: __k_12 }; %>
+                      <li class="relative aspect-[3/4] overflow-hidden rounded-box border border-base-300 bg-base-200">
+                        <button type="button" class="js_lightbox-nodata block size-full cursor-pointer" data-image="<%- (L._photo?.["url"]) ?? '' %>" aria-label="<%- (__("View Photo")) ?? '' %>">
+                          <img class="size-full object-cover" src="<%- (L._photo?.["url"]) ?? '' %>" alt="" loading="lazy">
+                        </button>
+                        <% if ((L.__loop__photo?.first)) { %>
+                          <span class="badge badge-primary badge-sm absolute bottom-2 start-2 rounded-full"><%- (__("Main")) ?? '' %></span>
+                        <% } %>
+                        <% if (L._photo?.["status"] == "pending") { %>
+                          <span class="badge badge-warning badge-sm absolute bottom-2 end-2 rounded-full"><%- (__("In Review")) ?? '' %></span>
+                        <% } %>
+                        <div class="absolute end-1.5 top-1.5 flex gap-1.5">
+                          <% if (L._photo?.["status"] == "pending") { %>
+                            <form class="js_ajax-forms contents" data-url="admin/dating.php?do=approve_photo&amp;id=<%- (L._photo?.["photo_id"]) ?? '' %>">
+                              <button type="submit" class="btn btn-circle btn-sm border-0 bg-base-100/90 text-success shadow-sm hover:bg-base-100" title="<%- (__("Approve")) ?? '' %>" aria-label="<%- (__("Approve")) ?? '' %>">
+                                <span class="icon-[tabler--check] size-4" aria-hidden="true"></span>
+                              </button>
+                            </form>
+                          <% } %>
+                          <button type="button" class="btn btn-circle btn-sm border-0 bg-base-100/90 text-error shadow-sm hover:bg-base-100 js_admin-deleter" data-handle="dating_photo" data-id="<%- (L._photo?.["photo_id"]) ?? '' %>" title="<%- (__("Delete")) ?? '' %>" aria-label="<%- (__("Delete")) ?? '' %>">
+                            <span class="icon-[tabler--x] size-4" aria-hidden="true"></span>
+                          </button>
+                        </div>
+                      </li>
+                    <% } } } %>
+                  </ul>
+                  <div class="admin-setting-help text-sm leading-relaxed"><%- (__("The first photo is the main one")) ?? '' %></div>
+                <% } else { %>
+                  <div class="admin-setting-help text-sm leading-relaxed"><%- (__("This member has no dating photos")) ?? '' %></div>
+                <% } %>
+              </div>
+            </section>
+          </div>
+          <!-- photos -->
+        </div>
+      </div>
+
+    <% } else if (L.sub_view == "interests") { %>
+      <% if (L.rows) { %>
+        <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none js_admin-bulk" aria-label="<%- (__("Interests")) ?? '' %>" data-handle="dating_interests">
+          <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("interests") }) %>
+          <div class="admin-list-table-wrap w-full overflow-x-auto">
+            <table class="table js_dataTable admin-list-table min-w-0!">
+              <thead>
+                <tr>
+                  <th data-orderable="false" class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+                  <th><%- (__("Interest")) ?? '' %></th>
+                  <th><%- (__("Order")) ?? '' %></th>
+                  <th data-orderable="false" class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% { const __entries_13 = _each(L.rows); if (__entries_13.length > 0) { for (let __idx_13 = 0; __idx_13 < __entries_13.length; __idx_13++) { const [__k_13, __v_13] = __entries_13[__idx_13]; L.row = __v_13;  L.__loop_row = { index: __idx_13, iteration: __idx_13 + 1, first: __idx_13 === 0, last: __idx_13 === __entries_13.length - 1, total: __entries_13.length, key: __k_13 }; %>
+                  <tr>
+                    <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["interest_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> <%- (L.row?.["title"]) ?? '' %>"></td>
+                    <td><span class="admin-list-name text-sm font-semibold"><%- (L.row?.["icon"]) ?? '' %> <%- (L.row?.["title"]) ?? '' %></span></td>
+                    <td><%- (L.row?.["interest_order"]) ?? '' %></td>
+                    <td class="admin-list-actions-column w-14 text-end">
+                      <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                        <button id="dating-interest-actions-<%- (L.row?.["interest_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> <%- (L.row?.["title"]) ?? '' %>">
+                          <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="dating-interest-actions-<%- (L.row?.["interest_id"]) ?? '' %>">
+                          <li>
+                            <a class="dropdown-item px-2" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/dating/edit_interest/<%- (L.row?.["interest_id"]) ?? '' %>">
+                              <span class="icon-[tabler--edit] size-4" aria-hidden="true"></span>
+                              <%- (__("Edit")) ?? '' %>
+                            </a>
+                          </li>
+                          <li>
+                            <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="dating_interest" data-id="<%- (L.row?.["interest_id"]) ?? '' %>">
+                              <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                              <%- (__("Delete")) ?? '' %>
+                            </button>
+                          </li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+                <% } } } %>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      <% } else { %>
+        <section class="card admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none">
+          <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+            <span class="icon-[tabler--sparkles] size-6" aria-hidden="true"></span>
+          </div>
+          <h2><%- (__("No interests yet")) ?? '' %></h2>
+          <p><%- (__("Add interests members can pick for their dating profile.")) ?? '' %></p>
+        </section>
+      <% } %>
+
+    <% } else if (L.sub_view == "add_interest" || L.sub_view == "edit_interest") { %>
+      <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/dating.php?do=<% if (L.sub_view == "edit_interest") { %>edit_interest&amp;id=<%- (L.data?.["interest_id"]) ?? '' %><% } else { %>add_interest<% } %>">
+        <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <div class="admin-settings-section flex flex-col gap-5 p-6">
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="dating-interest-title"><%- (__("Title")) ?? '' %></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <input class="input w-full" name="title" id="dating-interest-title" maxlength="64" value="<% if (L.sub_view == "edit_interest") { %><%- (L.data?.["title"]) ?? '' %><% } %>" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="grid min-w-0 gap-5 md:grid-cols-2">
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="dating-interest-icon"><%- (__("Emoji")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input class="input w-full" name="icon" id="dating-interest-icon" maxlength="8" value="<% if (L.sub_view == "edit_interest") { %><%- (L.data?.["icon"]) ?? '' %><% } %>" autocomplete="off">
+                  <div class="admin-setting-help text-sm leading-relaxed"><%- (__("An emoji shown before the title.")) ?? '' %></div>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="dating-interest-order"><%- (__("Order")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input class="input w-full" name="interest_order" id="dating-interest-order" value="<% if (L.sub_view == "edit_interest") { %><%- (L.data?.["interest_order"]) ?? '' %><% } else { %><%- (L.next_order) ?? '' %><% } %>" inputmode="numeric">
+                  <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Lower numbers appear first.")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+            <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+              <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+              <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+            </div>
+            <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+              <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+            </div>
+          </div>
+        </section>
+      </form>
+    <% } %>
+
+    <% if (L.sub_view == "add_interest" || L.sub_view == "edit_interest") { %>
+      </div>
+    <% } %>
+  </section>
+<% } %>

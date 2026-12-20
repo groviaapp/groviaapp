@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/choices.js/public/assets/styles/choices.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/dropzone/dist/dropzone.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/flatpickr/dist/flatpickr.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <%- include('partials/left-sidebar') %>
+            <!-- Main content START -->
+            <div class="col-md-8 col-lg-9 vstack gap-4">
+                <div class="card">
+                    <!-- Card header START -->
+                    <div class="card-header border-0 pb-0">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-lg-3 d-flex align-items-center gap-2">
+                                <h1 class="h4 card-title mb-0"><%= t('groups') %></h1>
+                                <a class="btn btn-xs btn-light" href="/pages"><%= t('pages') %></a>
+                            </div>
+                            <div class="col-sm-6 col-lg-3 ms-lg-auto">
+                                <select class="form-select js-choice choice-select-text-none" data-search-enabled="false" id="groupSortSelect">
+                                    <option value="SG" <%= sortCode === 'SG' ? 'selected' : '' %>><%= t('suggestedForYouTab') %></option>
+                                    <option value="AB" <%= sortCode === 'AB' ? 'selected' : '' %>><%= t('alphabeticalSort') %></option>
+                                    <option value="NG" <%= sortCode === 'NG' ? 'selected' : '' %>><%= t('newestFirstSort') %></option>
+                                    <option value="RA" <%= sortCode === 'RA' ? 'selected' : '' %>><%= t('mostMembersSort') %></option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6 col-lg-3">
+                                <% if (currentUser) { %>
+                                <a class="btn btn-primary-soft ms-auto w-100" data-bs-target="#modalCreateGroup" data-bs-toggle="modal" href="#">
+                                    <i class="fa-solid fa-plus pe-1"></i> <%= t('createGroupBtn') %>
+                                </a>
+                                <% } else { %>
+                                <a class="btn btn-primary-soft ms-auto w-100" href="/sign-in?next=/groups">
+                                    <i class="fa-solid fa-plus pe-1"></i> <%= t('createGroupBtn') %>
+                                </a>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card header END -->
+                    <!-- Card body START -->
+                    <div class="card-body">
+                        <ul class="nav nav-tabs nav-bottom-line justify-content-center justify-content-md-start mb-4" id="groupsTabsNav">
+                            <li class="nav-item"><a class="nav-link <%= activeTab === 'friends' ? 'active' : '' %>" data-bs-toggle="tab" data-tab-key="friends" href="#tab-friends"><%= t('friendsGroupsTab') %></a></li>
+                            <li class="nav-item"><a class="nav-link <%= activeTab === 'suggested' ? 'active' : '' %>" data-bs-toggle="tab" data-tab-key="suggested" href="#tab-suggested"><%= t('suggestedForYouTab') %></a></li>
+                            <li class="nav-item"><a class="nav-link <%= activeTab === 'popular' ? 'active' : '' %>" data-bs-toggle="tab" data-tab-key="popular" href="#tab-popular"><%= t('popularNearYouTab') %></a></li>
+                            <li class="nav-item"><a class="nav-link <%= activeTab === 'more' ? 'active' : '' %>" data-bs-toggle="tab" data-tab-key="more" href="#tab-more"><%= t('moreSuggestionsTab') %></a></li>
+                            <% if (currentUser) { %>
+                            <li class="nav-item"><a class="nav-link <%= activeTab === 'my' ? 'active' : '' %>" data-bs-toggle="tab" data-tab-key="my" href="#tab-my"><%= t('myGroupsTab') %> <span class="badge bg-success bg-opacity-10 text-success small"><%= (myGroups || []).length %></span></a></li>
+                            <% } %>
+                        </ul>
+                        <div class="tab-content mb-0 pb-0">
+                            <%
+                              const tabSections = [
+                                { id: 'tab-friends', key: 'friends', list: friendsGroups || [] },
+                                { id: 'tab-suggested', key: 'suggested', list: suggestedGroups || [] },
+                                { id: 'tab-popular', key: 'popular', list: popularGroups || [] },
+                                { id: 'tab-more', key: 'more', list: moreGroups || [] },
+                              ];
+                              if (currentUser) tabSections.push({ id: 'tab-my', key: 'my', list: myGroups || [] });
+                            %>
+                            <% tabSections.forEach(function(sec) { %>
+                            <div class="tab-pane fade <%= activeTab === sec.key ? 'show active' : '' %>" id="<%= sec.id %>">
+                                <div class="row g-4">
+                                    <% if (!sec.list.length) { %>
+                                    <div class="col-12 text-center my-sm-5 py-sm-4">
+                                        <i class="display-1 text-body-secondary bi bi-people"></i>
+                                        <h4 class="mt-2 mb-3 text-body"><%= t('noGroupsInSection') %></h4>
+                                        <% if (currentUser) { %>
+                                        <button class="btn btn-primary-soft btn-sm" data-bs-target="#modalCreateGroup" data-bs-toggle="modal" type="button"><%= t('createGroupBtn') %></button>
+                                        <% } %>
+                                    </div>
+                                    <% } else { %>
+                                        <% sec.list.forEach(function(g) { %>
+                                            <%- include('partials/group-card', { g }) %>
+                                        <% }) %>
+                                    <% } %>
+                                </div>
+                            </div>
+                            <% }) %>
+                        </div>
+                    </div>
+                    <!-- Card body END -->
+                </div>
+                <% if (typeof discoveryAds !== 'undefined' && discoveryAds && discoveryAds.length > 0) { %>
+                <%- include('partials/sponsored-placement', { placementAds: discoveryAds, placementVariant: 'banner' }) %>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal create group START -->
+<div aria-hidden="true" aria-labelledby="modalLabelCreateGroup" class="modal fade" id="modalCreateGroup" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" id="createGroupForm">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLabelCreateGroup"><%= t('createGroupModalTitle') %></h5>
+                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label"><%= t('groupNameLabel') %></label>
+                    <input name="name" class="form-control" placeholder="<%= t('groupNameLabel') %>" type="text" required/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label"><%= t('groupPictureLabel') %></label>
+                    <div class="d-flex align-items-center">
+                        <div class="avatar-uploader me-3">
+                            <div class="avatar-edit"><input accept=".png, .jpg, .jpeg, .webp" id="groupAvatarFile" type="file"/><label for="groupAvatarFile"></label></div>
+                            <div class="avatar avatar-xl position-relative"><img alt="" class="avatar-img rounded-circle border border-white border-3 shadow" id="avatar-preview" src="/images/avatar/placeholder.jpg"/></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-6">
+                        <label class="form-label"><%= t('categoryLabel') %></label>
+                        <select name="category" class="form-select">
+                            <% ((typeof platformCategories !== 'undefined' && platformCategories.group) || ['General', 'Technology', 'Education', 'Design & UI', 'Business & Startups']).forEach(function(cat) { %>
+                            <option value="<%= cat %>"><%= cat %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label"><%= t('locationLabel') %></label>
+                        <input name="location" class="form-control" placeholder="e.g. Lekki Phase 1, Lagos, Nigeria" type="text"/>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label d-block"><%= t('selectAudienceLabel') %></label>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" id="publicRadio1" name="privacy" type="radio" value="public" checked/>
+                        <label class="form-check-label" for="publicRadio1"><%= t('publicGroupLabel') %></label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" id="privateRadio2" name="privacy" type="radio" value="private"/>
+                        <label class="form-check-label" for="privateRadio2"><%= t('privateGroupLabel') %></label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label"><%= t('groupDescLabel') %></label>
+                    <textarea name="description" class="form-control" placeholder="<%= t('groupDescLabel') %>" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success-soft" type="submit"><%= t('createNowBtn') %></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<%- include('partials/chat-widget') %>
+<%- include('partials/feed-modals') %>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/choices.js/public/assets/scripts/choices.min.js"></script>
+<script src="/vendor/dropzone/dist/min/dropzone.min.js"></script>
+<script src="/vendor/flatpickr/dist/flatpickr.min.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+// Activate group tab from URL hash (e.g. /groups#tab-friends, #tab-suggested, #tab-popular, #tab-more)
+function activateGroupTabFromHash() {
+  if (location.hash) {
+    const hashTab = document.querySelector(`#groupsTabsNav a[data-bs-toggle="tab"][href="${location.hash}"]`);
+    if (hashTab && typeof bootstrap !== 'undefined') {
+      bootstrap.Tab.getOrCreateInstance(hashTab).show();
+    }
+  }
+}
+document.addEventListener('DOMContentLoaded', activateGroupTabFromHash);
+window.addEventListener('hashchange', activateGroupTabFromHash);
+
+document.querySelectorAll('#groupsTabsNav a[data-bs-toggle="tab"]').forEach((tabEl) => {
+  tabEl.addEventListener('shown.bs.tab', () => {
+    const href = tabEl.getAttribute('href');
+    if (href && href.startsWith('#tab-')) {
+      history.replaceState(null, '', href);
+    }
+  });
+});
+
+document.getElementById('groupSortSelect')?.addEventListener('change', function () {
+  const activeLink = document.querySelector('#groupsTabsNav a.nav-link.active');
+  const activeKey = activeLink?.dataset.tabKey || 'friends';
+  const url = new URL(location.href);
+  url.searchParams.set('tab', activeKey);
+  url.searchParams.set('sort', this.value);
+  url.hash = activeLink?.getAttribute('href') || '';
+  window.location.href = url.toString();
+});
+document.getElementById('groupAvatarFile')?.addEventListener('change', function () {
+  const f = this.files?.[0];
+  const prev = document.getElementById('avatar-preview');
+  if (f && prev) prev.src = URL.createObjectURL(f);
+});
+document.getElementById('createGroupForm')?.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const fd = new FormData(this);
+  const payload = Object.fromEntries(fd.entries());
+  try {
+    const file = document.getElementById('groupAvatarFile')?.files?.[0];
+    if (file) {
+      const up = await window.SocialApp.uploadFileToR2(file, 'group');
+      payload.avatarUrl = up.url;
+      payload.avatarMediaId = up.assetId;
+    }
+    const res = await window.SocialApp.apiFetch('/api/groups', { method: 'POST', body: JSON.stringify(payload) });
+    window.location.href = res.redirect || ('/groups/' + res.group.slug);
+  } catch (err) {
+    window.SocialApp.showToast(err.message, 'danger');
+  }
+});
+</script>
+</body>
+</html>

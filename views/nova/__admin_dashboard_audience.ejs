@@ -1,0 +1,101 @@
+<% L._audience = (L.dashboard?.["audience"]); %>
+<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:gap-6 xl:grid-cols-[repeat(3,minmax(0,1fr))_380px]">
+  <!-- gender -->
+  <article class="card admin-dashboard-panel min-w-0 overflow-hidden bg-base-100 shadow-none">
+    <div class="flex flex-1 flex-col p-5 sm:p-6">
+      <header class="flex min-w-0 items-center gap-3">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-base-200 text-base-content/70">
+          <span class="icon-[tabler--gender-bigender] size-[18px]" aria-hidden="true"></span>
+        </span>
+        <div class="min-w-0">
+          <h2 class="m-0 truncate text-base font-semibold tracking-tight"><%- (__("Gender")) ?? '' %></h2>
+          <p class="m-0 text-xs text-base-content/55"><%- (_mod(L._audience?.["users"], "number_format")) ?? '' %> <%- (__("Users")) ?? '' %></p>
+        </div>
+      </header>
+      <div id="admin-chart-gender" class="mt-4 min-h-[220px] w-full" aria-hidden="true"></div>
+      <ul class="m-0 mt-4 flex list-none flex-col p-0">
+        <% { const __entries_1 = _each(L._audience?.["genders"]?.["rows"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.row = __v_1;  L.__loop_row = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+          <li class="flex min-w-0 items-center gap-3 border-t border-base-300 py-2.5 first:border-t-0 first:pt-0">
+            <span class="size-2.5 shrink-0 rounded-full <%- (L.row?.["dot"]) ?? '' %>" aria-hidden="true"></span>
+            <span class="min-w-0 flex-1 truncate text-sm" title="<%- (L.row?.["label"]) ?? '' %>"><%- (L.row?.["label"]) ?? '' %></span>
+            <span class="shrink-0 text-sm font-medium tabular-nums"><%- (_mod(L.row?.["value"], "number_format")) ?? '' %></span>
+            <span class="w-12 shrink-0 text-end text-xs text-base-content/55 tabular-nums"><%- (L.row?.["percent"]) ?? '' %>%</span>
+          </li>
+        <% } } } %>
+      </ul>
+    </div>
+    <footer class="border-t border-base-300">
+      <a class="block px-5 py-3 text-center text-sm font-medium transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users"><%- (__("See All")) ?? '' %></a>
+    </footer>
+  </article>
+  <!-- gender -->
+
+  <!-- sessions -->
+  <article class="card admin-dashboard-panel min-w-0 overflow-hidden bg-base-100 shadow-none">
+    <div class="flex flex-1 flex-col p-5 sm:p-6">
+      <header class="flex min-w-0 items-center gap-3">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-base-200 text-base-content/70">
+          <span class="icon-[tabler--devices] size-[18px]" aria-hidden="true"></span>
+        </span>
+        <div class="min-w-0">
+          <h2 class="m-0 truncate text-base font-semibold tracking-tight"><%- (__("Sessions")) ?? '' %></h2>
+          <p class="m-0 text-xs text-base-content/55"><%- (_mod(L._audience?.["sessions_total"], "number_format")) ?? '' %> <%- (__("Sessions")) ?? '' %></p>
+        </div>
+      </header>
+      <div id="admin-chart-platforms" class="mt-4 min-h-[220px] w-full" aria-hidden="true"></div>
+      <ul class="m-0 mt-4 flex list-none flex-col p-0">
+        <% { const __entries_2 = _each(L._audience?.["sessions"]?.["rows"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.row = __v_2;  L.__loop_row = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+          <li class="flex min-w-0 items-center gap-3 border-t border-base-300 py-2.5 first:border-t-0 first:pt-0">
+            <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-field <%- (L.row?.["tone"]) ?? '' %>"><span class="<%- (L.row?.["icon"]) ?? '' %> size-4" aria-hidden="true"></span></span>
+            <span class="min-w-0 flex-1 truncate text-sm" title="<%- (L.row?.["label"]) ?? '' %>"><%- (L.row?.["label"]) ?? '' %></span>
+            <span class="shrink-0 text-sm font-medium tabular-nums"><%- (_mod(L.row?.["value"], "number_format")) ?? '' %></span>
+            <span class="w-12 shrink-0 text-end text-xs text-base-content/55 tabular-nums"><%- (L.row?.["percent"]) ?? '' %>%</span>
+          </li>
+        <% } } } %>
+      </ul>
+    </div>
+    <footer class="border-t border-base-300">
+      <a class="block px-5 py-3 text-center text-sm font-medium transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users"><%- (__("See All")) ?? '' %></a>
+    </footer>
+  </article>
+  <!-- sessions -->
+
+  <!-- countries -->
+  <article class="card admin-dashboard-panel min-w-0 overflow-hidden bg-base-100 shadow-none md:col-span-2">
+    <div class="flex flex-1 flex-col p-5 sm:p-6">
+      <header class="flex min-w-0 items-center gap-3">
+        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-field bg-base-200 text-base-content/70">
+          <span class="icon-[tabler--world] size-[18px]" aria-hidden="true"></span>
+        </span>
+        <div class="min-w-0">
+          <h2 class="m-0 truncate text-base font-semibold tracking-tight"><%- (__("Countries")) ?? '' %></h2>
+          <p class="m-0 text-xs text-base-content/55"><%- (_mod(L._audience?.["users"], "number_format")) ?? '' %> <%- (__("Users")) ?? '' %></p>
+        </div>
+      </header>
+      <% if (L._audience?.["countries"]?.["rows"]) { %>
+        <ul class="m-0 mt-5 flex list-none flex-col gap-5 p-0">
+          <% { const __entries_3 = _each(L._audience?.["countries"]?.["rows"]); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.row = __v_3;  L.__loop_row = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+            <li class="min-w-0">
+              <div class="flex min-w-0 items-center justify-between gap-3 text-sm">
+                <span class="inline-flex min-w-0 items-center gap-2">
+                  <% if (L.row?.["key"]) { %><span class="shrink-0 text-base leading-none" aria-hidden="true"><%- (L.row?.["key"]) ?? '' %></span><% } %>
+                  <span class="truncate font-medium" title="<%- (L.row?.["label"]) ?? '' %>"><%- (L.row?.["label"]) ?? '' %></span>
+                </span>
+                <span class="shrink-0 tabular-nums"><span class="font-medium"><%- (_mod(L.row?.["value"], "number_format")) ?? '' %></span> <span class="text-xs text-base-content/55">· <%- (L.row?.["percent"]) ?? '' %>%</span></span>
+              </div>
+              <div class="progress mt-2 h-1.5" role="progressbar" aria-label="<%- (L.row?.["label"]) ?? '' %>" aria-valuenow="<%- (L.row?.["percent"]) ?? '' %>" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar bg-info" style="width: <%- (L.row?.["percent"]) ?? '' %>%"></div>
+              </div>
+            </li>
+          <% } } } %>
+        </ul>
+      <% } else { %>
+        <p class="m-0 py-16 text-center text-sm text-base-content/50"><%- (__("No data to show")) ?? '' %></p>
+      <% } %>
+    </div>
+    <footer class="border-t border-base-300">
+      <a class="block px-5 py-3 text-center text-sm font-medium transition-colors hover:bg-base-content/5" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/users"><%- (__("See All")) ?? '' %></a>
+    </footer>
+  </article>
+  <!-- countries -->
+</div>

@@ -1,0 +1,596 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- page content -->
+<div class="pb-8 sm:pb-12">
+
+  <!-- page heading -->
+  <% if (L.view == "forum") { %>
+    <%- _inc("__page_header.tpl", { "_title": (__(L.forum?.["forum_name"])), "_text": (__(L.forum?.["forum_description"])), "_image": ("forums.svg") }) %>
+  <% } else { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("Forums")), "_text": (__(L.system?.["system_description_forums"])), "_image": ("forums.svg") }) %>
+  <% } %>
+  <!-- page heading -->
+
+  <% if (L.view == "" || L.view == "recent" || L.view == "forum" || L.view == "my-threads" || L.view == "my-replies" || L.view == "search" || L.view == "search-results") { %>
+
+    <%- _inc("__forum_nav.tpl", {}) %>
+
+    <div class="mt-6 flex min-w-0 flex-col gap-4">
+
+        <% if (L.view == "") { %>
+
+          <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
+
+            <div class="flex min-w-0 grow flex-col gap-4">
+              <!-- forums -->
+              <% if (L.forums) { %>
+                <% { const __entries_1 = _each(L.forums); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._section = __v_1;  L.__loop__section = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                  <section class="card overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none" aria-label="<%- (__(L._section?.["forum_name"])) ?? '' %>">
+                    <%- _inc("__card_header.tpl", { "_card_title": (__(L._section?.["forum_name"])), "_card_url": (((L.system?.["system_url"]) + "/forums/" + (L._section?.["forum_id"]) + "/" + (L._section?.["title_url"]))) }) %>
+                    <div class="card-body rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 block p-0">
+                      <% if (L._section?.["childs"]) { %>
+                        <ul class="divide-y divide-base-300">
+                          <% { const __entries_2 = _each(L._section?.["childs"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._forum = __v_2;  L.__loop__forum = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                            <%- _inc("__forum_row.tpl", {}) %>
+                          <% } } } %>
+                        </ul>
+                      <% } else { %>
+                        <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--messages]"), "_empty_compact": (true) }) %>
+                      <% } %>
+                    </div>
+                  </section>
+                <% } } } %>
+              <% } else { %>
+                <div class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 shadow-none">
+                  <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--messages]") }) %>
+                </div>
+              <% } %>
+              <!-- forums -->
+            </div>
+
+            <% if (L.recent_threads || L.system?.["forums_online_enabled"] || L.system?.["forums_statistics_enabled"]) { %>
+              <!-- forums meta -->
+              <aside class="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto [scrollbar-width:thin] lg:w-80 lg:shrink-0">
+                <% if (L.recent_threads) { %>
+                  <div class="card overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none text-sm">
+                    <%- _inc("__card_header.tpl", { "_card_title": (__("Recent")), "_card_url": (((L.system?.["system_url"]) + "/forums/recent")), "_card_label": (__("See All")) }) %>
+                    <div class="card-body rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 block p-3">
+                      <ul class="flex flex-col gap-0.5">
+                        <% { const __entries_3 = _each(L.recent_threads); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L._recent = __v_3;  L.__loop__recent = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                          <li>
+                            <a class="flex items-center gap-3 rounded-2xl p-2 text-base-content! hover:bg-base-200" href="<%- (L.system?.["system_url"]) ?? '' %>/forums/thread/<%- (L._recent?.["thread_id"]) ?? '' %>/<%- (L._recent?.["title_url"]) ?? '' %>">
+                              <img class="size-9 shrink-0 rounded-full object-cover" src="<%- (L._recent?.["user_picture"]) ?? '' %>" alt="<%- (L._recent?.["user_fullname"]) ?? '' %>" loading="lazy">
+                              <span class="min-w-0 grow">
+                                <span class="block truncate font-medium" title="<%- (L._recent?.["title"]) ?? '' %>"><%- (L._recent?.["title"]) ?? '' %></span>
+                                <span class="flex items-center gap-2 text-xs text-base-content/60">
+                                  <span class="js_moment" data-time="<%- (L._recent?.["last_reply"]) ?? '' %>"><%- (L._recent?.["last_reply"]) ?? '' %></span>
+                                  <span class="flex items-center gap-1" title='<%- (__("Replies")) ?? '' %>'><span class="icon-[tabler--message-circle] size-3.5" aria-hidden="true"></span><%- (_mod(L._recent?.["replies"], "abbreviate_count")) ?? '' %></span>
+                                </span>
+                              </span>
+                            </a>
+                          </li>
+                        <% } } } %>
+                      </ul>
+                    </div>
+                  </div>
+                <% } %>
+                <% if (L.system?.["forums_statistics_enabled"]) { %>
+                  <div class="card overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none text-sm">
+                    <%- _inc("__card_header.tpl", { "_card_title": (__("Statistics")) }) %>
+                    <div class="card-body rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 flex flex-col gap-2 p-3">
+                      <div class="flex items-center gap-3 rounded-[1.375rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1.875rem] bg-[#F9F9F9] dark:bg-base-200 p-2">
+                        <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-[1.25rem] bg-base-100 text-primary" aria-hidden="true"><span class="icon-[tabler--file-text] size-5"></span></span>
+                        <span class="min-w-0 grow text-base-content/60"><%- (__("Threads")) ?? '' %></span>
+                        <span class="pe-3 text-base font-semibold" title="<%- (_mod(L.insights?.["threads"], "number_format", 0)) ?? '' %>"><%- (_mod(L.insights?.["threads"], "abbreviate_count")) ?? '' %></span>
+                      </div>
+                      <div class="flex items-center gap-3 rounded-[1.375rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1.875rem] bg-[#F9F9F9] dark:bg-base-200 p-2">
+                        <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-[1.25rem] bg-base-100 text-info" aria-hidden="true"><span class="icon-[tabler--message-circle] size-5"></span></span>
+                        <span class="min-w-0 grow text-base-content/60"><%- (__("Replies")) ?? '' %></span>
+                        <span class="pe-3 text-base font-semibold" title="<%- (_mod(L.insights?.["replies"], "number_format", 0)) ?? '' %>"><%- (_mod(L.insights?.["replies"], "abbreviate_count")) ?? '' %></span>
+                      </div>
+                      <div class="flex items-center gap-3 rounded-[1.375rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1.875rem] bg-[#F9F9F9] dark:bg-base-200 p-2">
+                        <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-[1.25rem] bg-base-100 text-success" aria-hidden="true"><span class="icon-[tabler--users] size-5"></span></span>
+                        <span class="min-w-0 grow text-base-content/60"><%- (__("Members")) ?? '' %></span>
+                        <span class="pe-3 text-base font-semibold" title="<%- (_mod(L.insights?.["users"], "number_format", 0)) ?? '' %>"><%- (_mod(L.insights?.["users"], "abbreviate_count")) ?? '' %></span>
+                      </div>
+                    </div>
+                  </div>
+                <% } %>
+                <% if (L.system?.["forums_online_enabled"]) { %>
+                  <div class="card overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none text-sm">
+                    <%- _inc("__card_header.tpl", { "_card_title": (__("Who's online")), "_card_count": (count(L.online_users)) }) %>
+                    <div class="card-body rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 block p-3">
+                      <% if (L.online_users) { %>
+                        <ul class="flex max-h-80 flex-col gap-0.5 overflow-y-auto">
+                          <% { const __entries_4 = _each(L.online_users); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L._user = __v_4;  L.__loop__user = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+                            <% const __capPrev_5 = __append; let __capBuf_5 = ''; __append = (s) => { __capBuf_5 += (s ?? ''); }; %><% if (L.system?.["show_usernames_enabled"]) { %><%- (L._user?.["user_name"]) ?? '' %><% } else { %><%- (L._user?.["user_firstname"]) ?? '' %> <%- (L._user?.["user_lastname"]) ?? '' %><% } %><% __append = __capPrev_5; L._online_name = __capBuf_5; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_online_name"] = __capBuf_5; } %>
+                            <li>
+                              <a class="flex items-center gap-3 rounded-2xl p-2 text-base-content! hover:bg-base-200" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._user?.["user_name"]) ?? '' %>">
+                                <span class="relative shrink-0">
+                                  <img class="size-9 rounded-full object-cover" src="<%- (L._user?.["user_picture"]) ?? '' %>" alt="" loading="lazy">
+                                  <span class="absolute end-0 bottom-0 size-2.5 rounded-full bg-success ring-2 ring-base-100" aria-hidden="true"></span>
+                                </span>
+                                <span class="min-w-0 truncate font-medium" title="<%- (L._online_name) ?? '' %>"><%- (L._online_name) ?? '' %></span>
+                              </a>
+                            </li>
+                          <% } } } %>
+                        </ul>
+                      <% } else { %>
+                        <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--users]"), "_empty_compact": (true) }) %>
+                      <% } %>
+                    </div>
+                  </div>
+                <% } %>
+              </aside>
+              <!-- forums meta -->
+            <% } %>
+
+          </div>
+
+        <% } else if (L.view == "recent") { %>
+
+          <!-- threads -->
+          <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none" aria-label="<%- (__("Recent")) ?? '' %>">
+            <div class="flex items-center gap-3 px-5 py-2.5">
+              <h2 class="min-w-0 grow truncate text-sm font-semibold" title="<%- (__("Recent")) ?? '' %>"><%- (__("Recent")) ?? '' %></h2>
+              <%- _inc("__forum_sort.tpl", { "_url": (((L.system?.["system_url"]) + "/forums/recent")) }) %>
+            </div>
+            <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] overflow-hidden bg-base-100 block p-0">
+              <% if (L.threads) { %>
+                <ul class="divide-y divide-base-300">
+                  <% { const __entries_6 = _each(L.threads); if (__entries_6.length > 0) { for (let __idx_6 = 0; __idx_6 < __entries_6.length; __idx_6++) { const [__k_6, __v_6] = __entries_6[__idx_6]; L.thread = __v_6;  L.__loop_thread = { index: __idx_6, iteration: __idx_6 + 1, first: __idx_6 === 0, last: __idx_6 === __entries_6.length - 1, total: __entries_6.length, key: __k_6 }; %>
+                    <%- _inc("__forum_thread.tpl", { "_thread": (L.thread), "_forum": (L.thread?.["forum"]), "_show_forum": (true) }) %>
+                  <% } } } %>
+                </ul>
+              <% } else { %>
+                <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--messages]"), "_empty_title": (__("No Threads")) }) %>
+              <% } %>
+            </div>
+          </section>
+          <% if (L.pager) { %><%- (L.pager) ?? '' %><% } %>
+          <!-- threads -->
+
+        <% } else if (L.view == "forum") { %>
+
+          <%- _inc("__forum_breadcrumb.tpl", { "_parents": (L.forum?.["parents"]), "_current": (__(L.forum?.["forum_name"])), "_flush": (true) }) %>
+
+          <!-- childs (forums|sub-forums) -->
+          <% if (L.forum?.["childs"]) { %>
+            <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none overflow-hidden" aria-label="<%- (__("Forums")) ?? '' %>">
+              <%- _inc("__card_header.tpl", { "_card_title": (__("Forums")) }) %>
+              <div class="card-body rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 block p-0">
+                <ul class="divide-y divide-base-300">
+                  <% { const __entries_7 = _each(L.forum?.["childs"]); if (__entries_7.length > 0) { for (let __idx_7 = 0; __idx_7 < __entries_7.length; __idx_7++) { const [__k_7, __v_7] = __entries_7[__idx_7]; L._forum = __v_7;  L.__loop__forum = { index: __idx_7, iteration: __idx_7 + 1, first: __idx_7 === 0, last: __idx_7 === __entries_7.length - 1, total: __entries_7.length, key: __k_7 }; %>
+                    <%- _inc("__forum_row.tpl", {}) %>
+                  <% } } } %>
+                </ul>
+              </div>
+            </section>
+          <% } %>
+          <!-- childs (forums|sub-forums) -->
+
+          <!-- threads -->
+          <% if (L.forum?.["forum_section"] != "0") { %>
+            <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none" aria-label="<%- (__("Threads")) ?? '' %>">
+              <div class="flex items-center gap-3 px-5 py-2.5">
+                <h2 class="min-w-0 grow truncate text-sm font-semibold" title="<%- (__("Threads")) ?? '' %>"><%- (__("Threads")) ?? '' %></h2>
+                <%- _inc("__forum_sort.tpl", { "_url": (((L.system?.["system_url"]) + "/forums/" + (L.forum?.["forum_id"]) + "/" + (L.forum?.["title_url"]))) }) %>
+              </div>
+              <div class="card-body rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] overflow-hidden bg-base-100 block p-0">
+                <% if (L.forum?.["threads"]) { %>
+                  <ul class="divide-y divide-base-300">
+                    <% { const __entries_8 = _each(L.forum?.["threads"]); if (__entries_8.length > 0) { for (let __idx_8 = 0; __idx_8 < __entries_8.length; __idx_8++) { const [__k_8, __v_8] = __entries_8[__idx_8]; L.thread = __v_8;  L.__loop_thread = { index: __idx_8, iteration: __idx_8 + 1, first: __idx_8 === 0, last: __idx_8 === __entries_8.length - 1, total: __entries_8.length, key: __k_8 }; %>
+                      <%- _inc("__forum_thread.tpl", { "_thread": (L.thread), "_forum": (L.forum), "_show_forum": (false) }) %>
+                    <% } } } %>
+                  </ul>
+                <% } else { %>
+                  <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--file-text]"), "_empty_title": (__("No Threads")) }) %>
+                <% } %>
+              </div>
+            </section>
+            <% if (L.pager) { %><%- (L.pager) ?? '' %><% } %>
+          <% } %>
+          <!-- threads -->
+
+        <% } else if (L.view == "my-threads") { %>
+
+          <!-- threads -->
+          <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none overflow-hidden" aria-label="<%- (__("My Threads")) ?? '' %>">
+            <%- _inc("__card_header.tpl", { "_card_title": (__("My Threads")) }) %>
+            <div class="card-body rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 block p-0">
+              <% if (L.threads) { %>
+                <ul class="divide-y divide-base-300">
+                  <% { const __entries_9 = _each(L.threads); if (__entries_9.length > 0) { for (let __idx_9 = 0; __idx_9 < __entries_9.length; __idx_9++) { const [__k_9, __v_9] = __entries_9[__idx_9]; L.thread = __v_9;  L.__loop_thread = { index: __idx_9, iteration: __idx_9 + 1, first: __idx_9 === 0, last: __idx_9 === __entries_9.length - 1, total: __entries_9.length, key: __k_9 }; %>
+                    <%- _inc("__forum_thread.tpl", { "_thread": (L.thread), "_forum": (L.thread?.["forum"]), "_show_forum": (true) }) %>
+                  <% } } } %>
+                </ul>
+              <% } else { %>
+                <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--file-text]"), "_empty_title": (__("No Threads")) }) %>
+              <% } %>
+            </div>
+          </section>
+          <% if (L.pager) { %><%- (L.pager) ?? '' %><% } %>
+          <!-- threads -->
+
+        <% } else if (L.view == "my-replies") { %>
+
+          <!-- replies -->
+          <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none overflow-hidden" aria-label="<%- (__("My Replies")) ?? '' %>">
+            <%- _inc("__card_header.tpl", { "_card_title": (__("My Replies")) }) %>
+            <div class="card-body rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 block p-0">
+              <% if (L.replies) { %>
+                <ul class="divide-y divide-base-300">
+                  <% { const __entries_10 = _each(L.replies); if (__entries_10.length > 0) { for (let __idx_10 = 0; __idx_10 < __entries_10.length; __idx_10++) { const [__k_10, __v_10] = __entries_10[__idx_10]; L.reply = __v_10;  L.__loop_reply = { index: __idx_10, iteration: __idx_10 + 1, first: __idx_10 === 0, last: __idx_10 === __entries_10.length - 1, total: __entries_10.length, key: __k_10 }; %>
+                    <%- _inc("__forum_result.tpl", { "_thread": (L.reply?.["thread"]), "_time": (L.reply?.["time"]), "_snippet": (L.reply?.["text_snippet"]), "_link": (((L.system?.["system_url"]) + "/forums/thread/" + (L.reply?.["thread"]?.["thread_id"]) + "/" + (L.reply?.["thread"]?.["title_url"]) + "?reply=" + (L.reply?.["reply_id"]) + "#reply-" + (L.reply?.["reply_id"]))) }) %>
+                  <% } } } %>
+                </ul>
+              <% } else { %>
+                <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--messages]") }) %>
+              <% } %>
+            </div>
+          </section>
+          <% if (L.pager) { %><%- (L.pager) ?? '' %><% } %>
+          <!-- replies -->
+
+        <% } else if (L.view == "search") { %>
+
+          <!-- search -->
+          <div class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none overflow-hidden">
+            <form action="<%- (L.system?.["system_url"]) ?? '' %>/forums/search-results" method="get">
+              <%- _inc("__card_header.tpl", { "_card_title": (__("Search")) }) %>
+              <div class="card-body rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 gap-6 p-5 sm:p-6">
+                <div class="w-full">
+                  <label class="label-text mb-1.5 block" for="forum-search-query"><%- (__("Keyword(s)")) ?? '' %></label>
+                  <label class="input w-full">
+                    <span class="icon-[tabler--search] my-auto me-2 size-4 shrink-0 text-base-content/50" aria-hidden="true"></span>
+                    <input type="search" class="grow" name="query" id="forum-search-query" required autofocus>
+                  </label>
+                </div>
+                <div class="grid gap-6 sm:grid-cols-2">
+                  <div class="w-full">
+                    <label class="label-text mb-1.5 block" for="forum-search-type"><%- (__("Search For")) ?? '' %></label>
+                    <select class="select w-full" name="type" id="forum-search-type">
+                      <option value="threads"><%- (__("Threads")) ?? '' %></option>
+                      <option value="replies"><%- (__("Replies")) ?? '' %></option>
+                    </select>
+                  </div>
+                  <div class="w-full">
+                    <label class="label-text mb-1.5 block" for="forum-search-forum"><%- (__("Search in Forum(s)")) ?? '' %></label>
+                    <select class="select w-full" name="forum" id="forum-search-forum">
+                      <option value="all"><%- (__("Search All Forums")) ?? '' %></option>
+                      <% { const __entries_11 = _each(L.forums); if (__entries_11.length > 0) { for (let __idx_11 = 0; __idx_11 < __entries_11.length; __idx_11++) { const [__k_11, __v_11] = __entries_11[__idx_11]; L.forum = __v_11;  L.__loop_forum = { index: __idx_11, iteration: __idx_11 + 1, first: __idx_11 === 0, last: __idx_11 === __entries_11.length - 1, total: __entries_11.length, key: __k_11 }; %>
+                        <%- _inc("admin.forums.recursive_options.tpl", {}) %>
+                      <% } } } %>
+                    </select>
+                  </div>
+                </div>
+                <label class="flex w-fit cursor-pointer items-center gap-2" for="recursive">
+                  <input type="checkbox" class="checkbox checkbox-primary checkbox-sm shrink-0" name="recursive" id="recursive">
+                  <span class="label-text"><%- (__("Also search in child forums")) ?? '' %></span>
+                </label>
+              </div>
+              <div class="flex justify-end gap-3 bg-base-100 px-5 pb-5 sm:px-6 sm:pb-6">
+                <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]">
+                  <span class="icon-[tabler--search] size-4" aria-hidden="true"></span>
+                  <%- (__("Search")) ?? '' %>
+                </button>
+              </div>
+            </form>
+          </div>
+          <!-- search -->
+
+        <% } else if (L.view == "search-results") { %>
+
+          <!-- search results -->
+          <% const __capPrev_12 = __append; let __capBuf_12 = ''; __append = (s) => { __capBuf_12 += (s ?? ''); }; %><%- (__("Search Results")) ?? '' %>: <%- (L.query) ?? '' %><% __append = __capPrev_12; L._search_title = __capBuf_12; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_search_title"] = __capBuf_12; } %>
+          <% if (!L.total) { %><% L.total = (0); %><% } %>
+          <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none overflow-hidden" aria-label="<%- (__("Search Results")) ?? '' %>">
+            <%- _inc("__card_header.tpl", { "_card_title": (L._search_title), "_card_count": (L.total) }) %>
+            <div class="card-body rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 block p-0">
+              <% if (L.results) { %>
+                <ul class="divide-y divide-base-300">
+                  <% if (L.type == "threads") { %>
+                    <% { const __entries_13 = _each(L.results); if (__entries_13.length > 0) { for (let __idx_13 = 0; __idx_13 < __entries_13.length; __idx_13++) { const [__k_13, __v_13] = __entries_13[__idx_13]; L.thread = __v_13;  L.__loop_thread = { index: __idx_13, iteration: __idx_13 + 1, first: __idx_13 === 0, last: __idx_13 === __entries_13.length - 1, total: __entries_13.length, key: __k_13 }; %>
+                      <%- _inc("__forum_thread.tpl", { "_thread": (L.thread), "_forum": (L.thread?.["forum"]), "_show_forum": (true) }) %>
+                    <% } } } %>
+                  <% } else { %>
+                    <% { const __entries_14 = _each(L.results); if (__entries_14.length > 0) { for (let __idx_14 = 0; __idx_14 < __entries_14.length; __idx_14++) { const [__k_14, __v_14] = __entries_14[__idx_14]; L.reply = __v_14;  L.__loop_reply = { index: __idx_14, iteration: __idx_14 + 1, first: __idx_14 === 0, last: __idx_14 === __entries_14.length - 1, total: __entries_14.length, key: __k_14 }; %>
+                      <%- _inc("__forum_result.tpl", { "_thread": (L.reply?.["thread"]), "_time": (L.reply?.["time"]), "_snippet": (L.reply?.["text_snippet"]), "_link": (((L.system?.["system_url"]) + "/forums/thread/" + (L.reply?.["thread"]?.["thread_id"]) + "/" + (L.reply?.["thread"]?.["title_url"]) + "?reply=" + (L.reply?.["reply_id"]) + "#reply-" + (L.reply?.["reply_id"]))) }) %>
+                    <% } } } %>
+                  <% } %>
+                </ul>
+              <% } else { %>
+                <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--search]") }) %>
+              <% } %>
+            </div>
+          </section>
+          <% if (L.pager) { %><%- (L.pager) ?? '' %><% } %>
+          <!-- search results -->
+
+        <% } %>
+
+    </div>
+
+  <% } else if (L.view == "thread") { %>
+
+    <%- _inc("__forum_breadcrumb.tpl", { "_parents": (L.thread?.["forum"]?.["parents"]), "_forum": (L.thread?.["forum"]) }) %>
+
+    <% L._can_reply = (false); %>
+    <% if (L.user?._logged_in && L.user?._data?.["can_use_forums"]) { %>
+      <% if (!L.thread?.["is_locked"] || L.thread?.["moderate_thread"]) { %>
+        <% L._can_reply = (true); %>
+      <% } %>
+    <% } %>
+
+    <% L._thread_url = (((L.system?.["system_url"]) + "/forums/thread/" + (L.thread?.["thread_id"]) + "/" + (L.thread?.["title_url"]))); %>
+
+    <!-- thread title -->
+    <div class="mt-4 min-w-0" style="--forum-color: <% if (L.thread?.["forum"]?.["forum_color"]) { %><%- (L.thread?.["forum"]?.["forum_color"]) ?? '' %><% } else { %>var(--color-primary)<% } %>">
+      <h2 class="text-xl font-bold tracking-tight break-words sm:text-2xl"><%- (L.thread?.["title"]) ?? '' %></h2>
+      <div class="mt-3 flex items-start gap-3 lg:pe-68">
+        <div class="flex min-w-0 grow flex-wrap items-center gap-2 text-xs">
+          <a class="inline-flex max-w-56 items-center gap-1.5 rounded-md bg-(--forum-color) px-2 py-1 font-semibold text-white!" href="<%- (L.system?.["system_url"]) ?? '' %>/forums/<%- (L.thread?.["forum"]?.["forum_id"]) ?? '' %>/<%- (L.thread?.["forum"]?.["title_url"]) ?? '' %>">
+            <span class="<%- _inc("__forum_icon.tpl", { "_icon": (L.thread?.["forum"]?.["forum_icon"]) }) %> size-3.5 shrink-0" aria-hidden="true"></span>
+            <span class="truncate" title="<%- (__(L.thread?.["forum"]?.["forum_name"])) ?? '' %>"><%- (__(L.thread?.["forum"]?.["forum_name"])) ?? '' %></span>
+          </a>
+          <span class="rounded-md border border-base-300 bg-base-100 px-2 py-1 text-base-content/70"><strong class="font-semibold text-base-content js_forum-total"><%- (_mod(L.navigator?.["total"], "abbreviate_count")) ?? '' %></strong> <%- (__("Posts")) ?? '' %></span>
+          <span class="rounded-md border border-base-300 bg-base-100 px-2 py-1 text-base-content/70"><strong class="font-semibold text-base-content js_forum-posters"><%- (_mod(L.thread?.["posters"], "abbreviate_count")) ?? '' %></strong> <%- (__("Posters")) ?? '' %></span>
+          <span class="rounded-md border border-base-300 bg-base-100 px-2 py-1 text-base-content/70"><strong class="font-semibold text-base-content"><%- (_mod(L.thread?.["views"], "abbreviate_count")) ?? '' %></strong> <%- (__("Views")) ?? '' %></span>
+          <% if (L.rss_url) { %>
+            <a class="inline-flex items-center rounded-md border border-base-300 bg-base-100 px-2 py-1 text-orange-600! hover:bg-orange-500/10 dark:text-orange-400!" href="<%- (L.rss_url) ?? '' %>" title='<%- (__("RSS")) ?? '' %>' aria-label='<%- (__("RSS")) ?? '' %>'>
+              <span class="icon-[tabler--rss] size-4" aria-hidden="true"></span>
+            </a>
+          <% } %>
+          <span class="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-2 py-1 font-medium text-amber-700 dark:text-amber-400 js_forum-pinned" <% if (!L.thread?.["is_pinned"]) { %>hidden<% } %>><span class="icon-[tabler--pin] size-3.5" aria-hidden="true"></span><%- (__("Pinned")) ?? '' %></span>
+          <span class="inline-flex items-center gap-1 rounded-md bg-red-500/10 px-2 py-1 font-medium text-red-600 dark:text-red-400 js_forum-locked" <% if (!L.thread?.["is_locked"]) { %>hidden<% } %>><span class="icon-[tabler--lock] size-3.5" aria-hidden="true"></span><%- (__("Locked")) ?? '' %></span>
+        </div>
+        <% if (L.thread?.["moderate_thread"]) { %>
+          <div class="dropdown relative inline-flex shrink-0 [--placement:bottom-end]">
+            <button type="button" class="dropdown-toggle heroui button button--tertiary button--sm button--icon-only size-8 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" id="forum-thread-menu" aria-haspopup="menu" aria-expanded="false" aria-label='<%- (__("More")) ?? '' %>'>
+              <span class="icon-[tabler--dots] size-4" aria-hidden="true"></span>
+            </button>
+            <div class="dropdown-menu dropdown-open:opacity-100 z-50 hidden w-48 rounded-2xl border border-base-300 bg-base-100 p-2 shadow-lg" role="menu" aria-labelledby="forum-thread-menu">
+              <% if (L.thread?.["moderate_thread"]) { %>
+                <button type="button" class="dropdown-close dropdown-item flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-start text-sm font-medium js_forum-thread-action" role="menuitem" data-do="pin" data-id="<%- (L.thread?.["thread_id"]) ?? '' %>" <% if (L.thread?.["is_pinned"]) { %>hidden<% } %>>
+                  <span class="icon-[tabler--pin] size-4.5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+                  <%- (__("Pin")) ?? '' %>
+                </button>
+                <button type="button" class="dropdown-close dropdown-item flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-start text-sm font-medium js_forum-thread-action" role="menuitem" data-do="unpin" data-id="<%- (L.thread?.["thread_id"]) ?? '' %>" <% if (!L.thread?.["is_pinned"]) { %>hidden<% } %>>
+                  <span class="icon-[tabler--pinned-off] size-4.5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+                  <%- (__("Unpin")) ?? '' %>
+                </button>
+                <button type="button" class="dropdown-close dropdown-item flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-start text-sm font-medium js_forum-thread-action" role="menuitem" data-do="lock" data-id="<%- (L.thread?.["thread_id"]) ?? '' %>" <% if (L.thread?.["is_locked"]) { %>hidden<% } %>>
+                  <span class="icon-[tabler--lock] size-4.5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+                  <%- (__("Lock")) ?? '' %>
+                </button>
+                <button type="button" class="dropdown-close dropdown-item flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-start text-sm font-medium js_forum-thread-action" role="menuitem" data-do="unlock" data-id="<%- (L.thread?.["thread_id"]) ?? '' %>" <% if (!L.thread?.["is_locked"]) { %>hidden<% } %>>
+                  <span class="icon-[tabler--lock-open] size-4.5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+                  <%- (__("Unlock")) ?? '' %>
+                </button>
+              <% } %>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+    <!-- thread title -->
+
+    <div class="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+
+      <div class="flex min-w-0 grow flex-col gap-4">
+
+        <!-- thread -->
+        <div class="js_forum-thread card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-base-100 p-4 shadow-none sm:p-6" data-thread-id="<%- (L.thread?.["thread_id"]) ?? '' %>" data-sort="<%- (L.navigator?.["sort"]) ?? '' %>" data-page="<%- (L.navigator?.["page"]) ?? '' %>" data-last-page="<%- (L.navigator?.["last_page"]) ?? '' %>" data-last-reply-id="<%- (L.navigator?.["last_reply_id"]) ?? '' %>" data-url="<%- (L._thread_url) ?? '' %>">
+          <%- _inc("__forum_post.tpl", { "_post": (L.thread), "_post_id": (L.thread?.["thread_id"]), "_handle": ("thread"), "_manage": (L.thread?.["manage_thread"]), "_edit": (((L.system?.["system_url"]) + "/forums/edit-thread/" + (L.thread?.["thread_id"]))), "_link": (L._thread_url), "_id": (""), "_index": (1), "_ord": (1), "_hidden": ((L.thread?.["replies"] > 0 && L.selected_page != 1)) }) %>
+          <% if (L.thread?.["replies"] > 0) { %>
+            <% { const __entries_15 = _each(L.thread?.["thread_replies"]); if (__entries_15.length > 0) { for (let __idx_15 = 0; __idx_15 < __entries_15.length; __idx_15++) { const [__k_15, __v_15] = __entries_15[__idx_15]; L.reply = __v_15;  L.__loop_reply = { index: __idx_15, iteration: __idx_15 + 1, first: __idx_15 === 0, last: __idx_15 === __entries_15.length - 1, total: __entries_15.length, key: __k_15 }; %>
+              <% if (L.navigator?.["sort"] == "newest") { %>
+                <% L._index = (L.navigator?.["total"] - L.navigator?.["offset"] - (L.__loop_reply?.iteration) + 1); %>
+              <% } else { %>
+                <% L._index = (L.navigator?.["offset"] + (L.__loop_reply?.iteration) + 1); %>
+              <% } %>
+              <% L._ord = (L.navigator?.["offset"] + (L.__loop_reply?.iteration) + 1); %>
+              <%- _inc("__forum_post.tpl", { "_post": (L.reply), "_post_id": (L.reply?.["reply_id"]), "_handle": ("reply"), "_manage": (L.reply?.["manage_reply"]), "_edit": (((L.system?.["system_url"]) + "/forums/edit-reply/" + (L.reply?.["reply_id"]))), "_link": (((L._thread_url) + "?reply=" + (L.reply?.["reply_id"]) + "#reply-" + (L.reply?.["reply_id"]))), "_id": (("reply-" + (L.reply?.["reply_id"]))), "_index": (L._index), "_ord": (L._ord), "_hidden": (false) }) %>
+            <% } } } %>
+          <% } %>
+        </div>
+        <% if (L.thread?.["replies"] > 0 && L.pager) { %><%- (L.pager) ?? '' %><% } %>
+        <!-- thread -->
+
+        <!-- new replies -->
+        <a class="heroui button button--secondary rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] self-center js_forum-new-replies" href="<%- (L._thread_url) ?? '' %>?sort=<%- (L.navigator?.["sort"]) ?? '' %>" hidden>
+          <span class="icon-[tabler--arrow-down] size-4" aria-hidden="true"></span>
+          <%- (__("New Replies")) ?? '' %>
+          <span class="badge badge-primary badge-sm rounded-full js_forum-new-replies-count"></span>
+        </a>
+        <!-- new replies -->
+
+        <!-- reply -->
+        <% if (L.thread?.["is_locked"] || L.thread?.["moderate_thread"]) { %>
+          <div class="js_forum-locked-notice flex items-center gap-3 rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 p-3" role="status" <% if (!L.thread?.["is_locked"]) { %>hidden<% } %>>
+            <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-[1.25rem] bg-base-100 text-base-content/70" aria-hidden="true"><span class="icon-[tabler--lock] size-5"></span></span>
+            <div class="min-w-0 text-sm">
+              <div class="font-semibold"><%- (__("This thread is locked")) ?? '' %></div>
+              <div class="text-base-content/60"><%- (__("New replies are no longer accepted")) ?? '' %></div>
+            </div>
+          </div>
+        <% } %>
+        <% if (L._can_reply) { %>
+          <div class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none overflow-hidden" id="forum-reply">
+            <%- _inc("__card_header.tpl", { "_card_title": (__("Post Reply")) }) %>
+            <form class="js_ajax-forms js_forum-reply-form rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] flex gap-3 bg-base-100 p-4 sm:gap-4 sm:p-6" data-url="forums/reply.php?do=create&id=<%- (L.thread?.["thread_id"]) ?? '' %>">
+              <input type="hidden" name="last_reply_id" value="<%- (L.navigator?.["last_reply_id"]) ?? '' %>">
+              <input type="hidden" name="sort" value="<%- (L.navigator?.["sort"]) ?? '' %>">
+              <input type="hidden" name="page" value="<%- (L.navigator?.["page"]) ?? '' %>">
+              <img class="hidden size-10 shrink-0 rounded-full object-cover sm:block" src="<%- (L.user?._data?.["user_picture"]) ?? '' %>" alt="">
+              <div class="flex min-w-0 grow flex-col gap-4">
+                <!-- quote -->
+                <input type="hidden" name="reply_to_id" value="">
+                <div class="hidden items-start gap-2 js_forum-reply-quote">
+                  <div class="min-w-0 grow rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-[1.5rem] bg-base-200/60 px-4 py-3 text-sm">
+                    <div class="flex min-w-0 items-center gap-1.5 text-xs text-base-content/60">
+                      <img class="size-5 shrink-0 rounded-full object-cover js_forum-reply-quote-picture" src="" alt="">
+                      <span class="truncate font-semibold text-base-content js_forum-reply-quote-name"></span>
+                      <span class="shrink-0"><%- (__("said")) ?? '' %>:</span>
+                    </div>
+                    <p class="mt-1.5 line-clamp-3 text-base-content/75 js_forum-reply-quote-text"></p>
+                  </div>
+                  <button type="button" class="heroui button button--ghost button--sm button--icon-only size-7.5 shrink-0 rounded-lg corner-squircle supports-[corner-shape:squircle]:rounded-[0.75rem] js_forum-reply-cancel" title='<%- (__("Cancel")) ?? '' %>' aria-label='<%- (__("Cancel")) ?? '' %>'>
+                    <span class="icon-[tabler--x] size-4" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <!-- quote -->
+                <textarea class="textarea js_wysiwyg w-full" name="text" id="forum-editor" aria-label="<%- (__("Post Reply")) ?? '' %>"></textarea>
+
+                <!-- error -->
+                <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+                <!-- error -->
+
+                <div class="flex justify-end">
+                  <button type="submit" class="heroui button button--primary rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]">
+                    <span class="icon-[tabler--arrow-back-up] size-4" aria-hidden="true"></span>
+                    <%- (__("Post Reply")) ?? '' %>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        <% } %>
+        <!-- reply -->
+
+      </div>
+
+      <!-- thread sidebar -->
+      <aside class="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto [scrollbar-width:thin] lg:w-60 lg:shrink-0">
+        <% if (L._can_reply) { %>
+          <a class="heroui button button--primary rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] w-full max-lg:hidden" href="#forum-reply">
+            <span class="icon-[tabler--arrow-back-up] size-4" aria-hidden="true"></span>
+            <%- (__("Post Reply")) ?? '' %>
+          </a>
+        <% } else if (!L.user?._logged_in) { %>
+          <a class="heroui button button--primary rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] w-full" href="<%- (L.system?.["system_url"]) ?? '' %>/signin">
+            <span class="icon-[tabler--login-2] size-4" aria-hidden="true"></span>
+            <%- (__("Log in to reply")) ?? '' %>
+          </a>
+        <% } %>
+        <% if (L.navigator?.["sort"] == "newest") { %>
+          <a class="flex items-center gap-2.5 px-1 text-sm font-medium text-base-content! hover:text-primary!" href="<%- (L._thread_url) ?? '' %>">
+            <span class="icon-[tabler--sort-descending] size-5 text-primary" aria-hidden="true"></span>
+            <%- (__("Newest to Oldest")) ?? '' %>
+          </a>
+        <% } else { %>
+          <a class="flex items-center gap-2.5 px-1 text-sm font-medium text-base-content! hover:text-primary!" href="<%- (L._thread_url) ?? '' %>?sort=newest">
+            <span class="icon-[tabler--sort-ascending] size-5 text-primary" aria-hidden="true"></span>
+            <%- (__("Oldest to Newest")) ?? '' %>
+          </a>
+        <% } %>
+
+        <!-- navigator -->
+        <nav class="hidden flex-col border-t border-base-300 pt-4 text-sm lg:flex js_forum-scrubber" aria-label="<%- (__("Posts")) ?? '' %>" data-total="<%- (L.navigator?.["total"]) ?? '' %>" data-per-page="<%- (L.navigator?.["per_page"]) ?? '' %>" data-sort="<%- (L.navigator?.["sort"]) ?? '' %>" data-url="<%- (L._thread_url) ?? '' %>">
+          <a class="flex items-center gap-2.5 text-base-content/60! hover:text-primary!" href="<%- (L._thread_url) ?? '' %>?sort=<%- (L.navigator?.["sort"]) ?? '' %>">
+            <span class="icon-[tabler--chevrons-up] size-5" aria-hidden="true"></span>
+            <%- (__("Original Post")) ?? '' %>
+          </a>
+          <div class="relative my-2 h-64 cursor-pointer touch-none select-none js_forum-scrubber-track">
+            <span class="absolute inset-y-0 start-2.5 w-px -translate-x-1/2 bg-base-300 rtl:translate-x-1/2" aria-hidden="true"></span>
+            <div class="absolute inset-x-0 top-0 flex h-11 cursor-grab items-center gap-3 active:cursor-grabbing js_forum-scrubber-handle" role="slider" tabindex="0" aria-orientation="vertical" aria-label="<%- (__("Posts")) ?? '' %>" aria-valuemin="1" aria-valuemax="<%- (L.navigator?.["total"]) ?? '' %>" aria-valuenow="1">
+              <span class="ms-1.5 h-full w-2 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
+              <span class="min-w-0">
+                <span class="block truncate font-semibold"><span class="js_forum-scrubber-index">1</span> <%- (__("of")) ?? '' %> <span class="js_forum-scrubber-total"><%- (_mod(L.navigator?.["total"], "number_format", 0)) ?? '' %></span> <%- (__("Posts")) ?? '' %></span>
+                <span class="block truncate text-xs text-base-content/60 js_forum-scrubber-date"></span>
+              </span>
+            </div>
+          </div>
+          <a class="flex items-center gap-2.5 text-base-content/60! hover:text-primary! js_forum-scrubber-last" href="<%- (L._thread_url) ?? '' %>?sort=<%- (L.navigator?.["sort"]) ?? '' %>&page=<%- (L.navigator?.["last_page"]) ?? '' %>&post=<%- (L.navigator?.["total"]) ?? '' %>">
+            <span class="icon-[tabler--chevrons-down] size-5" aria-hidden="true"></span>
+            <% if (L.navigator?.["sort"] == "newest") { %><%- (__("Oldest")) ?? '' %><% } else { %><%- (__("Now")) ?? '' %><% } %>
+          </a>
+        </nav>
+        <!-- navigator -->
+      </aside>
+      <!-- thread sidebar -->
+
+    </div>
+
+    <% if (L.thread?.["suggested_threads"]) { %>
+      <!-- suggested threads -->
+      <section class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none mt-8 overflow-hidden" aria-label="<%- (__("Suggested Threads")) ?? '' %>">
+        <%- _inc("__card_header.tpl", { "_card_title": (__("Suggested Threads")) }) %>
+        <div class="card-body rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 block p-0">
+          <ul class="divide-y divide-base-300">
+            <% { const __entries_16 = _each(L.thread?.["suggested_threads"]); if (__entries_16.length > 0) { for (let __idx_16 = 0; __idx_16 < __entries_16.length; __idx_16++) { const [__k_16, __v_16] = __entries_16[__idx_16]; L._suggested = __v_16;  L.__loop__suggested = { index: __idx_16, iteration: __idx_16 + 1, first: __idx_16 === 0, last: __idx_16 === __entries_16.length - 1, total: __entries_16.length, key: __k_16 }; %>
+              <%- _inc("__forum_thread.tpl", { "_thread": (L._suggested), "_forum": (L._suggested?.["forum"]), "_show_forum": (true) }) %>
+            <% } } } %>
+          </ul>
+        </div>
+      </section>
+      <!-- suggested threads -->
+    <% } %>
+
+  <% } else if (L.view == "new-thread" || L.view == "edit-thread" || L.view == "new-reply" || L.view == "edit-reply") { %>
+
+    <% if (L.view == "new-thread") { %>
+      <%- _inc("__forum_breadcrumb.tpl", { "_parents": (L.forum?.["parents"]), "_forum": (L.forum), "_current": (__("Start a Discussion")) }) %>
+    <% } else if (L.view == "edit-thread") { %>
+      <%- _inc("__forum_breadcrumb.tpl", { "_parents": (L.thread?.["forum"]?.["parents"]), "_forum": (L.thread?.["forum"]), "_thread": (L.thread), "_current": (__("Edit Thread")) }) %>
+    <% } else if (L.view == "new-reply") { %>
+      <%- _inc("__forum_breadcrumb.tpl", { "_parents": (L.thread?.["forum"]?.["parents"]), "_forum": (L.thread?.["forum"]), "_thread": (L.thread), "_current": (__("Post Reply")) }) %>
+    <% } else { %>
+      <%- _inc("__forum_breadcrumb.tpl", { "_parents": (L.reply?.["thread"]?.["forum"]?.["parents"]), "_forum": (L.reply?.["thread"]?.["forum"]), "_thread": (L.reply?.["thread"]), "_current": (__("Edit Reply")) }) %>
+    <% } %>
+
+    <!-- editor -->
+    <div class="card rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none mx-auto mt-4 max-w-4xl overflow-hidden">
+      <form class="js_ajax-forms" data-url="<% if (L.view == "new-thread") { %>forums/thread.php?do=create<% } else if (L.view == "edit-thread") { %>forums/thread.php?do=edit&id=<%- (L.thread?.["thread_id"]) ?? '' %><% } else if (L.view == "new-reply") { %>forums/reply.php?do=create&id=<%- (L.thread?.["thread_id"]) ?? '' %><% } else { %>forums/reply.php?do=edit&id=<%- (L.reply?.["reply_id"]) ?? '' %><% } %>">
+        <% if (L.view == "new-thread") { %>
+          <%- _inc("__card_header.tpl", { "_card_title": (__("Start a Discussion")) }) %>
+        <% } else if (L.view == "edit-thread") { %>
+          <%- _inc("__card_header.tpl", { "_card_title": (__("Edit Thread")) }) %>
+        <% } else if (L.view == "new-reply") { %>
+          <%- _inc("__card_header.tpl", { "_card_title": (__("Post Reply")) }) %>
+        <% } else { %>
+          <%- _inc("__card_header.tpl", { "_card_title": (__("Edit Reply")) }) %>
+        <% } %>
+        <div class="card-body rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 gap-6 p-5 sm:p-6">
+          <% if (L.view == "new-thread") { %>
+            <div class="w-full">
+              <label class="label-text mb-1.5 block" for="forum-thread-forum"><%- (__("Forum")) ?? '' %></label>
+              <select class="select w-full" name="forum_id" id="forum-thread-forum">
+                <option value=""><%- (__("Select Forum")) ?? '' %></option>
+                <% { const __entries_17 = _each(L.forums); if (__entries_17.length > 0) { for (let __idx_17 = 0; __idx_17 < __entries_17.length; __idx_17++) { const [__k_17, __v_17] = __entries_17[__idx_17]; L._section = __v_17;  L.__loop__section = { index: __idx_17, iteration: __idx_17 + 1, first: __idx_17 === 0, last: __idx_17 === __entries_17.length - 1, total: __entries_17.length, key: __k_17 }; %>
+                  <%- _inc("__forum_options.tpl", { "_node": (L._section), "_selected": (L.forum?.["forum_id"]) }) %>
+                <% } } } %>
+              </select>
+            </div>
+          <% } %>
+          <% if (L.view == "new-thread" || L.view == "edit-thread") { %>
+            <div class="w-full">
+              <label class="label-text mb-1.5 block" for="forum-thread-title"><%- (__("Title")) ?? '' %></label>
+              <input type="text" class="input w-full" name="title" id="forum-thread-title" value="<% if (L.view == "edit-thread") { %><%- (L.thread?.["title"]) ?? '' %><% } %>">
+            </div>
+          <% } %>
+          <div class="w-full">
+            <label class="label-text mb-1.5 block" for="forum-editor"><%- (__("Content")) ?? '' %></label>
+            <textarea class="textarea js_wysiwyg w-full" name="text" id="forum-editor"><% if (L.view == "edit-thread") { %><%- (L.thread?.["text"]) ?? '' %><% } else if (L.view == "edit-reply") { %><%- (L.reply?.["text"]) ?? '' %><% } %></textarea>
+          </div>
+
+          <!-- error -->
+          <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+          <!-- error -->
+        </div>
+        <div class="flex justify-end gap-3 bg-base-100 px-5 pb-5 sm:px-6 sm:pb-6">
+          <button type="submit" class="heroui button button--primary rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]">
+            <% if (L.view == "new-thread") { %><%- (__("Publish")) ?? '' %><% } else if (L.view == "new-reply") { %><%- (__("Reply")) ?? '' %><% } else { %><%- (__("Update")) ?? '' %><% } %>
+          </button>
+        </div>
+      </form>
+    </div>
+    <!-- editor -->
+
+  <% } %>
+
+</div>
+<!-- page content -->
+
+<%- _inc("_footer.tpl", {}) %>

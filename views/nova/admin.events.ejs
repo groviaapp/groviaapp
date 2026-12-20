@@ -1,0 +1,608 @@
+<section class="admin-settings-page admin-list-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-events-title">
+  <% if (L.sub_view == "add_category" || L.sub_view == "edit_category") { %>
+    <div class="admin-form-layout mx-auto flex w-full max-w-[52rem] flex-col gap-6">
+  <% } %>
+  <% if (L.sub_view != "edit_event") { %>
+  <header class="admin-list-heading flex items-start justify-between gap-4">
+    <div class="admin-settings-heading grid gap-1.5">
+      <h1 id="admin-events-title" class="text-2xl font-semibold">
+        <% if (L.sub_view == "find") { %>
+          <%- (__("Find")) ?? '' %>
+        <% } else if (L.sub_view == "categories") { %>
+          <%- (__("Events Categories")) ?? '' %>
+        <% } else if (L.sub_view == "add_category") { %>
+          <%- (__("Add New Category")) ?? '' %>
+        <% } else if (L.sub_view == "edit_category") { %>
+          <%- (__("Edit Category")) ?? '' %>
+        <% } else { %>
+          <%- (__("Events")) ?? '' %>
+        <% } %>
+      </h1>
+      <p class="text-base-content/60 text-sm">
+        <% if (L.sub_view == "find") { %>
+          <%- (__("Search results for event title.")) ?? '' %>
+        <% } else if (L.sub_view == "categories") { %>
+          <%- (__("Organize the categories available to events.")) ?? '' %>
+        <% } else if (L.sub_view == "add_category") { %>
+          <%- (__("Create a category for events.")) ?? '' %>
+        <% } else if (L.sub_view == "edit_category") { %>
+          <%- (__("Update the name, parent and order of this category.")) ?? '' %>
+        <% } else { %>
+          <%- (__("Manage events, their admins, and attendance.")) ?? '' %>
+        <% } %>
+      </p>
+    </div>
+
+    <% if (L.sub_view != "") { %>
+    <div class="admin-list-heading-actions flex shrink-0 flex-wrap items-center justify-end gap-2">
+      <% if (L.sub_view == "categories") { %>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/events/add_category" class="btn btn-primary">
+          <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+          <%- (__("Add New Category")) ?? '' %>
+        </a>
+      <% } else if (L.sub_view == "find") { %>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/events" class="btn btn-outline">
+          <span class="icon-[tabler--arrow-left] size-4 rtl:rotate-180" aria-hidden="true"></span>
+          <%- (__("Go Back")) ?? '' %>
+        </a>
+      <% } else if (L.sub_view == "add_category" || L.sub_view == "edit_category") { %>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/events/categories" class="btn btn-outline">
+          <span class="icon-[tabler--arrow-left] size-4 rtl:rotate-180" aria-hidden="true"></span>
+          <%- (__("Go Back")) ?? '' %>
+        </a>
+      <% } %>
+    </div>
+    <% } %>
+  </header>
+  <% } %>
+
+  <% if (L.sub_view == "" || L.sub_view == "find") { %>
+
+    <% if (L.sub_view == "") { %>
+      <div class="admin-stats grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon is-info icon-[tabler--calendar-event] size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Total Events")) ?? '' %>"><%- (__("Total Events")) ?? '' %></span>
+            <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["events"], "number_format")) ?? '' %></p>
+          </div>
+        </article>
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon is-warning icon-[tabler--clock] size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Upcoming")) ?? '' %>"><%- (__("Upcoming")) ?? '' %></span>
+            <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["upcoming"], "number_format")) ?? '' %></p>
+          </div>
+        </article>
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon is-error icon-[tabler--wifi] size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Online")) ?? '' %>"><%- (__("Online")) ?? '' %></span>
+            <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["online"], "number_format")) ?? '' %></p>
+          </div>
+        </article>
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon is-neutral icon-[tabler--category] size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Categories")) ?? '' %>"><%- (__("Categories")) ?? '' %></span>
+            <p class="admin-stat-value m-0 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums sm:text-3xl"><%- (_mod(L.insights?.["categories"], "number_format")) ?? '' %></p>
+          </div>
+        </article>
+      </div>
+    <% } %>
+
+    <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none js_admin-bulk" aria-label="<%- (__("Events")) ?? '' %>" data-handle="events">
+      <div class="js-flyonui-datatable-toolbar border-base-300 flex items-center justify-between gap-3 border-b px-5 py-3 max-md:flex-wrap">
+        <% if (L.rows) { %>
+          <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("events") }) %>
+        <% } %>
+        <form class="input max-w-60" action="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/events/find" method="get" role="search">
+          <span class="icon-[tabler--search] text-base-content/80 my-auto me-3 size-4 shrink-0" aria-hidden="true"></span>
+          <input type="search" class="grow" name="query" id="admin-events-query" value="<% if (L.query) { %><%- (L.query) ?? '' %><% } %>" placeholder="<%- (__("Search")) ?? '' %>" title="<%- (__("Search by Event Title")) ?? '' %>" aria-label="<%- (__("Search by Event Title")) ?? '' %>" autocomplete="off">
+        </form>
+        <% if (L.pager_sizes) { %><%- (L.pager_sizes) ?? '' %><% } %>
+      </div>
+      <% if (L.rows) { %>
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table admin-list-table">
+            <thead>
+              <tr>
+                <th class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+                <th><%- (__("Event")) ?? '' %></th>
+                <th><%- (__("Admin")) ?? '' %></th>
+                <th><%- (__("Privacy")) ?? '' %></th>
+                <th><%- (__("Start Date")) ?? '' %></th>
+                <th><%- (__("Going")) ?? '' %></th>
+                <th><%- (__("Interested")) ?? '' %></th>
+                <th><%- (__("Invited")) ?? '' %></th>
+                <th class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_1 = _each(L.rows); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.row = __v_1;  L.__loop_row = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                <tr>
+                  <td class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-item" value="<%- (L.row?.["event_id"]) ?? '' %>" aria-label="<%- (__("Select")) ?? '' %> #<%- (L.row?.["event_id"]) ?? '' %>"></td>
+                  <td>
+                    <a class="admin-list-identity flex min-w-0 items-center gap-3" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/events/<%- (L.row?.["event_id"]) ?? '' %>">
+                      <img class="admin-list-avatar size-[30px] shrink-0 rounded-full border border-base-300 object-cover" src="<%- (L.row?.["event_picture"]) ?? '' %>" alt="" width="30" height="30" loading="lazy">
+                      <span class="admin-list-identity-text grid min-w-32 max-w-md gap-0.5">
+                        <span class="admin-list-name truncate text-sm font-semibold" title="<%- (L.row?.["event_title"]) ?? '' %>"><%- (L.row?.["event_title"]) ?? '' %></span>
+                        <span class="admin-list-id text-xs">#<%- (L.row?.["event_id"]) ?? '' %></span>
+                      </span>
+                    </a>
+                  </td>
+                  <td>
+                    <a class="admin-list-identity flex min-w-0 items-center gap-3" target="_blank" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.row?.["user_name"]) ?? '' %>">
+                      <img class="admin-list-avatar size-[30px] shrink-0 rounded-full border border-base-300 object-cover" src="<%- (L.row?.["user_picture"]) ?? '' %>" alt="" width="30" height="30" loading="lazy">
+                      <span class="admin-list-identity-text grid min-w-32 max-w-md gap-0.5">
+                        <span class="admin-list-name truncate text-sm font-semibold" title="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %>"><% if (L.system?.["show_usernames_enabled"]) { %><%- (L.row?.["user_name"]) ?? '' %><% } else { %><%- (L.row?.["user_firstname"]) ?? '' %> <%- (L.row?.["user_lastname"]) ?? '' %><% } %></span>
+                      </span>
+                    </a>
+                  </td>
+                  <td>
+                    <% if (L.row?.["event_privacy"] == "public") { %>
+                      <span class="badge badge-soft badge-info badge-sm rounded-full"><%- (__("Public")) ?? '' %></span>
+                    <% } else if (L.row?.["event_privacy"] == "closed") { %>
+                      <span class="badge badge-soft badge-warning badge-sm rounded-full"><%- (__("Closed")) ?? '' %></span>
+                    <% } else if (L.row?.["event_privacy"] == "secret") { %>
+                      <span class="badge badge-soft badge-sm rounded-full"><%- (__("Secret")) ?? '' %></span>
+                    <% } %>
+                  </td>
+                  <td><%- (_mod(L.row?.["event_start_date"], "date_format", "%e %b %Y")) ?? '' %></td>
+                  <td><%- (L.row?.["event_going"]) ?? '' %></td>
+                  <td><%- (L.row?.["event_interested"]) ?? '' %></td>
+                  <td><%- (L.row?.["event_invited"]) ?? '' %></td>
+                  <td class="admin-list-actions-column w-14 text-end">
+                    <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                      <button id="event-actions-<%- (L.row?.["event_id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> <%- (L.row?.["event_title"]) ?? '' %>">
+                        <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                      </button>
+                      <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="event-actions-<%- (L.row?.["event_id"]) ?? '' %>">
+                        <li>
+                          <a class="dropdown-item px-2" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/events/edit_event/<%- (L.row?.["event_id"]) ?? '' %>">
+                            <span class="icon-[tabler--edit] size-4" aria-hidden="true"></span>
+                            <%- (__("Edit")) ?? '' %>
+                          </a>
+                        </li>
+                        <li>
+                          <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="event" data-id="<%- (L.row?.["event_id"]) ?? '' %>">
+                            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                            <%- (__("Delete")) ?? '' %>
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+        <% if (L.pager) { %>
+          <div class="admin-list-pager"><%- (L.pager) ?? '' %></div>
+        <% } %>
+      <% } else { %>
+        <div class="admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none admin-list-empty-inline min-h-60 border-0 bg-transparent" aria-labelledby="admin-events-empty-title">
+          <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+            <span class="icon-[tabler--calendar-event] size-6" aria-hidden="true"></span>
+          </div>
+          <h2 id="admin-events-empty-title"><%- (__("No events found")) ?? '' %></h2>
+          <p><%- (__("Try another search or check back later.")) ?? '' %></p>
+        </div>
+      <% } %>
+    </section>
+
+  <% } else if (L.sub_view == "edit_event") { %>
+
+    <header class="admin-user-hero flex min-w-0 flex-col gap-5 border-b border-base-300 pb-5 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="admin-events-title">
+      <div class="admin-user-hero-identity flex min-w-0 items-center gap-4">
+        <a class="admin-user-summary-photo size-16 shrink-0 overflow-hidden rounded-full border border-base-300 bg-base-200 focus-visible:outline-2 focus-visible:outline-offset-2" href="<%- (L.system?.["system_url"]) ?? '' %>/events/<%- (L.data?.["event_id"]) ?? '' %>" target="_blank" aria-label="<%- (__("View Event")) ?? '' %>: <%- (L.data?.["event_title"]) ?? '' %>">
+          <img src="<%- (L.data?.["event_picture"]) ?? '' %>" alt="<%- (L.data?.["event_title"]) ?? '' %>">
+        </a>
+        <div class="min-w-0">
+          <h1 id="admin-events-title" class="m-0 truncate text-2xl font-semibold" title="<%- (L.data?.["event_title"]) ?? '' %>">
+            <a class="text-inherit hover:underline focus-visible:underline focus-visible:outline-none" href="<%- (L.system?.["system_url"]) ?? '' %>/events/<%- (L.data?.["event_id"]) ?? '' %>" target="_blank"><%- (L.data?.["event_title"]) ?? '' %></a>
+          </h1>
+          <div class="admin-user-hero-meta mt-1 flex min-w-0 flex-wrap items-center gap-2">
+            <span class="admin-user-summary-handle truncate" title="#<%- (L.data?.["event_id"]) ?? '' %>">#<%- (L.data?.["event_id"]) ?? '' %></span>
+            <% if (L.data?.["event_privacy"] == "public") { %>
+              <span class="badge badge-soft badge-info badge-sm rounded-full"><%- (__("Public")) ?? '' %></span>
+            <% } else if (L.data?.["event_privacy"] == "closed") { %>
+              <span class="badge badge-soft badge-warning badge-sm rounded-full"><%- (__("Closed")) ?? '' %></span>
+            <% } else if (L.data?.["event_privacy"] == "secret") { %>
+              <span class="badge badge-soft badge-sm rounded-full"><%- (__("Secret")) ?? '' %></span>
+            <% } %>
+            <% if (L.data?.["event_is_online"]) { %>
+              <span class="badge badge-soft badge-info badge-sm rounded-full admin-user-hero-badge">
+                <span class="icon-[tabler--wifi] size-3.5" aria-hidden="true"></span>
+                <%- (__("Online")) ?? '' %>
+              </span>
+            <% } else { %>
+              <span class="badge badge-soft badge-sm rounded-full admin-user-hero-badge">
+                <span class="icon-[tabler--map-pin] size-3.5" aria-hidden="true"></span>
+                <%- (__("In Person")) ?? '' %>
+              </span>
+            <% } %>
+          </div>
+        </div>
+      </div>
+      <div class="admin-user-hero-actions flex shrink-0 flex-wrap items-center gap-2">
+        <a class="btn btn-outline" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/events">
+          <span class="icon-[tabler--arrow-left] size-4 rtl:rotate-180" aria-hidden="true"></span>
+          <%- (__("Go Back")) ?? '' %>
+        </a>
+      </div>
+    </header>
+
+    <div class="admin-user-edit grid w-full gap-6">
+      <div class="admin-user-edit-aside flex min-w-0 flex-col gap-4 lg:sticky lg:top-[5.5rem]">
+      <aside class="admin-user-summary flex min-w-0 flex-col gap-5 border border-base-300 bg-base-100 p-6" aria-label="<%- (__("Event summary")) ?? '' %>">
+        <div class="admin-user-sidebar-heading flex min-w-0 items-center gap-3">
+          <div class="admin-user-sidebar-heading-icon flex size-8 shrink-0 items-center justify-center rounded-md border border-base-300 bg-base-100">
+            <span class="icon-[tabler--calendar-event] size-4" aria-hidden="true"></span>
+          </div>
+          <h2 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug"><%- (__("Event Details")) ?? '' %></h2>
+        </div>
+        <ul class="admin-user-summary-list grid gap-3">
+          <li>
+            <span class="admin-user-summary-label"><span class="icon-[tabler--id] size-3.5" aria-hidden="true"></span><%- (__("Event ID")) ?? '' %></span>
+            <span class="admin-user-summary-value flex items-center justify-end gap-1">
+              <span><%- (L.data?.["event_id"]) ?? '' %></span>
+              <button type="button" class="admin-user-copy-button js_clipboard" data-clipboard-text="<%- (L.data?.["event_id"]) ?? '' %>" title="<%- (__("Copy")) ?? '' %>" aria-label="<%- (__("Copy")) ?? '' %> <%- (__("Event ID")) ?? '' %>">
+                <span class="js-clipboard-default icon-[tabler--copy] size-3.5" aria-hidden="true"></span>
+                <span class="js-clipboard-success icon-[tabler--check] hidden size-3.5 text-success" aria-hidden="true"></span>
+              </button>
+            </span>
+          </li>
+          <li>
+            <span class="admin-user-summary-label"><span class="icon-[tabler--calendar] size-3.5" aria-hidden="true"></span><%- (__("Start Date")) ?? '' %></span>
+            <span class="admin-user-summary-value"><%- (_mod(L.data?.["event_start_date"], "date_format", "%e %b %Y, %H:%M")) ?? '' %></span>
+          </li>
+          <li>
+            <span class="admin-user-summary-label"><span class="icon-[tabler--calendar] size-3.5" aria-hidden="true"></span><%- (__("End Date")) ?? '' %></span>
+            <span class="admin-user-summary-value"><%- (_mod(L.data?.["event_end_date"], "date_format", "%e %b %Y, %H:%M")) ?? '' %></span>
+          </li>
+          <li>
+            <span class="admin-user-summary-label"><span class="icon-[tabler--user-check] size-3.5" aria-hidden="true"></span><%- (__("Going")) ?? '' %></span>
+            <span class="admin-user-summary-value"><%- (_mod(L.data?.["event_going"], "number_format")) ?? '' %></span>
+          </li>
+          <li>
+            <span class="admin-user-summary-label"><span class="icon-[tabler--star] size-3.5" aria-hidden="true"></span><%- (__("Interested")) ?? '' %></span>
+            <span class="admin-user-summary-value"><%- (_mod(L.data?.["event_interested"], "number_format")) ?? '' %></span>
+          </li>
+          <li>
+            <span class="admin-user-summary-label"><span class="icon-[tabler--mail] size-3.5" aria-hidden="true"></span><%- (__("Invited")) ?? '' %></span>
+            <span class="admin-user-summary-value"><%- (_mod(L.data?.["event_invited"], "number_format")) ?? '' %></span>
+          </li>
+          <li>
+            <span class="admin-user-summary-label"><span class="icon-[tabler--user] size-3.5" aria-hidden="true"></span><%- (__("Admin")) ?? '' %></span>
+            <span class="admin-user-summary-value">
+              <a class="admin-user-referrer" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.data?.["user_name"]) ?? '' %>" target="_blank">
+                <img class="admin-list-avatar size-[22px] shrink-0 rounded-full object-cover" src="<%- (L.data?.["user_picture"]) ?? '' %>" alt="" width="22" height="22" loading="lazy">
+                <span><% if (L.system?.["show_usernames_enabled"]) { %><%- (L.data?.["user_name"]) ?? '' %><% } else { %><%- (L.data?.["user_firstname"]) ?? '' %> <%- (L.data?.["user_lastname"]) ?? '' %><% } %></span>
+              </a>
+            </span>
+          </li>
+        </ul>
+        <div class="admin-user-summary-actions grid gap-2 border-t border-base-300 pt-5">
+          <a class="btn btn-outline w-full" href="<%- (L.system?.["system_url"]) ?? '' %>/events/<%- (L.data?.["event_id"]) ?? '' %>" target="_blank">
+            <span class="icon-[tabler--arrow-up-right] size-4 rtl:-scale-x-100" aria-hidden="true"></span>
+            <%- (__("View Event")) ?? '' %>
+          </a>
+          <a class="btn btn-outline w-full" href="<%- (L.system?.["system_url"]) ?? '' %>/events/<%- (L.data?.["event_id"]) ?? '' %>/settings" target="_blank">
+            <span class="icon-[tabler--settings] size-4" aria-hidden="true"></span>
+            <%- (__("Settings")) ?? '' %>
+          </a>
+        </div>
+      </aside>
+
+      <section class="admin-user-danger flex min-w-0 flex-col gap-5 border border-base-300 bg-base-100 p-6" aria-labelledby="admin-event-danger-title">
+        <div class="admin-user-sidebar-heading flex min-w-0 items-center gap-3">
+          <div class="admin-user-sidebar-heading-icon is-danger flex size-8 shrink-0 items-center justify-center rounded-md border bg-base-100">
+            <span class="icon-[tabler--alert-triangle] size-4" aria-hidden="true"></span>
+          </div>
+          <h2 id="admin-event-danger-title" class="admin-user-danger-title m-0 text-sm font-semibold leading-snug text-error"><%- (__("Danger Zone")) ?? '' %></h2>
+        </div>
+        <p class="admin-setting-help m-0 text-sm leading-relaxed"><%- (__("Deleting posts or this event cannot be undone.")) ?? '' %></p>
+        <div class="admin-user-summary-actions grid gap-2">
+          <button type="button" class="btn w-full text-error admin-user-danger-action js_admin-deleter" data-handle="event_posts" data-id="<%- (L.data?.["event_id"]) ?? '' %>" data-delete-message="<%- (__("Are you sure you want to delete all posts?")) ?? '' %>">
+            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+            <%- (__("Delete Posts")) ?? '' %>
+          </button>
+          <button type="button" class="btn w-full text-error admin-user-danger-action js_admin-deleter" data-handle="event" data-id="<%- (L.data?.["event_id"]) ?? '' %>" data-redirect="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/events">
+            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+            <%- (__("Delete Event")) ?? '' %>
+          </button>
+        </div>
+      </section>
+      </div>
+
+      <div class="admin-user-edit-main flex min-w-0 flex-col gap-6">
+      <form class="js_ajax-forms flex min-w-0 flex-col gap-6" data-url="admin/events.php?do=edit_event&id=<%- (L.data?.["event_id"]) ?? '' %>">
+        <nav class="tabs admin-settings-nav admin-user-edit-nav" role="tablist" aria-label="<%- (__("Event Settings")) ?? '' %>" aria-orientation="horizontal">
+          <button type="button" id="events-tab-info" class="tab active-tab:tab-active active" data-tab="#event-info" aria-controls="event-info" role="tab" aria-selected="true"><span class="icon-[tabler--calendar-event] size-4" aria-hidden="true"></span><%- (__("Event Info")) ?? '' %></button>
+          <button type="button" id="events-tab-options" class="tab active-tab:tab-active" data-tab="#event-options" aria-controls="event-options" role="tab" aria-selected="false"><span class="icon-[tabler--settings] size-4" aria-hidden="true"></span><%- (__("Options")) ?? '' %></button>
+        </nav>
+
+        <div id="event-info" class="admin-settings-panel js_admin-settings-panel" role="tabpanel" aria-labelledby="events-tab-info" tabindex="0">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="event-info-details-title">
+              <h2 id="event-info-details-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><span class="icon-[tabler--calendar-event] size-5" aria-hidden="true"></span><%- (__("Event Details")) ?? '' %></h2>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="event_title"><%- (__("Name Your Event")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="title" id="event_title" value="<%- (L.data?.["event_title"]) ?? '' %>" autocomplete="off">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="event_start_date"><%- (__("Start Date")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="datetime-local" class="input w-full" name="start_date" id="event_start_date" value="<%- (L.data?.["event_start_date"]) ?? '' %>">
+                  <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Your current server datetime is")) ?? '' %>: <%- (L.date) ?? '' %> (UTC)</div>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="event_end_date"><%- (__("End Date")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="datetime-local" class="input w-full" name="end_date" id="event_end_date" value="<%- (L.data?.["event_end_date"]) ?? '' %>">
+                  <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Your current server datetime is")) ?? '' %>: <%- (L.date) ?? '' %> (UTC)</div>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="event_is_online"><%- (__("Event Type")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="is_online" id="event_is_online">
+                    <option <% if (L.data?.["event_is_online"] == 0) { %>selected<% } %> value="0"><%- (__("In Person")) ?? '' %></option>
+                    <option <% if (L.data?.["event_is_online"] == 1) { %>selected<% } %> value="1"><%- (__("Online")) ?? '' %></option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="event_privacy"><%- (__("Select Privacy")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="privacy" id="event_privacy">
+                    <option <% if (L.data?.["event_privacy"] == "public") { %>selected<% } %> value="public"><%- (__("Public Event")) ?? '' %></option>
+                    <option <% if (L.data?.["event_privacy"] == "closed") { %>selected<% } %> value="closed"><%- (__("Closed Event")) ?? '' %></option>
+                    <option <% if (L.data?.["event_privacy"] == "secret") { %>selected<% } %> value="secret"><%- (__("Secret Event")) ?? '' %></option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="event_category"><%- (__("Category")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="category" id="event_category">
+                    <% { const __entries_2 = _each(L.data?.["categories"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.category = __v_2;  L.__loop_category = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                      <%- _inc("__categories.recursive_options.tpl", { "data_category": (L.data?.["event_category"]) }) %>
+                    <% } } } %>
+                  </select>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="event_location"><%- (__("Location")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full js_geocomplete" name="location" id="event_location" value="<%- (L.data?.["event_location"]) ?? '' %>" autocomplete="off">
+                  <input type="hidden" name="latitude" data-geo="lat" value="<%- (L.data?.["event_latitude"]) ?? '' %>">
+                  <input type="hidden" name="longitude" data-geo="lng" value="<%- (L.data?.["event_longitude"]) ?? '' %>">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="event_country"><%- (__("Country")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="hidden" multiple name="country[]" id="event_country" data-select='{ "placeholder": "<%- (__("Select Country")) ?? '' %>", "hasSearch": true, "searchPlaceholder": "<%- (__("Search")) ?? '' %>", "searchClasses": "input", "searchWrapperClasses": "sticky top-0 z-1 bg-base-100 p-2", "toggleTag": "<button type=\"button\" aria-expanded=\"false\"></button>", "toggleClasses": "advance-select-toggle", "dropdownClasses": "advance-select-menu [--color-neutral:var(--color-base-content)] border border-base-content/15 z-50 max-h-60 [clip-path:inset(0_round_var(--radius-box))] overflow-y-auto pt-0 opacity-0 transition-opacity duration-300 select-opened:opacity-100", "optionClasses": "advance-select-option selected:select-active", "optionTemplate": "<div class=\"flex w-full items-center justify-between\"><span data-title></span><span class=\"icon-[tabler--check] hidden size-4 shrink-0 text-primary selected:block\"></span></div>", "extraMarkup": "<span class=\"icon-[tabler--caret-up-down] pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-base-content/60\"></span>" }'>
+                    <% { const __entries_3 = _each(L.data?.["countries"]); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.country = __v_3;  L.__loop_country = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                      <option value="<%- (L.country?.["country_id"]) ?? '' %>" <% if (in_array(L.country?.["country_id"], explode(",", L.data?.["event_country"]))) { %>selected<% } %>><%- (L.country?.["country_name_with_flag"]) ?? '' %></option>
+                    <% } } } %>
+                  </select>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="event_language"><%- (__("Language")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="language" id="event_language">
+                    <option value="none"><%- (__("Select Language")) ?? '' %></option>
+                    <% { const __entries_4 = _each(L.languages); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L.language = __v_4;  L.__loop_language = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+                      <option value="<%- (L.language?.["language_id"]) ?? '' %>" <% if (L.data?.["event_language"] == L.language?.["language_id"]) { %>selected<% } %>><%- (L.language?.["title"]) ?? '' %></option>
+                    <% } } } %>
+                  </select>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="event_description"><%- (__("About")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <textarea class="textarea w-full" name="description" id="event_description" rows="4"><%- (L.data?.["event_description"]) ?? '' %></textarea>
+                </div>
+              </div>
+
+              <!-- custom fields -->
+              <% if (L.custom_fields?.["basic"]) { %>
+                <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields?.["basic"]), "_registration": (false) }) %>
+              <% } %>
+              <!-- custom fields -->
+            </div>
+
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div id="event-options" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="events-tab-options" tabindex="0">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="event-options-title">
+              <h2 id="event-options-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><span class="icon-[tabler--settings] size-5" aria-hidden="true"></span><%- (__("Event Options")) ?? '' %></h2>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <span class="icon-[tabler--message-circle] size-6" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="chatbox_enabled"><%- (__("Chat Box")) ?? '' %></label>
+                  <div id="chatbox_enabled-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Enable chat box for this event")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="chatbox_enabled" id="chatbox_enabled" <% if (L.data?.["chatbox_enabled"]) { %>checked<% } %> aria-describedby="chatbox_enabled-help">
+                </div>
+              </div>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <span class="icon-[tabler--pencil] size-6" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="event_publish_enabled"><%- (__("Members Can Publish Posts?")) ?? '' %></label>
+                  <div id="event_publish_enabled-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Members can publish posts or only event admin")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="event_publish_enabled" id="event_publish_enabled" <% if (L.data?.["event_publish_enabled"]) { %>checked<% } %> aria-describedby="event_publish_enabled-help">
+                </div>
+              </div>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <span class="icon-[tabler--circle-check] size-6" aria-hidden="true"></span>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="event_publish_approval_enabled"><%- (__("Post Approval")) ?? '' %></label>
+                  <div id="event_publish_approval_enabled-help" class="admin-setting-help text-sm leading-relaxed">
+                    <%- (__("All posts must be approved by the event admin")) ?? '' %><br>
+                    (<%- (__("Note: Disable it will approve any pending posts")) ?? '' %>)
+                  </div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="event_publish_approval_enabled" id="event_publish_approval_enabled" <% if (L.data?.["event_publish_approval_enabled"]) { %>checked<% } %> aria-describedby="event_publish_approval_enabled-help">
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </form>
+      </div>
+    </div>
+
+  <% } else if (L.sub_view == "categories") { %>
+
+    <% if (L.rows) { %>
+      <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none js_admin-bulk" aria-label="<%- (__("Events Categories")) ?? '' %>" data-handle="event_category">
+        <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("categories") }) %>
+        <div class="admin-list-table-wrap w-full overflow-x-auto">
+          <table class="table js_dataTable admin-list-table">
+            <thead>
+              <tr>
+                <th data-orderable="false" class="w-12"><input type="checkbox" class="checkbox checkbox-primary checkbox-sm js_admin-bulk-all" aria-label="<%- (__("Select All")) ?? '' %>"></th>
+                <th data-orderable="false"><%- (__("Category")) ?? '' %></th>
+                <th data-orderable="false"><%- (__("Description")) ?? '' %></th>
+                <th data-orderable="false"><%- (__("Order")) ?? '' %></th>
+                <th data-orderable="false" class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% { const __entries_5 = _each(L.rows); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L.row = __v_5;  L.__loop_row = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+                <%- _inc("__categories.recursive_rows.tpl", { "_url": ("events"), "_handle": ("event_category"), "_style": ("admin-list") }) %>
+              <% } } } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    <% } else { %>
+      <section class="card admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none" aria-labelledby="admin-events-categories-empty-title">
+        <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+          <span class="icon-[tabler--category] size-6" aria-hidden="true"></span>
+        </div>
+        <h2 id="admin-events-categories-empty-title"><%- (__("No categories yet")) ?? '' %></h2>
+        <p><%- (__("Add a category to organize events.")) ?? '' %></p>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/events/add_category" class="btn btn-primary btn-sm">
+          <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+          <%- (__("Add New Category")) ?? '' %>
+        </a>
+      </section>
+    <% } %>
+
+  <% } else if (L.sub_view == "add_category" || L.sub_view == "edit_category") { %>
+
+    <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/events.php?do=<% if (L.sub_view == "edit_category") { %>edit_category&amp;id=<%- (L.data?.["category_id"]) ?? '' %><% } else { %>add_category<% } %>">
+      <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+        <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="events-category-details-title">
+          <h2 id="events-category-details-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+            <span class="icon-[tabler--category] size-5" aria-hidden="true"></span>
+            <%- (__("Category Details")) ?? '' %>
+          </h2>
+
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="events-category-name"><%- (__("Name")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <input class="input w-full" name="category_name" id="events-category-name" value="<% if (L.sub_view == "edit_category") { %><%- (L.data?.["category_name"]) ?? '' %><% } %>" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="events-category-description"><%- (__("Description")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <textarea class="textarea w-full" name="category_description" id="events-category-description" rows="4"><% if (L.sub_view == "edit_category") { %><%- (L.data?.["category_description"]) ?? '' %><% } %></textarea>
+            </div>
+          </div>
+
+          <div class="grid min-w-0 gap-5 md:grid-cols-2">
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="events-category-parent"><%- (__("Parent Category")) ?? '' %></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <select class="select w-full" name="category_parent_id" id="events-category-parent">
+                  <option value="0"><%- (__("Set as a Parent Category")) ?? '' %></option>
+                  <% if (L.sub_view == "edit_category") { %><% { const __entries_6 = _each(L.data?.["categories"]); if (__entries_6.length > 0) { for (let __idx_6 = 0; __idx_6 < __entries_6.length; __idx_6++) { const [__k_6, __v_6] = __entries_6[__idx_6]; L.category = __v_6;  L.__loop_category = { index: __idx_6, iteration: __idx_6 + 1, first: __idx_6 === 0, last: __idx_6 === __entries_6.length - 1, total: __entries_6.length, key: __k_6 }; %><%- _inc("__categories.recursive_options.tpl", { "data_category": (L.data?.["category_parent_id"]) }) %><% } } } %><% } else { %><% { const __entries_7 = _each(L.categories); if (__entries_7.length > 0) { for (let __idx_7 = 0; __idx_7 < __entries_7.length; __idx_7++) { const [__k_7, __v_7] = __entries_7[__idx_7]; L.category = __v_7;  L.__loop_category = { index: __idx_7, iteration: __idx_7 + 1, first: __idx_7 === 0, last: __idx_7 === __entries_7.length - 1, total: __entries_7.length, key: __k_7 }; %><%- _inc("__categories.recursive_options.tpl", {}) %><% } } } %><% } %>
+                </select>
+              </div>
+            </div>
+
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="events-category-order"><%- (__("Order")) ?? '' %></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <input class="input w-full" name="category_order" id="events-category-order" value="<% if (L.sub_view == "edit_category") { %><%- (L.data?.["category_order"]) ?? '' %><% } else { %><%- (L.next_order) ?? '' %><% } %>" inputmode="numeric">
+                <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Lower numbers appear first.")) ?? '' %></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+          <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+            <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+            <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+          </div>
+          <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+            <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+          </div>
+        </div>
+      </section>
+    </form>
+
+  <% } %>
+
+  <% if (L.sub_view == "add_category" || L.sub_view == "edit_category") { %>
+    </div>
+  <% } %>
+</section>

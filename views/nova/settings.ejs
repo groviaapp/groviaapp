@@ -1,0 +1,88 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+
+
+<!-- page content -->
+<div class="pb-8 sm:pb-12">
+
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-8">
+
+    <!-- settings menu -->
+    <button type="button" class="flex h-12 w-full items-center gap-3 rounded-2xl bg-base-100 px-4 text-sm font-medium text-base-content transition hover:bg-base-300 lg:hidden" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings-drawer" data-overlay="#settings-drawer">
+      <span class="icon-[tabler--menu-2] size-5 shrink-0 text-base-content/60" aria-hidden="true"></span>
+      <span class="min-w-0 grow truncate text-start"><%- (__("Settings")) ?? '' %></span>
+      <span class="icon-[tabler--chevron-right] size-4 shrink-0 opacity-60 rtl:rotate-180" aria-hidden="true"></span>
+    </button>
+    <!-- settings menu -->
+
+    <!-- categories -->
+    <aside id="settings-drawer" class="overlay overlay-open:translate-x-0 drawer drawer-start hidden max-w-80 [--auto-close:lg] lg:static lg:z-auto lg:flex lg:h-auto lg:w-64 lg:max-w-none lg:shrink-0 lg:translate-x-0 lg:bg-transparent lg:shadow-none" role="dialog" aria-label="<%- (__("Settings")) ?? '' %>" tabindex="-1">
+      <div class="flex shrink-0 items-center justify-between gap-3 px-5 pt-5 pb-2 lg:hidden">
+        <h2 class="text-base font-semibold"><%- (__("Settings")) ?? '' %></h2>
+        <button type="button" class="heroui button button--ghost button--sm button--icon-only size-8 rounded-full" aria-label="<%- (__("Close")) ?? '' %>" data-overlay="#settings-drawer">
+          <span class="icon-[tabler--x] size-5" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="drawer-body px-3 pb-6 lg:overflow-visible lg:p-0">
+        <%- _inc("__settings_nav.tpl", {}) %>
+      </div>
+    </aside>
+    <!-- categories -->
+
+    <!-- page -->
+    <main class="min-w-0 flex-1">
+        <% if (L.view == "") { %>
+          <%- _inc("settings.account.tpl", {}) %>
+        <% } else if (L.view == "profile") { %>
+          <%- _inc("settings.profile.tpl", {}) %>
+        <% } else if (L.view == "security") { %>
+          <%- _inc("settings.security.tpl", {}) %>
+        <% } else if (L.view == "privacy") { %>
+          <%- _inc("settings.privacy.tpl", {}) %>
+        <% } else if (L.view == "notifications") { %>
+          <%- _inc("settings.notifications.tpl", {}) %>
+        <% } else if (L.view == "accounts") { %>
+          <%- _inc("settings.accounts.tpl", {}) %>
+        <% } else if (L.view == "linked") { %>
+          <%- _inc("settings.linked.tpl", {}) %>
+        <% } else if (L.view == "membership") { %>
+          <%- _inc("settings.membership.tpl", {}) %>
+        <% } else if (L.view == "invitations") { %>
+          <%- _inc("settings.invitations.tpl", {}) %>
+        <% } else if (L.view == "affiliates") { %>
+          <%- _inc("settings.affiliates.tpl", {}) %>
+        <% } else if (L.view == "points") { %>
+          <%- _inc("settings.points.tpl", {}) %>
+        <% } else if (L.view == "market") { %>
+          <%- _inc("settings.market.tpl", {}) %>
+        <% } else if (L.view == "funding") { %>
+          <%- _inc("settings.funding.tpl", {}) %>
+        <% } else if (L.view == "monetization") { %>
+          <%- _inc("settings.monetization.tpl", {}) %>
+        <% } else if (L.view == "coinpayments") { %>
+          <%- _inc("settings.coinpayments.tpl", {}) %>
+        <% } else if (L.view == "bank") { %>
+          <%- _inc("settings.bank.tpl", {}) %>
+        <% } else if (L.view == "verification") { %>
+          <%- _inc("settings.verification.tpl", {}) %>
+        <% } else if (L.view == "apps") { %>
+          <%- _inc("settings.apps.tpl", {}) %>
+        <% } else if (L.view == "blocking") { %>
+          <%- _inc("settings.blocking.tpl", {}) %>
+        <% } else if (L.view == "addresses") { %>
+          <%- _inc("settings.addresses.tpl", {}) %>
+        <% } else if (L.view == "information") { %>
+          <%- _inc("settings.information.tpl", {}) %>
+        <% } else if (L.view == "delete") { %>
+          <%- _inc("settings.delete.tpl", {}) %>
+        <% } %>
+    </main>
+    <!-- page -->
+
+  </div>
+
+</div>
+<!-- page content -->
+
+<%- _inc("_footer.tpl", {}) %>

@@ -1,0 +1,396 @@
+<% L.payload = (L.licence_info?.["payload"]); %>
+<% L.ui = (L.licence_info?.["ui"]); %>
+<% L.kind = (L.licence_info?.["kind"]); %>
+<% L.timeline = (L.licence_info?.["timeline"]); %>
+
+<section class="admin-settings-page admin-list-page admin-license admin-license-<%- (L.ui) ?? '' %> flex min-w-0 flex-col gap-6" aria-labelledby="admin-license-title">
+  <div class="admin-form-layout mx-auto flex w-full max-w-[64rem] flex-col gap-6">
+    <header class="admin-list-heading flex items-start justify-between gap-4">
+      <div class="admin-settings-heading grid gap-1.5">
+        <h1 id="admin-license-title" class="text-2xl font-semibold"><%- (__("License")) ?? '' %></h1>
+        <p class="text-base-content/60 text-sm"><%- (__("Verify your purchase, support, updates and monetization access.")) ?? '' %></p>
+      </div>
+      <div class="admin-list-heading-actions flex shrink-0 flex-wrap items-center justify-end gap-2">
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/license" class="btn btn-outline">
+          <span class="icon-[tabler--refresh] size-4" aria-hidden="true"></span>
+          <%- (__("Re-check")) ?? '' %>
+        </a>
+        <button type="button" class="btn btn-primary js_modal" data-url="#admin-license-change" data-size="large">
+          <span class="icon-[tabler--key] size-4" aria-hidden="true"></span>
+          <% if (L.licence_info?.["key_masked"]) { %><%- (__("Change Key")) ?? '' %><% } else { %><%- (__("Add Key")) ?? '' %><% } %>
+        </button>
+      </div>
+    </header>
+
+    <section class="card admin-license-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+      <div class="admin-license-inner flex flex-col gap-6 p-6">
+        <!-- identity -->
+        <div class="admin-license-identity flex items-start justify-between gap-4 max-md:flex-col">
+          <div class="admin-license-identity-copy min-w-0">
+            <h2 class="admin-license-title m-0 text-xl font-semibold leading-snug">
+              <% if (L.ui == "lapsed") { %>
+                <%- (__("Subscription lapsed")) ?? '' %>
+              <% } else if (L.ui == "missing") { %>
+                <%- (__("No License Found")) ?? '' %>
+              <% } else if (L.ui == "invalid") { %>
+                <%- (__("License Invalid")) ?? '' %>
+              <% } else if (L.ui == "unreachable" && !L.payload?.["domain"]) { %>
+                <%- (__("License Server Unreachable")) ?? '' %>
+              <% } else if (L.payload?.["domain"]) { %>
+                <%- (__("Licensed to")) ?? '' %> <span class="admin-license-mono"><%- (L.payload?.["domain"]) ?? '' %></span>
+              <% } else { %>
+                <%- (__("License")) ?? '' %>
+              <% } %>
+            </h2>
+            <p class="admin-license-lead m-0 mt-2 text-sm leading-relaxed text-base-content/60">
+              <% if (L.ui == "unreachable") { %>
+                <% if (L.licence_info?.["api_warning"]) { %><%- (L.licence_info?.["api_warning"]) ?? '' %><% } else { %><%- (__("License server unreachable; showing last verified payload.")) ?? '' %><% } %>
+              <% } else if (L.ui == "missing" || L.ui == "invalid") { %>
+                <% if (L.licence_info?.["message"]) { %><%- (L.licence_info?.["message"]) ?? '' %><% } else { %><%- (__("License verification failed.")) ?? '' %><% } %>
+                <% if (L.licence_info?.["api_warning"]) { %><br><%- (L.licence_info?.["api_warning"]) ?? '' %><% } %>
+              <% } else if (L.ui == "lapsed") { %>
+                <%- (__("Payment for")) ?? '' %> <% if (L.payload?.["domain"]) { %><span class="admin-license-mono"><%- (L.payload?.["domain"]) ?? '' %></span><% } else { %><%- (__("this site")) ?? '' %><% } %> <%- (__("stopped on")) ?? '' %> <% if (L.payload?.["support_expires_at"]) { %><%- (_mod(L.payload?.["support_expires_at"], "date_format", "%e %B %Y")) ?? '' %><% } else { %>&mdash;<% } %>. <%- (__("Monetization, updates and support are switched off until you renew.")) ?? '' %>
+              <% } else if (L.ui == "support_ended") { %>
+                <% if (L.kind == "extended") { %><%- (__("Extended license, perpetual.")) ?? '' %><% } else { %><%- (__("Regular license, perpetual.")) ?? '' %><% } %> <% if (L.licence_info?.["updates_ended"]) { %><%- (__("Your site keeps running on the version you have — only new releases and support have stopped.")) ?? '' %><% } else { %><%- (__("Your site keeps getting new releases — only support has stopped.")) ?? '' %><% } %>
+              <% } else if (L.ui == "cancelled") { %>
+                <%- (__("Subscription cancelled. Your site keeps running, but updates and payments & monetization have stopped.")) ?? '' %>
+              <% } else if (L.kind == "subscription") { %>
+                <% if (L.licence_info?.["billing"] == "year") { %>
+                  <%- (__("Subscription, billed yearly. Payments and monetization are part of this plan.")) ?? '' %>
+                <% } else { %>
+                  <%- (__("Subscription, billed monthly. Payments and monetization are part of this plan.")) ?? '' %>
+                <% } %>
+              <% } else if (L.licence_info?.["updates_lifetime"]) { %>
+                <% if (L.kind == "extended") { %><%- (__("Extended license, bought once and yours to keep.")) ?? '' %><% } else { %><%- (__("Regular license, bought once and yours to keep.")) ?? '' %><% } %> <%- (__("Updates are included for life. Support runs for a limited period and can be renewed.")) ?? '' %>
+              <% } else if (L.kind == "extended") { %>
+                <%- (__("Extended license, bought once and yours to keep. Support and updates run for 12 months and can be renewed.")) ?? '' %>
+              <% } else { %>
+                <%- (__("Regular license, bought once and yours to keep. Support and updates run for 12 months and can be renewed.")) ?? '' %>
+              <% } %>
+            </p>
+          </div>
+          <span class="admin-license-badge badge badge-soft badge-sm rounded-full shrink-0">
+            <span class="admin-license-badge-dot" aria-hidden="true"></span>
+            <% if (L.ui == "active") { %><%- (__("Active")) ?? '' %>
+            <% } else if (L.ui == "support_ended") { %><%- (__("Support ended")) ?? '' %>
+            <% } else if (L.ui == "lapsed") { %><%- (__("Lapsed")) ?? '' %>
+            <% } else if (L.ui == "cancelled") { %><%- (__("Cancelled")) ?? '' %>
+            <% } else if (L.ui == "unreachable") { %><%- (__("Unreachable")) ?? '' %>
+            <% } else if (L.ui == "missing") { %><%- (__("Missing")) ?? '' %>
+            <% } else { %><%- (__("Invalid")) ?? '' %><% } %>
+          </span>
+        </div>
+        <!-- identity -->
+
+        <% if (L.licence_info?.["key_masked"]) { %>
+          <div class="admin-license-keyrow inline-flex max-w-full items-center gap-3 overflow-hidden rounded-lg border border-base-300 bg-base-200 px-4 py-3">
+            <span class="admin-license-key-label shrink-0 text-[11px] font-semibold tracking-[0.12em] uppercase text-base-content/50"><%- (__("Key")) ?? '' %></span>
+            <span class="admin-license-key font-mono text-sm [overflow-wrap:anywhere]"><%- (L.licence_info?.["key_masked"]) ?? '' %></span>
+          </div>
+        <% } %>
+
+        <% if (L.timeline?.["mode"] != "none") { %>
+          <!-- period -->
+          <div class="admin-license-period">
+            <div class="admin-license-period-head mb-4 flex items-baseline justify-between gap-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-base-content/50">
+              <span>
+                <% if (L.timeline?.["mode"] == "perpetual") { %>
+                  <% if (L.licence_info?.["updates_lifetime"]) { %><%- (__("Support")) ?? '' %><% } else { %><%- (__("Support & Updates")) ?? '' %><% } %>
+                <% } else { %>
+                  <%- (__("License Period")) ?? '' %>
+                <% } %>
+              </span>
+              <span class="normal-case tracking-normal">
+                <% if (L.ui == "support_ended") { %>
+                  <%- (__("Ended")) ?? '' %> &middot; <% if (L.licence_info?.["updates_ended"]) { %><%- (__("license unaffected")) ?? '' %><% } else { %><%- (__("license and updates unaffected")) ?? '' %><% } %>
+                <% } else if (L.ui == "lapsed") { %>
+                  <%- (__("Term ended")) ?? '' %>
+                <% } else if (L.timeline?.["mode"] == "perpetual") { %>
+                  <% if (L.licence_info?.["updates_lifetime"]) { %><%- (__("Renewable")) ?? '' %><% } else { %><%- (__("12 months")) ?? '' %> &middot; <%- (__("renewable")) ?? '' %><% } %>
+                <% } else if (L.licence_info?.["support_timeleft"] !== null && L.licence_info?.["support_timeleft"] > 0) { %>
+                  <%- (L.licence_info?.["support_timeleft"]) ?? '' %> <%- (__("days remaining")) ?? '' %>
+                <% } else { %>
+                  <%- (__("Term ended")) ?? '' %>
+                <% } %>
+              </span>
+            </div>
+
+            <% if (L.ui == "lapsed") { %>
+              <% L.period_bar = ("progress-error"); %>
+              <% L.period_dot = ("border-error ring-error/15"); %>
+              <% L.period_today = ("text-error"); %>
+            <% } else if (L.ui == "support_ended" || L.ui == "cancelled" || L.ui == "unreachable") { %>
+              <% L.period_bar = ("progress-warning"); %>
+              <% L.period_dot = ("border-warning ring-warning/15"); %>
+              <% L.period_today = ("text-warning"); %>
+            <% } else { %>
+              <% L.period_bar = ("progress-primary"); %>
+              <% L.period_dot = ("border-primary ring-primary/15"); %>
+              <% L.period_today = ("text-base-content"); %>
+            <% } %>
+
+            <!-- timeline -->
+            <div class="admin-license-timeline flex items-end gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="mb-2 flex text-[10px] font-bold uppercase leading-none tracking-[0.12em] <%- (L.period_today) ?? '' %>">
+                  <span style="flex-grow: <%- (L.timeline?.["today_pct"]) ?? '' %>;"></span>
+                  <span class="shrink-0"><%- (__("Today")) ?? '' %></span>
+                  <span style="flex-grow: {100 - $timeline['today_pct']};"></span>
+                </div>
+                <div class="relative">
+                  <div class="progress h-2">
+                    <div class="progress-bar <%- (L.period_bar) ?? '' %>" style="width: <%- (L.timeline?.["today_pct"]) ?? '' %>%;"></div>
+                  </div>
+                  <span class="absolute top-1/2 size-3.5 -translate-y-1/2 rounded-full border-4 bg-base-100 ring-4 <%- (L.period_dot) ?? '' %>" style="inset-inline-start: clamp(0px, calc(<%- (L.timeline?.["today_pct"]) ?? '' %>% - 0.4375rem), calc(100% - 0.875rem));" aria-hidden="true"></span>
+                </div>
+              </div>
+              <% if (L.timeline?.["mode"] == "perpetual") { %>
+                <div class="flex h-2 shrink-0 items-center gap-3">
+                  <span class="w-8 border-t-2 border-dashed border-base-content/20 max-sm:hidden" aria-hidden="true"></span>
+                  <span class="badge badge-soft badge-sm gap-1.5 rounded-full">
+                    <span class="icon-[tabler--infinity] size-3.5" aria-hidden="true"></span>
+                    <%- (__("License")) ?? '' %> &middot; <%- (__("Perpetual")) ?? '' %>
+                  </span>
+                </div>
+              <% } %>
+            </div>
+            <!-- timeline -->
+
+            <!-- facts -->
+            <div class="admin-license-facts -mx-6 mt-6 grid grid-cols-1 gap-y-5 sm:grid-cols-3">
+              <div class="min-w-0 px-6">
+                <div class="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-base-content/50">
+                  <span class="icon-[tabler--calendar-event] size-3.5 shrink-0" aria-hidden="true"></span>
+                  <%- (__("Issued")) ?? '' %>
+                </div>
+                <div class="font-mono text-base font-bold leading-snug"><% if (L.payload?.["issued_at"]) { %><%- (_mod(L.payload?.["issued_at"], "date_format", "%e %b %Y")) ?? '' %><% } else { %>&mdash;<% } %></div>
+                <div class="mt-1 text-[13px] text-base-content/50">
+                  <% if (L.kind == "subscription") { %>
+                    <% if (L.payload?.["source"] == "freemius" || L.payload?.["source"] == "zamblek") { %>Zamblek<% } else if (L.payload?.["source"]) { %><%- (_mod(L.payload?.["source"], "ucfirst")) ?? '' %><% } else { %>&mdash;<% } %>
+                  <% } else { %>
+                    <%- (__("one-time purchase")) ?? '' %>
+                  <% } %>
+                </div>
+              </div>
+              <div class="min-w-0 px-6">
+                <div class="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-base-content/50">
+                  <span class="icon-[tabler--shield-check] size-3.5 shrink-0" aria-hidden="true"></span>
+                  <%- (__("Next Verification")) ?? '' %>
+                </div>
+                <% if (L.ui == "lapsed") { %>
+                  <div class="font-mono text-base font-bold leading-snug"><%- (__("Paused")) ?? '' %></div>
+                  <div class="mt-1 text-[13px] text-base-content/50"><%- (__("resumes on renewal")) ?? '' %></div>
+                <% } else { %>
+                  <div class="font-mono text-base font-bold leading-snug"><% if (L.payload?.["expires_at"]) { %><%- (_mod(L.payload?.["expires_at"], "date_format", "%e %b %Y")) ?? '' %><% } else { %>&mdash;<% } %></div>
+                  <div class="mt-1 text-[13px] text-base-content/50"><% if (L.licence_info?.["rel_verify"]) { %><%- (L.licence_info?.["rel_verify"]) ?? '' %> &middot; <%- (__("automatic")) ?? '' %><% } else { %>&nbsp;<% } %></div>
+                <% } %>
+              </div>
+              <div class="min-w-0 px-6">
+                <div class="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-base-content/50">
+                  <span class="icon-[tabler--calendar-time] size-3.5 shrink-0" aria-hidden="true"></span>
+                  <% if (L.ui == "lapsed") { %><%- (__("Lapsed On")) ?? '' %><% } else if (L.ui == "support_ended") { %><%- (__("Support Ended")) ?? '' %><% } else if (L.kind == "subscription") { %><%- (__("Renews On")) ?? '' %><% } else { %><%- (__("Support Ends")) ?? '' %><% } %>
+                </div>
+                <div class="font-mono text-base font-bold leading-snug<% if (L.ui == "lapsed") { %> text-error<% } else if (L.ui == "support_ended") { %> text-warning<% } %>"><% if (L.payload?.["support_expires_at"]) { %><%- (_mod(L.payload?.["support_expires_at"], "date_format", "%e %b %Y")) ?? '' %><% } else { %>&mdash;<% } %></div>
+                <div class="mt-1 text-[13px] text-base-content/50"><% if (L.licence_info?.["rel_support"]) { %><%- (L.licence_info?.["rel_support"]) ?? '' %><% } else { %>&nbsp;<% } %></div>
+              </div>
+            </div>
+            <!-- facts -->
+          </div>
+          <!-- period -->
+        <% } %>
+      </div>
+
+      <% if (L.ui != "missing" && L.ui != "invalid") { %>
+        <!-- actions -->
+        <div class="admin-license-actions border-t border-base-300 bg-base-200/60">
+          <!-- support -->
+          <div class="admin-license-action flex items-center justify-between gap-4 px-6 py-5 max-md:flex-col max-md:items-stretch">
+            <div class="admin-license-action-main flex min-w-0 flex-1 items-center gap-4">
+              <div class="admin-license-action-icon flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-base-300 bg-base-100">
+                <span class="icon-[tabler--headset] size-5" aria-hidden="true"></span>
+              </div>
+              <div class="min-w-0">
+                <div class="admin-license-action-title text-sm font-semibold"><%- (__("Support")) ?? '' %></div>
+                <div class="admin-license-action-text mt-1 text-sm leading-relaxed text-base-content/60">
+                  <% if (L.kind == "subscription") { %>
+                    <% if (L.licence_info?.["support_ended"]) { %>
+                      <%- (__("Stopped with your subscription. Renew to open support tickets again.")) ?? '' %>
+                    <% } else { %>
+                      <%- (__("Included while your subscription is active.")) ?? '' %>
+                    <% } %>
+                  <% } else if (L.licence_info?.["support_ended"]) { %>
+                    <% if (L.payload?.["support_expires_at"]) { %><%- (__("Ended on")) ?? '' %> <%- (_mod(L.payload?.["support_expires_at"], "date_format", "%e %B %Y")) ?? '' %>. <% } %><%- (__("Extend it to open support tickets again.")) ?? '' %>
+                  <% } else { %>
+                    <% if (L.payload?.["support_expires_at"]) { %><%- (__("Included until")) ?? '' %> <%- (_mod(L.payload?.["support_expires_at"], "date_format", "%e %B %Y")) ?? '' %>. <% } %><%- (__("You can extend it at any time.")) ?? '' %>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+            <% if (L.kind != "subscription" && L.licence_info?.["support_ended"]) { %>
+              <a class="btn btn-outline shrink-0" href="https://zamblek.com/purchases" target="_blank" rel="noopener"><%- (__("Extend support from $19.99")) ?? '' %></a>
+            <% } else if (L.licence_info?.["support_ended"]) { %>
+              <span class="text-warning inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold">
+                <span class="icon-[tabler--circle-x] size-4" aria-hidden="true"></span>
+                <%- (__("Ended")) ?? '' %>
+              </span>
+            <% } else { %>
+              <span class="text-success inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold">
+                <span class="icon-[tabler--circle-check] size-4" aria-hidden="true"></span>
+                <%- (__("Active")) ?? '' %>
+              </span>
+            <% } %>
+          </div>
+          <!-- support -->
+
+          <!-- updates -->
+          <div class="admin-license-action flex items-center justify-between gap-4 px-6 py-5 max-md:flex-col max-md:items-stretch">
+            <div class="admin-license-action-main flex min-w-0 flex-1 items-center gap-4">
+              <div class="admin-license-action-icon flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-base-300 bg-base-100">
+                <span class="icon-[tabler--cloud-download] size-5" aria-hidden="true"></span>
+              </div>
+              <div class="min-w-0">
+                <div class="admin-license-action-title text-sm font-semibold"><%- (__("Updates")) ?? '' %></div>
+                <div class="admin-license-action-text mt-1 text-sm leading-relaxed text-base-content/60">
+                  <% if (L.kind == "subscription") { %>
+                    <% if (L.licence_info?.["updates_ended"]) { %>
+                      <%- (__("Stopped with your subscription. Renew to get new releases again.")) ?? '' %>
+                    <% } else { %>
+                      <%- (__("Included while your subscription is active.")) ?? '' %>
+                    <% } %>
+                  <% } else if (L.licence_info?.["updates_ended"]) { %>
+                    <% if (L.licence_info?.["updates_lifetime"]) { %>
+                      <%- (__("New releases are not available for this license.")) ?? '' %>
+                    <% } else { %>
+                      <%- (__("Ended with the support period. Extend support to download new releases again.")) ?? '' %>
+                    <% } %>
+                  <% } else if (L.licence_info?.["updates_lifetime"]) { %>
+                    <%- (__("Included for life with this license. New releases stay available in the Update Center.")) ?? '' %>
+                  <% } else { %>
+                    <% if (L.payload?.["support_expires_at"]) { %><%- (__("Included until")) ?? '' %> <%- (_mod(L.payload?.["support_expires_at"], "date_format", "%e %B %Y")) ?? '' %>. <% } %><%- (__("Extending support extends updates too.")) ?? '' %>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+            <% if (L.licence_info?.["updates_ended"]) { %>
+              <span class="text-warning inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold">
+                <span class="icon-[tabler--circle-x] size-4" aria-hidden="true"></span>
+                <%- (__("Ended")) ?? '' %>
+              </span>
+            <% } else if (L.licence_info?.["updates_lifetime"] && L.kind != "subscription") { %>
+              <span class="text-success inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold">
+                <span class="icon-[tabler--infinity] size-4" aria-hidden="true"></span>
+                <%- (__("Lifetime")) ?? '' %>
+              </span>
+            <% } else { %>
+              <span class="text-success inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold">
+                <span class="icon-[tabler--circle-check] size-4" aria-hidden="true"></span>
+                <%- (__("Active")) ?? '' %>
+              </span>
+            <% } %>
+          </div>
+          <!-- updates -->
+
+          <% if (L.ui == "lapsed") { %>
+            <div class="admin-license-action flex items-center justify-between gap-4 px-6 py-5 max-md:flex-col max-md:items-stretch">
+              <div class="min-w-0">
+                <div class="admin-license-action-title text-sm font-semibold"><%- (__("Subscription")) ?? '' %></div>
+                <div class="admin-license-action-text mt-1 text-sm leading-relaxed text-base-content/60"><%- (__("Renew to restore updates, support and monetization. Your balances, payouts and history are kept.")) ?? '' %></div>
+              </div>
+              <a class="btn btn-primary shrink-0" href="https://zamblek.com/purchases" target="_blank" rel="noopener"><%- (__("Renew subscription")) ?? '' %></a>
+            </div>
+          <% } %>
+
+          <% if (L.ui == "cancelled") { %>
+            <div class="admin-license-action flex items-center justify-between gap-4 px-6 py-5 max-md:flex-col max-md:items-stretch">
+              <div class="min-w-0">
+                <div class="admin-license-action-title text-sm font-semibold"><%- (__("Subscription cancelled")) ?? '' %></div>
+                <div class="admin-license-action-text mt-1 text-sm leading-relaxed text-base-content/60"><% if (L.licence_info?.["support_ended"]) { %><%- (__("Updates, support and payments & monetization stopped when the monthly subscription was cancelled.")) ?? '' %><% } else { %><%- (__("Updates and payments & monetization stopped when the monthly subscription was cancelled. Support continues until the paid period ends.")) ?? '' %><% } %></div>
+              </div>
+              <a class="btn btn-primary shrink-0" href="https://zamblek.com/purchases" target="_blank" rel="noopener"><%- (__("Reactivate subscription")) ?? '' %></a>
+            </div>
+          <% } %>
+
+          <div class="admin-license-action flex items-center justify-between gap-4 px-6 py-5 max-md:flex-col max-md:items-stretch">
+            <div class="admin-license-action-main flex min-w-0 flex-1 items-center gap-4">
+              <div class="admin-license-action-icon flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-base-300 bg-base-100">
+                <span class="icon-[tabler--credit-card] size-5" aria-hidden="true"></span>
+              </div>
+              <div class="min-w-0">
+                <div class="admin-license-action-title text-sm font-semibold"><%- (__("Payments & monetization")) ?? '' %></div>
+                <div class="admin-license-action-text mt-1 text-sm leading-relaxed text-base-content/60">
+                  <% if (L.ui == "unreachable") { %>
+                    <%- (__("License server unreachable. Re-check to refresh payments and monetization.")) ?? '' %>
+                  <% } else if (L.ui == "lapsed" || L.ui == "cancelled") { %>
+                    <%- (__("Switched off and the module files removed. Balances and payout history are kept and return when you renew.")) ?? '' %>
+                  <% } else if (L.kind == "regular") { %>
+                    <%- (__("Not part of the Regular license. Upgrade to Extended to sell subscriptions, run ads and take payouts.")) ?? '' %>
+                  <% } else if (L.licence_info?.["monetization"] && L.licence_info?.["module_installed"]) { %>
+                    <%- (__("Enabled for")) ?? '' %> <% if (L.payload?.["domain"]) { %><span class="admin-license-mono"><%- (L.payload?.["domain"]) ?? '' %></span><% } else { %><%- (__("this site")) ?? '' %><% } %>
+                    <% if (L.payload?.["issued_at"]) { %> <%- (__("since")) ?? '' %> <%- (_mod(L.payload?.["issued_at"], "date_format", "%e %B %Y")) ?? '' %><% } %>.
+                    <% if (L.ui == "support_ended") { %> <%- (__("Unaffected by the support window.")) ?? '' %><% } %>
+                  <% } else if (L.licence_info?.["monetization"] && L.licence_info?.["module_present"]) { %>
+                    <%- (__("Some payments and monetization files are missing or out of date. Install them again to turn the features back on.")) ?? '' %>
+                  <% } else { %>
+                    <%- (__("Included in this license. Verify the domain to turn on paid subscriptions, ads and payouts.")) ?? '' %>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+            <% if (L.ui == "unreachable") { %>
+              <a class="btn btn-primary shrink-0" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/license"><%- (__("Re-check")) ?? '' %></a>
+            <% } else if (L.ui == "lapsed" || L.ui == "cancelled") { %>
+              <a class="btn btn-outline shrink-0" href="https://zamblek.com/purchases" target="_blank" rel="noopener"><%- (__("Renew to restore")) ?? '' %></a>
+            <% } else if (L.kind == "regular") { %>
+              <a class="btn btn-primary shrink-0" href="https://zamblek.com/pricing" target="_blank" rel="noopener"><%- (__("Upgrade for $19.99")) ?? '' %></a>
+            <% } else if (L.licence_info?.["monetization"] && L.licence_info?.["module_installed"]) { %>
+              <span class="admin-license-enabled inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-success">
+                <span class="icon-[tabler--circle-check] size-4" aria-hidden="true"></span>
+                <%- (__("Enabled")) ?? '' %>
+              </span>
+            <% } else if (L.licence_info?.["monetization"] && L.licence_info?.["module_present"]) { %>
+              <a class="btn btn-primary js_admin-license-enable shrink-0" href="#"><%- (__("Install files")) ?? '' %></a>
+            <% } else { %>
+              <a class="btn btn-primary js_admin-license-enable shrink-0" href="#"><%- (__("Verify and enable")) ?? '' %></a>
+            <% } %>
+          </div>
+        </div>
+        <!-- actions -->
+      <% } %>
+
+      <% if (L.payload?.["license_type"] || L.payload?.["source"] || L.payload?.["domain"]) { %>
+        <!-- footer -->
+        <div class="admin-license-foot grid grid-cols-1 border-t border-base-300 sm:grid-cols-3">
+          <div class="px-6 py-5">
+            <div class="admin-license-foot-label mb-1.5 text-[11px] font-semibold tracking-[0.1em] uppercase text-base-content/50"><%- (__("License")) ?? '' %></div>
+            <div class="admin-license-foot-value text-sm font-semibold">
+              <% if (L.kind == "subscription") { %>
+                <%- (__("Subscription")) ?? '' %><% if (L.licence_info?.["billing"] == "year") { %> &middot; <%- (__("yearly")) ?? '' %><% } else if (L.licence_info?.["billing"] == "month") { %> &middot; <%- (__("monthly")) ?? '' %><% } %>
+              <% } else if (L.kind == "extended") { %>
+                <%- (__("Extended")) ?? '' %> &middot; <%- (__("one-time")) ?? '' %>
+              <% } else { %>
+                <%- (__("Regular")) ?? '' %> &middot; <%- (__("one-time")) ?? '' %>
+              <% } %>
+            </div>
+          </div>
+          <div class="px-6 py-5 sm:border-s sm:border-base-300">
+            <div class="admin-license-foot-label mb-1.5 text-[11px] font-semibold tracking-[0.1em] uppercase text-base-content/50"><%- (__("Source")) ?? '' %></div>
+            <div class="admin-license-foot-value text-sm font-semibold">
+              <% if (L.payload?.["source"] == "freemius" || L.payload?.["source"] == "zamblek") { %>
+                <a class="link link-animated" href="https://zamblek.com/purchases" target="_blank" rel="noopener">Zamblek</a>
+              <% } else if (L.payload?.["source"]) { %>
+                <%- (_mod(L.payload?.["source"], "ucfirst")) ?? '' %>
+              <% } else { %>
+                &mdash;
+              <% } %>
+            </div>
+          </div>
+          <div class="px-6 py-5 sm:border-s sm:border-base-300">
+            <div class="admin-license-foot-label mb-1.5 text-[11px] font-semibold tracking-[0.1em] uppercase text-base-content/50"><%- (__("Domain")) ?? '' %></div>
+            <div class="admin-license-foot-value text-sm font-semibold"><% if (L.payload?.["domain"]) { %><span class="admin-license-mono"><%- (L.payload?.["domain"]) ?? '' %></span><% } else { %>&mdash;<% } %></div>
+          </div>
+        </div>
+        <!-- footer -->
+      <% } %>
+    </section>
+  </div>
+</section>

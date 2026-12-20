@@ -1,0 +1,8 @@
+<div class="dropdown relative z-20 inline-flex w-full sm:hidden [--placement:bottom-start] [--strategy:absolute]">
+  <button id="<%- (L._id) ?? '' %>" type="button" class="dropdown-toggle select w-full items-center text-base-content" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (L._label) ?? '' %>">
+    <span class="flex min-w-0 items-center gap-2"><span class="<%- (L._icon) ?? '' %> size-4 shrink-0" aria-hidden="true"></span><span class="truncate" title="<%- (L._title) ?? '' %>"><%- (L._title) ?? '' %></span></span>
+  </button>
+  <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden max-h-80 w-full overflow-y-auto p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="<%- (L._id) ?? '' %>">
+    <%- (L._items) ?? '' %>
+  </ul>
+</div>

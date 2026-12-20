@@ -1,0 +1,30 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- page content -->
+<div class="flex min-h-dvh flex-col bg-[#fff1d6] bg-[radial-gradient(#11111114_1.5px,transparent_1.5px)] bg-size-[22px_22px] text-[#111] dark:bg-[#0b0724] dark:bg-[radial-gradient(#22d3ee2e_1.5px,transparent_1.5px)] dark:text-[#f8f5ff]">
+  <div class="flex flex-1 items-center justify-center p-6">
+    <!-- card -->
+    <div class="w-full max-w-[400px] rounded-[14px] border-[3px] border-[#111] bg-white px-[34px] py-[38px] shadow-[8px_8px_0_#111] max-sm:px-6 dark:border-[#22d3ee] dark:bg-[#1a0b3d] dark:shadow-[8px_8px_0_#ff2e97]">
+      <%- _inc("__sign_form.retro.tpl", { "do": (L.do || "in") }) %>
+
+      <% if (L.system?.["play_store_badge_enabled"] || L.system?.["appgallery_badge_enabled"] || L.system?.["app_store_badge_enabled"]) { %>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
+          <%- _inc("__app_badges.tpl", {}) %>
+        </div>
+      <% } %>
+    </div>
+    <!-- card -->
+  </div>
+
+  <%- _inc("_footer.links.tpl", {}) %>
+</div>
+<!-- page content -->
+
+<!-- app qr -->
+<% if (L.app_qr) { %>
+  <%- _inc("__app_qr.tpl", { "_float": (true) }) %>
+<% } %>
+<!-- app qr -->
+
+<%- _inc("_footer.tpl", {}) %>

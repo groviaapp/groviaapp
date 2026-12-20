@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Grovia Icon">
+  <rect x="0" y="0" width="64" height="64" rx="16" fill="#0D1117"/>
+  <g transform="translate(32 32) scale(0.92) translate(-32 -32)">
+    <path fill="#FFFFFF" d="M 36.34 24.49 A 14.8 14.8 0 1 0 39.78 34.77 L 39.78 31.90 L 25.40 31.90 L 25.40 37.30 L 33.45 37.30 A 8.5 8.5 0 1 1 31.32 28.31 Z"/>
+    <circle cx="43.5" cy="21.8" r="3.7" fill="#FF442A"/>
+    <circle cx="51.9" cy="18.0" r="3.7" fill="#FF442A"/>
+  </g>
+</svg>

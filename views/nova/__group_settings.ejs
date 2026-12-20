@@ -1,0 +1,338 @@
+<!-- group settings -->
+<div class="flex flex-col gap-6 lg:flex-row lg:items-start">
+  <aside class="w-full shrink-0 lg:w-64">
+    <nav class="card rounded-3xl border border-base-300 bg-base-100 p-3 shadow-none" aria-label='<%- (__("Group Settings")) ?? '' %>'>
+      <ul class="menu w-full gap-1 p-0 text-sm font-medium [--radius-field:1rem]">
+        <li class="menu-title px-4 pt-1 pb-2 text-[11px]! font-medium! uppercase tracking-wider text-base-content/40!"><span><%- (__("Group Settings")) ?? '' %></span></li>
+        <%- _inc("__settings_nav_item.tpl", { "_icon": ("icon-[tabler--settings]"), "_active": ((L.sub_view == "")), "_url": (((L.system?.["system_url"]) + "/groups/" + (L.group?.["group_name"]) + "/settings")), "_title": (__("Group Settings")) }) %>
+        <% if (L.group?.["group_privacy"] != "public") { %>
+          <%- _inc("__settings_nav_item.tpl", { "_icon": ("icon-[tabler--user-question]"), "_active": ((L.sub_view == "requests")), "_url": (((L.system?.["system_url"]) + "/groups/" + (L.group?.["group_name"]) + "/settings/requests")), "_title": (__("Join Requests")) }) %>
+          <%- _inc("__settings_nav_item.tpl", { "_icon": ("icon-[tabler--forms]"), "_active": ((L.sub_view == "questions")), "_url": (((L.system?.["system_url"]) + "/groups/" + (L.group?.["group_name"]) + "/settings/questions")), "_title": (__("Membership Questions")) }) %>
+        <% } %>
+        <%- _inc("__settings_nav_item.tpl", { "_icon": ("icon-[tabler--users]"), "_active": ((L.sub_view == "members")), "_url": (((L.system?.["system_url"]) + "/groups/" + (L.group?.["group_name"]) + "/settings/members")), "_title": (__("Members")) }) %>
+        <% if (L.user?._data?.["can_monetize_content"]) { %>
+          <%- _inc("__settings_nav_item.tpl", { "_icon": ("icon-[tabler--coin]"), "_active": ((L.sub_view == "monetization" && L.show != "coupons")), "_url": (((L.system?.["system_url"]) + "/groups/" + (L.group?.["group_name"]) + "/settings/monetization?show=settings")), "_title": (__("Monetization")) }) %>
+          <%- _inc("__settings_nav_item.tpl", { "_icon": ("icon-[tabler--ticket]"), "_active": ((L.sub_view == "monetization" && L.show == "coupons")), "_url": (((L.system?.["system_url"]) + "/groups/" + (L.group?.["group_name"]) + "/settings/monetization?show=coupons")), "_title": (__("Coupons")) }) %>
+        <% } %>
+        <% if (L.user?._data?.["user_id"] == L.group?.["group_admin"]) { %>
+          <%- _inc("__settings_nav_item.tpl", { "_danger": (true), "_icon": ("icon-[tabler--trash]"), "_active": ((L.sub_view == "delete")), "_url": (((L.system?.["system_url"]) + "/groups/" + (L.group?.["group_name"]) + "/settings/delete")), "_title": (__("Delete Group")) }) %>
+        <% } %>
+      </ul>
+    </nav>
+  </aside>
+  <div class="min-w-0 flex-1 space-y-6">
+    <% if (L.sub_view == "") { %>
+      <div class="card rounded-3xl border border-base-300 bg-base-100 shadow-none">
+        <form class="js_ajax-forms" data-url="modules/create.php?type=group&do=edit&edit=settings&id=<%- (L.group?.["group_id"]) ?? '' %>">
+          <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--settings]"), "_title": (__("Group Settings")) }) %>
+          <div class="card-body gap-6 pt-6">
+            <div class="w-full">
+              <label class="label-text mb-1.5 block" for="group-title"><%- (__("Name Your Group")) ?? '' %></label>
+              <input type="text" class="input w-full" id="group-title" name="title" placeholder='<%- (__("Name of your group")) ?? '' %>' value="<%- (L.group?.["group_title"]) ?? '' %>">
+            </div>
+
+            <div class="w-full">
+              <label class="label-text mb-1.5 block" for="group-username"><%- (__("Group Username")) ?? '' %></label>
+              <div class="join w-full" dir="ltr">
+                <span class="join-item flex min-w-10 max-w-64 shrink-0 items-center border border-e-0 border-base-300 bg-base-200 px-3 text-sm text-base-content/60">
+                  <span class="truncate whitespace-nowrap" title="<%- (L.system?.["system_url"]) ?? '' %>/groups/"><%- (L.system?.["system_url"]) ?? '' %>/groups/</span>
+                </span>
+                <input type="text" class="input join-item min-w-0 flex-1" id="group-username" name="username" value="<%- (L.group?.["group_name"]) ?? '' %>" aria-describedby="group-username-help">
+              </div>
+              <p id="group-username-help" class="helper-text"><%- (__("Can only contain alphanumeric characters (A–Z, 0–9) and periods ('.')")) ?? '' %></p>
+            </div>
+
+            <div class="grid gap-6 sm:grid-cols-2">
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="group-privacy"><%- (__("Select Privacy")) ?? '' %></label>
+                <select class="select w-full" id="group-privacy" name="privacy">
+                  <option value="public" <% if (L.group?.["group_privacy"] == "public") { %>selected<% } %>><%- (__("Public Group")) ?? '' %></option>
+                  <option value="closed" <% if (L.group?.["group_privacy"] == "closed") { %>selected<% } %>><%- (__("Closed Group")) ?? '' %></option>
+                  <option value="secret" <% if (L.group?.["group_privacy"] == "secret") { %>selected<% } %>><%- (__("Secret Group")) ?? '' %></option>
+                </select>
+                <p class="helper-text"><%- (__("Note: Change group privacy to public will approve any pending join requests")) ?? '' %></p>
+              </div>
+
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="group-category"><%- (__("Category")) ?? '' %></label>
+                <select class="select w-full" id="group-category" name="category">
+                  <% { const __entries_1 = _each(L.categories); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.category = __v_1;  L.__loop_category = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                    <%- _inc("__categories.recursive_options.tpl", { "data_category": (L.group?.["group_category"]) }) %>
+                  <% } } } %>
+                </select>
+              </div>
+
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="group-country"><%- (__("Country")) ?? '' %></label>
+                <select class="hidden" multiple name="country[]" id="group-country" data-select='{ "placeholder": "<%- (__("Select Country")) ?? '' %>", "hasSearch": true, "searchPlaceholder": "<%- (__("Search")) ?? '' %>", "searchClasses": "input", "searchWrapperClasses": "sticky top-0 z-1 bg-base-100 p-2", "toggleTag": "<button type=\"button\" aria-expanded=\"false\"></button>", "toggleClasses": "advance-select-toggle", "dropdownClasses": "advance-select-menu z-50 max-h-60 [clip-path:inset(0_round_var(--radius-box))] overflow-y-auto pt-0 opacity-0 transition-opacity duration-300 select-opened:opacity-100", "optionClasses": "advance-select-option selected:select-active", "optionTemplate": "<div class=\"flex w-full items-center justify-between\"><span data-title></span><span class=\"icon-[tabler--check] hidden size-4 shrink-0 text-primary selected:block\"></span></div>", "extraMarkup": "<span class=\"icon-[tabler--caret-up-down] pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-base-content/60\"></span>" }'>
+                  <% { const __entries_2 = _each(L.countries); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.country = __v_2;  L.__loop_country = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                    <option value="<%- (L.country?.["country_id"]) ?? '' %>" <% if (in_array(L.country?.["country_id"], explode(",", L.group?.["group_country"]))) { %>selected<% } %>><%- (L.country?.["country_name_with_flag"]) ?? '' %></option>
+                  <% } } } %>
+                </select>
+              </div>
+
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="group-language"><%- (__("Language")) ?? '' %></label>
+                <select class="select w-full" id="group-language" name="language">
+                  <option value="none"><%- (__("Select Language")) ?? '' %></option>
+                  <% { const __entries_3 = _each(L.languages); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.language = __v_3;  L.__loop_language = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                    <option value="<%- (L.language?.["language_id"]) ?? '' %>" <% if (L.group?.["group_language"] == L.language?.["language_id"]) { %>selected<% } %>><%- (L.language?.["title"]) ?? '' %></option>
+                  <% } } } %>
+                </select>
+              </div>
+            </div>
+
+            <div class="w-full">
+              <label class="label-text mb-1.5 block" for="group-description"><%- (__("About")) ?? '' %></label>
+              <textarea class="textarea w-full" id="group-description" name="description" rows="4" dir="auto"><%- (L.group?.["group_description"]) ?? '' %></textarea>
+            </div>
+
+            <% if (L.custom_fields?.["basic"]) { %>
+              <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields?.["basic"]), "_registration": (false) }) %>
+            <% } %>
+
+            <!-- general -->
+            <div class="flex flex-col divide-y divide-base-300 overflow-hidden rounded-xl border border-base-300">
+              <% if (L.system?.["chat_enabled"]) { %>
+                <div class="flex items-center gap-4 p-4">
+                  <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200" aria-hidden="true">
+                    <%- _inc("__svg_icons.tpl", { "icon": ("chat"), "class": ("main-icon"), "width": ("24px"), "height": ("24px") }) %>
+                  </span>
+                  <div class="min-w-0 grow">
+                    <div class="text-sm font-medium" id="chatbox_enabled-label"><%- (__("Chat Box")) ?? '' %></div>
+                    <p class="mt-0.5 hidden text-sm text-base-content/60 sm:block"><%- (__("Enable chat box for this group")) ?? '' %></p>
+                  </div>
+                  <input class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-labelledby="chatbox_enabled-label" type="checkbox" name="chatbox_enabled" id="chatbox_enabled" <% if (L.group?.["chatbox_enabled"]) { %>checked<% } %>>
+                </div>
+              <% } %>
+              <div class="flex items-center gap-4 p-4">
+                <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200" aria-hidden="true">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("wall_posts"), "class": ("main-icon"), "width": ("24px"), "height": ("24px") }) %>
+                </span>
+                <div class="min-w-0 grow">
+                  <div class="text-sm font-medium" id="group_publish_enabled-label"><%- (__("Members Can Publish Posts?")) ?? '' %></div>
+                  <p class="mt-0.5 hidden text-sm text-base-content/60 sm:block"><%- (__("Members can publish posts or only group admins")) ?? '' %></p>
+                </div>
+                <input class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-labelledby="group_publish_enabled-label" type="checkbox" name="group_publish_enabled" id="group_publish_enabled" <% if (L.group?.["group_publish_enabled"]) { %>checked<% } %>>
+              </div>
+              <div class="flex items-center gap-4 p-4">
+                <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200" aria-hidden="true">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("verification"), "class": ("main-icon"), "width": ("24px"), "height": ("24px") }) %>
+                </span>
+                <div class="min-w-0 grow">
+                  <div class="text-sm font-medium" id="group_publish_approval_enabled-label"><%- (__("Post Approval")) ?? '' %></div>
+                  <p class="mt-0.5 hidden text-sm text-base-content/60 sm:block"><%- (__("All posts must be approved by a group admin")) ?? '' %> (<%- (__("Note: Disable it will approve any pending posts")) ?? '' %>)</p>
+                </div>
+                <input class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-labelledby="group_publish_approval_enabled-label" type="checkbox" name="group_publish_approval_enabled" id="group_publish_approval_enabled" <% if (L.group?.["group_publish_approval_enabled"]) { %>checked<% } %>>
+              </div>
+            </div>
+            <!-- general -->
+
+            <!-- error -->
+            <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+            <!-- error -->
+          </div>
+          <div class="card-footer flex justify-end gap-3 border-t border-base-300 pt-6">
+            <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Save Changes")) ?? '' %></button>
+          </div>
+        </form>
+      </div>
+    <% } else if (L.sub_view == "requests") { %>
+      <div class="card rounded-3xl border border-base-300 bg-base-100 shadow-none">
+        <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--user-question]"), "_title": (__("Member Requests")) }) %>
+        <div class="card-body gap-6 pt-6">
+          <% if (L.group?.["requests"]) { %>
+            <div class="flex flex-col gap-3">
+              <ul class="flex flex-col gap-1">
+                <% { const __entries_4 = _each(L.group?.["requests"]); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L._user = __v_4;  L.__loop__user = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+                  <%- _inc("__feeds_user.tpl", { "_tpl": ("list"), "_connection": (L._user?.["connection"]) }) %>
+                <% } } } %>
+              </ul>
+
+              <!-- see-more -->
+              <% if (count(L.group?.["requests"]) >= L.system?.["max_results"]) { %>
+                <div class="see-more js_see-more flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="group_requests" data-id="<%- (L.group?.["group_id"]) ?? '' %>">
+                  <span><%- (__("See More")) ?? '' %></span>
+                  <div class="loading loading-spinner loading-sm hidden"></div>
+                </div>
+              <% } %>
+              <!-- see-more -->
+            </div>
+          <% } else { %>
+            <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--user-question]"), "_empty_title": (__("No Requests")) }) %>
+          <% } %>
+        </div>
+      </div>
+    <% } else if (L.sub_view == "questions") { %>
+      <div class="card rounded-3xl border border-base-300 bg-base-100 shadow-none">
+        <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--forms]"), "_title": (__("Membership Questions")), "_text": (__("Ask people who request to join your group to answer these questions")) }) %>
+        <form class="js_ajax-forms" data-url="modules/create.php?type=group&do=edit&edit=questions&id=<%- (L.group?.["group_id"]) ?? '' %>">
+          <div class="card-body gap-4 pt-6">
+            <div class="rounded-2xl border border-base-300">
+              <div class="flex items-center gap-4 p-4">
+                <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200" aria-hidden="true">
+                  <span class="icon-[tabler--message-question] size-6"></span>
+                </span>
+                <div class="min-w-0 grow">
+                  <div class="text-sm font-medium" id="group_questions_enabled-label"><%- (__("Enable Membership Questions")) ?? '' %></div>
+                  <p class="mt-0.5 hidden text-sm text-base-content/60 sm:block"><%- (__("People must answer the required questions before sending their join request")) ?? '' %></p>
+                </div>
+                <input class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-labelledby="group_questions_enabled-label" type="checkbox" name="group_questions_enabled" id="group_questions_enabled" <% if (L.group?.["group_questions_enabled"]) { %>checked<% } %>>
+              </div>
+            </div>
+            <!-- error -->
+            <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+            <!-- error -->
+          </div>
+          <div class="card-footer flex justify-end gap-3 border-t border-base-300 pt-6">
+            <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Save Changes")) ?? '' %></button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card rounded-3xl border border-base-300 bg-base-100 shadow-none">
+        <div class="card-header flex flex-wrap items-center gap-3 border-b border-base-300">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-base-content" aria-hidden="true">
+            <span class="icon-[tabler--list-details] size-5"></span>
+          </span>
+          <div class="min-w-0 grow">
+            <h2 class="card-title text-lg"><%- (__("Questions")) ?? '' %></h2>
+            <p class="text-sm text-base-content/60"><%- (__("You can add up to 10 questions")) ?? '' %></p>
+          </div>
+          <% if (count(L.group?.["questions"]) < 10) { %>
+            <button type="button" class="heroui button button--primary button--sm rounded-[0.625rem] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[1rem] js_modal" data-url="modules/add.php?type=group_question&group_id=<%- (L.group?.["group_id"]) ?? '' %>">
+              <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span><%- (__("Add Question")) ?? '' %>
+            </button>
+          <% } %>
+        </div>
+        <div class="card-body gap-3 pt-6">
+          <% if (L.group?.["questions"]) { %>
+            <ol class="flex flex-col gap-3">
+              <% { const __entries_5 = _each(L.group?.["questions"]); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L.question = __v_5;  L.__loop_question = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+                <li class="flex flex-col gap-3 rounded-2xl border border-base-300 p-4 sm:flex-row sm:items-start">
+                  <div class="min-w-0 grow">
+                    <div class="text-sm font-medium break-words"><%- ((L.__loop_question?.iteration)) ?? '' %>. <%- (L.question?.["question_text"]) ?? '' %><% if (L.question?.["question_required"]) { %> <span class="text-error">*</span><% } %></div>
+                    <div class="mt-1 text-xs text-base-content/60">
+                      <% if (L.question?.["question_type"] == "text") { %><%- (__("Written Answer")) ?? '' %><% } else if (L.question?.["question_type"] == "radio") { %><%- (__("Multiple Choice")) ?? '' %><% } else if (L.question?.["question_type"] == "checkbox") { %><%- (__("Checkboxes")) ?? '' %><% } else { %><%- (__("Dropdown")) ?? '' %><% } %>
+                    </div>
+                    <% if (L.question?.["options"]) { %>
+                      <ul class="mt-2 flex flex-wrap gap-1.5">
+                        <% { const __entries_6 = _each(L.question?.["options"]); if (__entries_6.length > 0) { for (let __idx_6 = 0; __idx_6 < __entries_6.length; __idx_6++) { const [__k_6, __v_6] = __entries_6[__idx_6]; L.option = __v_6;  L.__loop_option = { index: __idx_6, iteration: __idx_6 + 1, first: __idx_6 === 0, last: __idx_6 === __entries_6.length - 1, total: __entries_6.length, key: __k_6 }; %>
+                          <li class="badge badge-soft badge-sm max-w-full truncate" title="<%- (_mod(L.option, "escape")) ?? '' %>"><%- (_mod(L.option, "escape")) ?? '' %></li>
+                        <% } } } %>
+                      </ul>
+                    <% } %>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-2">
+                    <button type="button" class="heroui button button--tertiary button--sm rounded-[0.625rem] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[1rem] js_modal" data-url="modules/add.php?type=group_question&group_id=<%- (L.group?.["group_id"]) ?? '' %>&id=<%- (L.question?.["question_id"]) ?? '' %>">
+                      <span class="icon-[tabler--pencil] size-4" aria-hidden="true"></span><%- (__("Edit")) ?? '' %>
+                    </button>
+                    <form class="js_ajax-forms" data-url="modules/create.php?type=group_question&do=delete&group_id=<%- (L.group?.["group_id"]) ?? '' %>&id=<%- (L.question?.["question_id"]) ?? '' %>">
+                      <button type="submit" class="heroui button button--danger button--sm rounded-[0.625rem] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[1rem]">
+                        <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span><%- (__("Delete")) ?? '' %>
+                      </button>
+                    </form>
+                  </div>
+                </li>
+              <% } } } %>
+            </ol>
+          <% } else { %>
+            <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--forms]"), "_empty_title": (__("No Questions")) }) %>
+          <% } %>
+        </div>
+      </div>
+    <% } else if (L.sub_view == "members") { %>
+      <div class="card rounded-3xl border border-base-300 bg-base-100 shadow-none">
+        <div class="card-header flex flex-wrap items-center gap-3 border-b border-base-300">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-base-content" aria-hidden="true">
+            <span class="icon-[tabler--user-shield] size-5"></span>
+          </span>
+          <div class="min-w-0 grow">
+            <h2 class="card-title text-lg"><%- (__("Admins")) ?? '' %></h2>
+          </div>
+          <span class="badge badge-soft rounded-full ms-auto shrink-0"><%- (L.group?.["group_admins_count"]) ?? '' %></span>
+        </div>
+        <div class="card-body gap-6 pt-6">
+          <% if (L.group?.["group_admins"]) { %>
+            <div class="flex flex-col gap-3">
+              <ul class="flex flex-col gap-1">
+                <% { const __entries_7 = _each(L.group?.["group_admins"]); if (__entries_7.length > 0) { for (let __idx_7 = 0; __idx_7 < __entries_7.length; __idx_7++) { const [__k_7, __v_7] = __entries_7[__idx_7]; L._user = __v_7;  L.__loop__user = { index: __idx_7, iteration: __idx_7 + 1, first: __idx_7 === 0, last: __idx_7 === __entries_7.length - 1, total: __entries_7.length, key: __k_7 }; %>
+                  <%- _inc("__feeds_user.tpl", { "_tpl": ("list"), "_connection": (L._user?.["connection"]) }) %>
+                <% } } } %>
+              </ul>
+
+              <!-- see-more -->
+              <% if (L.group?.["group_admins_count"] >= L.system?.["max_results_even"]) { %>
+                <div class="see-more js_see-more flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="group_admins" data-id="<%- (L.group?.["group_id"]) ?? '' %>">
+                  <span><%- (__("See More")) ?? '' %></span>
+                  <div class="loading loading-spinner loading-sm hidden"></div>
+                </div>
+              <% } %>
+              <!-- see-more -->
+            </div>
+          <% } else { %>
+            <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--users]") }) %>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="card rounded-3xl border border-base-300 bg-base-100 shadow-none">
+        <div class="card-header flex flex-wrap items-center gap-3 border-b border-base-300">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-base-content" aria-hidden="true">
+            <span class="icon-[tabler--users] size-5"></span>
+          </span>
+          <div class="min-w-0 grow">
+            <h2 class="card-title text-lg"><%- (__("All Members")) ?? '' %></h2>
+          </div>
+          <span class="badge badge-soft rounded-full ms-auto shrink-0"><%- (L.group?.["group_members"]) ?? '' %></span>
+        </div>
+        <div class="card-body gap-6 pt-6">
+          <% if (L.group?.["group_members"] > 0) { %>
+            <div class="flex flex-col gap-3">
+              <ul class="flex flex-col gap-1">
+                <% { const __entries_8 = _each(L.group?.["members"]); if (__entries_8.length > 0) { for (let __idx_8 = 0; __idx_8 < __entries_8.length; __idx_8++) { const [__k_8, __v_8] = __entries_8[__idx_8]; L._user = __v_8;  L.__loop__user = { index: __idx_8, iteration: __idx_8 + 1, first: __idx_8 === 0, last: __idx_8 === __entries_8.length - 1, total: __entries_8.length, key: __k_8 }; %>
+                  <%- _inc("__feeds_user.tpl", { "_tpl": ("list"), "_connection": (L._user?.["connection"]) }) %>
+                <% } } } %>
+              </ul>
+
+              <!-- see-more -->
+              <% if (L.group?.["group_members"] >= L.system?.["max_results_even"]) { %>
+                <div class="see-more js_see-more flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="group_members_manage" data-id="<%- (L.group?.["group_id"]) ?? '' %>">
+                  <span><%- (__("See More")) ?? '' %></span>
+                  <div class="loading loading-spinner loading-sm hidden"></div>
+                </div>
+              <% } %>
+              <!-- see-more -->
+            </div>
+          <% } else { %>
+            <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--users]") }) %>
+          <% } %>
+        </div>
+      </div>
+    <% } else if (L.sub_view == "monetization") { %>
+      <%- _inc("__group_settings_monetization.tpl", {}) %>
+    <% } else if (L.sub_view == "delete") { %>
+      <div class="card rounded-3xl border border-base-300 bg-base-100 shadow-none">
+        <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--trash]"), "_title": (__("Delete Group")) }) %>
+        <div class="card-body gap-6 pt-6">
+          <!-- danger zone -->
+          <div class="flex flex-col gap-4 rounded-xl border border-error/30 bg-error/5 p-4 sm:flex-row sm:items-center sm:p-5">
+            <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-error/10 text-error" aria-hidden="true">
+              <span class="icon-[tabler--alert-triangle] size-5"></span>
+            </span>
+            <div class="min-w-0 grow">
+              <div class="text-sm font-semibold text-error"><%- (__("Delete Group")) ?? '' %></div>
+              <p class="mt-0.5 text-sm text-base-content/70"><%- (__("Once you delete your group you will no longer can access it again")) ?? '' %></p>
+            </div>
+            <button type="button" class="heroui button button--danger w-full shrink-0 sm:w-auto js_delete-group rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" data-id="<%- (L.group?.["group_id"]) ?? '' %>">
+              <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+              <%- (__("Delete Group")) ?? '' %>
+            </button>
+          </div>
+          <!-- danger zone -->
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>
+<!-- group settings -->

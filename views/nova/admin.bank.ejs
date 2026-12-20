@@ -1,0 +1,32 @@
+<section class="admin-settings-page admin-list-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-bank-title">
+  <header class="admin-settings-heading grid gap-1.5">
+    <h1 id="admin-bank-title" class="text-2xl font-semibold"><%- (__("Bank Receipts")) ?? '' %></h1>
+    <p class="text-base-content/60 text-sm"><%- (__("Approve manual bank transfer receipts to automatically credit member wallets.")) ?? '' %></p>
+  </header>
+
+  <section class="card border border-base-300 bg-base-100 shadow-none">
+    <div class="overflow-x-auto">
+      <table class="table admin-list-table">
+        <thead>
+          <tr><th><%- (__("User")) ?? '' %></th><th><%- (__("Amount")) ?? '' %></th><th><%- (__("Receipt / Ref")) ?? '' %></th><th><%- (__("Date")) ?? '' %></th><th class="text-end"><%- (__("Actions")) ?? '' %></th></tr>
+        </thead>
+        <tbody>
+          <% { const __rows = _each(L.rows); if (__rows.length > 0) { for (let i = 0; i < __rows.length; i++) { const r = __rows[i][1]; %>
+            <tr>
+              <td><a href="/<%- r.user_name %>" target="_blank" class="font-semibold"><%- r.user_fullname %></a></td>
+              <td class="font-semibold tabular-nums"><%- print_money(r.price) %></td>
+              <td class="text-xs font-mono"><%- r.bank_receipt || '—' %></td>
+              <td class="text-xs text-base-content/60"><%- r.time %></td>
+              <td class="text-end">
+                <button type="button" class="btn btn-success btn-xs js_admin-verify" data-handle="approve_bank" data-id="<%- r.transfer_id %>"><%- (__("Approve")) ?? '' %></button>
+                <button type="button" class="btn btn-error btn-xs js_admin-verify" data-handle="decline_bank" data-id="<%- r.transfer_id %>"><%- (__("Decline")) ?? '' %></button>
+              </td>
+            </tr>
+          <% } } else { %>
+            <tr><td colspan="5" class="text-center py-8 text-base-content/60"><%- (__("No bank transfer receipts pending review.")) ?? '' %></td></tr>
+          <% } } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="<%- (L.system?.["language"]?.["code"]) ?? '' %>" <% if (L.system?.["language"]?.["dir"] == "RTL") { %>dir="rtl" <% } %>data-theme="<%- (L.system?.["theme"]) ?? '' %><% if (L.system?.["theme_mode_night"]) { %>-dark<% } %>">
+
+  <head>
+    <!-- Meta -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Meta -->
+
+    <!-- Title -->
+    <title><%- (__("My Information")) ?? '' %></title>
+    <!-- Title -->
+
+    <%- _inc("_head.fonts.tpl", { "_mono": (false) }) %>
+
+    <!-- CSS (Vite) -->
+    <%- theme_assets("app", 'nova') %>
+    <!-- CSS (Vite) -->
+
+    <!-- CSS Customized -->
+    <%- _inc("_head.css.tpl", {}) %>
+    <!-- CSS Customized -->
+  </head>
+
+  <body class="min-h-screen bg-base-200 text-base-content">
+
+    <!-- header -->
+    <header class="bg-primary px-4 pt-14 pb-28 text-center">
+      <a class="text-3xl font-light text-primary-content!" href="<%- (L.system?.["system_url"]) ?? '' %>"><%- (__(L.system?.["system_title"])) ?? '' %></a>
+    </header>
+    <!-- header -->
+
+    <!-- page content -->
+    <main class="mx-auto -mt-16 flex w-full flex-col gap-5 px-4 pb-6 sm:px-6<% if (!L.system?.["fluid_design"]) { %> max-w-7xl<% } %>">
+
+      <!-- welcome -->
+      <section class="card border border-base-300 bg-base-100 shadow-none">
+        <div class="card-body items-center gap-1 p-6 text-center">
+          <img class="size-24 rounded-full object-cover ring-4 ring-base-100" src="<%- (L.user?._data?.["user_picture"]) ?? '' %>" alt="">
+          <h1 class="mt-2 max-w-full truncate text-xl font-semibold" title="<%- (L.user?._data?.["user_firstname"]) ?? '' %> <%- (L.user?._data?.["user_lastname"]) ?? '' %>"><%- (L.user?._data?.["user_firstname"]) ?? '' %> <%- (L.user?._data?.["user_lastname"]) ?? '' %></h1>
+          <span class="max-w-full truncate text-sm text-base-content/60" title="@<%- (L.user?._data?.["user_name"]) ?? '' %>">@<%- (L.user?._data?.["user_name"]) ?? '' %></span>
+        </div>
+      </section>
+      <!-- welcome -->
+
+      <!-- information & sessions -->
+      <% if (L.user_data?.["information"]) { %>
+        <!-- information -->
+        <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--id]"), "_title": (__("Your Information")) }) %>
+          <dl class="divide-y divide-base-300 text-sm">
+            <div class="flex items-center justify-between gap-4 px-5 py-3">
+              <dt class="shrink-0 text-base-content/60"><%- (__("User ID")) ?? '' %></dt>
+              <dd class="min-w-0 truncate font-medium" title="<%- (L.user_data?.["information"]?.["user_id"]) ?? '' %>"><%- (L.user_data?.["information"]?.["user_id"]) ?? '' %></dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 px-5 py-3">
+              <dt class="shrink-0 text-base-content/60"><%- (__("User Name")) ?? '' %></dt>
+              <dd class="min-w-0 truncate font-medium" title="<%- (L.user_data?.["information"]?.["user_name"]) ?? '' %>"><%- (L.user_data?.["information"]?.["user_name"]) ?? '' %></dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 px-5 py-3">
+              <dt class="shrink-0 text-base-content/60"><%- (__("User First Name")) ?? '' %></dt>
+              <dd class="min-w-0 truncate font-medium" title="<%- (L.user_data?.["information"]?.["user_firstname"]) ?? '' %>"><%- (L.user_data?.["information"]?.["user_firstname"]) ?? '' %></dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 px-5 py-3">
+              <dt class="shrink-0 text-base-content/60"><%- (__("User Last Name")) ?? '' %></dt>
+              <dd class="min-w-0 truncate font-medium" title="<%- (L.user_data?.["information"]?.["user_lastname"]) ?? '' %>"><%- (L.user_data?.["information"]?.["user_lastname"]) ?? '' %></dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 px-5 py-3">
+              <dt class="shrink-0 text-base-content/60"><%- (__("User Email")) ?? '' %></dt>
+              <dd class="min-w-0 truncate font-medium" title="<%- (L.user_data?.["information"]?.["user_email"]) ?? '' %>"><%- (L.user_data?.["information"]?.["user_email"]) ?? '' %></dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 px-5 py-3">
+              <dt class="shrink-0 text-base-content/60"><%- (__("User Phone")) ?? '' %></dt>
+              <dd class="min-w-0 truncate font-medium" title="<%- (L.user_data?.["information"]?.["user_phone"]) ?? '' %>"><%- (L.user_data?.["information"]?.["user_phone"]) ?? '' %></dd>
+            </div>
+            <% if (!L.system?.["genders_disabled"]) { %>
+              <div class="flex items-center justify-between gap-4 px-5 py-3">
+                <dt class="shrink-0 text-base-content/60"><%- (__("User Gender")) ?? '' %></dt>
+                <dd class="min-w-0 truncate font-medium" title="<%- (__(L.user_data?.["information"]?.["user_gender"])) ?? '' %>"><%- (__(L.user_data?.["information"]?.["user_gender"])) ?? '' %></dd>
+              </div>
+            <% } %>
+            <div class="flex items-center justify-between gap-4 px-5 py-3">
+              <dt class="shrink-0 text-base-content/60"><%- (__("Joined")) ?? '' %></dt>
+              <dd class="min-w-0 truncate font-medium"><%- (_mod(L.user_data?.["information"]?.["user_registered"], "date_format", "%e %B %Y")) ?? '' %></dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 px-5 py-3">
+              <dt class="shrink-0 text-base-content/60"><%- (__("Last Login")) ?? '' %></dt>
+              <dd class="min-w-0 truncate font-medium"><%- (_mod(L.user_data?.["information"]?.["user_last_seen"], "date_format", "%e %B %Y")) ?? '' %></dd>
+            </div>
+          </dl>
+        </section>
+        <!-- information -->
+
+        <% if (L.user_data?.["information"]?.["dating"]) { %>
+          <!-- dating -->
+          <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--heart]"), "_title": (__("Your Dating Profile")) }) %>
+            <dl class="divide-y divide-base-300 text-sm">
+              <div class="flex items-center justify-between gap-4 px-5 py-3">
+                <dt class="shrink-0 text-base-content/60"><%- (__("Birthdate")) ?? '' %></dt>
+                <dd class="min-w-0 truncate font-medium"><%- (_mod(L.user_data?.["information"]?.["dating"]?.["birthdate"], "date_format", "%e %B %Y")) ?? '' %></dd>
+              </div>
+              <div class="flex items-center justify-between gap-4 px-5 py-3">
+                <dt class="shrink-0 text-base-content/60"><%- (__("City")) ?? '' %></dt>
+                <dd class="min-w-0 truncate font-medium" title="<%- (L.user_data?.["information"]?.["dating"]?.["city"]) ?? '' %>"><%- (L.user_data?.["information"]?.["dating"]?.["city"]) ?? '' %></dd>
+              </div>
+              <div class="flex items-start justify-between gap-4 px-5 py-3">
+                <dt class="shrink-0 text-base-content/60"><%- (__("About Me")) ?? '' %></dt>
+                <dd class="min-w-0 text-end font-medium"><%- (L.user_data?.["information"]?.["dating"]?.["bio"]) ?? '' %></dd>
+              </div>
+              <div class="flex items-center justify-between gap-4 px-5 py-3">
+                <dt class="shrink-0 text-base-content/60"><%- (__("Joined")) ?? '' %></dt>
+                <dd class="min-w-0 truncate font-medium"><%- (_mod(L.user_data?.["information"]?.["dating"]?.["time"], "date_format", "%e %B %Y")) ?? '' %></dd>
+              </div>
+            </dl>
+          </section>
+          <!-- dating -->
+        <% } %>
+
+        <!-- sessions -->
+        <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--shield-lock]"), "_title": (__("Your Sessions")) }) %>
+          <% if (L.user_data?.["information"]?.["sessions"]) { %>
+            <div class="overflow-x-auto">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th><%- (__("ID")) ?? '' %></th>
+                    <th><%- (__("Browser")) ?? '' %></th>
+                    <th><%- (__("OS")) ?? '' %></th>
+                    <th><%- (__("Date")) ?? '' %></th>
+                    <th><%- (__("IP")) ?? '' %></th>
+                    <th><%- (__("Location")) ?? '' %></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% { const __entries_1 = _each(L.user_data?.["information"]?.["sessions"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.session = __v_1;  L.__loop_session = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                    <tr>
+                      <td><%- ((L.__loop_session?.iteration)) ?? '' %></td>
+                      <td>
+                        <span class="flex flex-wrap items-center gap-2">
+                          <%- (L.session?.["user_browser"]) ?? '' %>
+                          <% if (L.session?.["session_id"] == L.user?._data?.["active_session_id"]) { %>
+                            <span class="badge badge-soft badge-success badge-sm rounded-full"><%- (__("Active Session")) ?? '' %></span>
+                          <% } %>
+                        </span>
+                      </td>
+                      <td><%- (L.session?.["user_os"]) ?? '' %></td>
+                      <td class="whitespace-nowrap"><%- (L.session?.["session_date"]) ?? '' %></td>
+                      <td><%- (L.session?.["user_ip"]) ?? '' %></td>
+                      <td><%- (L.session?.["user_location"]) ?? '' %></td>
+                    </tr>
+                  <% } } } %>
+                </tbody>
+              </table>
+            </div>
+          <% } else { %>
+            <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--shield-lock]"), "_empty_compact": (true) }) %>
+          <% } %>
+        </section>
+        <!-- sessions -->
+      <% } %>
+      <!-- information & sessions -->
+
+      <!-- friends -->
+      <% if (is_array(L.user_data?.["friends"])) { %>
+        <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <% const __capPrev_2 = __append; let __capBuf_2 = ''; __append = (s) => { __capBuf_2 += (s ?? ''); }; %><%- (__("Your Friends")) ?? '' %> <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (count(L.user_data?.["friends"])) ?? '' %></span><% __append = __capPrev_2; L.section_title = __capBuf_2; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["section_title"] = __capBuf_2; } %>
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--users]"), "_title": (L.smarty?.capture?.section_title) }) %>
+          <div class="card-body p-5">
+            <% if (L.user_data?.["friends"]) { %>
+              <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <% { const __entries_3 = _each(L.user_data?.["friends"]); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L._user = __v_3;  L.__loop__user = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                  <%- _inc("__feeds_user.tpl", { "_tpl": ("box"), "_connection": (L._user?.["connection"]), "_darker": (true), "_no_action": (true) }) %>
+                <% } } } %>
+              </ul>
+            <% } else { %>
+              <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--users]"), "_empty_compact": (true) }) %>
+            <% } %>
+          </div>
+        </section>
+      <% } %>
+      <!-- friends -->
+
+      <!-- followings -->
+      <% if (is_array(L.user_data?.["followings"])) { %>
+        <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <% const __capPrev_4 = __append; let __capBuf_4 = ''; __append = (s) => { __capBuf_4 += (s ?? ''); }; %><%- (__("Your Followings")) ?? '' %> <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (count(L.user_data?.["followings"])) ?? '' %></span><% __append = __capPrev_4; L.section_title = __capBuf_4; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["section_title"] = __capBuf_4; } %>
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--user-check]"), "_title": (L.smarty?.capture?.section_title) }) %>
+          <div class="card-body p-5">
+            <% if (L.user_data?.["followings"]) { %>
+              <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <% { const __entries_5 = _each(L.user_data?.["followings"]); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L._user = __v_5;  L.__loop__user = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+                  <%- _inc("__feeds_user.tpl", { "_tpl": ("box"), "_connection": (L._user?.["connection"]), "_darker": (true), "_no_action": (true) }) %>
+                <% } } } %>
+              </ul>
+            <% } else { %>
+              <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--user-check]"), "_empty_compact": (true) }) %>
+            <% } %>
+          </div>
+        </section>
+      <% } %>
+      <!-- followings -->
+
+      <!-- followers -->
+      <% if (is_array(L.user_data?.["followers"])) { %>
+        <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <% const __capPrev_6 = __append; let __capBuf_6 = ''; __append = (s) => { __capBuf_6 += (s ?? ''); }; %><%- (__("Your Followers")) ?? '' %> <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (count(L.user_data?.["followers"])) ?? '' %></span><% __append = __capPrev_6; L.section_title = __capBuf_6; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["section_title"] = __capBuf_6; } %>
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--user-heart]"), "_title": (L.smarty?.capture?.section_title) }) %>
+          <div class="card-body p-5">
+            <% if (L.user_data?.["followers"]) { %>
+              <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <% { const __entries_7 = _each(L.user_data?.["followers"]); if (__entries_7.length > 0) { for (let __idx_7 = 0; __idx_7 < __entries_7.length; __idx_7++) { const [__k_7, __v_7] = __entries_7[__idx_7]; L._user = __v_7;  L.__loop__user = { index: __idx_7, iteration: __idx_7 + 1, first: __idx_7 === 0, last: __idx_7 === __entries_7.length - 1, total: __entries_7.length, key: __k_7 }; %>
+                  <%- _inc("__feeds_user.tpl", { "_tpl": ("box"), "_connection": (L._user?.["connection"]), "_darker": (true), "_no_action": (true) }) %>
+                <% } } } %>
+              </ul>
+            <% } else { %>
+              <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--user-heart]"), "_empty_compact": (true) }) %>
+            <% } %>
+          </div>
+        </section>
+      <% } %>
+      <!-- followers -->
+
+      <!-- pages -->
+      <% if (is_array(L.user_data?.["pages"])) { %>
+        <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <% const __capPrev_8 = __append; let __capBuf_8 = ''; __append = (s) => { __capBuf_8 += (s ?? ''); }; %><%- (__("Your Likes")) ?? '' %> <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (count(L.user_data?.["pages"])) ?? '' %></span><% __append = __capPrev_8; L.section_title = __capBuf_8; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["section_title"] = __capBuf_8; } %>
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--flag]"), "_title": (L.smarty?.capture?.section_title) }) %>
+          <div class="card-body p-5">
+            <% if (L.user_data?.["pages"]) { %>
+              <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <% { const __entries_9 = _each(L.user_data?.["pages"]); if (__entries_9.length > 0) { for (let __idx_9 = 0; __idx_9 < __entries_9.length; __idx_9++) { const [__k_9, __v_9] = __entries_9[__idx_9]; L._page = __v_9;  L.__loop__page = { index: __idx_9, iteration: __idx_9 + 1, first: __idx_9 === 0, last: __idx_9 === __entries_9.length - 1, total: __entries_9.length, key: __k_9 }; %>
+                  <%- _inc("__pages_card.tpl", { "_darker": (true) }) %>
+                <% } } } %>
+              </ul>
+            <% } else { %>
+              <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--flag]"), "_empty_compact": (true) }) %>
+            <% } %>
+          </div>
+        </section>
+      <% } %>
+      <!-- pages -->
+
+      <!-- groups -->
+      <% if (is_array(L.user_data?.["groups"])) { %>
+        <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <% const __capPrev_10 = __append; let __capBuf_10 = ''; __append = (s) => { __capBuf_10 += (s ?? ''); }; %><%- (__("Your groups")) ?? '' %> <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (count(L.user_data?.["groups"])) ?? '' %></span><% __append = __capPrev_10; L.section_title = __capBuf_10; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["section_title"] = __capBuf_10; } %>
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--users-group]"), "_title": (L.smarty?.capture?.section_title) }) %>
+          <div class="card-body p-5">
+            <% if (L.user_data?.["groups"]) { %>
+              <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                <% { const __entries_11 = _each(L.user_data?.["groups"]); if (__entries_11.length > 0) { for (let __idx_11 = 0; __idx_11 < __entries_11.length; __idx_11++) { const [__k_11, __v_11] = __entries_11[__idx_11]; L._group = __v_11;  L.__loop__group = { index: __idx_11, iteration: __idx_11 + 1, first: __idx_11 === 0, last: __idx_11 === __entries_11.length - 1, total: __entries_11.length, key: __k_11 }; %>
+                  <%- _inc("__feeds_group.tpl", { "_tpl": ("box"), "_darker": (true) }) %>
+                <% } } } %>
+              </ul>
+            <% } else { %>
+              <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--users-group]"), "_empty_compact": (true) }) %>
+            <% } %>
+          </div>
+        </section>
+      <% } %>
+      <!-- groups -->
+
+      <!-- events -->
+      <% if (is_array(L.user_data?.["events"])) { %>
+        <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <% const __capPrev_12 = __append; let __capBuf_12 = ''; __append = (s) => { __capBuf_12 += (s ?? ''); }; %><%- (__("Your events")) ?? '' %> <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (count(L.user_data?.["events"])) ?? '' %></span><% __append = __capPrev_12; L.section_title = __capBuf_12; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["section_title"] = __capBuf_12; } %>
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--calendar]"), "_title": (L.smarty?.capture?.section_title) }) %>
+          <div class="card-body p-5">
+            <% if (L.user_data?.["events"]) { %>
+              <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                <% { const __entries_13 = _each(L.user_data?.["events"]); if (__entries_13.length > 0) { for (let __idx_13 = 0; __idx_13 < __entries_13.length; __idx_13++) { const [__k_13, __v_13] = __entries_13[__idx_13]; L._event = __v_13;  L.__loop__event = { index: __idx_13, iteration: __idx_13 + 1, first: __idx_13 === 0, last: __idx_13 === __entries_13.length - 1, total: __entries_13.length, key: __k_13 }; %>
+                  <%- _inc("__feeds_event.tpl", { "_tpl": ("box"), "_darker": (true) }) %>
+                <% } } } %>
+              </ul>
+            <% } else { %>
+              <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--calendar]"), "_empty_compact": (true) }) %>
+            <% } %>
+          </div>
+        </section>
+      <% } %>
+      <!-- events -->
+
+      <!-- posts -->
+      <% if (is_array(L.user_data?.["posts"])) { %>
+        <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <%- _inc("__profile_section_head.tpl", { "_icon": ("icon-[tabler--news]"), "_title": (__("Your posts")) }) %>
+          <div class="card-body p-5">
+            <% if (L.user_data?.["posts"]) { %>
+              <ul class="flex flex-col gap-5">
+                <% { const __entries_14 = _each(L.user_data?.["posts"]); if (__entries_14.length > 0) { for (let __idx_14 = 0; __idx_14 < __entries_14.length; __idx_14++) { const [__k_14, __v_14] = __entries_14[__idx_14]; L.post = __v_14;  L.__loop_post = { index: __idx_14, iteration: __idx_14 + 1, first: __idx_14 === 0, last: __idx_14 === __entries_14.length - 1, total: __entries_14.length, key: __k_14 }; %>
+                  <%- _inc("__feeds_post.tpl", { "_get": ("posts_information") }) %>
+                <% } } } %>
+              </ul>
+            <% } else { %>
+              <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--news]"), "_empty_compact": (true) }) %>
+            <% } %>
+          </div>
+        </section>
+      <% } %>
+      <!-- posts -->
+
+    </main>
+    <!-- page content -->
+
+    <!-- footer -->
+    <footer class="px-4 pb-8 text-center text-sm text-base-content/60">
+      &copy; <%- (date("Y")) ?? '' %> <%- (__(L.system?.["system_title"])) ?? '' %>
+    </footer>
+    <!-- footer -->
+
+  </body>
+
+</html>

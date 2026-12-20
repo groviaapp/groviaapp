@@ -1,0 +1,179 @@
+<div class="w-full">
+
+  <% if (L.system?.["registration_enabled"]) { %>
+    <!-- tabs -->
+    <div class="mb-7 grid grid-cols-2 gap-1 rounded-xl bg-base-200 p-1 text-sm font-semibold" role="radiogroup" aria-label="<%- (__("Account")) ?? '' %>">
+      <label class="flex cursor-pointer items-center justify-center rounded-lg px-3 py-2.5 text-base-content/60 transition-colors hover:text-base-content has-checked:bg-base-100 has-checked:text-base-content has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
+        <input type="radio" class="sr-only" name="vega_tab" id="vega-tab-in" <% if (L.do != "up") { %>checked<% } %>>
+        <%- (__("Sign In")) ?? '' %>
+      </label>
+      <label class="flex cursor-pointer items-center justify-center rounded-lg px-3 py-2.5 text-base-content/60 transition-colors hover:text-base-content has-checked:bg-base-100 has-checked:text-base-content has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
+        <input type="radio" class="sr-only" name="vega_tab" id="vega-tab-up" <% if (L.do == "up") { %>checked<% } %>>
+        <%- (__("Sign Up")) ?? '' %>
+      </label>
+    </div>
+    <!-- tabs -->
+  <% } %>
+
+  <!-- signin -->
+  <div class="group-has-[#vega-tab-up:checked]/vega:hidden">
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold tracking-tight"><%- (__("Sign In to your Account")) ?? '' %></h2>
+      <p class="mt-1.5 text-sm text-base-content/70"><%- (__("Sign in to pick up where you left off.")) ?? '' %></p>
+    </div>
+    <% if (isset(L.highlight)) { %>
+      <div class="alert alert-warning mb-5 rounded-xl" role="alert"><%- (L.highlight) ?? '' %></div>
+    <% } %>
+    <form class="js_ajax-forms flex flex-col gap-4" data-url="core/signin.php" method="POST">
+      <!-- username or email -->
+      <div class="w-full">
+        <div class="input input-lg h-13 items-center gap-3 rounded-xl text-base">
+          <span class="icon-[tabler--user] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+          <input type="text" class="grow" id="signin-username-email" name="username_email" placeholder='<%- (__("Email")) ?? '' %> <%- (__("or")) ?? '' %> <%- (__("Username")) ?? '' %>' required>
+        </div>
+        <label class="sr-only" for="signin-username-email"><%- (__("Email")) ?? '' %> <%- (__("or")) ?? '' %> <%- (__("Username")) ?? '' %></label>
+      </div>
+      <!-- username or email -->
+
+      <!-- password -->
+      <div class="w-full">
+        <div class="input input-lg h-13 items-center gap-3 rounded-xl text-base [&_.js_toggle-password]:text-base-content/50 [&_.js_toggle-password]:hover:text-base-content">
+          <span class="icon-[tabler--lock] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+          <input type="password" class="grow" id="signin-password" name="password" placeholder='<%- (__("Password")) ?? '' %>' required>
+          <%- _inc("__password_toggle.tpl", {}) %>
+        </div>
+        <label class="sr-only" for="signin-password"><%- (__("Password")) ?? '' %></label>
+      </div>
+      <!-- password -->
+
+      <!-- remember me -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <div class="flex items-center gap-2">
+          <input type="checkbox" class="checkbox checkbox-primary" name="remember" id="remember">
+          <label class="label-text text-base-content/80 p-0" for="remember"><%- (__("Remember me")) ?? '' %></label>
+        </div>
+        <a class="link link-primary font-medium" href="<%- (L.system?.["system_url"]) ?? '' %>/reset"><%- (__("Forgotten password?")) ?? '' %></a>
+      </div>
+      <!-- remember me -->
+
+      <!-- submit -->
+      <button type="submit" class="heroui button button--primary button--lg button--full-width h-13 rounded-[0.75rem] [--button-bg:var(--color-base-content)] [--button-bg-hover:color-mix(in_oklab,var(--color-base-content)_88%,transparent)] [--button-bg-pressed:color-mix(in_oklab,var(--color-base-content)_78%,transparent)] [--button-fg:var(--color-base-100)]"><%- (__("Sign In")) ?? '' %><span class="icon-[tabler--arrow-right] size-5 rtl:-scale-x-100" aria-hidden="true"></span></button>
+      <!-- submit -->
+
+      <!-- error -->
+      <div class="alert alert-danger alert-error hidden rounded-xl"></div>
+      <!-- error -->
+    </form>
+    <% if (L.system?.["social_login_enabled"]) { %>
+      <%- _inc("__social_login.tpl", { "_style": ("liquid"), "_or_pos": ("top"), "_margin": ("mt-6") }) %>
+    <% } %>
+    <% if (L.system?.["registration_enabled"]) { %>
+      <p class="mt-6 text-center text-sm text-base-content/70">
+        <%- (__("Do not have an account?")) ?? '' %> <label class="link link-primary cursor-pointer font-medium no-underline" for="vega-tab-up"><%- (__("Sign Up")) ?? '' %></label>
+      </p>
+    <% } %>
+  </div>
+  <!-- signin -->
+
+  <% if (L.system?.["registration_enabled"]) { %>
+    <!-- signup -->
+    <div class="hidden group-has-[#vega-tab-up:checked]/vega:block">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold tracking-tight"><%- (__("Create a new account")) ?? '' %></h2>
+        <p class="mt-1.5 text-sm text-base-content/70"><%- (__("Your space starts here")) ?? '' %></p>
+      </div>
+      <form class="js_ajax-forms flex flex-col gap-4" data-url="core/signup.php" method="POST">
+        <% if (!L.system?.["show_usernames_enabled"]) { %>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <!-- first name -->
+            <div class="w-full">
+              <input name="first_name" type="text" class="input input-lg h-13 rounded-xl text-base" id="signup-first-name" placeholder='<%- (__("First name")) ?? '' %>' required>
+              <label class="sr-only" for="signup-first-name"><%- (__("First name")) ?? '' %></label>
+            </div>
+            <!-- first name -->
+            <!-- last name -->
+            <div class="w-full">
+              <input name="last_name" type="text" class="input input-lg h-13 rounded-xl text-base" id="signup-last-name" placeholder='<%- (__("Last name")) ?? '' %>' required>
+              <label class="sr-only" for="signup-last-name"><%- (__("Last name")) ?? '' %></label>
+            </div>
+            <!-- last name -->
+          </div>
+        <% } %>
+        <!-- username -->
+        <div class="w-full">
+          <div class="input input-lg h-13 items-center gap-3 rounded-xl text-base">
+            <span class="icon-[tabler--at] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+            <input name="username" type="text" class="grow" id="signup-username" placeholder='<%- (__("Username")) ?? '' %>' required>
+          </div>
+          <label class="sr-only" for="signup-username"><%- (__("Username")) ?? '' %></label>
+        </div>
+        <!-- username -->
+        <!-- email -->
+        <div class="w-full">
+          <div class="input input-lg h-13 items-center gap-3 rounded-xl text-base">
+            <span class="icon-[tabler--mail] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+            <input name="email" type="email" class="grow" id="signup-email" placeholder='<%- (__("Email")) ?? '' %>' required>
+          </div>
+          <label class="sr-only" for="signup-email"><%- (__("Email")) ?? '' %></label>
+        </div>
+        <!-- email -->
+        <% if (L.system?.["activation_enabled"] && L.system?.["activation_type"] == "sms") { %>
+          <!-- phone -->
+          <div class="w-full">
+            <div class="input input-lg h-13 items-center gap-3 rounded-xl text-base">
+              <span class="icon-[tabler--phone] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+              <input name="phone" type="text" class="grow" id="signup-phone" placeholder='<%- (__("Phone number (e.g: +1234567890)")) ?? '' %>' required>
+            </div>
+            <label class="sr-only" for="signup-phone"><%- (__("Phone number")) ?? '' %></label>
+          </div>
+          <!-- phone -->
+        <% } %>
+        <!-- password -->
+        <div class="w-full">
+          <div class="input input-lg h-13 items-center gap-3 rounded-xl text-base [&_.js_toggle-password]:text-base-content/50 [&_.js_toggle-password]:hover:text-base-content">
+            <span class="icon-[tabler--lock] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+            <input name="password" type="password" class="grow" id="signup-password" placeholder='<%- (__("Password")) ?? '' %>' required>
+            <%- _inc("__password_toggle.tpl", {}) %>
+          </div>
+          <label class="sr-only" for="signup-password"><%- (__("Password")) ?? '' %></label>
+        </div>
+        <!-- password -->
+        <% if (L.system?.["invitation_enabled"]) { %>
+          <!-- invitation code -->
+          <div class="w-full">
+            <div class="input input-lg h-13 items-center gap-3 rounded-xl text-base">
+              <span class="icon-[tabler--ticket] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+              <input name="invitation_code" type="text" class="grow" id="signup-invitation-code" placeholder='<%- (__("Invitation Code (Optional)")) ?? '' %>' value="<%- (L.invitation_code) ?? '' %>">
+            </div>
+            <label class="sr-only" for="signup-invitation-code"><%- (__("Invitation Code (Optional)")) ?? '' %></label>
+          </div>
+          <!-- invitation code -->
+        <% } %>
+        <!-- custom fields -->
+        <% if (L.custom_fields) { %>
+          <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields), "_registration": (true), "_input_class": ("input w-full rounded-xl"), "_select_class": ("select w-full rounded-xl"), "_textarea_class": ("textarea w-full rounded-xl") }) %>
+        <% } %>
+        <!-- custom fields -->
+        <div class="js_hidden-section hidden space-y-4">
+          <%- _inc("__sign_form_extras.tpl", { "_floating": (false), "_select_class": ("select select-lg rounded-xl"), "_checkbox_class": ("checkbox checkbox-primary") }) %>
+        </div>
+        <!-- submit -->
+        <% if (L.oauth_app_id) { %>
+          <input type="hidden" name="oauth_app_id" value="<%- (L.oauth_app_id) ?? '' %>">
+        <% } %>
+        <button type="submit" class="heroui button button--primary button--lg button--full-width h-13 rounded-[0.75rem] [--button-bg:var(--color-base-content)] [--button-bg-hover:color-mix(in_oklab,var(--color-base-content)_88%,transparent)] [--button-bg-pressed:color-mix(in_oklab,var(--color-base-content)_78%,transparent)] [--button-fg:var(--color-base-100)]"><%- (__("Sign Up")) ?? '' %><span class="icon-[tabler--arrow-right] size-5 rtl:-scale-x-100" aria-hidden="true"></span></button>
+        <!-- submit -->
+        <!-- error -->
+        <div class="alert alert-danger alert-error hidden rounded-xl"></div>
+        <!-- error -->
+      </form>
+      <% if (L.system?.["social_login_enabled"]) { %>
+        <%- _inc("__social_login.tpl", { "_style": ("liquid"), "_or_pos": ("top"), "_margin": ("mt-6") }) %>
+      <% } %>
+      <p class="mt-6 text-center text-sm text-base-content/70">
+        <%- (__("Already have an account?")) ?? '' %> <label class="link link-primary cursor-pointer font-medium no-underline" for="vega-tab-in"><%- (__("Sign In")) ?? '' %></label>
+      </p>
+    </div>
+    <!-- signup -->
+  <% } %>
+</div>

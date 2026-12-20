@@ -1,0 +1,191 @@
+<!-- settings -->
+<form class="js_ajax-forms" data-url="admin/settings.php?edit=spam">
+  <div class="admin-settings-layout block">
+    <div class="admin-settings-form flex min-w-0 flex-col gap-4">
+      <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+        <div class="admin-settings-section flex flex-col gap-5 p-6">
+          <h3 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Spam Control")) ?? '' %></h3>
+          <div class="admin-setting-switch js_admin-setting-switch">
+            <div class="admin-setting-icon"><span class="icon-[tabler--shield-x] size-6" aria-hidden="true"></span></div>
+            <div>
+              <label class="admin-setting-label block text-sm font-medium leading-normal" for="spam_enabled"><%- (__("Spam Control")) ?? '' %></label>
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_enabled-help"><%- (__("Turn Spam Control On and Off. When off, members are not limited by their spam status, but hidden content stays hidden")) ?? '' %></div>
+            </div>
+            <div class="text-end">
+              <input type="checkbox" name="spam_enabled" id="spam_enabled" <% if (L.system?.["spam_enabled"]) { %>checked<% } %> class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-describedby="spam_enabled-help">
+            </div>
+          </div>
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="spam_default_mode"><%- (__("What Spammers Can Do")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <select class="select w-full" name="spam_default_mode" id="spam_default_mode" aria-describedby="spam_default_mode-help">
+                <option value="readonly"<% if (L.system?.["spam_default_mode"] == "readonly") { %> selected<% } %>><%- (__("Read-only")) ?? '' %></option>
+                <option value="shadow"<% if (L.system?.["spam_default_mode"] == "shadow") { %> selected<% } %>><%- (__("Shadow Ban")) ?? '' %></option>
+                <option value="ban"<% if (L.system?.["spam_default_mode"] == "ban") { %> selected<% } %>><%- (__("Ban")) ?? '' %></option>
+              </select>
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_default_mode-help">
+                <span class="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-2">
+                  <span><span class="badge badge-soft badge-info badge-sm rounded-full whitespace-nowrap"><%- (__("Read-only")) ?? '' %></span></span>
+                  <span><%- (__("They can sign in and browse, but can't post, comment, message or react")) ?? '' %></span>
+                  <span><span class="badge badge-soft badge-primary badge-sm rounded-full whitespace-nowrap"><%- (__("Shadow Ban")) ?? '' %></span></span>
+                  <span><%- (__("They can still post, but only they can see it")) ?? '' %></span>
+                  <span><span class="badge badge-soft badge-error badge-sm rounded-full whitespace-nowrap"><%- (__("Ban")) ?? '' %></span></span>
+                  <span><%- (__("They can't use the site")) ?? '' %></span>
+                </span>
+                <span class="mt-3 block"><%- (__("You can choose a different mode for each account")) ?? '' %></span>
+              </div>
+            </div>
+          </div>
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="spam_purge_days"><%- (__("Delete Hidden Content After")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <input type="number" min="0" class="input w-full" name="spam_purge_days" id="spam_purge_days" value="<%- (L.system?.["spam_purge_days"]) ?? '' %>" aria-describedby="spam_purge_days-help">
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_purge_days-help"><%- (__("Days to keep the hidden content of spammers and content marked as spam before deleting it for good (0 to keep it). Content on hold is never deleted")) ?? '' %></div>
+            </div>
+          </div>
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="spam_reports_threshold"><%- (__("Spam Reports to Flag an Account")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <input type="number" min="0" class="input w-full" name="spam_reports_threshold" id="spam_reports_threshold" value="<%- (L.system?.["spam_reports_threshold"]) ?? '' %>" aria-describedby="spam_reports_threshold-help">
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_reports_threshold-help"><%- (__("Spam reports from different members that move an account to Suspected (0 to turn off). Reports from new, suspected and spammer accounts don't count")) ?? '' %></div>
+            </div>
+          </div>
+          <div class="admin-setting-switch js_admin-setting-switch">
+            <div class="admin-setting-icon"><span class="icon-[tabler--message-question] size-6" aria-hidden="true"></span></div>
+            <div>
+              <label class="admin-setting-label block text-sm font-medium leading-normal" for="spam_appeals_enabled"><%- (__("Review Requests")) ?? '' %></label>
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_appeals_enabled-help"><%- (__("Let read-only spammers ask for a review once each time they are restricted")) ?? '' %></div>
+            </div>
+            <div class="text-end">
+              <input type="checkbox" name="spam_appeals_enabled" id="spam_appeals_enabled" <% if (L.system?.["spam_appeals_enabled"]) { %>checked<% } %> class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-describedby="spam_appeals_enabled-help">
+            </div>
+          </div>
+          <div class="admin-setting-switch js_admin-setting-switch">
+            <div class="admin-setting-icon"><span class="icon-[tabler--rosette-discount-check] size-6" aria-hidden="true"></span></div>
+            <div>
+              <label class="admin-setting-label block text-sm font-medium leading-normal" for="spam_trust_verified"><%- (__("Trust Verified Accounts")) ?? '' %></label>
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_trust_verified-help"><%- (__("Verified accounts are never limited or flagged automatically")) ?? '' %></div>
+            </div>
+            <div class="text-end">
+              <input type="checkbox" name="spam_trust_verified" id="spam_trust_verified" <% if (L.system?.["spam_trust_verified"]) { %>checked<% } %> class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-describedby="spam_trust_verified-help">
+            </div>
+          </div>
+          <div class="admin-setting-switch js_admin-setting-switch">
+            <div class="admin-setting-icon"><span class="icon-[tabler--crown] size-6" aria-hidden="true"></span></div>
+            <div>
+              <label class="admin-setting-label block text-sm font-medium leading-normal" for="spam_trust_pro"><%- (__("Trust Pro Members")) ?? '' %></label>
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_trust_pro-help"><%- (__("Members with an active package are never limited or flagged automatically")) ?? '' %></div>
+            </div>
+            <div class="text-end">
+              <input type="checkbox" name="spam_trust_pro" id="spam_trust_pro" <% if (L.system?.["spam_trust_pro"]) { %>checked<% } %> class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-describedby="spam_trust_pro-help">
+            </div>
+          </div>
+        </div>
+        <div class="admin-settings-section flex flex-col gap-5 p-6">
+          <h3 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("New Accounts")) ?? '' %></h3>
+          <div class="admin-setting-switch js_admin-setting-switch">
+            <div class="admin-setting-icon"><span class="icon-[tabler--user-plus] size-6" aria-hidden="true"></span></div>
+            <div>
+              <label class="admin-setting-label block text-sm font-medium leading-normal" for="spam_probation_enabled"><%- (__("New Account Limits")) ?? '' %></label>
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_probation_enabled-help"><%- (__("Limit new accounts until they are a few days old and have a few approved posts. Applies to accounts that sign up after you turn it on")) ?? '' %></div>
+            </div>
+            <div class="text-end">
+              <input type="checkbox" name="spam_probation_enabled" id="spam_probation_enabled" <% if (L.system?.["spam_probation_enabled"]) { %>checked<% } %> class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-describedby="spam_probation_enabled-help">
+            </div>
+          </div>
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="spam_probation_days"><%- (__("Limited For")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <input type="number" min="0" class="input w-full" name="spam_probation_days" id="spam_probation_days" value="<%- (L.system?.["spam_probation_days"]) ?? '' %>" aria-describedby="spam_probation_days-help">
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_probation_days-help"><%- (__("Days after sign up")) ?? '' %></div>
+            </div>
+          </div>
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="spam_probation_posts"><%- (__("Approved Posts Needed")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <input type="number" min="0" class="input w-full" name="spam_probation_posts" id="spam_probation_posts" value="<%- (L.system?.["spam_probation_posts"]) ?? '' %>" aria-describedby="spam_probation_posts-help">
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_probation_posts-help"><%- (__("The limits end when both the days and the approved posts are reached")) ?? '' %></div>
+            </div>
+          </div>
+          <div class="admin-setting-switch js_admin-setting-switch">
+            <div class="admin-setting-icon"><span class="icon-[tabler--link] size-6" aria-hidden="true"></span></div>
+            <div>
+              <label class="admin-setting-label block text-sm font-medium leading-normal" for="spam_probation_links"><%- (__("Hold Links")) ?? '' %></label>
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_probation_links-help"><%- (__("Posts with links need approval and comments can't have links")) ?? '' %></div>
+            </div>
+            <div class="text-end">
+              <input type="checkbox" name="spam_probation_links" id="spam_probation_links" <% if (L.system?.["spam_probation_links"]) { %>checked<% } %> class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-describedby="spam_probation_links-help">
+            </div>
+          </div>
+          <div class="admin-setting-switch js_admin-setting-switch">
+            <div class="admin-setting-icon"><span class="icon-[tabler--article] size-6" aria-hidden="true"></span></div>
+            <div>
+              <label class="admin-setting-label block text-sm font-medium leading-normal" for="spam_probation_blogs"><%- (__("Hold Blogs")) ?? '' %></label>
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_probation_blogs-help"><%- (__("New blogs need approval")) ?? '' %></div>
+            </div>
+            <div class="text-end">
+              <input type="checkbox" name="spam_probation_blogs" id="spam_probation_blogs" <% if (L.system?.["spam_probation_blogs"]) { %>checked<% } %> class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-describedby="spam_probation_blogs-help">
+            </div>
+          </div>
+          <div class="admin-setting-switch js_admin-setting-switch">
+            <div class="admin-setting-icon"><span class="icon-[tabler--message-user] size-6" aria-hidden="true"></span></div>
+            <div>
+              <label class="admin-setting-label block text-sm font-medium leading-normal" for="spam_probation_chat_friends"><%- (__("Message Friends Only")) ?? '' %></label>
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_probation_chat_friends-help"><%- (__("New accounts can only start conversations with their friends")) ?? '' %></div>
+            </div>
+            <div class="text-end">
+              <input type="checkbox" name="spam_probation_chat_friends" id="spam_probation_chat_friends" <% if (L.system?.["spam_probation_chat_friends"]) { %>checked<% } %> class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-describedby="spam_probation_chat_friends-help">
+            </div>
+          </div>
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="spam_probation_max_posts_hour"><%- (__("Max Posts Per Hour")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <input type="number" min="0" class="input w-full" name="spam_probation_max_posts_hour" id="spam_probation_max_posts_hour" value="<%- (L.system?.["spam_probation_max_posts_hour"]) ?? '' %>" aria-describedby="spam_probation_max_posts_hour-help">
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_probation_max_posts_hour-help"><%- (__("For new accounts (0 to use the site limit)")) ?? '' %></div>
+            </div>
+          </div>
+          <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+            <label class="label-text" for="spam_probation_max_comments_hour"><%- (__("Max Comments Per Hour")) ?? '' %></label>
+            <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+              <input type="number" min="0" class="input w-full" name="spam_probation_max_comments_hour" id="spam_probation_max_comments_hour" value="<%- (L.system?.["spam_probation_max_comments_hour"]) ?? '' %>" aria-describedby="spam_probation_max_comments_hour-help">
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_probation_max_comments_hour-help"><%- (__("For new accounts (0 to use the site limit)")) ?? '' %></div>
+            </div>
+          </div>
+        </div>
+        <div class="admin-settings-section flex flex-col gap-5 p-6">
+          <h3 class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title"><%- (__("Search Engines")) ?? '' %></h3>
+          <div class="admin-setting-switch js_admin-setting-switch">
+            <div class="admin-setting-icon"><span class="icon-[tabler--link-off] size-6" aria-hidden="true"></span></div>
+            <div>
+              <label class="admin-setting-label block text-sm font-medium leading-normal" for="spam_nofollow_enabled"><%- (__("No Follow Member Links")) ?? '' %></label>
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_nofollow_enabled-help"><%- (__("Links that members post don't pass ranking to other websites, so spammers gain nothing from them")) ?? '' %></div>
+            </div>
+            <div class="text-end">
+              <input type="checkbox" name="spam_nofollow_enabled" id="spam_nofollow_enabled" <% if (L.system?.["spam_nofollow_enabled"]) { %>checked<% } %> class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-describedby="spam_nofollow_enabled-help">
+            </div>
+          </div>
+          <div class="admin-setting-switch js_admin-setting-switch">
+            <div class="admin-setting-icon"><span class="icon-[tabler--eye-off] size-6" aria-hidden="true"></span></div>
+            <div>
+              <label class="admin-setting-label block text-sm font-medium leading-normal" for="spam_noindex_enabled"><%- (__("Hide Untrusted Accounts From Search Engines")) ?? '' %></label>
+              <div class="admin-setting-help text-sm leading-relaxed" id="spam_noindex_enabled-help"><%- (__("Profiles, posts and blogs of new, suspected and spammer accounts are not indexed and are left out of the sitemap")) ?? '' %></div>
+            </div>
+            <div class="text-end">
+              <input type="checkbox" name="spam_noindex_enabled" id="spam_noindex_enabled" <% if (L.system?.["spam_noindex_enabled"]) { %>checked<% } %> class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-describedby="spam_noindex_enabled-help">
+            </div>
+          </div>
+        </div>
+        <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+          <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+            <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+            <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+          </div>
+          <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+            <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</form>
+<!-- settings -->

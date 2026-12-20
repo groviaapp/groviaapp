@@ -1,0 +1,34 @@
+<% if (L._mode == "post") { %>
+  <div class="mx-4 flex items-center gap-3 rounded-2xl border border-base-300 bg-base-100 p-3 <% if (L._combo) { %>mt-3<% } %>">
+    <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden="true">
+      <% if (L._file?.["type"]) { %>
+        <span class="text-xs font-semibold"><%- (L._file?.["type"]) ?? '' %></span>
+      <% } else { %>
+        <span class="icon-[tabler--file] size-6"></span>
+      <% } %>
+    </span>
+    <span class="min-w-0 grow">
+      <span class="block truncate text-sm font-semibold" title="<% if (L._file?.["name"]) { %><%- (L._file?.["name"]) ?? '' %><% } else { %><%- (__("Download File")) ?? '' %><% } %>"><% if (L._file?.["name"]) { %><%- (L._file?.["name"]) ?? '' %><% } else { %><%- (__("Download File")) ?? '' %><% } %></span>
+      <% if (L._file?.["type"] || L._file?.["size_formatted"]) { %>
+        <span class="mt-0.5 block truncate text-xs text-base-content/55" title="<% if (L._file?.["type"]) { %><%- (L._file?.["type"]) ?? '' %><% } %><% if (L._file?.["type"] && L._file?.["size_formatted"]) { %> · <% } %><% if (L._file?.["size_formatted"]) { %><%- (L._file?.["size_formatted"]) ?? '' %><% } %>"><% if (L._file?.["type"]) { %><%- (L._file?.["type"]) ?? '' %><% } %><% if (L._file?.["type"] && L._file?.["size_formatted"]) { %> · <% } %><% if (L._file?.["size_formatted"]) { %><%- (L._file?.["size_formatted"]) ?? '' %><% } %></span>
+      <% } %>
+    </span>
+    <%- (L._action) ?? '' %>
+  </div>
+<% } else { %>
+  <a class="flex w-full items-center gap-3 rounded-2xl border border-base-300 bg-base-100 p-2 text-base-content! transition-colors hover:bg-base-200" href="<%- (L._href) ?? '' %>" target="_blank"<% if (L._file?.["name"]) { %> download="<%- (L._file?.["name"]) ?? '' %>"<% } else { %> download<% } %>>
+    <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden="true">
+      <% if (L._file?.["type"]) { %>
+        <span class="text-xs font-semibold"><%- (L._file?.["type"]) ?? '' %></span>
+      <% } else { %>
+        <span class="icon-[tabler--file] size-5"></span>
+      <% } %>
+    </span>
+    <span class="min-w-0 grow">
+      <span class="block truncate text-sm font-semibold" title="<% if (L._file?.["name"]) { %><%- (L._file?.["name"]) ?? '' %><% } else { %><%- (__("Download File")) ?? '' %><% } %>"><% if (L._file?.["name"]) { %><%- (L._file?.["name"]) ?? '' %><% } else { %><%- (__("Download File")) ?? '' %><% } %></span>
+      <% if (L._file?.["type"] || L._file?.["size_formatted"]) { %>
+        <span class="mt-0.5 block truncate text-xs text-base-content/55" title="<% if (L._file?.["type"]) { %><%- (L._file?.["type"]) ?? '' %><% } %><% if (L._file?.["type"] && L._file?.["size_formatted"]) { %> · <% } %><% if (L._file?.["size_formatted"]) { %><%- (L._file?.["size_formatted"]) ?? '' %><% } %>"><% if (L._file?.["type"]) { %><%- (L._file?.["type"]) ?? '' %><% } %><% if (L._file?.["type"] && L._file?.["size_formatted"]) { %> · <% } %><% if (L._file?.["size_formatted"]) { %><%- (L._file?.["size_formatted"]) ?? '' %><% } %></span>
+      <% } %>
+    </span>
+  </a>
+<% } %>

@@ -1,0 +1,36 @@
+<%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--shield]"), "_title": (__("Moderation")) }) %>
+<div class="modal__body flex flex-col gap-4">
+  <%- _inc("__live_moderation_tabs.tpl", { "_tab": ("restrictions") }) %>
+  <% if (L.restrictions) { %>
+    <ul class="flex flex-col divide-y divide-base-300">
+      <% { const __entries_1 = _each(L.restrictions); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.restriction = __v_1;  L.__loop_restriction = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <li class="py-2.5" id="live-restriction-<%- (L.restriction?.["user_id"]) ?? '' %>">
+          <form class="js_ajax-forms flex items-center gap-3" data-url="live/moderate.php?do=unrestrict&host_type=<%- (L.host_type) ?? '' %>&host_id=<%- (L.host_id) ?? '' %>&user_id=<%- (L.restriction?.["user_id"]) ?? '' %>">
+            <a class="block size-10 shrink-0 rounded-full bg-cover bg-center" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.restriction?.["user_name"]) ?? '' %>" style="background-image:url(<%- (L.restriction?.["user_picture"]) ?? '' %>);" aria-label="<%- (L.restriction?.["user_fullname"]) ?? '' %>"></a>
+            <div class="min-w-0 flex-1">
+              <a class="block truncate text-sm font-semibold text-base-content!" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.restriction?.["user_name"]) ?? '' %>" title="<%- (L.restriction?.["user_fullname"]) ?? '' %>"><%- (L.restriction?.["user_fullname"]) ?? '' %></a>
+              <div class="text-xs text-base-content/60">
+                <% if (L.restriction?.["type"] == "timeout") { %>
+                  <%- (__("Timed out")) ?? '' %>
+                <% } else if (L.restriction?.["type"] == "mute") { %>
+                  <%- (__("Muted")) ?? '' %>
+                <% } else if (L.restriction?.["type"] == "kick") { %>
+                  <%- (__("Kicked")) ?? '' %>
+                <% } else { %>
+                  <%- (__("Banned")) ?? '' %>
+                <% } %>
+                &middot; <span class="js_moment" data-time="<%- (L.restriction?.["time"]) ?? '' %>"><%- (L.restriction?.["time"]) ?? '' %></span>
+              </div>
+            </div>
+            <button type="submit" class="button button--tertiary text-base-content button--sm shrink-0 rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Remove")) ?? '' %></button>
+          </form>
+        </li>
+      <% } } } %>
+    </ul>
+  <% } else { %>
+    <div class="flex flex-col items-center justify-center gap-2 py-8 text-center text-sm text-base-content/60">
+      <span class="icon-[tabler--user-check] size-8" aria-hidden="true"></span>
+      <%- (__("No restricted users")) ?? '' %>
+    </div>
+  <% } %>
+</div>

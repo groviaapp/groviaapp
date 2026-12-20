@@ -1,0 +1,154 @@
+<div class="min-w-0 space-y-5">
+  <!-- panel [merits] -->
+  <% if (L.view == "" && L.system?.["merits_enabled"] && L.system?.["merits_widgets_statistics"] && L.profile?.["user_id"] == L.user?._data?.["user_id"]) { %>
+    <%- _inc("__merits_balance.tpl", {}) %>
+  <% } %>
+  <!-- panel [merits] -->
+
+  <!-- photos -->
+  <% if (L.profile?.["photos"]) { %>
+    <section class="card overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+      <%- _inc("__card_header.tpl", { "_card_title": (__("Photos")), "_card_url": (((L.system?.["system_url"]) + "/" + (L.profile?.["user_name"]) + "/photos")), "_card_label": (__("See All")) }) %>
+      <div class="card-body gap-4 rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 p-4">
+        <ul class="grid grid-cols-3 gap-0.5 overflow-hidden rounded-box">
+          <% { const __entries_1 = _each(L.profile?.["photos"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.photo = __v_1;  L.__loop_photo = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+            <%- _inc("__profile_media.tpl", { "_kind": ("photo"), "_context": ("photos"), "_small": (true) }) %>
+          <% } } } %>
+        </ul>
+      </div>
+    </section>
+  <% } %>
+  <!-- photos -->
+
+  <!-- friends -->
+  <% if (L.profile?.["friends_count"] > 0 && L.profile?.["friends"]) { %>
+    <section class="card hidden overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300 lg:flex">
+      <%- _inc("__card_header.tpl", { "_card_title": (__("Friends")), "_card_url": (((L.system?.["system_url"]) + "/" + (L.profile?.["user_name"]) + "/friends")), "_card_label": (__("See All")) }) %>
+      <div class="card-body gap-4 rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 p-4">
+        <div class="grid grid-cols-3 gap-2">
+          <% { const __entries_2 = _each(L.profile?.["friends"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._friend = __v_2;  L.__loop__friend = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+            <a class="group flex min-w-0 flex-col rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-3xl bg-[#F9F9F9] p-1.5 text-center text-base-content! transition-colors hover:bg-base-200 hover:text-primary! dark:bg-base-200 dark:hover:bg-base-300" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._friend?.["user_name"]) ?? '' %>">
+              <span class="block overflow-hidden rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl"><img class="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-105" src="<%- (L._friend?.["user_picture"]) ?? '' %>" alt="" loading="lazy" /></span>
+              <span class="w-full truncate px-0.5 pt-2 pb-1 text-xs font-medium" title="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L._friend?.["user_name"]) ?? '' %><% } else { %><%- (L._friend?.["user_firstname"]) ?? '' %> <%- (L._friend?.["user_lastname"]) ?? '' %><% } %>">
+                <% if (L.system?.["show_usernames_enabled"]) { %><%- (L._friend?.["user_name"]) ?? '' %><% } else { %><%- (L._friend?.["user_firstname"]) ?? '' %> <%- (L._friend?.["user_lastname"]) ?? '' %><% } %>
+              </span>
+            </a>
+          <% } } } %>
+        </div>
+      </div>
+    </section>
+  <% } %>
+  <!-- friends -->
+
+  <!-- subscribers -->
+  <% if (L.profile?.["subscribers_count"] > 0) { %>
+    <section class="card hidden overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300 lg:flex">
+      <% const __capPrev_3 = __append; let __capBuf_3 = ''; __append = (s) => { __capBuf_3 += (s ?? ''); }; %><%- (__("See All")) ?? '' %><% __append = __capPrev_3; L._panel_label = __capBuf_3; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_panel_label"] = __capBuf_3; } %>
+      <%- _inc("__card_header.tpl", { "_card_title": (__("Subscribers")), "_card_url": (((L.system?.["system_url"]) + "/" + (L.profile?.["user_name"]) + "/subscribers")), "_card_label": (L._panel_label) }) %>
+      <div class="card-body gap-4 rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 p-4">
+        <div class="grid grid-cols-3 gap-2">
+          <% { const __entries_4 = _each(L.profile?.["subscribers"]); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L._subscriber = __v_4;  L.__loop__subscriber = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+            <a class="group flex min-w-0 flex-col rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-3xl bg-[#F9F9F9] p-1.5 text-center text-base-content! transition-colors hover:bg-base-200 hover:text-primary! dark:bg-base-200 dark:hover:bg-base-300" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._subscriber?.["user_name"]) ?? '' %>">
+              <span class="block overflow-hidden rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl"><img class="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-105" src="<%- (L._subscriber?.["user_picture"]) ?? '' %>" alt="" loading="lazy" /></span>
+              <span class="w-full truncate px-0.5 pt-2 pb-1 text-xs font-medium" title="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L._subscriber?.["user_name"]) ?? '' %><% } else { %><%- (L._subscriber?.["user_firstname"]) ?? '' %> <%- (L._subscriber?.["user_lastname"]) ?? '' %><% } %>">
+                <% if (L.system?.["show_usernames_enabled"]) { %><%- (L._subscriber?.["user_name"]) ?? '' %><% } else { %><%- (L._subscriber?.["user_firstname"]) ?? '' %> <%- (L._subscriber?.["user_lastname"]) ?? '' %><% } %>
+              </span>
+            </a>
+          <% } } } %>
+        </div>
+      </div>
+    </section>
+  <% } %>
+  <!-- subscribers -->
+
+  <!-- pages -->
+  <% if (L.system?.["pages_enabled"] && count(L.profile?.["pages"]) > 0) { %>
+    <section class="card hidden overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300 lg:flex">
+      <%- _inc("__card_header.tpl", { "_card_title": (__("Pages")), "_card_url": (((L.system?.["system_url"]) + "/" + (L.profile?.["user_name"]) + "/pages")), "_card_label": (__("See All")) }) %>
+      <div class="card-body gap-4 rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 p-4">
+        <div class="grid grid-cols-3 gap-2">
+          <% { const __entries_5 = _each(L.profile?.["pages"]); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L._page = __v_5;  L.__loop__page = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+            <a class="group flex min-w-0 flex-col rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-3xl bg-[#F9F9F9] p-1.5 text-center text-base-content! transition-colors hover:bg-base-200 hover:text-primary! dark:bg-base-200 dark:hover:bg-base-300" href="<%- (L.system?.["system_url"]) ?? '' %>/pages/<%- (L._page?.["page_name"]) ?? '' %>">
+              <span class="block overflow-hidden rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl"><img class="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-105" src="<%- (L._page?.["page_picture"]) ?? '' %>" alt="<%- (L._page?.["page_title"]) ?? '' %>" loading="lazy" /></span>
+              <span class="w-full truncate px-0.5 pt-2 pb-1 text-xs font-medium" title="<%- (L._page?.["page_title"]) ?? '' %>"><%- (L._page?.["page_title"]) ?? '' %></span>
+            </a>
+          <% } } } %>
+        </div>
+      </div>
+    </section>
+  <% } %>
+  <!-- pages -->
+
+  <!-- groups -->
+  <% if (L.system?.["groups_enabled"] && count(L.profile?.["groups"]) > 0) { %>
+    <section class="card hidden overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300 lg:flex">
+      <%- _inc("__card_header.tpl", { "_card_title": (__("Groups")), "_card_url": (((L.system?.["system_url"]) + "/" + (L.profile?.["user_name"]) + "/groups")), "_card_label": (__("See All")) }) %>
+      <div class="card-body gap-4 rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 p-4">
+        <div class="grid grid-cols-3 gap-2">
+          <% { const __entries_6 = _each(L.profile?.["groups"]); if (__entries_6.length > 0) { for (let __idx_6 = 0; __idx_6 < __entries_6.length; __idx_6++) { const [__k_6, __v_6] = __entries_6[__idx_6]; L._group = __v_6;  L.__loop__group = { index: __idx_6, iteration: __idx_6 + 1, first: __idx_6 === 0, last: __idx_6 === __entries_6.length - 1, total: __entries_6.length, key: __k_6 }; %>
+            <a class="group flex min-w-0 flex-col rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-3xl bg-[#F9F9F9] p-1.5 text-center text-base-content! transition-colors hover:bg-base-200 hover:text-primary! dark:bg-base-200 dark:hover:bg-base-300" href="<%- (L.system?.["system_url"]) ?? '' %>/groups/<%- (L._group?.["group_name"]) ?? '' %>">
+              <span class="block overflow-hidden rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl"><img class="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-105" src="<%- (L._group?.["group_picture"]) ?? '' %>" alt="<%- (L._group?.["group_title"]) ?? '' %>" loading="lazy" /></span>
+              <span class="w-full truncate px-0.5 pt-2 pb-1 text-xs font-medium" title="<%- (L._group?.["group_title"]) ?? '' %>"><%- (L._group?.["group_title"]) ?? '' %></span>
+            </a>
+          <% } } } %>
+        </div>
+      </div>
+    </section>
+  <% } %>
+  <!-- groups -->
+
+  <!-- events -->
+  <% if (L.system?.["events_enabled"] && count(L.profile?.["events"]) > 0) { %>
+    <section class="card hidden overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300 lg:flex">
+      <%- _inc("__card_header.tpl", { "_card_title": (__("Events")), "_card_url": (((L.system?.["system_url"]) + "/" + (L.profile?.["user_name"]) + "/events")), "_card_label": (__("See All")) }) %>
+      <div class="card-body gap-4 rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 p-4">
+        <div class="grid grid-cols-3 gap-2">
+          <% { const __entries_7 = _each(L.profile?.["events"]); if (__entries_7.length > 0) { for (let __idx_7 = 0; __idx_7 < __entries_7.length; __idx_7++) { const [__k_7, __v_7] = __entries_7[__idx_7]; L._event = __v_7;  L.__loop__event = { index: __idx_7, iteration: __idx_7 + 1, first: __idx_7 === 0, last: __idx_7 === __entries_7.length - 1, total: __entries_7.length, key: __k_7 }; %>
+            <a class="group flex min-w-0 flex-col rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-3xl bg-[#F9F9F9] p-1.5 text-center text-base-content! transition-colors hover:bg-base-200 hover:text-primary! dark:bg-base-200 dark:hover:bg-base-300" href="<%- (L.system?.["system_url"]) ?? '' %>/events/<%- (L._event?.["event_id"]) ?? '' %>">
+              <span class="block overflow-hidden rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl"><img class="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-105" src="<%- (L._event?.["event_picture"]) ?? '' %>" alt="<%- (L._event?.["event_title"]) ?? '' %>" loading="lazy" /></span>
+              <span class="w-full truncate px-0.5 pt-2 pb-1 text-xs font-medium" title="<%- (L._event?.["event_title"]) ?? '' %>"><%- (L._event?.["event_title"]) ?? '' %></span>
+            </a>
+          <% } } } %>
+        </div>
+      </div>
+    </section>
+  <% } %>
+  <!-- events -->
+
+  <!-- gifts transactions -->
+  <% if (L.system?.["gifts_enabled"] && L.profile?.["gift_transactions"]) { %>
+    <section class="card hidden overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300 lg:flex">
+      <%- _inc("__card_header.tpl", { "_card_title": (__("Gifts")) }) %>
+      <div class="card-body gap-4 rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 p-4">
+        <ul class="grid grid-cols-3 gap-2">
+          <% { const __entries_8 = _each(L.profile?.["gift_transactions"]); if (__entries_8.length > 0) { for (let __idx_8 = 0; __idx_8 < __entries_8.length; __idx_8++) { const [__k_8, __v_8] = __entries_8[__idx_8]; L.gift_transaction = __v_8;  L.__loop_gift_transaction = { index: __idx_8, iteration: __idx_8 + 1, first: __idx_8 === 0, last: __idx_8 === __entries_8.length - 1, total: __entries_8.length, key: __k_8 }; %>
+            <li class="min-w-0">
+              <a class="group flex h-full min-w-0 flex-col rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-3xl bg-[#F9F9F9] p-1.5 pb-2 text-center text-base-content! transition-colors hover:bg-base-200 hover:text-primary! dark:bg-base-200 dark:hover:bg-base-300" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.gift_transaction?.["user_name"]) ?? '' %>">
+                <span class="relative block">
+                  <span class="block overflow-hidden rounded-xl corner-squircle supports-[corner-shape:squircle]:rounded-2xl bg-base-100">
+                    <img class="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-105" src="<%- (L.gift_transaction?.["image"]) ?? '' %>" alt="" loading="lazy" />
+                  </span>
+                  <img class="absolute start-1/2 -bottom-3 size-7 -translate-x-1/2 rounded-full object-cover ring-2 ring-base-100 rtl:translate-x-1/2" src="<%- (L.gift_transaction?.["user_picture"]) ?? '' %>" alt="" loading="lazy" />
+                </span>
+                <span class="mt-4 w-full truncate px-0.5 text-xs font-medium" title="<%- (L.gift_transaction?.["user_fullname"]) ?? '' %>"><%- (L.gift_transaction?.["user_fullname"]) ?? '' %></span>
+                <% if (L.gift_transaction?.["points"]) { %>
+                  <span class="mt-0.5 inline-flex items-center justify-center gap-1 text-[0.6875rem] font-medium text-base-content/60 tabular-nums">
+                    <span class="icon-[tabler--coins] size-3.5 text-warning" aria-hidden="true"></span>
+                    <%- (L.gift_transaction?.["points"]) ?? '' %> <%- (__("Points")) ?? '' %>
+                  </span>
+                <% } %>
+              </a>
+            </li>
+          <% } } } %>
+        </ul>
+      </div>
+    </section>
+  <% } %>
+  <!-- gifts transactions -->
+
+  <!-- mini footer -->
+  <div class="hidden lg:block">
+    <%- _inc("_footer_mini.tpl", {}) %>
+  </div>
+  <!-- mini footer -->
+</div>

@@ -1,0 +1,51 @@
+<%
+  const __hasLatLng = L.latitude !== undefined && L.latitude !== null && L.latitude !== '' && L.longitude !== undefined && L.longitude !== null && L.longitude !== '' && Number.isFinite(Number(L.latitude)) && Number.isFinite(Number(L.longitude)) && (Number(L.latitude) !== 0 || Number(L.longitude) !== 0);
+  const __latNum = __hasLatLng ? Number(L.latitude) : 0;
+  const __lngNum = __hasLatLng ? Number(L.longitude) : 0;
+  const __latStr = __latNum.toFixed(7);
+  const __lngStr = __lngNum.toFixed(7);
+  const __locDecoded = html_entity_decode(L.location || '');
+  const __locEncoded = encodeURIComponent(__locDecoded || 'Lagos, Nigeria');
+  const __hasGoogleKey = Boolean(L.system?.["geolocation_key"] && String(L.system["geolocation_key"]).trim());
+  const __bboxMinLng = (__lngNum - 0.01).toFixed(7);
+  const __bboxMinLat = (__latNum - 0.01).toFixed(7);
+  const __bboxMaxLng = (__lngNum + 0.01).toFixed(7);
+  const __bboxMaxLat = (__latNum + 0.01).toFixed(7);
+  const __titleEsc = _mod(L._title || __locDecoded || __('Map'), 'escape');
+%>
+<% if (L.system?.["geolocation_provider"] == "openstreetmap") { %>
+  <% if (__hasLatLng) { %>
+    <!-- map -->
+    <div class="<%- (L._class) ?? '' %>">
+      <iframe class="<%- (L._frame_class) ?? '' %>" loading="lazy" title="<%- __titleEsc %>" src="https://www.openstreetmap.org/export/embed.html?bbox=<%- __bboxMinLng %>%2C<%- __bboxMinLat %>%2C<%- __bboxMaxLng %>%2C<%- __bboxMaxLat %>&amp;layer=mapnik&amp;marker=<%- __latStr %>%2C<%- __lngStr %>"></iframe>
+    </div>
+    <!-- map -->
+  <% } else if (__locDecoded) { %>
+    <!-- map (key-free KiviCare-style embed when coordinates aren't stored yet) -->
+    <div class="<%- (L._class) ?? '' %>">
+      <iframe class="<%- (L._frame_class) ?? '' %>" loading="lazy" title="<%- __titleEsc %>" src="https://maps.google.com/maps?q=<%- __locEncoded %>&amp;t=m&amp;z=12&amp;output=embed&amp;iwloc=near"></iframe>
+    </div>
+    <!-- map -->
+  <% } else if (!L._no_link) { %>
+    <!-- map link -->
+    <div class="<%- (L._link_class) ?? '' %>">
+      <a class="inline-flex min-w-0 items-center gap-1.5 text-sm font-medium text-primary hover:underline" href="https://www.openstreetmap.org/search?query=<%- __locEncoded %>" target="_blank" rel="noopener">
+        <span class="icon-[tabler--map-pin] size-4 shrink-0" aria-hidden="true"></span><%- (__("View on Map")) ?? '' %>
+      </a>
+    </div>
+    <!-- map link -->
+  <% } %>
+<% } else if (__hasGoogleKey) { %>
+  <!-- map (authenticated Google Maps Embed API) -->
+  <div class="<%- (L._class) ?? '' %>">
+    <iframe class="<%- (L._frame_class) ?? '' %>" loading="lazy" title="<%- __titleEsc %>" src="https://www.google.com/maps/embed/v1/place?key=<%- encodeURIComponent(String(L.system["geolocation_key"]).trim()) %>&amp;q=<%- __locEncoded %>"></iframe>
+  </div>
+  <!-- map -->
+<% } else { %>
+  <!-- map (KiviCare key-free Google Maps embed fallback — never shows API-key rejection error) -->
+  <div class="<%- (L._class) ?? '' %>">
+    <iframe class="<%- (L._frame_class) ?? '' %>" loading="lazy" title="<%- __titleEsc %>" src="https://maps.google.com/maps?q=<%- __hasLatLng ? `${__latStr},${__lngStr}` : __locEncoded %>&amp;t=m&amp;z=12&amp;output=embed&amp;iwloc=near"></iframe>
+  </div>
+  <!-- map -->
+<% } %>
+

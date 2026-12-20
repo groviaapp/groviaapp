@@ -1,0 +1,250 @@
+<%- _inc("_head.tpl", {}) %>
+<%- _inc("_header.tpl", {}) %>
+
+<!-- page content -->
+<div class="pb-8 sm:pb-12">
+
+  <!-- page heading -->
+  <% if (L.view == "find") { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("People")), "_text": (__("Browse people matching your search")), "_image": ("people.svg") }) %>
+  <% } else if (L.view == "friend_requests") { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("People")), "_text": (__("Review the people who want to connect with you")), "_image": ("people.svg") }) %>
+  <% } else if (L.view == "sent_requests") { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("People")), "_text": (__("Track the requests you have sent")), "_image": ("people.svg") }) %>
+  <% } else { %>
+    <%- _inc("__page_header.tpl", { "_title": (__("People")), "_text": (__("Discover members and make new connections")), "_image": ("people.svg") }) %>
+  <% } %>
+  <!-- page heading -->
+
+  <!-- tabs -->
+  <nav class="tabs tabs-bordered mt-6 gap-2 sm:gap-6 border-b border-base-300" aria-label='<%- (__("People")) ?? '' %>'>
+    <a class="tab -mb-px h-11 flex-1 justify-center gap-1.5 px-0 text-sm sm:flex-none sm:shrink-0 sm:justify-start font-medium<% if (L.view == "" || L.view == "find") { %> tab-active border-primary! text-primary!<% } else { %> border-transparent! text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/people" <% if (L.view == "") { %>aria-current="page" <% } %>>
+      <span class="icon-[tabler--sparkles] size-4" aria-hidden="true"></span>
+      <%- (__("Discover")) ?? '' %>
+    </a>
+    <% if (L.system?.["friends_enabled"]) { %>
+      <a class="tab -mb-px h-11 flex-1 justify-center gap-1.5 px-0 text-sm sm:flex-none sm:shrink-0 sm:justify-start font-medium<% if (L.view == "friend_requests") { %> tab-active border-primary! text-primary!<% } else { %> border-transparent! text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/people/friend_requests" <% if (L.view == "friend_requests") { %>aria-current="page" <% } %>>
+        <span class="icon-[tabler--user-check] size-4" aria-hidden="true"></span>
+        <span class="sm:hidden"><%- (__("Requests")) ?? '' %></span>
+        <span class="hidden sm:inline"><%- (__("Friend Requests")) ?? '' %></span>
+        <% if (L.user?._data?.["friend_requests"]) { %>
+          <span class="badge badge-primary badge-sm rounded-full"><%- (count(L.user?._data?.["friend_requests"])) ?? '' %></span>
+        <% } %>
+      </a>
+      <a class="tab -mb-px h-11 flex-1 justify-center gap-1.5 px-0 text-sm sm:flex-none sm:shrink-0 sm:justify-start font-medium<% if (L.view == "sent_requests") { %> tab-active border-primary! text-primary!<% } else { %> border-transparent! text-base-content/60! hover:text-base-content!<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/people/sent_requests" <% if (L.view == "sent_requests") { %>aria-current="page" <% } %>>
+        <span class="icon-[tabler--send] size-4" aria-hidden="true"></span>
+        <span class="sm:hidden"><%- (__("Sent")) ?? '' %></span>
+        <span class="hidden sm:inline"><%- (__("Sent Requests")) ?? '' %></span>
+        <% if (L.user?._data?.["friend_requests_sent_total"]) { %>
+          <span class="badge badge-soft badge-sm rounded-full"><%- (L.user?._data?.["friend_requests_sent_total"]) ?? '' %></span>
+        <% } %>
+      </a>
+    <% } %>
+  </nav>
+  <!-- tabs -->
+
+  <% L._people_discovery = ((L.view == "" || L.view == "find")); %>
+  <% if (L.view == "") { %>
+    <% L._people_items = (L.people); %>
+    <% L._people_more_get = ("new_people"); %>
+    <% L._people_more_limit = (L.system?.["people_results"]); %>
+  <% } else if (L.view == "find") { %>
+    <% L._people_items = (L.people); %>
+    <% L._people_more_get = ("find_people"); %>
+    <% L._people_more_limit = (_mod(L.system?.["people_results"], "default", L.system?.["max_results"])); %>
+  <% } else if (L.view == "friend_requests") { %>
+    <% L._people_items = (L.user?._data?.["friend_requests"]); %>
+    <% L._people_more_get = ("friend_requests"); %>
+    <% L._people_more_limit = (L.system?.["max_results"]); %>
+  <% } else { %>
+    <% L._people_items = (L.user?._data?.["friend_requests_sent"]); %>
+    <% L._people_more_get = ("friend_requests_sent"); %>
+    <% L._people_more_limit = (L.system?.["max_results"]); %>
+  <% } %>
+
+  <div class="mt-6 grid gap-6<% if (L._people_discovery) { %> lg:grid-cols-[18rem_minmax(0,1fr)]<% } else { %> lg:grid-cols-[minmax(0,1fr)_20rem]<% } %> lg:items-start">
+
+    <% if (L._people_discovery) { %>
+      <!-- filters -->
+      <aside class="flex flex-col gap-6 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto [scrollbar-width:thin]" aria-label='<%- (__("Search People")) ?? '' %>'>
+        <section class="card border border-base-300 bg-base-100 shadow-none">
+          <form action="<%- (L.system?.["system_url"]) ?? '' %>/people/find" method="get">
+            <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--adjustments-horizontal]"), "_title": (__("Find People")), "_text": (__("Narrow your search")), "_text_class": ("text-xs") }) %>
+            <div class="card-body gap-4 pt-5">
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="people-query"><%- (__("Search for")) ?? '' %></label>
+                <label class="input w-full">
+                  <span class="icon-[tabler--search] my-auto me-2 size-4 shrink-0 text-base-content/50" aria-hidden="true"></span>
+                  <input id="people-query" type="text" class="grow" name="query" value="<%- (L.query) ?? '' %>" placeholder='<%- (__("Name, username...")) ?? '' %>'>
+                </label>
+              </div>
+              <% if (L.system?.["location_finder_enabled"]) { %>
+                <div class="w-full">
+                  <label class="label-text mb-1.5 block" for="people-distance"><%- (__("Distance")) ?? '' %></label>
+                  <input id="people-distance-slider" type="range" class="js_location-finder range range-primary range-sm [--color-neutral:var(--color-base-content)]" min="1" max="5000" name="distance_slider" value="<%- (isset(L.distance_value)? L.distance_value : 5000) ?? '' %>" oninput="this.form.distance_value.value=this.value" aria-label='<%- (__("Distance")) ?? '' %>'>
+                  <label class="input mt-2 w-full">
+                    <input id="people-distance" type="number" class="js_location-finder grow" min="1" max="5000" name="distance_value" value="<%- (isset(L.distance_value)? L.distance_value : 5000) ?? '' %>" oninput="this.form.distance_slider.value=this.value">
+                    <span class="my-auto ms-2 shrink-0 text-sm text-base-content/60"><% if (L.system?.["system_distance"] == "mile") { %><%- (__("ML")) ?? '' %><% } else { %><%- (__("KM")) ?? '' %><% } %></span>
+                  </label>
+                </div>
+              <% } %>
+              <% if (L.system?.["location_info_enabled"]) { %>
+                <div class="w-full">
+                  <label class="label-text mb-1.5 block" for="people-city"><%- (__("City")) ?? '' %></label>
+                  <input id="people-city" type="text" class="input w-full" name="city" value="<%- (L.city) ?? '' %>">
+                </div>
+                <div class="w-full">
+                  <label class="label-text mb-1.5 block" for="country"><%- (__("Country")) ?? '' %></label>
+                  <select class="select w-full" name="country" id="country">
+                    <option value="none"><%- (__("Any")) ?? '' %></option>
+                    <% { const __entries_1 = _each(L.countries); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._country = __v_1;  L.__loop__country = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                      <option <% if (L.country == L._country?.["country_id"]) { %>selected<% } %> value="<%- (L._country?.["country_id"]) ?? '' %>"><%- (L._country?.["country_name_with_flag"]) ?? '' %></option>
+                    <% } } } %>
+                  </select>
+                </div>
+              <% } %>
+              <div class="w-full <% if (L.system?.["genders_disabled"]) { %>hidden<% } %>">
+                <label class="label-text mb-1.5 block" for="people-gender"><%- (__("Gender")) ?? '' %></label>
+                <select id="people-gender" class="select w-full" name="gender">
+                  <option value="any"><%- (__("Any")) ?? '' %></option>
+                  <% { const __entries_2 = _each(L.genders); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._gender = __v_2;  L.__loop__gender = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                    <option <% if (L.gender == L._gender?.["gender_id"]) { %>selected<% } %> value="<%- (L._gender?.["gender_id"]) ?? '' %>"><%- (L._gender?.["gender_name"]) ?? '' %></option>
+                  <% } } } %>
+                </select>
+              </div>
+              <% if (L.system?.["relationship_info_enabled"]) { %>
+                <div class="w-full">
+                  <label class="label-text mb-1.5 block" for="people-relationship"><%- (__("Relationship")) ?? '' %></label>
+                  <select id="people-relationship" class="select w-full" name="relationship">
+                    <option <% if (L.relationship == "any") { %>selected<% } %> value="any"><%- (__("Any")) ?? '' %></option>
+                    <option <% if (L.relationship == "single") { %>selected<% } %> value="single"><%- (__("Single")) ?? '' %></option>
+                    <option <% if (L.relationship == "relationship") { %>selected<% } %> value="relationship"><%- (__("In a relationship")) ?? '' %></option>
+                    <option <% if (L.relationship == "married") { %>selected<% } %> value="married"><%- (__("Married")) ?? '' %></option>
+                    <option <% if (L.relationship == "complicated") { %>selected<% } %> value="complicated"><%- (__("It's complicated")) ?? '' %></option>
+                    <option <% if (L.relationship == "separated") { %>selected<% } %> value="separated"><%- (__("Separated")) ?? '' %></option>
+                    <option <% if (L.relationship == "divorced") { %>selected<% } %> value="divorced"><%- (__("Divorced")) ?? '' %></option>
+                    <option <% if (L.relationship == "widowed") { %>selected<% } %> value="widowed"><%- (__("Widowed")) ?? '' %></option>
+                  </select>
+                </div>
+              <% } %>
+              <div class="w-full">
+                <div class="label-text mb-1.5 block" id="people-age-label"><%- (__("Age")) ?? '' %></div>
+                <div class="grid grid-cols-2 gap-3" role="group" aria-labelledby="people-age-label">
+                  <input type="number" class="input w-full" name="age_from" min="1" max="120" value="<%- (L.age_from) ?? '' %>" placeholder='<%- (__("From")) ?? '' %>' aria-label='<%- (__("Age from")) ?? '' %>'>
+                  <input type="number" class="input w-full" name="age_to" min="1" max="120" value="<%- (L.age_to) ?? '' %>" placeholder='<%- (__("To")) ?? '' %>' aria-label='<%- (__("Age to")) ?? '' %>'>
+                </div>
+              </div>
+              <div class="flex flex-col gap-4">
+                <div class="min-w-0">
+                  <label class="label-text mb-1.5 block" for="people-online"><%- (__("Online Status")) ?? '' %></label>
+                  <select id="people-online" class="select w-full" name="online_status">
+                    <option <% if (L.online_status == "any") { %>selected<% } %> value="any"><%- (__("Any")) ?? '' %></option>
+                    <option <% if (L.online_status == "online") { %>selected<% } %> value="online"><%- (__("Online")) ?? '' %></option>
+                    <option <% if (L.online_status == "offline") { %>selected<% } %> value="offline"><%- (__("Offline")) ?? '' %></option>
+                  </select>
+                </div>
+                <div class="min-w-0">
+                  <label class="label-text mb-1.5 block" for="people-verified"><%- (__("Verified Status")) ?? '' %></label>
+                  <select id="people-verified" class="select w-full" name="verified_status">
+                    <option <% if (L.verified_status == "any") { %>selected<% } %> value="any"><%- (__("Any")) ?? '' %></option>
+                    <option <% if (L.verified_status == "verified") { %>selected<% } %> value="verified"><%- (__("Verified")) ?? '' %></option>
+                    <option <% if (L.verified_status == "unverified") { %>selected<% } %> value="unverified"><%- (__("Not Verified")) ?? '' %></option>
+                  </select>
+                </div>
+              </div>
+              <% if (L.custom_fields) { %>
+                <div class="flex flex-col gap-4">
+                  <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields), "_registration": (true), "_search": (true) }) %>
+                </div>
+              <% } %>
+            </div>
+            <div class="card-footer border-t border-base-300 pt-5">
+              <button type="submit" class="heroui button button--primary button--full-width rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]">
+                <span class="icon-[tabler--search] size-4" aria-hidden="true"></span>
+                <%- (__("Search")) ?? '' %>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <%- _inc("_ads_campaigns.tpl", {}) %>
+        <%- _inc("_ads.tpl", {}) %>
+        <%- _inc("_widget.tpl", {}) %>
+      </aside>
+      <!-- filters -->
+    <% } %>
+
+    <!-- people -->
+    <div class="flex min-w-0 flex-col gap-4">
+      <div>
+        <h2 class="text-lg font-semibold">
+          <% if (L.view == "find") { %><%- (__("Search Results")) ?? '' %>
+          <% } else if (L.view == "friend_requests") { %><%- (__("Friend Requests")) ?? '' %>
+          <% } else if (L.view == "sent_requests") { %><%- (__("Friend Requests Sent")) ?? '' %>
+          <% } else { %>
+            <%- (__("People You May Know")) ?? '' %>
+          <% } %>
+        </h2>
+        <% if (L.view == "find" && L.query) { %>
+          <p class="text-sm text-base-content/60"><%- (__("Results for")) ?? '' %> <strong class="text-base-content"><%- (L.query) ?? '' %></strong></p>
+        <% } else if (L.view == "friend_requests") { %>
+          <p class="text-sm text-base-content/60"><%- (__("Respond to requests from other members")) ?? '' %></p>
+        <% } else if (L.view == "sent_requests") { %>
+          <p class="text-sm text-base-content/60"><%- (__("Manage the connections you started")) ?? '' %></p>
+        <% } %>
+      </div>
+
+      <% if (L._people_items) { %>
+        <div>
+          <ul class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <% { const __entries_3 = _each(L._people_items); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L._user = __v_3;  L.__loop__user = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+              <% if (L.view == "find") { %>
+                <%- _inc("__people_card.tpl", { "_connection": (L._user?.["connection"]) }) %>
+              <% } else if (L.view == "friend_requests") { %>
+                <%- _inc("__people_card.tpl", { "_connection": ("request") }) %>
+              <% } else if (L.view == "sent_requests") { %>
+                <%- _inc("__people_card.tpl", { "_connection": ("cancel") }) %>
+              <% } else { %>
+                <%- _inc("__people_card.tpl", { "_connection": (L._user?.["connection"] || "add") }) %>
+              <% } %>
+            <% } } } %>
+          </ul>
+          <% if (count(L._people_items) >= L._people_more_limit) { %>
+            <div class="see-more js_see-more mt-6 flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="<%- (L._people_more_get) ?? '' %>" data-tpl="people" <% if (L.view == "find") { %>data-filter="<%- (_mod(L.people_search_filters, "escape", "html")) ?? '' %>" <% } %>>
+              <span><% if (L.view == "find") { %><%- (__("Load More")) ?? '' %><% } else { %><%- (__("See More")) ?? '' %><% } %></span>
+              <div class="loading loading-spinner loading-sm hidden"></div>
+            </div>
+          <% } %>
+        </div>
+      <% } else { %>
+        <div class="card border border-base-300 bg-base-100 shadow-none">
+          <% if (L.view == "find") { %>
+            <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--user-search]"), "_empty_title": (__("No people match your search")), "_empty_text": (__("Try changing your search filters")) }) %>
+          <% } else if (L.view == "friend_requests") { %>
+            <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--user-check]"), "_empty_title": (__("No new requests")) }) %>
+          <% } else if (L.view == "sent_requests") { %>
+            <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--send]"), "_empty_title": (__("No sent requests")) }) %>
+          <% } else { %>
+            <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--users]"), "_empty_title": (__("No people available")), "_empty_text": (__("Try searching for a name or location")) }) %>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+    <!-- people -->
+
+    <% if (!L._people_discovery) { %>
+      <!-- aside -->
+      <aside class="flex flex-col gap-6 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto [scrollbar-width:thin]">
+        <%- _inc("_ads_campaigns.tpl", {}) %>
+        <%- _inc("_ads.tpl", {}) %>
+        <%- _inc("_widget.tpl", {}) %>
+      </aside>
+      <!-- aside -->
+    <% } %>
+
+  </div>
+
+</div>
+<!-- page content -->
+
+<%- _inc("_footer.tpl", {}) %>

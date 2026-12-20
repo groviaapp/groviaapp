@@ -1,0 +1,31 @@
+<% if (L._master) { %>
+
+  <% if (L._ads && !in_array(L.page, ["static", "settings", "admin"])) { %>
+    <div class="<% if (!L._site_shell) { %>w-full mx-auto px-4 sm:px-6<% if (!L.system?.["fluid_design"]) { %> max-w-7xl<% } %><% } %> my-5">
+      <!-- ads -->
+      <div class="flex flex-col gap-4">
+        <% { const __entries_1 = _each(L._ads); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.ads_unit = __v_1;  L.__loop_ads_unit = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+          <div class="card overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none text-sm">
+            <%- _inc("__card_header.tpl", { "_card_title": (__("Sponsored")) }) %>
+            <div class="card-body rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 block break-words px-5 py-4 [&_iframe]:max-w-full [&_img]:max-w-full"><%- (L.ads_unit?.["code"]) ?? '' %></div>
+          </div>
+        <% } } } %>
+      </div>
+      <!-- ads -->
+    </div>
+  <% } %>
+
+<% } else { %>
+
+  <% if (L.ads) { %>
+    <!-- ads -->
+    <% { const __entries_2 = _each(L.ads); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.ads_unit = __v_2;  L.__loop_ads_unit = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+      <div class="card overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] dark:bg-base-300 shadow-none text-sm">
+        <%- _inc("__card_header.tpl", { "_card_title": (__("Sponsored")) }) %>
+        <div class="card-body rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 block break-words px-5 py-4 [&_iframe]:max-w-full [&_img]:max-w-full"><%- (L.ads_unit?.["code"]) ?? '' %></div>
+      </div>
+    <% } } } %>
+    <!-- ads -->
+  <% } %>
+
+<% } %>

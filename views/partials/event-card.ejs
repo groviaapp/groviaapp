@@ -1,0 +1,99 @@
+<%
+const cardCheckId = `${idPrefix || 'ev'}_${ev._id}`;
+const isInterested = ev.viewerRsvpStatus === 'interested';
+const isGoing = ev.viewerRsvpStatus === 'going';
+%>
+<div class="col-sm-6 col-xl-4">
+    <!-- Event item START -->
+    <div class="card h-100" data-event-card="<%= ev._id %>">
+        <div class="position-relative">
+            <a href="/events/<%= ev._id %>">
+                <img alt="<%= ev.title %>" class="img-fluid rounded-top w-100" src="<%= ev.coverUrl || '/images/events/01.jpg' %>" style="height: 170px; object-fit: cover;"/>
+            </a>
+            <% if (ev.venueBadge || ev.isOnline) { %>
+            <div class="badge bg-danger text-white mt-2 me-2 position-absolute top-0 end-0">
+                <%= ev.venueBadge || 'Online' %>
+            </div>
+            <% } %>
+        </div>
+        <!-- Card body START -->
+        <div class="card-body position-relative pt-0 d-flex flex-column">
+            <div>
+                <a class="btn btn-xs btn-primary mt-n3" href="/events/<%= ev._id %>"><%= ev.category || 'General' %></a>
+            </div>
+            <h6 class="mt-3"><a href="/events/<%= ev._id %>"><%= ev.title %></a></h6>
+            <p class="mb-0 small"><i class="bi bi-calendar-check pe-1"></i> <%= ev.scheduleText %></p>
+            <p class="small mb-2"><i class="bi bi-geo-alt pe-1"></i> <%= ev.location || (ev.isOnline ? 'Online' : 'TBA') %><% if (typeof ev.distanceKm === 'number') { %> <span class="text-primary fw-semibold">· <%= ev.distanceKm < 1 ? (Math.round(ev.distanceKm * 1000) + ' m away') : (ev.distanceKm.toFixed(1) + ' km away') %></span><% } %></p>
+
+            <!-- Avatar group START -->
+            <div class="d-flex align-items-center flex-wrap gap-2 mt-auto">
+                <ul class="avatar-group list-unstyled align-items-center mb-0 flex-shrink-0">
+                    <% (ev.attendeeAvatars || []).forEach(function(att) { %>
+                    <li class="avatar avatar-xs">
+                        <img alt="<%= att.fullName %>" class="avatar-img rounded-circle" src="<%= att.avatarUrl %>"/>
+                    </li>
+                    <% }) %>
+                    <% if ((ev.extraAttendeesCount || 0) > 0) { %>
+                    <li class="avatar avatar-xs">
+                        <div class="avatar-img rounded-circle bg-primary"><span class="smaller text-white position-absolute top-50 start-50 translate-middle">+<%= ev.extraAttendeesCount %></span></div>
+                    </li>
+                    <% } %>
+                </ul>
+                <small class="text-secondary js-event-attending-label"><%= ((ev.goingCount || 0) + (ev.interestedCount || 0)) %> <%= t('attendingLower') %></small>
+            </div>
+            <!-- Avatar group END -->
+
+            <!-- Button -->
+            <div class="d-flex mt-3 justify-content-between">
+                <div class="w-100">
+                    <input class="btn-check d-block js-event-check" id="<%= cardCheckId %>" type="checkbox" data-event-id="<%= ev._id %>" <%= isInterested ? 'checked' : '' %>/>
+                    <label class="btn btn-sm btn-outline-success d-block" for="<%= cardCheckId %>"><i class="fa-solid fa-thumbs-up me-1"></i> <%= t('interestedBtn') %></label>
+                </div>
+                <div class="dropdown ms-3">
+                    <a aria-expanded="false" class="btn btn-sm btn-primary-soft" data-bs-toggle="dropdown" href="#" id="eventShare_<%= cardCheckId %>">
+                        <i class="bi bi-share-fill"></i>
+                    </a>
+                    <ul aria-labelledby="eventShare_<%= cardCheckId %>" class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item js-share-dm" href="#"
+                               data-event-id="<%= ev._id %>"
+                               data-share-author="<%= ev.category || 'Event' %>"
+                               data-share-snippet="<%= ev.title %> · <%= ev.scheduleText %> (<%= ev.location || (ev.isOnline ? 'Online' : 'TBA') %>)"
+                               data-share-thumb="<%= ev.coverUrl || '/images/events/01.jpg' %>"
+                               data-share-url="/events/<%= ev._id %>">
+                                <i class="bi bi-envelope fa-fw pe-1"></i> <%= t('sendViaDm') %>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item js-event-rsvp" href="#" data-event-id="<%= ev._id %>" data-status="going" data-toggle="true">
+                                <i class="bi bi-check2-circle fa-fw pe-1"></i> <%= isGoing ? t('cancelGoingRsvp') : t('markAsGoing') %>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item js-event-share-feed" href="#"
+                               data-event-id="<%= ev._id %>"
+                               data-title="<%= ev.title %>"
+                               data-share-snippet="<%= ev.scheduleText %> · <%= ev.location || (ev.isOnline ? 'Online' : 'TBA') %>"
+                               data-share-thumb="<%= ev.coverUrl || '/images/events/01.jpg' %>">
+                                <i class="bi bi-bookmark-check fa-fw pe-1"></i> <%= t('shareToNewsFeed') %>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item js-event-copy-link" href="#" data-url="/events/<%= ev._id %>">
+                                <i class="bi bi-link-45deg fa-fw pe-1"></i> <%= t('copyEventLink') %>
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"/></li>
+                        <li>
+                            <a class="dropdown-item" href="/event-details-2?id=<%= ev._id %>">
+                                <i class="bi bi-info-circle fa-fw pe-1"></i> <%= t('viewFullSchedule') %>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!-- Card body END -->
+    </div>
+    <!-- Event item END -->
+</div>

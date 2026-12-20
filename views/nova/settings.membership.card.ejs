@@ -1,0 +1,87 @@
+<div class="flex flex-col gap-6">
+  <div class="card border border-base-300 bg-base-100 shadow-none">
+    <div class="card-header flex flex-wrap items-center gap-3 border-b border-base-300">
+      <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-base-content" aria-hidden="true">
+        <span class="icon-[tabler--id-badge-2] size-5"></span>
+      </span>
+      <div class="min-w-0 grow">
+        <h2 class="card-title text-lg"><%- (__("Membership Card")) ?? '' %></h2>
+        <p class="text-sm text-base-content/60"><%- (__("Your member ID and membership status")) ?? '' %></p>
+      </div>
+      <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/membership" class="heroui button button--tertiary button--sm w-full sm:ms-auto sm:w-auto shrink-0 rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]">
+        <span class="icon-[tabler--crown] size-4" aria-hidden="true"></span>
+        <%- (__("Membership")) ?? '' %>
+      </a>
+    </div>
+    <div class="card-body items-center gap-6 pt-6">
+      <!-- membership card -->
+      <div class="w-full max-w-md overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] border border-base-300 bg-linear-to-br from-primary/15 via-base-100 to-accent/15">
+        <div class="flex items-center justify-between gap-3 border-b border-base-300/70 px-5 py-4">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <% if (L.system?.["system_logo"]) { %>
+              <img src="<%- (L.system?.["system_uploads"]) ?? '' %>/<% if (L.system?.["theme_mode_night"] && L.system?.["system_logo_dark"]) { %><%- (L.system?.["system_logo_dark"]) ?? '' %><% } else { %><%- (L.system?.["system_logo"]) ?? '' %><% } %>" class="h-8 max-w-40 object-contain" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
+            <% } else { %>
+              <span class="truncate text-base font-semibold" title="<%- (__(L.system?.["system_title"])) ?? '' %>"><%- (__(L.system?.["system_title"])) ?? '' %></span>
+            <% } %>
+          </div>
+          <% if (L.membership_card?.["status"] == "active") { %>
+            <span class="badge badge-soft badge-success rounded-full shrink-0 font-semibold uppercase tracking-wider"><%- (__("Active")) ?? '' %></span>
+          <% } else if (L.membership_card?.["status"] == "expired") { %>
+            <span class="badge badge-soft badge-error rounded-full shrink-0 font-semibold uppercase tracking-wider"><%- (__("Expired")) ?? '' %></span>
+          <% } else { %>
+            <span class="badge badge-soft rounded-full shrink-0 font-semibold uppercase tracking-wider"><%- (__("Not a Member")) ?? '' %></span>
+          <% } %>
+        </div>
+        <div class="flex items-center gap-4 px-5 py-5">
+          <img src="<%- (L.user?._data?.["user_picture"]) ?? '' %>" class="size-20 shrink-0 rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-[1.75rem] object-cover ring-4 ring-base-100" alt="<%- (L.user?._data?.["user_fullname"]) ?? '' %>">
+          <div class="min-w-0">
+            <div class="truncate text-xl font-semibold" title="<%- (L.user?._data?.["user_fullname"]) ?? '' %>"><%- (L.user?._data?.["user_fullname"]) ?? '' %></div>
+            <div class="truncate text-sm text-base-content/60" title="@<%- (L.user?._data?.["user_name"]) ?? '' %>">@<%- (L.user?._data?.["user_name"]) ?? '' %></div>
+            <% if (L.membership_card?.["package"]) { %>
+              <div class="mt-2 flex min-w-0 items-center gap-1.5 text-sm font-medium">
+                <span class="icon-[tabler--crown] size-4 shrink-0" style="color: <%- (L.membership_card?.["package"]?.["color"]) ?? '' %>;" aria-hidden="true"></span>
+                <span class="truncate" title="<%- (__(L.membership_card?.["package"]?.["name"])) ?? '' %>"><%- (__(L.membership_card?.["package"]?.["name"])) ?? '' %></span>
+              </div>
+            <% } %>
+          </div>
+        </div>
+        <dl class="grid grid-cols-2 gap-px border-t border-base-300/70 bg-base-300/70">
+          <div class="min-w-0 bg-base-100/85 px-5 py-3">
+            <dt class="text-xs uppercase tracking-wider text-base-content/50"><%- (__("Member ID")) ?? '' %></dt>
+            <dd class="truncate font-mono text-sm font-semibold" title="<%- (L.membership_card?.["member_id"]) ?? '' %>"><%- (L.membership_card?.["member_id"]) ?? '' %></dd>
+          </div>
+          <div class="min-w-0 bg-base-100/85 px-5 py-3">
+            <dt class="text-xs uppercase tracking-wider text-base-content/50"><%- (__("Member Since")) ?? '' %></dt>
+            <dd class="text-sm font-semibold"><%- (_mod(L.membership_card?.["member_since"], "date_format", "%e/%m/%Y")) ?? '' %></dd>
+          </div>
+          <div class="col-span-2 min-w-0 bg-base-100/85 px-5 py-3">
+            <% if (L.membership_card?.["date_type"] == "life") { %>
+              <dt class="text-xs uppercase tracking-wider text-base-content/50"><%- (__("Valid Until")) ?? '' %></dt>
+              <dd class="text-sm font-semibold"><%- (__("Life Time")) ?? '' %></dd>
+            <% } else if (L.membership_card?.["date_type"] == "renews") { %>
+              <dt class="text-xs uppercase tracking-wider text-base-content/50"><%- (__("Renews On")) ?? '' %></dt>
+              <dd class="text-sm font-semibold"><%- (_mod(L.membership_card?.["date"], "date_format", "%e/%m/%Y")) ?? '' %></dd>
+            <% } else if (L.membership_card?.["date_type"] == "expires") { %>
+              <dt class="text-xs uppercase tracking-wider text-base-content/50"><%- (__("Expires On")) ?? '' %></dt>
+              <dd class="text-sm font-semibold"><% if (L.membership_card?.["date"]) { %><%- (_mod(L.membership_card?.["date"], "date_format", "%e/%m/%Y")) ?? '' %><% } else { %>-<% } %></dd>
+            <% } else if (L.membership_card?.["date_type"] == "expired") { %>
+              <dt class="text-xs uppercase tracking-wider text-base-content/50"><%- (__("Expired On")) ?? '' %></dt>
+              <dd class="text-sm font-semibold"><% if (L.membership_card?.["date"]) { %><%- (_mod(L.membership_card?.["date"], "date_format", "%e/%m/%Y")) ?? '' %><% } else { %>-<% } %></dd>
+            <% } else { %>
+              <dt class="text-xs uppercase tracking-wider text-base-content/50"><%- (__("Membership")) ?? '' %></dt>
+              <dd class="text-sm font-semibold"><%- (__("No active package")) ?? '' %></dd>
+            <% } %>
+          </div>
+        </dl>
+      </div>
+      <!-- membership card -->
+
+      <% if (L.membership_card?.["status"] != "active") { %>
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/packages" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]">
+          <span class="icon-[tabler--rocket] size-4" aria-hidden="true"></span>
+          <% if (L.membership_card?.["status"] == "expired") { %><%- (__("Renew Membership")) ?? '' %><% } else { %><%- (__("Upgrade Package")) ?? '' %><% } %>
+        </a>
+      <% } %>
+    </div>
+  </div>
+</div>

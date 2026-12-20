@@ -1,0 +1,14 @@
+
+<div class="flex min-h-dvh w-full flex-col items-center justify-center gap-8 bg-base-200 px-4 py-12 sm:px-6 lg:px-8">
+  <div class="relative flex w-full <%- (_mod(L._width, "default", "max-w-md")) ?? '' %> flex-col items-center gap-6 overflow-hidden rounded-box bg-base-100 px-6 py-12 shadow-md shadow-base-300/20 sm:px-8">
+    <div class="absolute top-0 h-52 w-full bg-linear-to-b from-primary/10 to-transparent to-45%"></div>
+    <% if (L.system?.["system_logo"]) { %>
+      <a href="<%- (L.system?.["system_url"]) ?? '/' %>" class="relative z-1 flex items-center justify-center rounded-xl border border-primary/20 bg-base-100 px-3 py-2" aria-label="<%- (__(L.system?.["system_title"])) ?? '' %>">
+        <img src="<%- (L.system?.["system_uploads"]) ?? '' %>/<% if (L.system?.["theme_mode_night"] && L.system?.["system_logo_dark"]) { %><%- (L.system?.["system_logo_dark"]) ?? '' %><% } else { %><%- (L.system?.["system_logo"]) ?? '' %><% } %>" class="h-8 w-auto max-w-36 object-contain" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
+      </a>
+    <% } %>
+    <div class="relative z-1 w-full">
+      <%- (L.smarty?.capture?.auth_content) ?? '' %>
+    </div>
+  </div>
+</div>

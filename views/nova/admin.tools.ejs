@@ -1,0 +1,1662 @@
+<section class="admin-settings-page" aria-labelledby="admin-tools-title">
+  <div class="admin-settings-heading grid gap-1.5">
+    <h1 id="admin-tools-title" class="text-2xl font-semibold">
+      <% if (L.sub_view == "faker") { %>
+        <%- (__("Fake Generator")) ?? '' %>
+      <% } else if (L.sub_view == "auto-connect") { %>
+        <%- (__("Auto Connect")) ?? '' %>
+        <% const __capPrev_1 = __append; let __capBuf_1 = ''; __append = (s) => { __capBuf_1 += (s ?? ''); }; %><%- (__("Before add custom auto-connect make sure you enabled getting started and location data is required")) ?? '' %><% __append = __capPrev_1; L._tip = __capBuf_1; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_tip"] = __capBuf_1; } %>
+        <%- _inc("__admin_tip.tpl", { "_tip_id": ("admin-auto-connect-tip"), "_tip_text": (L._tip) }) %>
+      <% } else if (L.sub_view == "garbage-collector") { %>
+        <%- (__("Garbage Collector")) ?? '' %>
+      <% } else if (L.sub_view == "search-index") { %>
+        <%- (__("Search Index")) ?? '' %>
+      <% } else if (L.sub_view == "backups") { %>
+        <%- (__("Backup Database & Files")) ?? '' %>
+      <% } else if (L.sub_view == "cronjob") { %>
+        <span class="flex flex-wrap items-center gap-2">
+          <%- (__("Cronjob")) ?? '' %>
+          <% if (L.cronjob_status == "running") { %>
+            <span class="badge badge-soft badge-success shrink-0 gap-1 rounded-full"><span class="icon-[tabler--circle-check] size-3.5" aria-hidden="true"></span><%- (__("Healthy")) ?? '' %></span>
+          <% } else if (L.cronjob_status == "late") { %>
+            <span class="badge badge-soft badge-warning shrink-0 gap-1 rounded-full"><span class="icon-[tabler--clock] size-3.5" aria-hidden="true"></span><%- (__("Running Late")) ?? '' %></span>
+          <% } else if (L.cronjob_status == "stopped") { %>
+            <span class="badge badge-soft badge-error shrink-0 gap-1 rounded-full"><span class="icon-[tabler--alert-circle] size-3.5" aria-hidden="true"></span><%- (__("Not Running")) ?? '' %></span>
+          <% } else if (L.cronjob_status == "pending") { %>
+            <span class="badge badge-soft badge-warning shrink-0 gap-1 rounded-full"><span class="icon-[tabler--clock] size-3.5" aria-hidden="true"></span><%- (__("Never Ran")) ?? '' %></span>
+          <% } else { %>
+            <span class="badge badge-soft badge-neutral shrink-0 gap-1 rounded-full"><span class="icon-[tabler--player-pause] size-3.5" aria-hidden="true"></span><%- (__("Disabled")) ?? '' %></span>
+          <% } %>
+        </span>
+      <% } else if (L.sub_view == "reset") { %>
+        <%- (__("Factory Reset")) ?? '' %>
+      <% } %>
+    </h1>
+    <p class="text-base-content/60 text-sm">
+      <% if (L.sub_view == "faker") { %>
+        <%- (__("Generate sample users, pages and groups to populate the website.")) ?? '' %>
+      <% } else if (L.sub_view == "auto-connect") { %>
+        <%- (__("Choose who new accounts follow, friend, like and join on signup.")) ?? '' %>
+      <% } else if (L.sub_view == "garbage-collector") { %>
+        <%- (__("Clean up stale accounts, posts and uploads in bulk.")) ?? '' %>
+      <% } else if (L.sub_view == "search-index") { %>
+        <%- (__("Build the index that posts search uses.")) ?? '' %>
+      <% } else if (L.sub_view == "backups") { %>
+        <%- (__("Generate a backup of the database, the uploaded files, or both.")) ?? '' %>
+      <% } else if (L.sub_view == "cronjob") { %>
+        <%- (__("Run background tasks for Grovia and your plugins.")) ?? '' %>
+      <% } else if (L.sub_view == "reset") { %>
+        <%- (__("Wipe all content and start over from a fresh installation.")) ?? '' %>
+      <% } %>
+    </p>
+  </div>
+
+    <% if (L.sub_view == "faker") { %>
+
+      <nav class="tabs admin-settings-nav" role="tablist" aria-label="<%- (__("Fake Generator")) ?? '' %>" aria-orientation="vertical">
+        <button type="button" id="tools-faker-tab-users" class="tab active-tab:tab-active active" data-tab="#faker_users" aria-controls="faker_users" role="tab" aria-selected="true"><span class="icon-[tabler--user] size-4" aria-hidden="true"></span><%- (__("Users")) ?? '' %></button>
+        <button type="button" id="tools-faker-tab-pages" class="tab active-tab:tab-active" data-tab="#faker_pages" aria-controls="faker_pages" role="tab" aria-selected="false"><span class="icon-[tabler--flag] size-4" aria-hidden="true"></span><%- (__("Pages")) ?? '' %></button>
+        <button type="button" id="tools-faker-tab-groups" class="tab active-tab:tab-active" data-tab="#faker_groups" aria-controls="faker_groups" role="tab" aria-selected="false"><span class="icon-[tabler--users] size-4" aria-hidden="true"></span><%- (__("Groups")) ?? '' %></button>
+      </nav>
+
+      <div id="faker_users" class="admin-settings-panel js_admin-settings-panel" role="tabpanel" aria-labelledby="tools-faker-tab-users" tabindex="0">
+        <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/tools.php?do=faker&handle=users">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="faker-users-title">
+              <h2 id="faker-users-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                <span class="icon-[tabler--user] size-5" aria-hidden="true"></span>
+                <%- (__("Generate Users")) ?? '' %>
+              </h2>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("profile"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="users_random_avatar"><%- (__("Random Pictures")) ?? '' %></label>
+                  <div id="users_random_avatar-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Profile pictures will be generated randomly and may be dublicated")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input aria-describedby="users_random_avatar-help" type="checkbox" class="switch switch-primary" name="random_avatar" id="users_random_avatar">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="faker-users-num"><%- (__("Number of Users")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="number" class="input w-full" name="users_num" id="faker-users-num" value="10" aria-describedby="faker-users-num-help">
+                  <div id="faker-users-num-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("How many users you want to generate (Maximum is 1000 per request)")) ?? '' %></div>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="faker-users-password"><%- (__("Password")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="text" class="input w-full" name="default_password" id="faker-users-password" autocomplete="off" aria-describedby="faker-users-password-help">
+                  <div id="faker-users-password-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("This password will be used for all generated accounts (Default is 123456789)")) ?? '' %></div>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="faker-users-names-language"><%- (__("Names Language")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="names_language" id="faker-users-names-language" aria-describedby="faker-users-names-language-help">
+                    <% { const __entries_2 = _each(L.system?.["languages"]); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.language = __v_2;  L.__loop_language = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                      <% L.parts = (explode("_", L.language?.["code"])); %>
+                      <option <% if (L.system?.["default_language"]?.["language_id"] == L.language?.["language_id"]) { %>selected<% } %> value="<%- (L.parts?.[0]) ?? '' %>_<%- (strtoupper(L.parts?.[1])) ?? '' %>"><%- (L.language?.["title"]) ?? '' %></option>
+                    <% } } } %>
+                  </select>
+                  <div id="faker-users-names-language-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Select the language of generated names")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary">
+                  <span class="icon-[tabler--bolt] size-4" aria-hidden="true"></span>
+                  <%- (__("Generate")) ?? '' %>
+                </button>
+              </div>
+            </div>
+          </section>
+        </form>
+      </div>
+
+      <div id="faker_pages" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="tools-faker-tab-pages" tabindex="0">
+        <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/tools.php?do=faker&handle=pages">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="faker-pages-title">
+              <h2 id="faker-pages-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                <span class="icon-[tabler--flag] size-5" aria-hidden="true"></span>
+                <%- (__("Generate Pages")) ?? '' %>
+              </h2>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("profile"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="pages_random_avatar"><%- (__("Random Pictures")) ?? '' %></label>
+                  <div id="pages_random_avatar-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Profile pictures will be generated randomly and may be dublicated")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input aria-describedby="pages_random_avatar-help" type="checkbox" class="switch switch-primary" name="random_avatar" id="pages_random_avatar">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="faker-pages-num"><%- (__("Number of Pages")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="number" class="input w-full" name="pages_num" id="faker-pages-num" value="10" aria-describedby="faker-pages-num-help">
+                  <div id="faker-pages-num-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("How many pages you want to generate (Maximum is 1000 per request)")) ?? '' %></div>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="faker-pages-names-language"><%- (__("Names Language")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="names_language" id="faker-pages-names-language" aria-describedby="faker-pages-names-language-help">
+                    <% { const __entries_3 = _each(L.system?.["languages"]); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.language = __v_3;  L.__loop_language = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                      <% L.parts = (explode("_", L.language?.["code"])); %>
+                      <option <% if (L.system?.["default_language"]?.["language_id"] == L.language?.["language_id"]) { %>selected<% } %> value="<%- (L.parts?.[0]) ?? '' %>_<%- (strtoupper(L.parts?.[1])) ?? '' %>"><%- (L.language?.["title"]) ?? '' %></option>
+                    <% } } } %>
+                  </select>
+                  <div id="faker-pages-names-language-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Select the language of generated names")) ?? '' %></div>
+                </div>
+              </div>
+
+              <div class="grid min-w-0 gap-5 md:grid-cols-2">
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="faker-pages-category"><%- (__("Page Category")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <select class="select w-full" name="category" id="faker-pages-category">
+                      <option><%- (__("Select Category")) ?? '' %></option>
+                      <% { const __entries_4 = _each(L.pages_categories); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L.category = __v_4;  L.__loop_category = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+                        <%- _inc("__categories.recursive_options.tpl", {}) %>
+                      <% } } } %>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="faker-pages-country"><%- (__("Page Country")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <select class="select w-full" name="country" id="faker-pages-country">
+                      <option><%- (__("Select Country")) ?? '' %></option>
+                      <% { const __entries_5 = _each(L.countries); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L.country = __v_5;  L.__loop_country = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+                        <option value="<%- (L.country?.["country_id"]) ?? '' %>"><%- (L.country?.["country_name_with_flag"]) ?? '' %></option>
+                      <% } } } %>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="faker-pages-language"><%- (__("Page Language")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="language" id="faker-pages-language">
+                    <option><%- (__("Select Language")) ?? '' %></option>
+                    <% { const __entries_6 = _each(L.languages); if (__entries_6.length > 0) { for (let __idx_6 = 0; __idx_6 < __entries_6.length; __idx_6++) { const [__k_6, __v_6] = __entries_6[__idx_6]; L.language = __v_6;  L.__loop_language = { index: __idx_6, iteration: __idx_6 + 1, first: __idx_6 === 0, last: __idx_6 === __entries_6.length - 1, total: __entries_6.length, key: __k_6 }; %>
+                      <option value="<%- (L.language?.["language_id"]) ?? '' %>"><%- (L.language?.["title"]) ?? '' %></option>
+                    <% } } } %>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary">
+                  <span class="icon-[tabler--bolt] size-4" aria-hidden="true"></span>
+                  <%- (__("Generate")) ?? '' %>
+                </button>
+              </div>
+            </div>
+          </section>
+        </form>
+      </div>
+
+      <div id="faker_groups" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="tools-faker-tab-groups" tabindex="0">
+        <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/tools.php?do=faker&handle=groups">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="faker-groups-title">
+              <h2 id="faker-groups-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                <span class="icon-[tabler--users] size-5" aria-hidden="true"></span>
+                <%- (__("Generate Groups")) ?? '' %>
+              </h2>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("profile"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="groups_random_avatar"><%- (__("Random Pictures")) ?? '' %></label>
+                  <div id="groups_random_avatar-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Profile pictures will be generated randomly and may be dublicated")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input aria-describedby="groups_random_avatar-help" type="checkbox" class="switch switch-primary" name="random_avatar" id="groups_random_avatar">
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="faker-groups-num"><%- (__("Number of Groups")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="number" class="input w-full" name="groups_num" id="faker-groups-num" value="10" aria-describedby="faker-groups-num-help">
+                  <div id="faker-groups-num-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("How many groups you want to generate (Maximum is 1000 per request)")) ?? '' %></div>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="faker-groups-names-language"><%- (__("Names Language")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="names_language" id="faker-groups-names-language" aria-describedby="faker-groups-names-language-help">
+                    <% { const __entries_7 = _each(L.system?.["languages"]); if (__entries_7.length > 0) { for (let __idx_7 = 0; __idx_7 < __entries_7.length; __idx_7++) { const [__k_7, __v_7] = __entries_7[__idx_7]; L.language = __v_7;  L.__loop_language = { index: __idx_7, iteration: __idx_7 + 1, first: __idx_7 === 0, last: __idx_7 === __entries_7.length - 1, total: __entries_7.length, key: __k_7 }; %>
+                      <% L.parts = (explode("_", L.language?.["code"])); %>
+                      <option <% if (L.system?.["default_language"]?.["language_id"] == L.language?.["language_id"]) { %>selected<% } %> value="<%- (L.parts?.[0]) ?? '' %>_<%- (strtoupper(L.parts?.[1])) ?? '' %>"><%- (L.language?.["title"]) ?? '' %></option>
+                    <% } } } %>
+                  </select>
+                  <div id="faker-groups-names-language-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Select the language of generated names")) ?? '' %></div>
+                </div>
+              </div>
+
+              <div class="grid min-w-0 gap-5 md:grid-cols-2">
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="faker-groups-category"><%- (__("Group Category")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <select class="select w-full" name="category" id="faker-groups-category">
+                      <option><%- (__("Select Category")) ?? '' %></option>
+                      <% { const __entries_8 = _each(L.groups_categories); if (__entries_8.length > 0) { for (let __idx_8 = 0; __idx_8 < __entries_8.length; __idx_8++) { const [__k_8, __v_8] = __entries_8[__idx_8]; L.category = __v_8;  L.__loop_category = { index: __idx_8, iteration: __idx_8 + 1, first: __idx_8 === 0, last: __idx_8 === __entries_8.length - 1, total: __entries_8.length, key: __k_8 }; %>
+                        <%- _inc("__categories.recursive_options.tpl", {}) %>
+                      <% } } } %>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="faker-groups-country"><%- (__("Group Country")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <select class="select w-full" name="country" id="faker-groups-country">
+                      <option><%- (__("Select Country")) ?? '' %></option>
+                      <% { const __entries_9 = _each(L.countries); if (__entries_9.length > 0) { for (let __idx_9 = 0; __idx_9 < __entries_9.length; __idx_9++) { const [__k_9, __v_9] = __entries_9[__idx_9]; L.country = __v_9;  L.__loop_country = { index: __idx_9, iteration: __idx_9 + 1, first: __idx_9 === 0, last: __idx_9 === __entries_9.length - 1, total: __entries_9.length, key: __k_9 }; %>
+                        <option value="<%- (L.country?.["country_id"]) ?? '' %>"><%- (L.country?.["country_name_with_flag"]) ?? '' %></option>
+                      <% } } } %>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="faker-groups-language"><%- (__("Group Language")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="language" id="faker-groups-language">
+                    <option><%- (__("Select Language")) ?? '' %></option>
+                    <% { const __entries_10 = _each(L.languages); if (__entries_10.length > 0) { for (let __idx_10 = 0; __idx_10 < __entries_10.length; __idx_10++) { const [__k_10, __v_10] = __entries_10[__idx_10]; L.language = __v_10;  L.__loop_language = { index: __idx_10, iteration: __idx_10 + 1, first: __idx_10 === 0, last: __idx_10 === __entries_10.length - 1, total: __entries_10.length, key: __k_10 }; %>
+                      <option value="<%- (L.language?.["language_id"]) ?? '' %>"><%- (L.language?.["title"]) ?? '' %></option>
+                    <% } } } %>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary">
+                  <span class="icon-[tabler--bolt] size-4" aria-hidden="true"></span>
+                  <%- (__("Generate")) ?? '' %>
+                </button>
+              </div>
+            </div>
+          </section>
+        </form>
+      </div>
+
+    <% } else if (L.sub_view == "auto-connect") { %>
+
+      <nav class="tabs admin-settings-nav" role="tablist" aria-label="<%- (__("Auto Connect")) ?? '' %>" aria-orientation="vertical">
+        <button type="button" id="tools-auto-connect-tab-friend" class="tab active-tab:tab-active active" data-tab="#auto_connect_friend" aria-controls="auto_connect_friend" role="tab" aria-selected="true"><span class="icon-[tabler--users-plus] size-4" aria-hidden="true"></span><%- (__("Friend")) ?? '' %></button>
+        <button type="button" id="tools-auto-connect-tab-follow" class="tab active-tab:tab-active" data-tab="#auto_connect_follow" aria-controls="auto_connect_follow" role="tab" aria-selected="false"><span class="icon-[tabler--user-plus] size-4" aria-hidden="true"></span><%- (__("Follow")) ?? '' %></button>
+        <% if (L.system?.["pages_enabled"]) { %>
+        <button type="button" id="tools-auto-connect-tab-like" class="tab active-tab:tab-active" data-tab="#auto_connect_like" aria-controls="auto_connect_like" role="tab" aria-selected="false"><span class="icon-[tabler--thumb-up] size-4" aria-hidden="true"></span><%- (__("Like")) ?? '' %></button>
+        <% } %>
+        <% if (L.system?.["groups_enabled"]) { %>
+        <button type="button" id="tools-auto-connect-tab-join" class="tab active-tab:tab-active" data-tab="#auto_connect_join" aria-controls="auto_connect_join" role="tab" aria-selected="false"><span class="icon-[tabler--users-group] size-4" aria-hidden="true"></span><%- (__("Join")) ?? '' %></button>
+        <% } %>
+      </nav>
+
+      <form class="js_ajax-forms admin-settings-form tab-content flex min-w-0 flex-col gap-4" data-url="admin/tools.php?do=auto-connect">
+
+        <div id="auto_connect_friend" class="admin-settings-panel js_admin-settings-panel" role="tabpanel" aria-labelledby="tools-auto-connect-tab-friend" tabindex="0">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="auto-friend-title">
+              <h2 id="auto-friend-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                <span class="icon-[tabler--users-plus] size-5" aria-hidden="true"></span>
+                <%- (__("Auto Friend")) ?? '' %>
+              </h2>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("friends"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="auto_friend"><%- (__("Auto Friend")) ?? '' %></label>
+                  <div id="auto_friend-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("When a user creates a new account, select which users you want to auto friend")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input aria-describedby="auto_friend-help" type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="auto_friend" id="auto_friend" <% if (L.system?.["auto_friend"]) { %>checked<% } %>>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="auto-friend-nodes-title">
+              <h2 id="auto-friend-nodes-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                <span class="icon-[tabler--world] size-5" aria-hidden="true"></span>
+                <%- (__("Select Users")) ?? '' %>
+              </h2>
+
+              <div class="js_auto-friend-nodes-list flex min-w-0 flex-col gap-4">
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="auto_friend_users"><%- (__("All Countries")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="js_tagify-ajax hidden" data-handle="users" name="auto_friend_users" id="auto_friend_users" value='<%- (L.system?.["auto_friend_users"]) ?? '' %>'>
+                    <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Search for users you want new accounts to auto friend")) ?? '' %> (<%- (__("All Countries")) ?? '' %>)</div>
+                  </div>
+                </div>
+                <% if (L.rows?.["friend"]) { %>
+                  <% { const __entries_11 = _each(L.rows?.["friend"]); if (__entries_11.length > 0) { for (let __idx_11 = 0; __idx_11 < __entries_11.length; __idx_11++) { const [__k_11, __v_11] = __entries_11[__idx_11]; L.node = __v_11;  L.__loop_node = { index: __idx_11, iteration: __idx_11 + 1, first: __idx_11 === 0, last: __idx_11 === __entries_11.length - 1, total: __entries_11.length, key: __k_11 }; %>
+                    <div class="auto-connect-node admin-setting-field grid min-w-0 items-start gap-3 rounded-lg border border-base-300 p-4 md:grid-cols-[14rem_minmax(0,1fr)] js_admin-setting-field">
+                      <select class="select w-full" name="auto_friend_country_<%- (L.node?.["country_id"]) ?? '' %>" aria-label="<%- (__("Country")) ?? '' %>">
+                        <% { const __entries_12 = _each(L.countries); if (__entries_12.length > 0) { for (let __idx_12 = 0; __idx_12 < __entries_12.length; __idx_12++) { const [__k_12, __v_12] = __entries_12[__idx_12]; L.country = __v_12;  L.__loop_country = { index: __idx_12, iteration: __idx_12 + 1, first: __idx_12 === 0, last: __idx_12 === __entries_12.length - 1, total: __entries_12.length, key: __k_12 }; %>
+                          <option <% if (L.node?.["country_id"] == L.country?.["country_id"]) { %>selected<% } %> value="<%- (L.country?.["country_id"]) ?? '' %>"><%- (L.country?.["country_name_with_flag"]) ?? '' %></option>
+                        <% } } } %>
+                      </select>
+                      <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                        <input type="text" class="js_tagify-ajax hidden" data-handle="users" name="auto_friend_nodes_ids_<%- (L.node?.["country_id"]) ?? '' %>" value='<%- (L.node?.["nodes_ids"]) ?? '' %>'>
+                        <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Search for users you want new accounts to auto connect")) ?? '' %> <%- (__("to this country")) ?? '' %></div>
+                      </div>
+                    </div>
+                  <% } } } %>
+                <% } %>
+              </div>
+
+              <div>
+                <button type="button" class="btn btn-outline btn-sm js_add-auto-connect-node max-sm:w-full" data-handle="friend">
+                  <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+                  <%- (__("Add Auto Friend Users For Specific Country")) ?? '' %>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div id="auto_connect_follow" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="tools-auto-connect-tab-follow" tabindex="0">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="auto-follow-title">
+              <h2 id="auto-follow-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                <span class="icon-[tabler--user-plus] size-5" aria-hidden="true"></span>
+                <%- (__("Auto Follow")) ?? '' %>
+              </h2>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("followers"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="auto_follow"><%- (__("Auto Follow")) ?? '' %></label>
+                  <div id="auto_follow-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("When a user creates a new account, select which users you want to auto follow")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input aria-describedby="auto_follow-help" type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="auto_follow" id="auto_follow" <% if (L.system?.["auto_follow"]) { %>checked<% } %>>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="auto-follow-nodes-title">
+              <h2 id="auto-follow-nodes-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                <span class="icon-[tabler--world] size-5" aria-hidden="true"></span>
+                <%- (__("Select Users")) ?? '' %>
+              </h2>
+
+              <div class="js_auto-follow-nodes-list flex min-w-0 flex-col gap-4">
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="auto_follow_users"><%- (__("All Countries")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="js_tagify-ajax hidden" data-handle="users" name="auto_follow_users" id="auto_follow_users" value='<%- (L.system?.["auto_follow_users"]) ?? '' %>'>
+                    <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Search for users you want new accounts to auto follow")) ?? '' %> (<%- (__("All Countries")) ?? '' %>)</div>
+                  </div>
+                </div>
+                <% if (L.rows?.["follow"]) { %>
+                  <% { const __entries_13 = _each(L.rows?.["follow"]); if (__entries_13.length > 0) { for (let __idx_13 = 0; __idx_13 < __entries_13.length; __idx_13++) { const [__k_13, __v_13] = __entries_13[__idx_13]; L.node = __v_13;  L.__loop_node = { index: __idx_13, iteration: __idx_13 + 1, first: __idx_13 === 0, last: __idx_13 === __entries_13.length - 1, total: __entries_13.length, key: __k_13 }; %>
+                    <div class="auto-connect-node admin-setting-field grid min-w-0 items-start gap-3 rounded-lg border border-base-300 p-4 md:grid-cols-[14rem_minmax(0,1fr)] js_admin-setting-field">
+                      <select class="select w-full" name="auto_follow_country_<%- (L.node?.["country_id"]) ?? '' %>" aria-label="<%- (__("Country")) ?? '' %>">
+                        <% { const __entries_14 = _each(L.countries); if (__entries_14.length > 0) { for (let __idx_14 = 0; __idx_14 < __entries_14.length; __idx_14++) { const [__k_14, __v_14] = __entries_14[__idx_14]; L.country = __v_14;  L.__loop_country = { index: __idx_14, iteration: __idx_14 + 1, first: __idx_14 === 0, last: __idx_14 === __entries_14.length - 1, total: __entries_14.length, key: __k_14 }; %>
+                          <option <% if (L.node?.["country_id"] == L.country?.["country_id"]) { %>selected<% } %> value="<%- (L.country?.["country_id"]) ?? '' %>"><%- (L.country?.["country_name_with_flag"]) ?? '' %></option>
+                        <% } } } %>
+                      </select>
+                      <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                        <input type="text" class="js_tagify-ajax hidden" data-handle="users" name="auto_follow_nodes_ids_<%- (L.node?.["country_id"]) ?? '' %>" value='<%- (L.node?.["nodes_ids"]) ?? '' %>'>
+                        <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Search for users you want new accounts to auto connect")) ?? '' %> <%- (__("to this country")) ?? '' %></div>
+                      </div>
+                    </div>
+                  <% } } } %>
+                <% } %>
+              </div>
+
+              <div>
+                <button type="button" class="btn btn-outline btn-sm js_add-auto-connect-node max-sm:w-full" data-handle="follow">
+                  <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+                  <%- (__("Add Auto Follow Users For Specific Country")) ?? '' %>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <% if (L.system?.["pages_enabled"]) { %>
+        <div id="auto_connect_like" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="tools-auto-connect-tab-like" tabindex="0">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="auto-like-title">
+              <h2 id="auto-like-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                <span class="icon-[tabler--thumb-up] size-5" aria-hidden="true"></span>
+                <%- (__("Auto Like")) ?? '' %>
+              </h2>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("pages"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="auto_like"><%- (__("Auto Like")) ?? '' %></label>
+                  <div id="auto_like-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("When a user creates a new account, select which pages you want to auto like")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input aria-describedby="auto_like-help" type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="auto_like" id="auto_like" <% if (L.system?.["auto_like"]) { %>checked<% } %>>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="auto-like-nodes-title">
+              <h2 id="auto-like-nodes-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                <span class="icon-[tabler--world] size-5" aria-hidden="true"></span>
+                <%- (__("Select Pages")) ?? '' %>
+              </h2>
+
+              <div class="js_auto-like-nodes-list flex min-w-0 flex-col gap-4">
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="auto_like_pages"><%- (__("All Countries")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="js_tagify-ajax hidden" data-handle="pages" name="auto_like_pages" id="auto_like_pages" value='<%- (L.system?.["auto_like_pages"]) ?? '' %>'>
+                    <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Search for pages you want new accounts to auto like")) ?? '' %> (<%- (__("All Countries")) ?? '' %>)</div>
+                  </div>
+                </div>
+                <% if (L.rows?.["like"]) { %>
+                  <% { const __entries_15 = _each(L.rows?.["like"]); if (__entries_15.length > 0) { for (let __idx_15 = 0; __idx_15 < __entries_15.length; __idx_15++) { const [__k_15, __v_15] = __entries_15[__idx_15]; L.node = __v_15;  L.__loop_node = { index: __idx_15, iteration: __idx_15 + 1, first: __idx_15 === 0, last: __idx_15 === __entries_15.length - 1, total: __entries_15.length, key: __k_15 }; %>
+                    <div class="auto-connect-node admin-setting-field grid min-w-0 items-start gap-3 rounded-lg border border-base-300 p-4 md:grid-cols-[14rem_minmax(0,1fr)] js_admin-setting-field">
+                      <select class="select w-full" name="auto_like_country_<%- (L.node?.["country_id"]) ?? '' %>" aria-label="<%- (__("Country")) ?? '' %>">
+                        <% { const __entries_16 = _each(L.countries); if (__entries_16.length > 0) { for (let __idx_16 = 0; __idx_16 < __entries_16.length; __idx_16++) { const [__k_16, __v_16] = __entries_16[__idx_16]; L.country = __v_16;  L.__loop_country = { index: __idx_16, iteration: __idx_16 + 1, first: __idx_16 === 0, last: __idx_16 === __entries_16.length - 1, total: __entries_16.length, key: __k_16 }; %>
+                          <option <% if (L.node?.["country_id"] == L.country?.["country_id"]) { %>selected<% } %> value="<%- (L.country?.["country_id"]) ?? '' %>"><%- (L.country?.["country_name_with_flag"]) ?? '' %></option>
+                        <% } } } %>
+                      </select>
+                      <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                        <input type="text" class="js_tagify-ajax hidden" data-handle="pages" name="auto_like_nodes_ids_<%- (L.node?.["country_id"]) ?? '' %>" value='<%- (L.node?.["nodes_ids"]) ?? '' %>'>
+                        <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Search for pages you want new accounts to auto connect")) ?? '' %> <%- (__("to this country")) ?? '' %></div>
+                      </div>
+                    </div>
+                  <% } } } %>
+                <% } %>
+              </div>
+
+              <div>
+                <button type="button" class="btn btn-outline btn-sm js_add-auto-connect-node max-sm:w-full" data-handle="like">
+                  <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+                  <%- (__("Add Auto Like Pages For Specific Country")) ?? '' %>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <% } %>
+
+        <% if (L.system?.["groups_enabled"]) { %>
+        <div id="auto_connect_join" class="admin-settings-panel js_admin-settings-panel hidden" role="tabpanel" aria-labelledby="tools-auto-connect-tab-join" tabindex="0">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="auto-join-title">
+              <h2 id="auto-join-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                <span class="icon-[tabler--users-group] size-5" aria-hidden="true"></span>
+                <%- (__("Auto Join")) ?? '' %>
+              </h2>
+
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("groups"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="auto_join"><%- (__("Auto Join")) ?? '' %></label>
+                  <div id="auto_join-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("When a user creates a new account, select which groups you want to auto join")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input aria-describedby="auto_join-help" type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="auto_join" id="auto_join" <% if (L.system?.["auto_join"]) { %>checked<% } %>>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="auto-join-nodes-title">
+              <h2 id="auto-join-nodes-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                <span class="icon-[tabler--world] size-5" aria-hidden="true"></span>
+                <%- (__("Select Groups")) ?? '' %>
+              </h2>
+
+              <div class="js_auto-join-nodes-list flex min-w-0 flex-col gap-4">
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <label class="label-text" for="auto_join_groups"><%- (__("All Countries")) ?? '' %></label>
+                  <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                    <input type="text" class="js_tagify-ajax hidden" data-handle="groups" name="auto_join_groups" id="auto_join_groups" value='<%- (L.system?.["auto_join_groups"]) ?? '' %>'>
+                    <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Search for groups you want new accounts to auto join")) ?? '' %> (<%- (__("All Countries")) ?? '' %>)</div>
+                  </div>
+                </div>
+                <% if (L.rows?.["join"]) { %>
+                  <% { const __entries_17 = _each(L.rows?.["join"]); if (__entries_17.length > 0) { for (let __idx_17 = 0; __idx_17 < __entries_17.length; __idx_17++) { const [__k_17, __v_17] = __entries_17[__idx_17]; L.node = __v_17;  L.__loop_node = { index: __idx_17, iteration: __idx_17 + 1, first: __idx_17 === 0, last: __idx_17 === __entries_17.length - 1, total: __entries_17.length, key: __k_17 }; %>
+                    <div class="auto-connect-node admin-setting-field grid min-w-0 items-start gap-3 rounded-lg border border-base-300 p-4 md:grid-cols-[14rem_minmax(0,1fr)] js_admin-setting-field">
+                      <select class="select w-full" name="auto_join_country_<%- (L.node?.["country_id"]) ?? '' %>" aria-label="<%- (__("Country")) ?? '' %>">
+                        <% { const __entries_18 = _each(L.countries); if (__entries_18.length > 0) { for (let __idx_18 = 0; __idx_18 < __entries_18.length; __idx_18++) { const [__k_18, __v_18] = __entries_18[__idx_18]; L.country = __v_18;  L.__loop_country = { index: __idx_18, iteration: __idx_18 + 1, first: __idx_18 === 0, last: __idx_18 === __entries_18.length - 1, total: __entries_18.length, key: __k_18 }; %>
+                          <option <% if (L.node?.["country_id"] == L.country?.["country_id"]) { %>selected<% } %> value="<%- (L.country?.["country_id"]) ?? '' %>"><%- (L.country?.["country_name_with_flag"]) ?? '' %></option>
+                        <% } } } %>
+                      </select>
+                      <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                        <input type="text" class="js_tagify-ajax hidden" data-handle="groups" name="auto_join_nodes_ids_<%- (L.node?.["country_id"]) ?? '' %>" value='<%- (L.node?.["nodes_ids"]) ?? '' %>'>
+                        <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Search for groups you want new accounts to auto connect")) ?? '' %> <%- (__("to this country")) ?? '' %></div>
+                      </div>
+                    </div>
+                  <% } } } %>
+                <% } %>
+              </div>
+
+              <div>
+                <button type="button" class="btn btn-outline btn-sm js_add-auto-connect-node max-sm:w-full" data-handle="join">
+                  <span class="icon-[tabler--plus] size-4" aria-hidden="true"></span>
+                  <%- (__("Add Auto Join Groups For Specific Country")) ?? '' %>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <% } %>
+
+        <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <div class="admin-settings-actions flex flex-col items-stretch gap-3 p-6">
+            <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+              <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+              <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+            </div>
+            <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+          </div>
+        </section>
+
+      </form>
+
+    <% } else if (L.sub_view == "garbage-collector") { %>
+
+      <div class="flex min-w-0 flex-col gap-6">
+
+      <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/tools.php?do=garbage-collector">
+        <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="garbage-collector-title">
+            <h2 id="garbage-collector-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+              <span class="icon-[tabler--trash] size-5" aria-hidden="true"></span>
+              <%- (__("Garbage Collector")) ?? '' %>
+              <% const __capPrev_19 = __append; let __capBuf_19 = ''; __append = (s) => { __capBuf_19 += (s ?? ''); }; %><%- (__("Garbage collector will perform the selected action and might take some time")) ?? '' %><% __append = __capPrev_19; L._tip = __capBuf_19; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_tip"] = __capBuf_19; } %>
+              <%- _inc("__admin_tip.tpl", { "_tip_id": ("garbage-collector-tip"), "_tip_text": (L._tip) }) %>
+            </h2>
+
+            <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+              <label class="label-text" for="garbage-collector-delete"><%- (__("What you want to do")) ?? '' %></label>
+              <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                <select class="select w-full" name="delete" id="garbage-collector-delete">
+                  <optgroup label="<%- (__("Users")) ?? '' %>">
+                    <option value="users_not_activated"><%- (__("Delete all not activated accounts")) ?? '' %> (<%- (L.insights?.["users_not_activated"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <option value="resend_activation_emails"><%- (__("Resend Activation Emails")) ?? '' %> (<%- (L.insights?.["users_not_activated"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <option value="users_not_logged_week"><%- (__("Delete users who did not login from 1 week")) ?? '' %> (<%- (L.insights?.["users_not_logged_week"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <option value="users_not_logged_month"><%- (__("Delete users who did not login from 1 month")) ?? '' %> (<%- (L.insights?.["users_not_logged_month"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <option value="users_not_logged_3_months"><%- (__("Delete users who did not login from 3 months")) ?? '' %> (<%- (L.insights?.["users_not_logged_3_months"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <option value="users_not_logged_6_months"><%- (__("Delete users who did not login from 6 months")) ?? '' %> (<%- (L.insights?.["users_not_logged_6_months"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <option value="users_not_logged_9_months"><%- (__("Delete users who did not login from 9 months")) ?? '' %> (<%- (L.insights?.["users_not_logged_9_months"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <option value="users_not_logged_year"><%- (__("Delete users who did not login from 1 year")) ?? '' %> (<%- (L.insights?.["users_not_logged_year"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                  </optgroup>
+                  <optgroup label="<%- (__("Posts")) ?? '' %>">
+                    <option value="posts_longer_week"><%- (__("Delete posts that are longer than 1 week")) ?? '' %> (<%- (L.insights?.["posts_longer_week"]) ?? '' %> <%- (__("post")) ?? '' %>)</option>
+                    <option value="posts_longer_month"><%- (__("Delete posts that are longer than 1 month")) ?? '' %> (<%- (L.insights?.["posts_longer_month"]) ?? '' %> <%- (__("post")) ?? '' %>)</option>
+                    <option value="posts_longer_year"><%- (__("Delete posts that are longer than 1 year")) ?? '' %> (<%- (L.insights?.["posts_longer_year"]) ?? '' %> <%- (__("post")) ?? '' %>)</option>
+                    <option value="post_views_reset"><%- (__("Reset all posts views and viewers history")) ?? '' %></option>
+                  </optgroup>
+                  <optgroup label="<%- (__("Stories")) ?? '' %>">
+                    <option value="stories_expired"><%- (__("Delete expired stories except highlights")) ?? '' %> (<%- (L.insights?.["stories_expired"]) ?? '' %> <%- (__("story")) ?? '' %>)</option>
+                    <option value="stories_expired_all"><%- (__("Delete all expired stories including highlights")) ?? '' %> (<%- (L.insights?.["stories_expired_all"]) ?? '' %> <%- (__("story")) ?? '' %>)</option>
+                  </optgroup>
+                  <optgroup label="<%- (__("Fake Data")) ?? '' %>">
+                    <option value="fake_users"><%- (__("Delete all fake users")) ?? '' %> (<%- (L.insights?.["fake_users"]) ?? '' %> <%- (__("user")) ?? '' %>)</option>
+                    <option value="fake_pages"><%- (__("Delete all fake pages")) ?? '' %> (<%- (L.insights?.["fake_pages"]) ?? '' %> <%- (__("page")) ?? '' %>)</option>
+                    <option value="fake_groups"><%- (__("Delete all fake groups")) ?? '' %> (<%- (L.insights?.["fake_groups"]) ?? '' %> <%- (__("group")) ?? '' %>)</option>
+                  </optgroup>
+                  <optgroup label="<%- (__("Payments")) ?? '' %>">
+                    <option value="undelivered_orders"><%- (__("Mark all shipped orders as delivered as passed the")) ?? '' %> <%- (L.system?.["market_delivery_days"]) ?? '' %> <%- (__("days")) ?? '' %> (<%- (L.insights?.["undelivered_orders"]) ?? '' %> <%- (__("order")) ?? '' %>)</option>
+                    <option value="packages"><%- (__("Reset all expired subscribers and their boosted posts and pages")) ?? '' %></option>
+                    <option value="user_points"><%- (__("Reset all users points")) ?? '' %></option>
+                    <option value="user_wallets"><%- (__("Reset all users wallet balance & transactions")) ?? '' %></option>
+                  </optgroup>
+                  <optgroup label="<%- (__("System")) ?? '' %>">
+                    <option value="orphaned_data"><%- (__("Delete orphaned data")) ?? '' %></option>
+                    <option value="pending_uploads"><%- (__("Clear pending uploads")) ?? '' %> (<%- (L.insights?.["pending_uploads"]) ?? '' %> <%- (__("files")) ?? '' %>, <%- (L.insights?.["pending_uploads_size"]) ?? '' %> <%- (__("MB")) ?? '' %>)</option>
+                    <option value="clear_compiled_templates"><%- (__("Delete compiled templates files")) ?? '' %></option>
+                    <option value="clear_system_cache"><%- (__("Clear system cache")) ?? '' %></option>
+                  </optgroup>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+            <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+              <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+              <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+            </div>
+            <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+              <button type="submit" class="btn btn-primary">
+                <span class="icon-[tabler--bolt] size-4" aria-hidden="true"></span>
+                <%- (__("Run")) ?? '' %>
+              </button>
+            </div>
+          </div>
+        </section>
+      </form>
+
+      <!-- expired view history -->
+      <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/tools.php?do=garbage-collector">
+        <input type="hidden" name="delete" value="expired_post_views">
+        <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="views-cleanup-title">
+            <h2 id="views-cleanup-title" class="admin-settings-section-title m-0 flex-wrap text-sm font-semibold leading-snug js_admin-settings-section-title">
+              <span class="icon-[tabler--eye-off] size-5" aria-hidden="true"></span>
+              <%- (__("Expired View History")) ?? '' %>
+              <% if (L.views_cleanup?.["ready"]) { %>
+                <span class="badge badge-soft badge-success badge-sm rounded-full"><%- (__("Available")) ?? '' %></span>
+              <% } else { %>
+                <span class="badge badge-soft badge-neutral badge-sm rounded-full"><%- (__("Not Needed")) ?? '' %></span>
+              <% } %>
+            </h2>
+
+            <% if (L.views_cleanup?.["ready"]) { %>
+              <p class="admin-setting-help m-0 text-sm leading-relaxed"><%- (_mod(__("Each viewer is counted once every %s days, so older viewer records are no longer used. Deleting them keeps the database small. The view counts on posts stay the same."), "replace", "%s", L.views_cleanup?.["days"])) ?? '' %></p>
+
+              <div class="flex min-w-0 flex-col divide-y divide-base-300 rounded-box border border-base-300">
+                <div class="flex min-w-0 flex-wrap items-center justify-between gap-3 px-4 py-3">
+                  <div class="flex min-w-0 flex-col gap-0.5">
+                    <span class="text-sm font-medium"><%- (__("Automatic Cleanup")) ?? '' %></span>
+                    <span class="text-base-content/60 text-sm"><% if (L.views_cleanup?.["auto"]) { %><%- (__("Runs once a day with the cron job")) ?? '' %><% } else { %><%- (__("Off, expired records are only deleted when you run it here")) ?? '' %><% } %></span>
+                  </div>
+                  <% if (L.views_cleanup?.["auto"]) { %>
+                    <span class="badge badge-soft badge-success shrink-0 gap-1 rounded-full"><span class="icon-[tabler--circle-check] size-3.5" aria-hidden="true"></span><%- (__("On")) ?? '' %></span>
+                  <% } else { %>
+                    <a class="btn btn-outline btn-sm shrink-0 max-sm:w-full" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/tools/cronjob"><%- (__("Turn On in Cron Job")) ?? '' %></a>
+                  <% } %>
+                </div>
+                <div class="flex min-w-0 flex-wrap items-center justify-between gap-3 px-4 py-3">
+                  <div class="flex min-w-0 flex-col gap-0.5">
+                    <span class="text-sm font-medium"><%- (__("Last Run")) ?? '' %></span>
+                    <% if (L.views_cleanup?.["time"]) { %>
+                      <span class="text-base-content/60 text-sm"><span class="js_moment" data-time="<%- (L.views_cleanup?.["time"]) ?? '' %>"><%- (L.views_cleanup?.["time"]) ?? '' %></span> · <%- (_mod(__("%s records deleted"), "replace", "%s", L.views_cleanup?.["deleted"])) ?? '' %></span>
+                    <% } else { %>
+                      <span class="text-base-content/60 text-sm"><%- (__("Never")) ?? '' %></span>
+                    <% } %>
+                  </div>
+                  <% if (L.views_cleanup?.["status"] == "complete") { %>
+                    <span class="badge badge-soft badge-success shrink-0 gap-1 rounded-full"><span class="icon-[tabler--circle-check] size-3.5" aria-hidden="true"></span><%- (__("Completed")) ?? '' %></span>
+                  <% } else if (L.views_cleanup?.["status"] == "remaining") { %>
+                    <span class="badge badge-soft badge-warning shrink-0 gap-1 rounded-full"><span class="icon-[tabler--clock] size-3.5" aria-hidden="true"></span><%- (__("Partly Done")) ?? '' %></span>
+                  <% } else if (L.views_cleanup?.["status"] == "failed") { %>
+                    <span class="badge badge-soft badge-error shrink-0 gap-1 rounded-full"><span class="icon-[tabler--alert-circle] size-3.5" aria-hidden="true"></span><%- (__("Failed")) ?? '' %></span>
+                  <% } %>
+                </div>
+              </div>
+
+              <% if (L.views_cleanup?.["status"] == "remaining") { %>
+                <div class="alert alert-soft alert-warning [overflow-wrap:anywhere]" role="status">
+                  <span><%- (__("The last run stopped at its time limit and some expired records are still left. Run it again, or let the daily cron job finish them.")) ?? '' %></span>
+                </div>
+              <% } else if (L.views_cleanup?.["status"] == "failed") { %>
+                <div class="alert alert-soft alert-error [overflow-wrap:anywhere]" role="alert">
+                  <div class="flex min-w-0 flex-col gap-1">
+                    <span class="font-medium"><%- (__("The last run stopped with an error")) ?? '' %></span>
+                    <% if (L.views_cleanup?.["error"]) { %><span><%- (_mod(L.views_cleanup?.["error"], "escape")) ?? '' %></span><% } %>
+                  </div>
+                </div>
+              <% } %>
+            <% } else { %>
+              <div class="alert alert-soft alert-info [overflow-wrap:anywhere]" role="note">
+                <div class="flex min-w-0 flex-col gap-3">
+                  <div class="flex min-w-0 flex-col gap-1">
+                    <span class="font-medium"><%- (__("There is nothing to delete with your current settings")) ?? '' %></span>
+                    <span><%- (__("Viewer records expire only when Views Type is Unique Views Only and Unique View Period is Every X Days. With your current settings every record is still used to count views.")) ?? '' %></span>
+                  </div>
+                  <a class="btn btn-sm btn-outline self-start" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings/posts">
+                    <span class="icon-[tabler--settings] size-4" aria-hidden="true"></span>
+                    <%- (__("Open Views Settings")) ?? '' %>
+                  </a>
+                </div>
+              </div>
+            <% } %>
+          </div>
+
+          <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+            <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+              <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+              <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+            </div>
+            <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+              <button type="submit" class="btn btn-primary" <% if (!L.views_cleanup?.["ready"]) { %>disabled<% } %>>
+                <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                <%- (__("Delete Expired History")) ?? '' %>
+              </button>
+            </div>
+          </div>
+        </section>
+      </form>
+      <!-- expired view history -->
+
+      </div>
+
+    <% } else if (L.sub_view == "search-index") { %>
+
+      <div class="flex min-w-0 flex-col gap-6">
+
+      <!-- stats -->
+      <div class="admin-stats grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon <% if (L.system?.["posts_search_ready"]) { %>is-success icon-[tabler--circle-check]<% } else { %>is-warning icon-[tabler--loader-2]<% } %> size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Status")) ?? '' %>"><%- (__("Status")) ?? '' %></span>
+            <p class="admin-stat-value m-0 text-xl font-bold leading-tight tracking-tight sm:text-2xl"><% if (L.system?.["posts_search_ready"]) { %><%- (__("Ready")) ?? '' %><% } else { %><%- (__("Building")) ?? '' %><% } %></p>
+          </div>
+        </article>
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon is-neutral icon-[tabler--article] size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Total Posts")) ?? '' %>"><%- (__("Total Posts")) ?? '' %></span>
+            <p class="admin-stat-value m-0 text-xl font-bold leading-tight tracking-tight tabular-nums sm:text-2xl"><%- (_mod(L.search_index?.["posts"], "number_format")) ?? '' %></p>
+          </div>
+        </article>
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon is-info icon-[tabler--file-search] size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Indexed Posts")) ?? '' %>"><%- (__("Indexed Posts")) ?? '' %></span>
+            <p class="admin-stat-value m-0 text-xl font-bold leading-tight tracking-tight tabular-nums sm:text-2xl"><%- (_mod(L.search_index?.["indexed"], "number_format")) ?? '' %></p>
+          </div>
+        </article>
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon is-neutral icon-[tabler--database] size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Index Size")) ?? '' %>"><%- (__("Index Size")) ?? '' %></span>
+            <p class="admin-stat-value m-0 text-xl font-bold leading-tight tracking-tight tabular-nums sm:text-2xl">{($search_index['size'] / 1048576)|number_format:2} <%- (__("MB")) ?? '' %></p>
+          </div>
+        </article>
+      </div>
+      <!-- stats -->
+
+      <div class="grid min-w-0 items-start gap-6 xl:grid-cols-5">
+
+        <!-- index details -->
+        <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none xl:col-span-3">
+          <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="search-index-progress-title">
+            <h2 id="search-index-progress-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+              <span class="icon-[tabler--progress-check] size-5" aria-hidden="true"></span>
+              <%- (__("Index Progress")) ?? '' %>
+            </h2>
+            <div class="grid min-w-0 gap-2">
+              <div class="flex items-center justify-between gap-4 text-sm">
+                <span class="text-base-content/60"><%- (__("Indexed up to post")) ?? '' %> <strong class="text-base-content tabular-nums"><% if (L.system?.["posts_search_ready"]) { %><%- (_mod(L.search_index?.["last_post_id"], "number_format")) ?? '' %><% } else { %><%- (_mod(L.search_index?.["cursor"], "number_format")) ?? '' %><% } %></strong> <%- (__("of")) ?? '' %> <strong class="text-base-content tabular-nums"><%- (_mod(L.search_index?.["last_post_id"], "number_format")) ?? '' %></strong></span>
+                <span class="font-semibold tabular-nums"><%- (L.search_index?.["progress"]) ?? '' %>%</span>
+              </div>
+              <div class="progress h-2" role="progressbar" aria-label="<%- (__("Index Progress")) ?? '' %>" aria-valuenow="<%- (L.search_index?.["progress"]) ?? '' %>" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar <% if (L.system?.["posts_search_ready"]) { %>progress-success<% } else { %>progress-warning<% } %>" style="width: <%- (L.search_index?.["progress"]) ?? '' %>%"></div>
+              </div>
+            </div>
+            <% if (!L.system?.["posts_search_ready"]) { %>
+              <p class="text-base-content/60 m-0 text-sm"><%- (__("Search keeps working while the index is being built, the cronjob builds it in the background or you can build it now")) ?? '' %></p>
+            <% } %>
+          </div>
+
+          <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="search-index-content-title">
+            <h2 id="search-index-content-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+              <span class="icon-[tabler--list-search] size-5" aria-hidden="true"></span>
+              <%- (__("What is indexed")) ?? '' %>
+            </h2>
+            <ul class="m-0 grid list-none gap-3 p-0 text-sm">
+                <li class="flex min-w-0 items-start gap-3">
+                  <span class="icon-[tabler--check] text-success mt-0.5 size-4.5 shrink-0" aria-hidden="true"></span>
+                  <span class="min-w-0"><%- (__("Posts text and paid posts text")) ?? '' %></span>
+                </li>
+                <li class="flex min-w-0 items-start gap-3">
+                  <span class="icon-[tabler--check] text-success mt-0.5 size-4.5 shrink-0" aria-hidden="true"></span>
+                  <span class="min-w-0"><%- (__("Titles of blogs, jobs, products, offers, courses, funding and live")) ?? '' %></span>
+                </li>
+                <li class="flex min-w-0 items-start gap-3">
+                  <span class="icon-[tabler--check] text-success mt-0.5 size-4.5 shrink-0" aria-hidden="true"></span>
+                  <span class="min-w-0"><%- (__("Link and media titles and descriptions")) ?? '' %></span>
+                </li>
+                <li class="flex min-w-0 items-start gap-3">
+                  <span class="icon-[tabler--check] text-success mt-0.5 size-4.5 shrink-0" aria-hidden="true"></span>
+                  <span class="min-w-0"><%- (__("Photo albums titles, poll options and merit messages")) ?? '' %></span>
+                </li>
+              <li class="flex min-w-0 items-start gap-3">
+                <span class="<% if (L.system?.["blogs_search_content_enabled"]) { %>icon-[tabler--check] text-success<% } else { %>icon-[tabler--x] text-base-content/40<% } %> mt-0.5 size-4.5 shrink-0" aria-hidden="true"></span>
+                <span class="min-w-0">
+                  <%- (__("Blog posts content")) ?? '' %>
+                  <span class="badge badge-soft <% if (L.system?.["blogs_search_content_enabled"]) { %>badge-success<% } else { %>badge-neutral<% } %> badge-sm ms-1 rounded-full"><% if (L.system?.["blogs_search_content_enabled"]) { %><%- (__("Enabled")) ?? '' %><% } else { %><%- (__("Disabled")) ?? '' %><% } %></span>
+                  <a class="link link-primary ms-1" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/settings"><%- (__("Settings")) ?? '' %></a>
+                </span>
+              </li>
+            </ul>
+          </div>
+        </section>
+        <!-- index details -->
+
+        <!-- rebuild -->
+        <form class="js_ajax-forms card flex min-w-0 flex-col gap-5 border border-base-300 bg-base-100 p-6 shadow-none xl:col-span-2" data-url="admin/tools.php?do=search-index">
+          <div class="flex min-w-0 items-start gap-4">
+            <span class="flex size-12 shrink-0 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+              <span class="icon-[tabler--refresh] size-6" aria-hidden="true"></span>
+            </span>
+            <div class="grid min-w-0 gap-1">
+              <h2 class="m-0 text-base font-semibold leading-snug"><%- (__("Rebuild the posts search index")) ?? '' %></h2>
+              <p class="text-base-content/60 m-0 text-sm leading-relaxed"><%- (__("Rebuilding reads every post again and might take some time, search stays available while it runs")) ?? '' %></p>
+            </div>
+          </div>
+          <div class="flex min-w-0 flex-col gap-3">
+            <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+              <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+              <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+            </div>
+            <button type="submit" class="btn btn-primary w-full">
+              <span class="icon-[tabler--bolt] size-4" aria-hidden="true"></span>
+              <%- (__("Rebuild")) ?? '' %>
+            </button>
+          </div>
+        </form>
+        <!-- rebuild -->
+
+      </div>
+
+      </div>
+
+    <% } else if (L.sub_view == "backups") { %>
+
+      <div class="flex min-w-0 flex-col gap-6">
+
+      <!-- stats -->
+      <div class="admin-stats grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-5">
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon is-info icon-[tabler--clock] size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Last Backup")) ?? '' %>"><%- (__("Last Backup")) ?? '' %></span>
+            <p class="admin-stat-value m-0 truncate text-xl font-bold leading-tight tracking-tight tabular-nums sm:text-2xl" title="<% if (L.system?.["last_backup_time"]) { %><%- (_mod(L.system?.["last_backup_time"], "date_format", "%e %b %Y, %H:%M")) ?? '' %><% } else { %><%- (__("N/A")) ?? '' %><% } %>"><% if (L.system?.["last_backup_time"]) { %><%- (_mod(L.system?.["last_backup_time"], "date_format", "%e %b %Y, %H:%M")) ?? '' %><% } else { %><%- (__("N/A")) ?? '' %><% } %></p>
+          </div>
+        </article>
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon is-neutral icon-[tabler--database-export] size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Total Backups")) ?? '' %>"><%- (__("Total Backups")) ?? '' %></span>
+            <p class="admin-stat-value m-0 text-xl font-bold leading-tight tracking-tight tabular-nums sm:text-2xl"><%- (_mod(L.insights?.["total"], "number_format")) ?? '' %></p>
+          </div>
+        </article>
+        <article class="card admin-stat flex min-w-0 flex-col gap-6 border border-base-300 bg-base-100 p-5 lg:p-6">
+          <span class="admin-stat-icon is-warning icon-[tabler--server] size-6 shrink-0" aria-hidden="true"></span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="admin-stat-label min-w-0 truncate text-[15px] leading-snug" title="<%- (__("Storage Used")) ?? '' %>"><%- (__("Storage Used")) ?? '' %></span>
+            <p class="admin-stat-value m-0 text-xl font-bold leading-tight tracking-tight tabular-nums sm:text-2xl">{($insights['size'] / 1048576)|number_format:2} <%- (__("MB")) ?? '' %></p>
+          </div>
+        </article>
+      </div>
+      <!-- stats -->
+
+      <!-- generate backup -->
+      <div class="grid min-w-0 gap-4 md:grid-cols-3 lg:gap-5">
+        <form class="js_ajax-forms card flex min-w-0 flex-col gap-5 border border-base-300 bg-base-100 p-6 shadow-none" data-url="admin/tools.php?do=backups">
+          <input type="hidden" name="backup_option" value="datebase_backup">
+          <div class="flex min-w-0 items-start gap-4">
+            <span class="flex size-12 shrink-0 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+              <%- _inc("__svg_icons.tpl", { "icon": ("database"), "width": ("28px"), "height": ("28px") }) %>
+            </span>
+            <div class="grid min-w-0 gap-1">
+              <h2 class="m-0 text-base font-semibold leading-snug"><%- (__("Database")) ?? '' %></h2>
+              <p class="text-base-content/60 m-0 text-sm leading-relaxed"><%- (__("SQL dump of all the database tables")) ?? '' %></p>
+            </div>
+          </div>
+          <div class="mt-auto flex min-w-0 flex-col gap-3">
+            <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+              <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+              <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+            </div>
+            <button type="submit" class="btn btn-primary w-full">
+              <span class="icon-[tabler--bolt] size-4" aria-hidden="true"></span>
+              <%- (__("Generate")) ?? '' %>
+            </button>
+          </div>
+        </form>
+        <form class="js_ajax-forms card flex min-w-0 flex-col gap-5 border border-base-300 bg-base-100 p-6 shadow-none" data-url="admin/tools.php?do=backups">
+          <input type="hidden" name="backup_option" value="files_backup">
+          <div class="flex min-w-0 items-start gap-4">
+            <span class="flex size-12 shrink-0 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+              <%- _inc("__svg_icons.tpl", { "icon": ("files"), "width": ("28px"), "height": ("28px") }) %>
+            </span>
+            <div class="grid min-w-0 gap-1">
+              <h2 class="m-0 text-base font-semibold leading-snug"><%- (__("Files")) ?? '' %></h2>
+              <p class="text-base-content/60 m-0 text-sm leading-relaxed"><%- (__("Zip archive of all the website files and uploads")) ?? '' %></p>
+            </div>
+          </div>
+          <div class="mt-auto flex min-w-0 flex-col gap-3">
+            <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+              <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+              <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+            </div>
+            <button type="submit" class="btn btn-primary w-full">
+              <span class="icon-[tabler--bolt] size-4" aria-hidden="true"></span>
+              <%- (__("Generate")) ?? '' %>
+            </button>
+          </div>
+        </form>
+        <form class="js_ajax-forms card flex min-w-0 flex-col gap-5 border border-base-300 bg-base-100 p-6 shadow-none" data-url="admin/tools.php?do=backups">
+          <input type="hidden" name="backup_option" value="full_backup">
+          <div class="flex min-w-0 items-start gap-4">
+            <span class="flex size-12 shrink-0 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+              <%- _inc("__svg_icons.tpl", { "icon": ("server"), "width": ("28px"), "height": ("28px") }) %>
+            </span>
+            <div class="grid min-w-0 gap-1">
+              <h2 class="m-0 text-base font-semibold leading-snug"><%- (__("Full Backup")) ?? '' %></h2>
+              <p class="text-base-content/60 m-0 text-sm leading-relaxed"><%- (__("Both the database dump and the files archive")) ?? '' %></p>
+            </div>
+          </div>
+          <div class="mt-auto flex min-w-0 flex-col gap-3">
+            <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+              <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+              <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+            </div>
+            <button type="submit" class="btn btn-primary w-full">
+              <span class="icon-[tabler--bolt] size-4" aria-hidden="true"></span>
+              <%- (__("Generate")) ?? '' %>
+            </button>
+          </div>
+        </form>
+      </div>
+      <p class="text-base-content/60 m-0 flex items-start gap-2 text-sm">
+        <span class="icon-[tabler--info-circle] mt-0.5 size-4 shrink-0" aria-hidden="true"></span>
+        <span><%- (__("Backups are generated in the background and might take some time, you will be notified once the backup is ready")) ?? '' %>. <%- (__("You can find backups in")) ?? '' %> <strong>content/backups</strong></span>
+      </p>
+      <!-- generate backup -->
+
+      <!-- backups -->
+      <% if (L.rows) { %>
+        <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none" aria-label="<%- (__("Backups")) ?? '' %>">
+          <div class="admin-list-table-wrap w-full overflow-x-auto">
+            <table class="table js_dataTable admin-list-table">
+              <thead>
+                <tr>
+                  <th><%- (__("Backup")) ?? '' %></th>
+                  <th><%- (__("Type")) ?? '' %></th>
+                  <th><%- (__("Date")) ?? '' %></th>
+                  <th><%- (__("Size")) ?? '' %></th>
+                  <th data-orderable="false" class="admin-list-actions-column w-14 text-end"><span class="sr-only"><%- (__("Actions")) ?? '' %></span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% { const __entries_20 = _each(L.rows); if (__entries_20.length > 0) { for (let __idx_20 = 0; __idx_20 < __entries_20.length; __idx_20++) { const [__k_20, __v_20] = __entries_20[__idx_20]; L.row = __v_20;  L.__loop_row = { index: __idx_20, iteration: __idx_20 + 1, first: __idx_20 === 0, last: __idx_20 === __entries_20.length - 1, total: __entries_20.length, key: __k_20 }; %>
+                  <tr>
+                    <td data-order="<%- (L.row?.["time"]) ?? '' %>">
+                      <div class="admin-list-identity flex min-w-0 items-center gap-3">
+                        <span class="flex size-[38px] shrink-0 items-center justify-center rounded-md border border-base-300 bg-base-200">
+                          <% if (L.row?.["type"] == "database") { %>
+                            <span class="icon-[tabler--database] size-5" aria-hidden="true"></span>
+                          <% } else if (L.row?.["type"] == "files") { %>
+                            <span class="icon-[tabler--file-zip] size-5" aria-hidden="true"></span>
+                          <% } else if (L.row?.["type"] == "full") { %>
+                            <span class="icon-[tabler--server] size-5" aria-hidden="true"></span>
+                          <% } else { %>
+                            <span class="icon-[tabler--loader-2] size-5" aria-hidden="true"></span>
+                          <% } %>
+                        </span>
+                        <span class="admin-list-identity-text grid min-w-32 max-w-md gap-0.5">
+                          <span class="admin-list-name truncate text-sm font-semibold" title="#<%- (L.row?.["id"]) ?? '' %>">#<%- (L.row?.["id"]) ?? '' %></span>
+                          <% { const __entries_21 = _each(L.row?.["files"]); if (__entries_21.length > 0) { for (let __idx_21 = 0; __idx_21 < __entries_21.length; __idx_21++) { const [__k_21, __v_21] = __entries_21[__idx_21]; L.file = __v_21;  L.__loop_file = { index: __idx_21, iteration: __idx_21 + 1, first: __idx_21 === 0, last: __idx_21 === __entries_21.length - 1, total: __entries_21.length, key: __k_21 }; %>
+                            <span class="admin-list-id truncate text-xs" title="<%- (_mod(L.file?.["name"], "escape", "html")) ?? '' %>"><%- (_mod(L.file?.["name"], "escape", "html")) ?? '' %></span>
+                          <% } } } %>
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <% if (L.row?.["type"] == "database") { %>
+                        <span class="badge badge-soft badge-info badge-sm rounded-full"><%- (__("Database")) ?? '' %></span>
+                      <% } else if (L.row?.["type"] == "files") { %>
+                        <span class="badge badge-soft badge-primary badge-sm rounded-full"><%- (__("Files")) ?? '' %></span>
+                      <% } else if (L.row?.["type"] == "full") { %>
+                        <span class="badge badge-soft badge-success badge-sm rounded-full"><%- (__("Full Backup")) ?? '' %></span>
+                      <% } else { %>
+                        <span class="badge badge-soft badge-warning badge-sm rounded-full"><%- (__("Processing")) ?? '' %></span>
+                      <% } %>
+                    </td>
+                    <td data-order="<%- (L.row?.["time"]) ?? '' %>">
+                      <span class="admin-list-inline flex items-center gap-1.5 whitespace-nowrap text-sm"><span class="icon-[tabler--calendar-event] text-base-content/50 size-4" aria-hidden="true"></span><%- (_mod(L.row?.["time"], "date_format", "%e %b %Y, %H:%M")) ?? '' %></span>
+                    </td>
+                    <td data-order="<%- (L.row?.["size"]) ?? '' %>">
+                      <span class="whitespace-nowrap text-sm tabular-nums">{($row['size'] / 1048576)|number_format:2} <%- (__("MB")) ?? '' %></span>
+                    </td>
+                    <td class="admin-list-actions-column w-14 text-end">
+                      <div class="dropdown relative inline-flex [--placement:bottom-end]">
+                        <button id="backup-actions-<%- (L.row?.["id"]) ?? '' %>" type="button" class="dropdown-toggle btn btn-text btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Open actions for")) ?? '' %> #<%- (L.row?.["id"]) ?? '' %>">
+                          <span class="icon-[tabler--dots-vertical] size-5" aria-hidden="true"></span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-open:opacity-100 menu-sm hidden p-1 admin-list-actions-menu" role="menu" aria-orientation="vertical" aria-labelledby="backup-actions-<%- (L.row?.["id"]) ?? '' %>">
+                          <% if (isset(L.row?.["files"]?.["database"])) { %>
+                            <li>
+                              <a class="dropdown-item px-2" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/downloads.php?type=backup&amp;id=<%- (L.row?.["id"]) ?? '' %>&amp;file=database">
+                                <span class="icon-[tabler--download] size-4" aria-hidden="true"></span>
+                                <%- (__("Download Database")) ?? '' %>
+                              </a>
+                            </li>
+                          <% } %>
+                          <% if (isset(L.row?.["files"]?.["files"])) { %>
+                            <li>
+                              <a class="dropdown-item px-2" role="menuitem" href="<%- (L.system?.["system_url"]) ?? '' %>/downloads.php?type=backup&amp;id=<%- (L.row?.["id"]) ?? '' %>&amp;file=files">
+                                <span class="icon-[tabler--download] size-4" aria-hidden="true"></span>
+                                <%- (__("Download Files")) ?? '' %>
+                              </a>
+                            </li>
+                          <% } %>
+                          <li>
+                            <button type="button" class="dropdown-item px-2 text-error js_admin-deleter" role="menuitem" data-handle="backup" data-id="<%- (L.row?.["id"]) ?? '' %>">
+                              <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+                              <%- (__("Delete")) ?? '' %>
+                            </button>
+                          </li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+                <% } } } %>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      <% } else { %>
+        <section class="card admin-list-empty flex min-h-[300px] flex-col items-center justify-center border border-base-300 bg-base-100 px-6 py-10 text-center shadow-none" aria-labelledby="admin-backups-empty-title">
+          <div class="admin-list-empty-icon mb-4 flex size-12 items-center justify-center rounded-[14px] border border-base-300 bg-base-200">
+            <span class="icon-[tabler--database-export] size-6" aria-hidden="true"></span>
+          </div>
+          <h2 id="admin-backups-empty-title"><%- (__("No backups yet")) ?? '' %></h2>
+          <p><%- (__("Generate a backup and it will be listed here to download or delete.")) ?? '' %></p>
+        </section>
+      <% } %>
+      <!-- backups -->
+
+      </div>
+
+    <% } else if (L.sub_view == "cronjob") { %>
+
+      <% const __capPrev_22 = __append; let __capBuf_22 = ''; __append = (s) => { __capBuf_22 += (s ?? ''); }; %><% if (L.user?._data?.["user_demo"]) { %>DEMO RESTRICTED<% } else { %><%- (L.system?.["cronjob_hash"]) ?? '' %><% } %><% __append = __capPrev_22; L.cronjob_key = __capBuf_22; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["cronjob_key"] = __capBuf_22; } %>
+      <% const __capPrev_23 = __append; let __capBuf_23 = ''; __append = (s) => { __capBuf_23 += (s ?? ''); }; %><%- (L.system?.["system_url"]) ?? '' %>/cronjob.php<% __append = __capPrev_23; L.cronjob_url = __capBuf_23; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["cronjob_url"] = __capBuf_23; } %>
+      <% const __capPrev_24 = __append; let __capBuf_24 = ''; __append = (s) => { __capBuf_24 += (s ?? ''); }; %>-H "X-Grovia-Cron-Key: <%- (L.cronjob_key) ?? '' %>"<% __append = __capPrev_24; L.cronjob_header = __capBuf_24; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["cronjob_header"] = __capBuf_24; } %>
+      <% const __capPrev_25 = __append; let __capBuf_25 = ''; __append = (s) => { __capBuf_25 += (s ?? ''); }; %>crontab -e<% __append = __capPrev_25; L.cronjob_edit_command = __capBuf_25; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["cronjob_edit_command"] = __capBuf_25; } %>
+      <% const __capPrev_26 = __append; let __capBuf_26 = ''; __append = (s) => { __capBuf_26 += (s ?? ''); }; %>curl -sL <%- (L.cronjob_header) ?? '' %> "<%- (L.cronjob_url) ?? '' %>" > /dev/null 2>&1<% __append = __capPrev_26; L.cronjob_curl = __capBuf_26; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["cronjob_curl"] = __capBuf_26; } %>
+      <% const __capPrev_27 = __append; let __capBuf_27 = ''; __append = (s) => { __capBuf_27 += (s ?? ''); }; %>*/5 * * * * <%- (L.cronjob_curl) ?? '' %><% __append = __capPrev_27; L.cronjob_command = __capBuf_27; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["cronjob_command"] = __capBuf_27; } %>
+      <% const __capPrev_28 = __append; let __capBuf_28 = ''; __append = (s) => { __capBuf_28 += (s ?? ''); }; %>docker network ls<% __append = __capPrev_28; L.cronjob_docker_network = __capBuf_28; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["cronjob_docker_network"] = __capBuf_28; } %>
+      <% const __capPrev_29 = __append; let __capBuf_29 = ''; __append = (s) => { __capBuf_29 += (s ?? ''); }; %>docker run -d --name grovia-cron --init --restart always --network sngine_default nginx:stable sh -c 'while true; do curl -skL --connect-to ::nginx: <%- (L.cronjob_header) ?? '' %> "<%- (L.cronjob_url) ?? '' %>" > /dev/null 2>&1; sleep 300; done'<% __append = __capPrev_29; L.cronjob_docker_run = __capBuf_29; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["cronjob_docker_run"] = __capBuf_29; } %>
+      <% const __capPrev_30 = __append; let __capBuf_30 = ''; __append = (s) => { __capBuf_30 += (s ?? ''); }; %>docker rm -f grovia-cron<% __append = __capPrev_30; L.cronjob_docker_remove = __capBuf_30; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["cronjob_docker_remove"] = __capBuf_30; } %>
+      <% const __capPrev_31 = __append; let __capBuf_31 = ''; __append = (s) => { __capBuf_31 += (s ?? ''); }; %><%- (L.cronjob_url) ?? '' %>?hash=<%- (L.cronjob_key) ?? '' %>&test=1<% __append = __capPrev_31; L.cronjob_test_url = __capBuf_31; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["cronjob_test_url"] = __capBuf_31; } %>
+      <% const __capPrev_32 = __append; let __capBuf_32 = ''; __append = (s) => { __capBuf_32 += (s ?? ''); }; %>curl -sL <%- (L.cronjob_header) ?? '' %> "<%- (L.cronjob_url) ?? '' %>?test=1"<% __append = __capPrev_32; L.cronjob_test = __capBuf_32; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["cronjob_test"] = __capBuf_32; } %>
+      <% const __capPrev_33 = __append; let __capBuf_33 = ''; __append = (s) => { __capBuf_33 += (s ?? ''); }; %>docker exec grovia-cron curl -skL --connect-to ::nginx: <%- (L.cronjob_header) ?? '' %> "<%- (L.cronjob_url) ?? '' %>?test=1"<% __append = __capPrev_33; L.cronjob_docker_test = __capBuf_33; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["cronjob_docker_test"] = __capBuf_33; } %>
+
+      <nav class="tabs admin-settings-nav" role="tablist" aria-label="<%- (__("Cronjob")) ?? '' %>" aria-orientation="vertical">
+        <button type="button" id="tools-cronjob-tab-settings" class="tab active-tab:tab-active<% if (L.cronjob_tab == "settings") { %> active<% } %>" data-tab="#cronjob_settings" aria-controls="cronjob_settings" role="tab" aria-selected="<% if (L.cronjob_tab == "settings") { %>true<% } else { %>false<% } %>"><span class="icon-[tabler--settings] size-4" aria-hidden="true"></span><%- (__("Settings")) ?? '' %></button>
+        <button type="button" id="tools-cronjob-tab-automatic" class="tab active-tab:tab-active<% if (L.cronjob_tab == "automatic") { %> active<% } %>" data-tab="#cronjob_automatic" aria-controls="cronjob_automatic" role="tab" aria-selected="<% if (L.cronjob_tab == "automatic") { %>true<% } else { %>false<% } %>"><span class="icon-[tabler--refresh] size-4" aria-hidden="true"></span><%- (__("Automatic Tasks")) ?? '' %></button>
+        <button type="button" id="tools-cronjob-tab-setup" class="tab active-tab:tab-active<% if (L.cronjob_tab == "setup") { %> active<% } %>" data-tab="#cronjob_setup" aria-controls="cronjob_setup" role="tab" aria-selected="<% if (L.cronjob_tab == "setup") { %>true<% } else { %>false<% } %>"><span class="icon-[tabler--book] size-4" aria-hidden="true"></span><%- (__("Setup Guide")) ?? '' %></button>
+      </nav>
+
+      <div id="cronjob_settings" class="admin-settings-panel js_admin-settings-panel<% if (L.cronjob_tab != "settings") { %> hidden<% } %>" role="tabpanel" aria-labelledby="tools-cronjob-tab-settings" tabindex="0">
+        <div class="flex min-w-0 flex-col gap-6">
+
+          <!-- cronjob status -->
+          <section class="card min-w-0 border border-base-300 bg-base-100 p-6 shadow-none" aria-label="<%- (__("Status")) ?? '' %>">
+            <div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-3">
+              <div class="grid min-w-0 content-start gap-1">
+                <span class="text-base-content/60 text-sm"><%- (__("Last Run")) ?? '' %></span>
+                <span class="truncate text-lg font-semibold tabular-nums" title='<% if (!empty(L.system?.["cronjob_last_run"])) { %><%- (_mod(L.system?.["cronjob_last_run"], "date_format", "%e %b %Y, %H:%M")) ?? '' %><% } else { %><%- (__("N/A")) ?? '' %><% } %>'><% if (!empty(L.system?.["cronjob_last_run"])) { %><%- (_mod(L.system?.["cronjob_last_run"], "date_format", "%e %b %Y, %H:%M")) ?? '' %><% } else { %><%- (__("N/A")) ?? '' %><% } %></span>
+                <% if (!empty(L.system?.["cronjob_last_run_ip"])) { %>
+                  <span class="flex min-w-0 flex-wrap items-center gap-1.5">
+                    <% if (!L.user?._data?.["user_demo"]) { %><span class="text-base-content/60 truncate text-xs tabular-nums" title='<%- (__("Where the request came from. It can be changed by whoever sends it.")) ?? '' %>'><%- (_mod(__("From %s"), "replace", "%s", L.system?.["cronjob_last_run_ip"])) ?? '' %></span><% } %>
+                    <% if (!empty(L.system?.["cronjob_last_run_source"])) { %>
+                      <% if (L.system?.["cronjob_last_run_source"] == "server") { %><% const __capPrev_34 = __append; let __capBuf_34 = ''; __append = (s) => { __capBuf_34 += (s ?? ''); }; %><%- (__("This server")) ?? '' %><% __append = __capPrev_34; L._source_label = __capBuf_34; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_source_label"] = __capBuf_34; } %><% const __capPrev_35 = __append; let __capBuf_35 = ''; __append = (s) => { __capBuf_35 += (s ?? ''); }; %><%- (__("This request came from the same server that runs your site.")) ?? '' %><% __append = __capPrev_35; L._source_tip = __capBuf_35; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_source_tip"] = __capBuf_35; } %><% } else { %><% const __capPrev_36 = __append; let __capBuf_36 = ''; __append = (s) => { __capBuf_36 += (s ?? ''); }; %><%- (__("Private network")) ?? '' %><% __append = __capPrev_36; L._source_label = __capBuf_36; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_source_label"] = __capBuf_36; } %><% const __capPrev_37 = __append; let __capBuf_37 = ''; __append = (s) => { __capBuf_37 += (s ?? ''); }; %><%- (__("This request came from a private network, such as Docker or your hosting network, not from the internet.")) ?? '' %><% __append = __capPrev_37; L._source_tip = __capBuf_37; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_source_tip"] = __capBuf_37; } %><% } %>
+                      <span class="tooltip inline-flex shrink-0 [--placement:top]">
+                        <span class="tooltip-toggle badge badge-soft badge-success badge-xs gap-1 rounded-full" tabindex="0" aria-label="<%- (L._source_tip) ?? '' %>"><span class="icon-[tabler--shield-check] size-3" aria-hidden="true"></span><%- (L._source_label) ?? '' %></span>
+                        <span class="tooltip-content tooltip-shown:opacity-100 tooltip-shown:visible" role="tooltip"><span class="tooltip-body max-w-64 px-2 py-1 text-xs font-medium"><%- (L._source_tip) ?? '' %></span></span>
+                      </span>
+                    <% } %>
+                  </span>
+                <% } %>
+              </div>
+              <div class="grid min-w-0 content-start gap-1">
+                <span class="text-base-content/60 text-sm"><%- (__("Daily tasks last started")) ?? '' %></span>
+                <span class="truncate text-lg font-semibold tabular-nums" title='<% if (!empty(L.system?.["cronjob_daily_last_run"])) { %><%- (_mod(L.system?.["cronjob_daily_last_run"], "date_format", "%e %b %Y, %H:%M")) ?? '' %><% } else { %><%- (__("N/A")) ?? '' %><% } %>'><% if (!empty(L.system?.["cronjob_daily_last_run"])) { %><%- (_mod(L.system?.["cronjob_daily_last_run"], "date_format", "%e %b %Y, %H:%M")) ?? '' %><% } else { %><%- (__("N/A")) ?? '' %><% } %></span>
+              </div>
+              <div class="grid min-w-0 content-start gap-1">
+                <span class="text-base-content/60 text-sm"><%- (__("Last Test")) ?? '' %></span>
+                <span class="truncate text-lg font-semibold tabular-nums" title='<% if (!empty(L.system?.["cronjob_last_test"])) { %><%- (_mod(L.system?.["cronjob_last_test"], "date_format", "%e %b %Y, %H:%M")) ?? '' %><% } else { %><%- (__("N/A")) ?? '' %><% } %>'><% if (!empty(L.system?.["cronjob_last_test"])) { %><%- (_mod(L.system?.["cronjob_last_test"], "date_format", "%e %b %Y, %H:%M")) ?? '' %><% } else { %><%- (__("N/A")) ?? '' %><% } %></span>
+                <% if (!empty(L.system?.["cronjob_last_test_ip"])) { %>
+                  <span class="flex min-w-0 flex-wrap items-center gap-1.5">
+                    <% if (!L.user?._data?.["user_demo"]) { %><span class="text-base-content/60 truncate text-xs tabular-nums" title='<%- (__("Where the request came from. It can be changed by whoever sends it.")) ?? '' %>'><%- (_mod(__("From %s"), "replace", "%s", L.system?.["cronjob_last_test_ip"])) ?? '' %></span><% } %>
+                    <% if (!empty(L.system?.["cronjob_last_test_source"])) { %>
+                      <% if (L.system?.["cronjob_last_test_source"] == "server") { %><% const __capPrev_38 = __append; let __capBuf_38 = ''; __append = (s) => { __capBuf_38 += (s ?? ''); }; %><%- (__("This server")) ?? '' %><% __append = __capPrev_38; L._source_label = __capBuf_38; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_source_label"] = __capBuf_38; } %><% const __capPrev_39 = __append; let __capBuf_39 = ''; __append = (s) => { __capBuf_39 += (s ?? ''); }; %><%- (__("This request came from the same server that runs your site.")) ?? '' %><% __append = __capPrev_39; L._source_tip = __capBuf_39; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_source_tip"] = __capBuf_39; } %><% } else { %><% const __capPrev_40 = __append; let __capBuf_40 = ''; __append = (s) => { __capBuf_40 += (s ?? ''); }; %><%- (__("Private network")) ?? '' %><% __append = __capPrev_40; L._source_label = __capBuf_40; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_source_label"] = __capBuf_40; } %><% const __capPrev_41 = __append; let __capBuf_41 = ''; __append = (s) => { __capBuf_41 += (s ?? ''); }; %><%- (__("This request came from a private network, such as Docker or your hosting network, not from the internet.")) ?? '' %><% __append = __capPrev_41; L._source_tip = __capBuf_41; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["_source_tip"] = __capBuf_41; } %><% } %>
+                      <span class="tooltip inline-flex shrink-0 [--placement:top]">
+                        <span class="tooltip-toggle badge badge-soft badge-success badge-xs gap-1 rounded-full" tabindex="0" aria-label="<%- (L._source_tip) ?? '' %>"><span class="icon-[tabler--shield-check] size-3" aria-hidden="true"></span><%- (L._source_label) ?? '' %></span>
+                        <span class="tooltip-content tooltip-shown:opacity-100 tooltip-shown:visible" role="tooltip"><span class="tooltip-body max-w-64 px-2 py-1 text-xs font-medium"><%- (L._source_tip) ?? '' %></span></span>
+                      </span>
+                    <% } %>
+                  </span>
+                <% } %>
+              </div>
+            </div>
+            <% if (L.cronjob_message) { %>
+              <div class="border-base-300 mt-5 flex min-w-0 flex-col gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-base-content/60 m-0 min-w-0 flex-1 text-sm"><%- (L.cronjob_message) ?? '' %></p>
+                <a class="btn btn-outline btn-sm shrink-0 max-sm:w-full" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/tools/cronjob?tab=setup"><%- (__("Setup Guide")) ?? '' %></a>
+              </div>
+            <% } %>
+          </section>
+          <!-- cronjob status -->
+
+          <!-- cronjob settings -->
+          <form class="js_ajax-forms admin-settings-form flex min-w-0 flex-col gap-4" data-url="admin/settings.php?edit=cronjob">
+            <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+              <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="cronjob-title">
+                <h2 id="cronjob-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                  <span class="icon-[tabler--clock-play] size-5" aria-hidden="true"></span>
+                  <%- (__("Cronjob")) ?? '' %>
+                </h2>
+
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <%- _inc("__svg_icons.tpl", { "icon": ("cronjob"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                  </div>
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="cronjob_enabled"><%- (__("Cronjob")) ?? '' %></label>
+                    <div id="cronjob_enabled-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Enable or disable the cronjob")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input aria-describedby="cronjob_enabled-help" type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="cronjob_enabled" id="cronjob_enabled" <% if (L.system?.["cronjob_enabled"]) { %>checked<% } %>>
+                  </div>
+                </div>
+              </div>
+
+              <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="cronjob-tasks-title">
+                <div class="grid gap-1">
+                  <h2 id="cronjob-tasks-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                    <span class="icon-[tabler--list-check] size-5" aria-hidden="true"></span>
+                    <%- (__("Daily Tasks")) ?? '' %>
+                  </h2>
+                  <p class="text-base-content/60 m-0 text-sm"><%- (__("These run the first time the cronjob runs each day (UTC), however often it runs")) ?? '' %></p>
+                </div>
+
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <%- _inc("__svg_icons.tpl", { "icon": ("market"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                  </div>
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="cronjob_undelivered_orders"><%- (__("Deliver Shipped Orders")) ?? '' %></label>
+                    <div id="cronjob_undelivered_orders-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Mark all shipped orders as delivered as passed the")) ?? '' %> <%- (L.system?.["market_delivery_days"]) ?? '' %> <%- (__("days")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input aria-describedby="cronjob_undelivered_orders-help" type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="cronjob_undelivered_orders" id="cronjob_undelivered_orders" <% if (L.system?.["cronjob_undelivered_orders"]) { %>checked<% } %>>
+                  </div>
+                </div>
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <%- _inc("__svg_icons.tpl", { "icon": ("pro"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                  </div>
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="cronjob_reset_pro_packages"><%- (__("Expired Subscriptions")) ?? '' %></label>
+                    <div id="cronjob_reset_pro_packages-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Reset all expired subscribers and their boosted posts and pages")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input aria-describedby="cronjob_reset_pro_packages-help" type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="cronjob_reset_pro_packages" id="cronjob_reset_pro_packages" <% if (L.system?.["cronjob_reset_pro_packages"]) { %>checked<% } %>>
+                  </div>
+                </div>
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <%- _inc("__svg_icons.tpl", { "icon": ("files"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                  </div>
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="cronjob_clear_pending_uploads"><%- (__("Pending Uploads")) ?? '' %></label>
+                    <div id="cronjob_clear_pending_uploads-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Delete uploads that weren't used within 24 hours")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input aria-describedby="cronjob_clear_pending_uploads-help" type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="cronjob_clear_pending_uploads" id="cronjob_clear_pending_uploads" <% if (L.system?.["cronjob_clear_pending_uploads"]) { %>checked<% } %>>
+                  </div>
+                </div>
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <%- _inc("__svg_icons.tpl", { "icon": ("merits"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                  </div>
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="cronjob_merits_reminder"><%- (__("Merits Reminder")) ?? '' %></label>
+                    <div id="cronjob_merits_reminder-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Send merits reminder to users")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input aria-describedby="cronjob_merits_reminder-help" type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="cronjob_merits_reminder" id="cronjob_merits_reminder" <% if (L.system?.["cronjob_merits_reminder"]) { %>checked<% } %>>
+                  </div>
+                </div>
+                <div class="admin-setting-switch js_admin-setting-switch">
+                  <div class="admin-setting-icon">
+                    <%- _inc("__svg_icons.tpl", { "icon": ("views"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                  </div>
+                  <div>
+                    <label class="admin-setting-label block text-sm font-medium leading-normal" for="cronjob_post_views_cleanup"><%- (__("Expired View History")) ?? '' %></label>
+                    <div id="cronjob_post_views_cleanup-help" class="admin-setting-help text-sm leading-relaxed"><%- (__("Delete expired viewer records once a day when Unique View Period is Every X Days")) ?? '' %></div>
+                  </div>
+                  <div class="text-end">
+                    <input aria-describedby="cronjob_post_views_cleanup-help" type="checkbox" class="switch switch-primary shrink-0 [--radius-selector:9999px]" name="cronjob_post_views_cleanup" id="cronjob_post_views_cleanup" <% if (L.system?.["cronjob_post_views_cleanup"]) { %>checked<% } %>>
+                  </div>
+                </div>
+              </div>
+
+              <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+                <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                  <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                  <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+                </div>
+                <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                  <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+                </div>
+              </div>
+            </section>
+          </form>
+          <!-- cronjob settings -->
+
+        </div>
+      </div>
+
+      <div id="cronjob_automatic" class="admin-settings-panel js_admin-settings-panel<% if (L.cronjob_tab != "automatic") { %> hidden<% } %>" role="tabpanel" aria-labelledby="tools-cronjob-tab-automatic" tabindex="0">
+        <!-- automatic tasks -->
+        <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none" aria-labelledby="cronjob-automatic-title">
+          <div class="admin-settings-section flex flex-col gap-1 p-6">
+            <h2 id="cronjob-automatic-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug">
+              <span class="icon-[tabler--refresh] size-5" aria-hidden="true"></span>
+              <%- (__("Automatic Tasks")) ?? '' %>
+            </h2>
+            <p class="text-base-content/60 m-0 text-sm"><%- (__("The cronjob checks these every time it runs. Each one works only while its feature needs it")) ?? '' %></p>
+          </div>
+          <% if (L.cronjob_plugins) { %>
+            <div class="border-t border-base-300 px-6 pt-6">
+              <div class="card min-w-0 border border-base-300 bg-base-100 p-2 shadow-none">
+                <nav class="tabs admin-settings-nav admin-form-tabs" role="tablist" aria-label="<%- (__("Automatic Tasks")) ?? '' %>" aria-orientation="horizontal">
+                  <button type="button" id="cronjob-tasks-tab-system" class="tab active-tab:tab-active active flex-1! justify-center!" data-tab="#cronjob_tasks_system" aria-controls="cronjob_tasks_system" role="tab" aria-selected="true"><span class="icon-[tabler--settings] size-4" aria-hidden="true"></span><%- (__("System")) ?? '' %><span class="badge badge-soft badge-sm rounded-full tabular-nums"><%- (_mod(L.cronjob_tasks, "count")) ?? '' %></span></button>
+                  <button type="button" id="cronjob-tasks-tab-plugins" class="tab active-tab:tab-active flex-1! justify-center!" data-tab="#cronjob_tasks_plugins" aria-controls="cronjob_tasks_plugins" role="tab" aria-selected="false"><span class="icon-[tabler--plug] size-4" aria-hidden="true"></span><%- (__("Plugins")) ?? '' %><span class="badge badge-soft badge-sm rounded-full tabular-nums"><%- (_mod(L.cronjob_plugins, "count")) ?? '' %></span></button>
+                </nav>
+              </div>
+            </div>
+          <% } %>
+          <!-- system tasks -->
+          <div id="cronjob_tasks_system" class="admin-settings-section admin-settings-section-plain px-6 py-3" role="tabpanel" aria-labelledby="cronjob-tasks-tab-system" tabindex="0">
+            <ul class="divide-base-300 m-0 list-none divide-y p-0">
+              <% { const __entries_42 = _each(L.cronjob_tasks); if (__entries_42.length > 0) { for (let __idx_42 = 0; __idx_42 < __entries_42.length; __idx_42++) { const [__k_42, __v_42] = __entries_42[__idx_42]; L._task = __v_42;  L.__loop__task = { index: __idx_42, iteration: __idx_42 + 1, first: __idx_42 === 0, last: __idx_42 === __entries_42.length - 1, total: __entries_42.length, key: __k_42 }; %>
+                <li class="flex min-w-0 items-center gap-3 py-3">
+                  <span class="bg-base-200 flex size-10 shrink-0 items-center justify-center rounded-[8px]" aria-hidden="true"><span class="<%- (L._task?.["icon"]) ?? '' %> size-5"></span></span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-sm font-medium"><%- (L._task?.["title"]) ?? '' %></div>
+                    <div class="text-base-content/60 text-sm leading-relaxed"><%- (L._task?.["text"]) ?? '' %></div>
+                    <% if (L._task?.["reason"]) { %>
+                      <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                        <span class="text-base-content/70 inline-flex min-w-0 items-center gap-1"><span class="icon-[tabler--info-circle] size-3.5 shrink-0" aria-hidden="true"></span><%- (L._task?.["reason"]?.["text"]) ?? '' %></span>
+                        <% if (L._task?.["reason"]?.["url"]) { %>
+                          <a class="link link-primary inline-flex items-center gap-0.5 font-medium" href="<%- (L._task?.["reason"]?.["url"]) ?? '' %>"><%- (L._task?.["reason"]?.["link"]) ?? '' %><span class="icon-[tabler--arrow-up-right] size-3.5 rtl:-scale-x-100" aria-hidden="true"></span></a>
+                        <% } %>
+                      </div>
+                    <% } %>
+                  </div>
+                  <% if (L._task?.["active"]) { %><span class="badge badge-soft badge-success badge-sm shrink-0 gap-1 rounded-full"><span class="icon-[tabler--circle-check] size-3.5" aria-hidden="true"></span><%- (__("Active")) ?? '' %></span><% } else { %><span class="badge badge-soft badge-sm shrink-0 gap-1 rounded-full"><span class="icon-[tabler--player-pause] size-3.5" aria-hidden="true"></span><%- (__("Not in use")) ?? '' %></span><% } %>
+                </li>
+              <% } } } %>
+            </ul>
+          </div>
+          <!-- system tasks -->
+          <% if (L.cronjob_plugins) { %>
+            <!-- plugins tasks -->
+            <div id="cronjob_tasks_plugins" class="admin-settings-section admin-settings-section-plain hidden px-6 py-3" role="tabpanel" aria-labelledby="cronjob-tasks-tab-plugins" tabindex="0">
+              <p class="text-base-content/60 m-0 pt-3 text-sm"><%- (__("These active plugins use the cronjob. Each one decides what to do when it runs")) ?? '' %></p>
+              <ul class="divide-base-300 m-0 list-none divide-y p-0">
+                <% { const __entries_43 = _each(L.cronjob_plugins); if (__entries_43.length > 0) { for (let __idx_43 = 0; __idx_43 < __entries_43.length; __idx_43++) { const [__k_43, __v_43] = __entries_43[__idx_43]; L._plugin = __v_43;  L.__loop__plugin = { index: __idx_43, iteration: __idx_43 + 1, first: __idx_43 === 0, last: __idx_43 === __entries_43.length - 1, total: __entries_43.length, key: __k_43 }; %>
+                  <li class="flex min-w-0 items-center gap-3 py-3">
+                    <% if (L._plugin?.["icon"]) { %>
+                      <img class="border-base-300 size-10 shrink-0 rounded-[8px] border object-cover" src="<%- (L._plugin?.["icon"]) ?? '' %>" alt="" width="40" height="40" loading="lazy">
+                    <% } else { %>
+                      <span class="bg-base-200 flex size-10 shrink-0 items-center justify-center rounded-[8px]" aria-hidden="true"><span class="icon-[tabler--puzzle] size-5"></span></span>
+                    <% } %>
+                    <div class="min-w-0 flex-1">
+                      <% if (L._plugin?.["page"]) { %>
+                        <a class="link link-hover text-sm font-medium" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/plugin/<%- (L._plugin?.["slug"]) ?? '' %>/<%- (L._plugin?.["page"]) ?? '' %>"><%- (_mod(L._plugin?.["name"], "escape")) ?? '' %></a>
+                      <% } else { %>
+                        <div class="text-sm font-medium"><%- (_mod(L._plugin?.["name"], "escape")) ?? '' %></div>
+                      <% } %>
+                      <div class="text-base-content/60 text-sm leading-relaxed"><%- (_mod(L._plugin?.["text"], "escape")) ?? '' %></div>
+                    </div>
+                    <span class="badge badge-soft badge-success badge-sm shrink-0 gap-1 rounded-full"><span class="icon-[tabler--circle-check] size-3.5" aria-hidden="true"></span><%- (__("Active")) ?? '' %></span>
+                  </li>
+                <% } } } %>
+              </ul>
+            </div>
+            <!-- plugins tasks -->
+          <% } %>
+        </section>
+        <!-- automatic tasks -->
+      </div>
+
+
+      <div id="cronjob_setup" class="admin-settings-panel js_admin-settings-panel<% if (L.cronjob_tab != "setup") { %> hidden<% } %>" role="tabpanel" aria-labelledby="tools-cronjob-tab-setup" tabindex="0">
+        <!-- server setup -->
+        <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+          <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="cronjob-setup-title">
+            <div class="grid gap-1">
+              <h2 id="cronjob-setup-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug">
+                <span class="icon-[tabler--book] size-5" aria-hidden="true"></span>
+                <%- (__("Server Setup")) ?? '' %>
+              </h2>
+              <p class="text-base-content/60 m-0 text-sm leading-relaxed"><%- (__("Turning on the cronjob isn't enough, your server must also run the command below every 5 minutes")) ?? '' %></p>
+              <p class="text-base-content/60 m-0 text-sm leading-relaxed"><%- (__("Use only one of these methods. If your host doesn't allow every 5 minutes, use 10 or 15 minutes.")) ?? '' %></p>
+            </div>
+          </div>
+
+          <!-- terminal -->
+          <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="cronjob-terminal-title">
+            <h2 id="cronjob-terminal-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug">
+              <span class="icon-[tabler--terminal-2] size-5" aria-hidden="true"></span>
+              <%- (__("Terminal (SSH)")) ?? '' %>
+            </h2>
+            <ol class="admin-tools-steps grid min-w-0 gap-4 text-sm">
+              <li><%- (__("Open your server terminal or login via SSH")) ?? '' %></li>
+              <li class="min-w-0">
+                <%- (__("Run the following command")) ?? '' %>
+                <div class="mt-2 flex min-w-0 items-center gap-2">
+                  <div class="admin-tools-code min-w-0 flex-1"><code><%- (_mod(L.cronjob_edit_command, "escape", "html")) ?? '' %></code></div>
+                  <button type="button" class="btn btn-text btn-square btn-sm shrink-0 js_clipboard" data-clipboard-text="<%- (_mod(L.cronjob_edit_command, "escape", "html")) ?? '' %>" title="<%- (__("Copy")) ?? '' %>" aria-label="<%- (__("Copy")) ?? '' %>">
+                    <span class="js-clipboard-default icon-[tabler--copy] size-4" aria-hidden="true"></span>
+                    <span class="js-clipboard-success icon-[tabler--check] hidden size-4 text-success" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </li>
+              <li class="min-w-0">
+                <%- (__("Add the following line then save")) ?? '' %>
+                <div class="mt-2 flex min-w-0 items-center gap-2">
+                  <div class="admin-tools-code min-w-0 flex-1"><code><%- (_mod(L.cronjob_command, "escape", "html")) ?? '' %></code></div>
+                  <button type="button" class="btn btn-text btn-square btn-sm shrink-0 js_clipboard" data-clipboard-text="<%- (_mod(L.cronjob_command, "escape", "html")) ?? '' %>" title="<%- (__("Copy")) ?? '' %>" aria-label="<%- (__("Copy")) ?? '' %>">
+                    <span class="js-clipboard-default icon-[tabler--copy] size-4" aria-hidden="true"></span>
+                    <span class="js-clipboard-success icon-[tabler--check] hidden size-4 text-success" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </li>
+                <li class="min-w-0">
+                  <%- (__("To test it, run this command. It prints OK and doesn't run any tasks")) ?? '' %>
+                  <div class="mt-2 flex min-w-0 items-center gap-2">
+                    <div class="admin-tools-code min-w-0 flex-1"><code><%- (_mod(L.cronjob_test, "escape", "html")) ?? '' %></code></div>
+                    <button type="button" class="btn btn-text btn-square btn-sm shrink-0 js_clipboard" data-clipboard-text="<%- (_mod(L.cronjob_test, "escape", "html")) ?? '' %>" title="<%- (__("Copy")) ?? '' %>" aria-label="<%- (__("Copy")) ?? '' %>">
+                      <span class="js-clipboard-default icon-[tabler--copy] size-4" aria-hidden="true"></span>
+                      <span class="js-clipboard-success icon-[tabler--check] hidden size-4 text-success" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                </li>
+            </ol>
+          </div>
+          <!-- terminal -->
+
+          <!-- cpanel -->
+          <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="cronjob-cpanel-title">
+            <h2 id="cronjob-cpanel-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug">
+              <span class="icon-[tabler--server] size-5" aria-hidden="true"></span>
+              cPanel
+            </h2>
+            <ol class="admin-tools-steps grid min-w-0 gap-4 text-sm">
+              <li><%- (__("Open Cron Jobs in cPanel")) ?? '' %> (<a class="link link-primary" target="_blank" rel="noopener" href="https://docs.cpanel.net/cpanel/advanced/cron-jobs/"><%- (__("cPanel guide")) ?? '' %></a>)</li>
+              <li><%- (__("Enter */5 in Minute, and * in Hour, Day, Month and Weekday")) ?? '' %></li>
+              <li class="min-w-0">
+                <%- (__("Paste this into Command, then click Add New Cron Job")) ?? '' %>
+                <div class="mt-2 flex min-w-0 items-center gap-2">
+                  <div class="admin-tools-code min-w-0 flex-1"><code><%- (_mod(L.cronjob_curl, "escape", "html")) ?? '' %></code></div>
+                  <button type="button" class="btn btn-text btn-square btn-sm shrink-0 js_clipboard" data-clipboard-text="<%- (_mod(L.cronjob_curl, "escape", "html")) ?? '' %>" title="<%- (__("Copy")) ?? '' %>" aria-label="<%- (__("Copy")) ?? '' %>">
+                    <span class="js-clipboard-default icon-[tabler--copy] size-4" aria-hidden="true"></span>
+                    <span class="js-clipboard-success icon-[tabler--check] hidden size-4 text-success" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </li>
+                <li class="min-w-0">
+                  <%- (__("To test it, open this link. You should see OK, and no tasks run")) ?? '' %>
+                  <div class="mt-2">
+                    <a class="btn btn-outline btn-sm<% if (L.user?._data?.["user_demo"]) { %> btn-disabled<% } %>" href="<%- (_mod(L.cronjob_test_url, "escape", "html")) ?? '' %>" target="_blank" rel="noopener noreferrer"><span class="icon-[tabler--external-link] size-4 rtl:-scale-x-100" aria-hidden="true"></span><%- (__("Open Test Link")) ?? '' %></a>
+                  </div>
+                </li>
+            </ol>
+          </div>
+          <!-- cpanel -->
+
+          <!-- docker -->
+          <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="cronjob-docker-title">
+            <h2 id="cronjob-docker-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug">
+              <span class="icon-[tabler--stack-2] size-5" aria-hidden="true"></span>
+              Docker
+            </h2>
+            <ol class="admin-tools-steps grid min-w-0 gap-4 text-sm">
+              <li class="min-w-0">
+                <%- (__("On the computer or server that runs Docker, find your network name. It usually ends in _default")) ?? '' %>
+                <div class="mt-2 flex min-w-0 items-center gap-2">
+                  <div class="admin-tools-code min-w-0 flex-1"><code><%- (_mod(L.cronjob_docker_network, "escape", "html")) ?? '' %></code></div>
+                  <button type="button" class="btn btn-text btn-square btn-sm shrink-0 js_clipboard" data-clipboard-text="<%- (_mod(L.cronjob_docker_network, "escape", "html")) ?? '' %>" title="<%- (__("Copy")) ?? '' %>" aria-label="<%- (__("Copy")) ?? '' %>">
+                    <span class="js-clipboard-default icon-[tabler--copy] size-4" aria-hidden="true"></span>
+                    <span class="js-clipboard-success icon-[tabler--check] hidden size-4 text-success" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </li>
+              <li class="min-w-0">
+                <%- (__("Replace sngine_default with your network name, then run this command once")) ?? '' %>
+                <div class="mt-2 flex min-w-0 items-center gap-2">
+                  <div class="admin-tools-code min-w-0 flex-1"><code><%- (_mod(L.cronjob_docker_run, "escape", "html")) ?? '' %></code></div>
+                  <button type="button" class="btn btn-text btn-square btn-sm shrink-0 js_clipboard" data-clipboard-text="<%- (_mod(L.cronjob_docker_run, "escape", "html")) ?? '' %>" title="<%- (__("Copy")) ?? '' %>" aria-label="<%- (__("Copy")) ?? '' %>">
+                    <span class="js-clipboard-default icon-[tabler--copy] size-4" aria-hidden="true"></span>
+                    <span class="js-clipboard-success icon-[tabler--check] hidden size-4 text-success" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </li>
+                <li class="min-w-0">
+                  <%- (__("To test it, run this command. It prints OK and doesn't run any tasks")) ?? '' %>
+                  <div class="mt-2 flex min-w-0 items-center gap-2">
+                    <div class="admin-tools-code min-w-0 flex-1"><code><%- (_mod(L.cronjob_docker_test, "escape", "html")) ?? '' %></code></div>
+                    <button type="button" class="btn btn-text btn-square btn-sm shrink-0 js_clipboard" data-clipboard-text="<%- (_mod(L.cronjob_docker_test, "escape", "html")) ?? '' %>" title="<%- (__("Copy")) ?? '' %>" aria-label="<%- (__("Copy")) ?? '' %>">
+                      <span class="js-clipboard-default icon-[tabler--copy] size-4" aria-hidden="true"></span>
+                      <span class="js-clipboard-success icon-[tabler--check] hidden size-4 text-success" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                </li>
+              <li class="min-w-0">
+                <%- (__("To remove it, or before running a changed command, run this first")) ?? '' %>
+                <div class="mt-2 flex min-w-0 items-center gap-2">
+                  <div class="admin-tools-code min-w-0 flex-1"><code><%- (_mod(L.cronjob_docker_remove, "escape", "html")) ?? '' %></code></div>
+                  <button type="button" class="btn btn-text btn-square btn-sm shrink-0 js_clipboard" data-clipboard-text="<%- (_mod(L.cronjob_docker_remove, "escape", "html")) ?? '' %>" title="<%- (__("Copy")) ?? '' %>" aria-label="<%- (__("Copy")) ?? '' %>">
+                    <span class="js-clipboard-default icon-[tabler--copy] size-4" aria-hidden="true"></span>
+                    <span class="js-clipboard-success icon-[tabler--check] hidden size-4 text-success" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </li>
+            </ol>
+            <p class="text-base-content/60 m-0 text-sm leading-relaxed"><%- (__("If your web server service isn't called nginx, change nginx after --connect-to, but keep nginx:stable")) ?? '' %></p>
+          </div>
+          <!-- docker -->
+
+          <!-- cronjob test -->
+          <div class="admin-settings-section flex flex-col gap-4 p-6" aria-labelledby="cronjob-test-title">
+            <form class="flex min-w-0 flex-col gap-4">
+              <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="grid min-w-0 flex-1 gap-1">
+                  <h2 id="cronjob-test-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug">
+                    <span class="icon-[tabler--plug-connected] size-5" aria-hidden="true"></span>
+                    <%- (__("Test Connection")) ?? '' %>
+                  </h2>
+                  <p class="text-base-content/60 m-0 text-sm leading-relaxed"><%- (__("Check that the cronjob link and key work. No tasks run.")) ?? '' %></p>
+                  <p class="text-base-content/60 m-0 text-xs leading-relaxed"><%- (__("If a test shows nothing, check the link and its key. If it shows a page instead of OK, your site may be offline, updating or blocking the request.")) ?? '' %></p>
+                </div>
+                <button type="button" class="btn btn-outline shrink-0 max-sm:w-full js_admin-tester" data-handle="cronjob" <% if (L.user?._data?.["user_demo"]) { %>disabled<% } %>>
+                  <span class="icon-[tabler--plug-connected] size-4" aria-hidden="true"></span>
+                  <%- (__("Test Now")) ?? '' %>
+                </button>
+              </div>
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+            </form>
+          </div>
+          <!-- cronjob test -->
+
+          <!-- cronjob key -->
+          <div class="admin-settings-section flex flex-col gap-4 p-6" aria-labelledby="cronjob-key-title">
+            <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div class="grid min-w-0 flex-1 gap-1">
+                <h2 id="cronjob-key-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug">
+                  <span class="icon-[tabler--key] size-5" aria-hidden="true"></span>
+                  <%- (__("Cronjob Key")) ?? '' %>
+                </h2>
+                <p class="text-base-content/60 m-0 text-sm leading-relaxed"><%- (__("The key in these commands stops others from running your cronjob. Reset it if someone else may know it.")) ?? '' %></p>
+              </div>
+              <button type="button" class="btn btn-error shrink-0 max-sm:w-full js_admin-deleter" data-handle="cronjob_key" data-id="0" data-password="true" data-danger="true" data-redirect="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/tools/cronjob?tab=setup" data-confirm-title='<%- (__("Reset Key")) ?? '' %>' data-delete-message='<%- (__("Your current command stops working right away. Copy the new one from this page and update it on your server, in cPanel or in Docker.")) ?? '' %>' <% if (L.user?._data?.["user_demo"]) { %>disabled<% } %>>
+                <span class="icon-[tabler--refresh] size-4" aria-hidden="true"></span>
+                <%- (__("Reset Key")) ?? '' %>
+              </button>
+            </div>
+            <% if (L.cronjob_default_key) { %>
+              <div class="alert alert-soft alert-warning" role="alert">
+                <span class="min-w-0 flex-1 [overflow-wrap:anywhere]"><%- (__("Your site still uses Grovia's default cronjob key, which others may know. Reset it, then update your cron command.")) ?? '' %></span>
+              </div>
+            <% } %>
+          </div>
+          <!-- cronjob key -->
+        </section>
+        <!-- server setup -->
+      </div>
+
+    <% } else if (L.sub_view == "reset") { %>
+
+      <div class="flex min-w-0 flex-col gap-6">
+
+        <div class="grid min-w-0 items-start gap-6 lg:grid-cols-2">
+
+          <!-- deleted data -->
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="factory-reset-deleted-title">
+              <h2 id="factory-reset-deleted-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                <span class="icon-[tabler--trash] size-5" aria-hidden="true"></span>
+                <%- (__("What will be deleted")) ?? '' %>
+              </h2>
+              <ul class="m-0 grid list-none gap-3 p-0 text-sm">
+              <li class="flex min-w-0 items-start gap-3">
+                <span class="icon-[tabler--x] text-error mt-0.5 size-4.5 shrink-0" aria-hidden="true"></span>
+                <span class="min-w-0"><%- (__("All users except your account")) ?? '' %></span>
+              </li>
+              <li class="flex min-w-0 items-start gap-3">
+                <span class="icon-[tabler--x] text-error mt-0.5 size-4.5 shrink-0" aria-hidden="true"></span>
+                <span class="min-w-0"><%- (__("All posts, comments, reactions and stories")) ?? '' %></span>
+              </li>
+              <li class="flex min-w-0 items-start gap-3">
+                <span class="icon-[tabler--x] text-error mt-0.5 size-4.5 shrink-0" aria-hidden="true"></span>
+                <span class="min-w-0"><%- (__("All pages, groups, events, forums, games and movies")) ?? '' %></span>
+              </li>
+              <li class="flex min-w-0 items-start gap-3">
+                <span class="icon-[tabler--x] text-error mt-0.5 size-4.5 shrink-0" aria-hidden="true"></span>
+                <span class="min-w-0"><%- (__("All conversations, notifications and reports")) ?? '' %></span>
+              </li>
+              <li class="flex min-w-0 items-start gap-3">
+                <span class="icon-[tabler--x] text-error mt-0.5 size-4.5 shrink-0" aria-hidden="true"></span>
+                <span class="min-w-0"><%- (__("All payments, orders, wallets, points and subscriptions")) ?? '' %></span>
+              </li>
+              <li class="flex min-w-0 items-start gap-3">
+                <span class="icon-[tabler--x] text-error mt-0.5 size-4.5 shrink-0" aria-hidden="true"></span>
+                <span class="min-w-0"><%- (__("All packages, custom fields, widgets, gifts, announcements and ads")) ?? '' %></span>
+              </li>
+              <li class="flex min-w-0 items-start gap-3">
+                <span class="icon-[tabler--x] text-error mt-0.5 size-4.5 shrink-0" aria-hidden="true"></span>
+                <span class="min-w-0"><%- (__("All plugins and every theme except Nova")) ?? '' %></span>
+              </li>
+              </ul>
+            </div>
+          </section>
+          <!-- deleted data -->
+
+          <!-- kept data -->
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6" aria-labelledby="factory-reset-kept-title">
+              <h2 id="factory-reset-kept-title" class="admin-settings-section-title m-0 text-sm font-semibold leading-snug js_admin-settings-section-title">
+                <span class="icon-[tabler--shield-check] size-5" aria-hidden="true"></span>
+                <%- (__("What will be kept")) ?? '' %>
+              </h2>
+              <ul class="m-0 grid list-none gap-3 p-0 text-sm">
+              <li class="flex min-w-0 items-start gap-3">
+                <span class="icon-[tabler--check] text-success mt-0.5 size-4.5 shrink-0" aria-hidden="true"></span>
+                <span class="min-w-0"><%- (__("Your admin account, with its pictures, points and balances reset")) ?? '' %></span>
+              </li>
+              <li class="flex min-w-0 items-start gap-3">
+                <span class="icon-[tabler--check] text-success mt-0.5 size-4.5 shrink-0" aria-hidden="true"></span>
+                <span class="min-w-0"><%- (__("System settings")) ?? '' %></span>
+              </li>
+              <li class="flex min-w-0 items-start gap-3">
+                <span class="icon-[tabler--check] text-success mt-0.5 size-4.5 shrink-0" aria-hidden="true"></span>
+                <span class="min-w-0"><%- (__("The Nova theme and languages")) ?? '' %></span>
+              </li>
+              </ul>
+              <p class="text-base-content/60 m-0 text-sm"><%- (__("API keys and login, payment and push credentials will be cleared")) ?? '' %></p>
+            </div>
+          </section>
+          <!-- kept data -->
+
+        </div>
+
+        <!-- factory reset -->
+        <section class="card min-w-0 border border-error/40 bg-base-100 shadow-none" aria-labelledby="factory-reset-title">
+          <div class="flex min-w-0 flex-col gap-5 p-6 md:flex-row md:items-center md:justify-between">
+            <div class="flex min-w-0 items-start gap-4">
+              <span class="flex size-12 shrink-0 items-center justify-center rounded-[14px] border border-error/30 bg-error/10 text-error">
+                <span class="icon-[tabler--alert-triangle] size-6" aria-hidden="true"></span>
+              </span>
+              <div class="grid min-w-0 gap-1">
+                <h2 id="factory-reset-title" class="m-0 text-base font-semibold leading-snug"><%- (__("Factory Reset")) ?? '' %></h2>
+                <p class="text-base-content/60 m-0 text-sm leading-relaxed"><%- (__("Once you reset your website all data will be deleted and it will be like having a fresh installation")) ?? '' %></p>
+                <p class="text-base-content/60 m-0 text-sm leading-relaxed">
+                  <%- (__("Last Backup")) ?? '' %>: <strong class="text-base-content"><% if (L.system?.["last_backup_time"]) { %><%- (_mod(L.system?.["last_backup_time"], "date_format", "%e %b %Y, %H:%M")) ?? '' %><% } else { %><%- (__("N/A")) ?? '' %><% } %></strong>
+                  &middot; <a class="link link-primary" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.control_panel?.["url"]) ?? '' %>/tools/backups"><%- (__("Backup Database & Files")) ?? '' %></a>
+                </p>
+              </div>
+            </div>
+            <button type="button" class="btn btn-error shrink-0 js_modal" data-url="#factory-reset">
+              <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+              <%- (__("Reset Everything")) ?? '' %>
+            </button>
+          </div>
+        </section>
+        <!-- factory reset -->
+
+      </div>
+
+    <% } %>
+
+</section>

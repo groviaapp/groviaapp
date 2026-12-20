@@ -1,0 +1,31 @@
+<% if (L.post?.["video"]?.["thumbnail"]) { %>
+  <img class="lightbox-ambient pointer-events-none absolute inset-0 -z-10 size-full scale-110 object-cover opacity-50 blur-3xl" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.post?.["video"]?.["thumbnail"])) %>" alt="" aria-hidden="true">
+<% } else { %>
+  <video class="lightbox-ambient pointer-events-none absolute inset-0 -z-10 size-full scale-110 object-cover! opacity-50 blur-3xl" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.post?.["video"]?.["source"])) %>#t=0.1" preload="metadata" muted playsinline aria-hidden="true"></video>
+<% } %>
+<video class="js_video-plyr lightbox-plyr size-full" id="video-<%- (L.post?.["video"]?.["video_id"]) ?? '' %>-lightbox" data-lightbox="true" data-grovia-preload-ok="1" <% if (L.user?._logged_in) { %>onplay="update_media_views('video', '<%- (L.post?.["video"]?.["video_id"]) ?? '' %>')" <% } %><% if (L.post?.["video"]?.["thumbnail"]) { %>data-poster="<%- _mediaUrl(L.system?.["system_uploads"], (L.post?.["video"]?.["thumbnail"])) %>" <% } %>playsinline controls preload="metadata">
+              <% if (empty(L.post?.["video"]?.["source_240p"]) && empty(L.post?.["video"]?.["source_360p"]) && empty(L.post?.["video"]?.["source_480p"]) && empty(L.post?.["video"]?.["source_720p"]) && empty(L.post?.["video"]?.["source_1080p"]) && empty(L.post?.["video"]?.["source_1440p"]) && empty(L.post?.["video"]?.["source_2160p"])) { %>
+                <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L.post?.["video"]?.["source"])) %>" type="video/mp4">
+              <% } %>
+              <% if (L.post?.["video"]?.["source_240p"]) { %>
+                <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L.post?.["video"]?.["source_240p"])) %>" type="video/mp4" size="240">
+              <% } %>
+              <% if (L.post?.["video"]?.["source_360p"]) { %>
+                <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L.post?.["video"]?.["source_360p"])) %>" type="video/mp4" size="360">
+              <% } %>
+              <% if (L.post?.["video"]?.["source_480p"]) { %>
+                <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L.post?.["video"]?.["source_480p"])) %>" type="video/mp4" size="480">
+              <% } %>
+              <% if (L.post?.["video"]?.["source_720p"]) { %>
+                <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L.post?.["video"]?.["source_720p"])) %>" type="video/mp4" size="720">
+              <% } %>
+              <% if (L.post?.["video"]?.["source_1080p"]) { %>
+                <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L.post?.["video"]?.["source_1080p"])) %>" type="video/mp4" size="1080">
+              <% } %>
+              <% if (L.post?.["video"]?.["source_1440p"]) { %>
+                <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L.post?.["video"]?.["source_1440p"])) %>" type="video/mp4" size="1440">
+              <% } %>
+              <% if (L.post?.["video"]?.["source_2160p"]) { %>
+                <source src="<%- _mediaUrl(L.system?.["system_uploads"], (L.post?.["video"]?.["source_2160p"])) %>" type="video/mp4" size="2160">
+              <% } %>
+</video>

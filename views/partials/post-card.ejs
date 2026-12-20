@@ -1,0 +1,450 @@
+<%
+  const author = post.authorId || {};
+  const authorName = [author.firstName, author.lastName].filter(Boolean).join(' ') || 'Member';
+  const viewerId = typeof currentUser !== 'undefined' && currentUser ? String(currentUser._id) : null;
+  const isOwner = viewerId && String(author._id || author) === viewerId;
+  const canModerate = typeof can === 'function' && can('post:moderate:any');
+  const isLiked = Boolean(post.viewerReaction && post.viewerReaction !== 'dislike');
+  const _showComments = typeof showCommentsByDefault !== 'undefined' && Boolean(showCommentsByDefault);
+  const totalPollVotes = (post.poll && Array.isArray(post.poll.options))
+    ? post.poll.options.reduce((sum, o) => sum + (o.votesCount || 0), 0)
+    : 0;
+  const _shareSnippet = (post.content || post.title || post.poll?.question || post.eventId?.title || 'Shared post').slice(0, 140);
+  const _shareThumb = (post.media && post.media[0]) ? (post.media[0].thumbUrl || post.media[0].url) : (post.eventId?.coverUrl || '');
+%>
+<% if (post.type === 'sponsored') { %>
+<!-- Card sponsored ad START (Exact reference UI + Interactive Reactions/Comments/Private DM Reply) -->
+<div class="card js-post-card js-sponsored-card" data-post-id="<%= post._id %>" data-ad-id="<%= post.sponsoredMeta?.campaignId || '' %>" data-post-owner-id="<%= author._id || '' %>">
+    <div class="card-header">
+        <div class="d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center flex-grow-1 overflow-hidden" style="min-width: 0;">
+                <div class="avatar me-2 flex-shrink-0">
+                    <a href="<%= post.sponsoredMeta?.ctaUrl || '#' %>" target="_blank" rel="noopener noreferrer">
+                        <img alt="<%= post.sponsoredMeta?.sponsorName || authorName %>" class="avatar-img rounded-circle" src="<%= post.sponsoredMeta?.sponsorLogoUrl || (post.pageId ? post.pageId.avatarUrl : (author.avatarUrl || '/images/avatar/placeholder.jpg')) %>"/>
+                    </a>
+                </div>
+                <div class="flex-grow-1 overflow-hidden" style="min-width: 0;">
+                    <h6 class="card-title mb-0 text-truncate"><a href="<%= post.sponsoredMeta?.ctaUrl || '#' %>" target="_blank" rel="noopener noreferrer" class="js-ad-click" data-post-id="<%= post._id %>" data-ad-id="<%= post.sponsoredMeta?.campaignId || '' %>"><%= post.sponsoredMeta?.sponsorName || post.title || authorName %></a></h6>
+                    <a class="mb-0 text-body small" href="#!"><%= t('sponsored') %> <i class="bi bi-info-circle ps-1" data-bs-container="body" data-bs-content="You're seeing this ad because your activity or area matches the intended audience on Grovia." data-bs-placement="top" data-bs-toggle="popover"></i></a>
+                </div>
+            </div>
+            <div class="dropdown flex-shrink-0">
+                <a aria-expanded="false" class="text-secondary btn btn-secondary-soft-hover py-1 px-2" data-bs-toggle="dropdown" href="#" id="cardFeedAction-<%= post._id %>">
+                    <i class="bi bi-three-dots"></i>
+                </a>
+                <ul aria-labelledby="cardFeedAction-<%= post._id %>" class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item js-post-save" href="#" data-post-id="<%= post._id %>" data-save-mode="save"><i class="bi <%= post.viewerSaved ? 'bi-bookmark-fill text-primary' : 'bi-bookmark' %> fa-fw pe-2"></i><%= post.viewerSaved ? t('unsaveAd') : t('saveAd') %></a></li>
+                    <% if (isOwner) { %>
+                    <li><a class="dropdown-item" href="/ads"><i class="bi bi-sliders fa-fw pe-2"></i><%= t('manageAd') %></a></li>
+                    <% } else { %>
+                    <li><a class="dropdown-item js-post-hide" href="#" data-post-id="<%= post._id %>"><i class="bi bi-x-circle fa-fw pe-2"></i><%= t('hideAd') %></a></li>
+                    <% } %>
+                    <li><hr class="dropdown-divider"/></li>
+                    <li><a class="dropdown-item js-open-report" href="#" data-target-type="post" data-target-id="<%= post._id %>" data-owner-id="<%= author._id %>"><i class="bi bi-flag fa-fw pe-2"></i><%= t('reportAd') %></a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <% if (post.content) { %>
+    <div class="card-body pb-2">
+        <% if (post._translation && post._translation.isTranslated) { %>
+            <p class="mb-1 js-trans-body" data-translated="<%= post._translation.displayText %>" data-original="<%= post._translation.originalText %>" data-state="translated"><%= post._translation.displayText %></p>
+            <small class="text-secondary opacity-75 d-block fst-italic" style="font-size: 0.78rem;"><i class="bi bi-translate me-1"></i><%= post._translation.label %> · <a href="#" class="text-secondary text-decoration-underline js-toggle-trans"><%= t('seeOriginal') %></a></small>
+        <% } else { %>
+            <p class="mb-0"><%= post.content %></p>
+        <% } %>
+    </div>
+    <% } %>
+    <% if (post.media && post.media[0]) { %>
+    <a href="<%= post.sponsoredMeta?.ctaUrl || '#' %>" target="_blank" rel="noopener noreferrer" class="js-ad-click d-block" data-post-id="<%= post._id %>" data-ad-id="<%= post.sponsoredMeta?.campaignId || '' %>">
+        <img alt="<%= post.sponsoredMeta?.sponsorName || 'Sponsored' %>" class="w-100" style="max-height: 360px; object-fit: cover;" src="<%= post.media[0].url %>" loading="lazy"/>
+    </a>
+    <% } else { %>
+    <a href="<%= post.sponsoredMeta?.ctaUrl || '#' %>" target="_blank" rel="noopener noreferrer" class="js-ad-click d-block text-decoration-none bg-light border-top border-bottom" data-post-id="<%= post._id %>" data-ad-id="<%= post.sponsoredMeta?.campaignId || '' %>">
+        <div class="d-flex flex-column align-items-center justify-content-center py-5 text-secondary">
+            <i class="bi bi-image display-6 opacity-50 mb-1"></i>
+            <span class="small opacity-75">No image attached</span>
+        </div>
+    </a>
+    <% } %>
+    <div class="card-body pt-2 pb-3">
+        <div class="d-flex justify-content-between align-items-center gap-2 border-bottom pb-3">
+            <p class="mb-0 small text-secondary text-truncate"><%= post.sponsoredMeta?.footerNote || post.sponsoredMeta?.sponsorName || '' %></p>
+            <a class="btn btn-primary-soft btn-sm flex-shrink-0 js-ad-click" data-post-id="<%= post._id %>" data-ad-id="<%= post.sponsoredMeta?.campaignId || '' %>" href="<%= post.sponsoredMeta?.ctaUrl || '#' %>" target="_blank" rel="noopener noreferrer"><%= post.sponsoredMeta?.ctaLabel || 'Learn more' %></a>
+        </div>
+<% } else { %>
+<!-- Card feed item START -->
+<div class="card js-post-card" data-post-id="<%= post._id %>" data-post-owner-id="<%= author._id || '' %>">
+    <!-- Card header START -->
+    <div class="card-header border-0 pb-0">
+        <div class="d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center flex-grow-1 overflow-hidden" style="min-width: 0;">
+                <div class="avatar me-2 flex-shrink-0">
+                    <a href="<%= post.pageId ? '/pages/' + post.pageId.slug : '/u/' + author.username %>">
+                        <img alt="" class="avatar-img rounded-circle" src="<%= post.pageId ? post.pageId.avatarUrl : (author.avatarUrl || '/images/avatar/placeholder.jpg') %>"/>
+                    </a>
+                </div>
+                <div class="flex-grow-1 overflow-hidden" style="min-width: 0;">
+                    <div class="nav nav-divider flex-nowrap align-items-center">
+                        <h6 class="nav-item card-title mb-0 d-flex align-items-center overflow-hidden" style="min-width: 0;">
+                            <a class="text-truncate d-block" style="min-width: 0;" href="<%= post.pageId ? '/pages/' + post.pageId.slug : '/u/' + author.username %>" title="<%= post.pageId ? post.pageId.displayName : authorName %>"><%= post.pageId ? post.pageId.displayName : authorName %></a>
+                            <% if (isVerifiedUser(author) || post.pageId?.isVerified) { %>
+                                <i class="bi bi-patch-check-fill text-success small ms-1 flex-shrink-0"></i>
+                            <% } %>
+                        </h6>
+                        <% if (post.type === 'sponsored') { %>
+                            <span class="nav-item small text-body flex-shrink-0 text-nowrap">Sponsored</span>
+                        <% } else { %>
+                            <span class="nav-item small flex-shrink-0 text-nowrap"><%= timeAgo(post.createdAt) %></span>
+                        <% } %>
+                    </div>
+                    <p class="mb-0 small text-truncate">
+                        <%= post.feelingActivity ? post.feelingActivity + ' · ' : '' %>
+                        <%= post.locationCheckIn ? ('at ' + post.locationCheckIn) : (author.headline || author.designation || '') %>
+                        <% if (post.locationCheckIn && typeof post.distanceKm === 'number') { %>
+                            · <span class="text-primary"><%= post.distanceKm < 1 ? (Math.round(post.distanceKm * 1000) + ' m away') : (post.distanceKm.toFixed(1) + ' km away') %></span>
+                        <% } %>
+                        <% if (post.groupId) { %>
+                            · in <a href="/groups/<%= post.groupId.slug %>"><%= post.groupId.name %></a>
+                        <% } %>
+                    </p>
+                </div>
+            </div>
+            <!-- Card feed action dropdown START -->
+            <div class="dropdown flex-shrink-0">
+                <a aria-expanded="false" class="text-secondary btn btn-secondary-soft-hover py-1 px-2"
+                   data-bs-toggle="dropdown" href="#" id="cardFeedAction-<%= post._id %>">
+                    <i class="bi bi-three-dots"></i>
+                </a>
+                <ul aria-labelledby="cardFeedAction-<%= post._id %>" class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item js-post-save" href="#" data-post-id="<%= post._id %>" data-save-mode="save"><i class="bi <%= post.viewerSaved ? 'bi-bookmark-fill text-primary' : 'bi-bookmark' %> fa-fw pe-2"></i><%= post.viewerSaved ? t('unsavePost') : t('savePost') %></a></li>
+                    <% if (!isOwner && author._id) { %>
+                        <li>
+                            <a class="dropdown-item js-follow-btn" href="#" data-user-id="<%= author._id %>" data-user-name="<%= authorName %>">
+                                <i class="bi <%= post.viewerFollowsAuthor ? 'bi-person-x' : 'bi-person-plus' %> fa-fw pe-2"></i><%= post.viewerFollowsAuthor ? t('unfollow') : t('follow') %> <%= authorName %>
+                            </a>
+                        </li>
+                        <li><a class="dropdown-item js-post-hide" href="#" data-post-id="<%= post._id %>"><i class="bi bi-x-circle fa-fw pe-2"></i><%= t('hidePost') %></a></li>
+                        <li><a class="dropdown-item js-user-block" href="#" data-user-id="<%= author._id %>" data-user-name="<%= authorName %>"><i class="bi bi-slash-circle fa-fw pe-2"></i><%= t('blockLabel') %> <%= authorName %></a></li>
+                    <% } %>
+                    <% if (isOwner) { %>
+                        <li><a class="dropdown-item" href="/ads?boostPostId=<%= post._id %>"><i class="bi bi-rocket-takeoff fa-fw pe-2 text-primary"></i><%= t('boostPost') %></a></li>
+                    <% } %>
+                    <% if (isOwner || canModerate) { %>
+                        <li><a class="dropdown-item js-post-edit-open" href="#" data-post-id="<%= post._id %>" data-content="<%= encodeURIComponent(post.content || '') %>"><i class="bi bi-pencil-square fa-fw pe-2"></i><%= t('editPost') %></a></li>
+                        <li><a class="dropdown-item text-danger js-post-delete" href="#" data-post-id="<%= post._id %>"><i class="bi bi-trash fa-fw pe-2"></i><%= t('deletePost') %></a></li>
+                    <% } %>
+                    <li><hr class="dropdown-divider"/></li>
+                    <li><a class="dropdown-item js-open-report" href="#" data-target-type="post" data-target-id="<%= post._id %>" data-owner-id="<%= author._id %>"><i class="bi bi-flag fa-fw pe-2"></i><%= t('reportPost') %></a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <!-- Card body START -->
+    <div class="card-body">
+        <% if (post.type === 'question') { %>
+            <div class="mb-2"><span class="badge bg-info bg-opacity-10 text-info"><i class="bi bi-question-circle-fill pe-1"></i>Question</span></div>
+        <% } %>
+        <% if (post.title && post.type !== 'sponsored') { %>
+            <h6><a href="/posts/<%= post._id %>"><%= post.title %></a></h6>
+        <% } %>
+        <% if (post.content) { %>
+            <% if (post._translation && post._translation.isTranslated) { %>
+                <p class="mb-1 js-trans-body" data-translated="<%= post._translation.displayText %>" data-original="<%= post._translation.originalText %>" data-state="translated"><%= post._translation.displayText %></p>
+                <small class="text-secondary opacity-75 d-block mb-3 fst-italic" style="font-size: 0.78rem;"><i class="bi bi-translate me-1"></i><%= post._translation.label %> · <a href="#" class="text-secondary text-decoration-underline js-toggle-trans"><%= t('seeOriginal') %></a></small>
+            <% } else { %>
+                <p class="mb-3"><%= post.content %></p>
+            <% } %>
+        <% } %>
+
+        <!-- Repost embed (Shared Post) -->
+        <% if (post.type === 'repost' && post.repostOfId) { const orig = post.repostOfId; %>
+            <div class="card border p-3 mb-3">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <div class="avatar avatar-xs flex-shrink-0">
+                        <a href="/u/<%= orig.authorId?.username || 'member' %>"><img class="avatar-img rounded-circle" src="<%= orig.authorId?.avatarUrl || '/images/avatar/placeholder.jpg' %>" alt=""/></a>
+                    </div>
+                    <h6 class="mb-0 text-truncate" style="min-width: 0;"><a href="/u/<%= orig.authorId?.username || 'member' %>"><%= [orig.authorId?.firstName, orig.authorId?.lastName].filter(Boolean).join(' ') %></a></h6>
+                    <small class="ms-auto text-secondary flex-shrink-0 text-nowrap"><%= timeAgo(orig.createdAt) %></small>
+                </div>
+                <% if (orig.title) { %><h6 class="mb-1"><a href="/posts/<%= orig._id %>"><%= orig.title %></a></h6><% } %>
+                <% if (orig.content) { %><p class="mb-2 small"><a class="text-body" href="/posts/<%= orig._id %>"><%= orig.content %></a></p><% } %>
+                <% if (orig.media && orig.media[0]) { %>
+                    <a href="/posts/<%= orig._id %>"><img src="<%= orig.media[0].thumbUrl || orig.media[0].url %>" class="rounded img-fluid w-100" style="max-height: 280px; object-fit: cover;" alt="Shared post media"/></a>
+                <% } else if (orig.poll && orig.poll.question) { %>
+                    <div class="small bg-light rounded p-2"><i class="bi bi-bar-chart-fill text-primary pe-1"></i><strong>Poll:</strong> <%= orig.poll.question %></div>
+                <% } %>
+                <% if (orig.eventId) { %>
+                    <div class="border rounded p-2 mt-2 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small fw-semibold"><a href="/events/<%= orig.eventId._id %>"><%= orig.eventId.title %></a></div>
+                            <small class="text-secondary"><%= orig.eventId.location || 'Online' %></small>
+                        </div>
+                        <a class="btn btn-xs btn-primary-soft" href="/events/<%= orig.eventId._id %>">View event</a>
+                    </div>
+                <% } %>
+            </div>
+        <% } %>
+
+        <!-- Shared Event card -->
+        <% if (post.eventId) { const sev = post.eventId; %>
+            <div class="card border overflow-hidden mb-3">
+                <a href="/events/<%= sev._id %>">
+                    <img src="<%= sev.coverUrl || '/images/events/01.jpg' %>" alt="<%= sev.title %>" class="card-img-top w-100" style="height: 190px; object-fit: cover;"/>
+                </a>
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <span class="badge bg-primary bg-opacity-10 text-primary mb-1"><%= sev.category || 'Event' %></span>
+                            <h6 class="mb-1"><a href="/events/<%= sev._id %>"><%= sev.title %></a></h6>
+                            <p class="small text-secondary mb-0">
+                                <i class="bi bi-calendar-check pe-1"></i><%= sev.startDate || (sev.startAt ? new Date(sev.startAt).toDateString() : 'Upcoming') %>
+                                &middot; <i class="bi bi-geo-alt pe-1"></i><%= sev.location || (sev.isOnline ? 'Online' : 'TBA') %>
+                            </p>
+                        </div>
+                        <a class="btn btn-sm btn-primary-soft flex-shrink-0" href="/events/<%= sev._id %>">View event</a>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+
+        <!-- Poll -->
+        <% if (post.type === 'poll' && post.poll) { %>
+            <div class="vstack gap-2 mb-3 js-poll-box" data-post-id="<%= post._id %>">
+                <% if (post.poll.question) { %><p class="fw-semibold mb-1"><%= post.poll.question %></p><% } %>
+                <% (post.poll.options || []).forEach(function(opt, idx) {
+                     const pct = totalPollVotes > 0 ? Math.round(((opt.votesCount || 0) / totalPollVotes) * 100) : 0;
+                     const checked = post.viewerVoteOptionId && String(post.viewerVoteOptionId) === String(opt._id);
+                %>
+                <div>
+                    <input class="btn-check js-poll-option" id="poll-<%= post._id %>-<%= idx %>" name="poll-<%= post._id %>" type="radio" data-option-id="<%= opt._id %>" <%= checked ? 'checked' : '' %>/>
+                    <label class="btn btn-outline-primary w-100 position-relative overflow-hidden text-start d-flex justify-content-between align-items-center" for="poll-<%= post._id %>-<%= idx %>">
+                        <span class="js-poll-fill position-absolute top-0 start-0 h-100 bg-primary bg-opacity-10" style="width: <%= totalPollVotes > 0 ? pct : 0 %>%; pointer-events: none;"></span>
+                        <span class="position-relative text-truncate pe-2"><%= opt.text %></span>
+                        <span class="position-relative small fw-semibold js-poll-pct flex-shrink-0"><%= totalPollVotes > 0 ? pct + '%' : '' %></span>
+                    </label>
+                </div>
+                <% }) %>
+                <ul class="nav nav-divider mt-2 mb-0 small">
+                    <li class="nav-item"><span class="nav-link px-0 js-poll-total"><%= totalPollVotes %> votes</span></li>
+                    <% if (post.poll.expiresAt) { %>
+                    <li class="nav-item"><span class="nav-link">Ends <%= new Date(post.poll.expiresAt).toLocaleDateString() %></span></li>
+                    <% } %>
+                </ul>
+            </div>
+        <% } %>
+
+        <!-- Media: Photos / Videos -->
+        <% if (post.externalVideoUrl) { %>
+            <div class="ratio ratio-16x9 rounded overflow-hidden mb-3">
+                <iframe allowfullscreen src="<%= post.externalVideoUrl %>" title="Embedded video"></iframe>
+            </div>
+        <% } else if (post.media && post.media.length > 0) { %>
+            <% if (post.media.length === 1 && (post.media[0].mimeType || '').startsWith('video/')) { %>
+                <div class="fullscreen-video w-100 mb-3">
+                    <div class="player-wrapper rounded">
+                        <video class="player-html" controls crossorigin="anonymous" preload="none" playsinline<% if (post.media[0].thumbUrl) { %> poster="<%= post.media[0].thumbUrl %>"<% } %>>
+                            <source src="<%= post.media[0].url %>" type="<%= post.media[0].mimeType || 'video/mp4' %>"/>
+                        </video>
+                    </div>
+                </div>
+            <% } else if (post.media.length === 1) { %>
+                <a data-gallery="post-<%= post._id %>" data-glightbox="" href="<%= post.media[0].url %>">
+                    <img alt="Post" class="card-img" src="<%= post.media[0].url %>" loading="lazy" decoding="async"/>
+                </a>
+            <% } else { %>
+                <div class="row g-2 mb-2">
+                    <% post.media.slice(0, 4).forEach(function(m) { %>
+                    <div class="col-6">
+                        <a data-gallery="post-<%= post._id %>" data-glightbox="" href="<%= m.url %>">
+                            <img alt="Post media" class="rounded img-fluid w-100" src="<%= m.thumbUrl || m.url %>" loading="lazy" decoding="async"/>
+                        </a>
+                    </div>
+                    <% }) %>
+                </div>
+            <% } %>
+        <% } %>
+<% } %>
+
+        <!-- Feed react START -->
+        <%
+          const reactLabels = { like: t('likedLabel'), love: t('loveLabel'), haha: t('hahaLabel'), wow: t('wowLabel'), sad: t('sadLabel') };
+          const reactIcons = {
+            like: 'bi-hand-thumbs-up-fill',
+            love: 'bi-heart-fill text-danger',
+            haha: 'bi-emoji-laughing-fill text-warning',
+            wow: 'bi-emoji-surprise-fill text-info',
+            sad: 'bi-emoji-frown-fill text-secondary',
+          };
+          const activeReactKey = isLiked ? (post.viewerReaction || 'like') : 'like';
+          const activeReactLabel = isLiked ? (reactLabels[activeReactKey] || t('likedLabel')) : t('likeLabel');
+          const activeReactIcon = isLiked ? (reactIcons[activeReactKey] || 'bi-hand-thumbs-up-fill') : 'bi-hand-thumbs-up-fill';
+        %>
+        <ul class="nav nav-stack py-3 small">
+            <li class="nav-item position-relative js-react-wrapper">
+                <div class="d-inline-flex align-items-center">
+                    <a class="nav-link js-post-react <%= isLiked ? 'active' : '' %>" href="#!" data-post-id="<%= post._id %>" data-type="<%= activeReactKey %>">
+                        <i class="bi <%= activeReactIcon %> pe-1 js-react-icon"></i><span class="js-like-label"><%= activeReactLabel %></span> (<span class="js-like-count"><%= post.likesCount || 0 %></span>)
+                    </a>
+                    <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary js-react-tray-toggle" aria-label="More reactions" title="Choose reaction"><i class="bi bi-chevron-down" style="font-size: 0.7rem;"></i></button>
+                </div>
+                <div class="js-react-tray card shadow-sm border rounded-pill px-2 py-1 d-none position-absolute bottom-100 start-0 mb-1" style="z-index: 25; white-space: nowrap;">
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" class="btn btn-sm p-1 border-0 js-post-react" data-post-id="<%= post._id %>" data-type="like" title="<%= t('likeLabel') %>">👍</button>
+                        <button type="button" class="btn btn-sm p-1 border-0 js-post-react" data-post-id="<%= post._id %>" data-type="love" title="<%= t('loveLabel') %>">❤️</button>
+                        <button type="button" class="btn btn-sm p-1 border-0 js-post-react" data-post-id="<%= post._id %>" data-type="haha" title="<%= t('hahaLabel') %>">😂</button>
+                        <button type="button" class="btn btn-sm p-1 border-0 js-post-react" data-post-id="<%= post._id %>" data-type="wow" title="<%= t('wowLabel') %>">😮</button>
+                        <button type="button" class="btn btn-sm p-1 border-0 js-post-react" data-post-id="<%= post._id %>" data-type="sad" title="<%= t('sadLabel') %>">😢</button>
+                    </div>
+                </div>
+            </li>
+            <li class="nav-item">
+                <% if (_showComments) { %>
+                <a class="nav-link" href="#comments-<%= post._id %>"><i class="bi bi-chat-fill pe-1"></i><%= t('commentsLabel') %> (<span class="js-comment-count"><%= post.commentsCount || 0 %></span>)</a>
+                <% } else { %>
+                <a class="nav-link js-toggle-comments" href="#comments-<%= post._id %>" data-post-id="<%= post._id %>" aria-expanded="false" role="button"><i class="bi bi-chat-fill pe-1"></i><%= t('commentsLabel') %> (<span class="js-comment-count"><%= post.commentsCount || 0 %></span>)</a>
+                <% } %>
+            </li>
+            <!-- Card share action START -->
+            <li class="nav-item dropdown ms-sm-auto">
+                <a aria-expanded="false" class="nav-link mb-0" data-bs-toggle="dropdown" href="#" id="cardShareAction-<%= post._id %>">
+                    <i class="bi bi-reply-fill flip-horizontal ps-1"></i><%= t('shareLabel') %> (<span class="js-share-count"><%= post.sharesCount || 0 %></span>)
+                </a>
+                <ul aria-labelledby="cardShareAction-<%= post._id %>" class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <a class="dropdown-item js-share-dm" href="#"
+                           data-post-id="<%= post._id %>"
+                           data-share-author="<%= authorName %>"
+                           data-share-snippet="<%= _shareSnippet %>"
+                           data-share-thumb="<%= _shareThumb %>"
+                           data-share-url="/posts/<%= post._id %>">
+                            <i class="bi bi-envelope fa-fw pe-2"></i><%= t('sendViaDm') %>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item js-post-save" href="#" data-post-id="<%= post._id %>" data-save-mode="bookmark">
+                            <i class="bi <%= post.viewerSaved ? 'bi-bookmark-check-fill text-primary' : 'bi-bookmark-check' %> fa-fw pe-2"></i><%= post.viewerSaved ? t('bookmarkedLabel') : t('bookmarkLabel') %>
+                        </a>
+                    </li>
+                    <li><a class="dropdown-item js-copy-link" href="#" data-url="/posts/<%= post._id %>"><i class="bi bi-link fa-fw pe-2"></i><%= t('copyPostLink') %></a></li>
+                    <li><hr class="dropdown-divider"/></li>
+                    <li>
+                        <a class="dropdown-item js-repost-feed" href="#"
+                           data-post-id="<%= post._id %>"
+                           data-share-author="<%= authorName %>"
+                           data-share-snippet="<%= _shareSnippet %>"
+                           data-share-thumb="<%= _shareThumb %>">
+                            <i class="bi bi-pencil-square fa-fw pe-2"></i><%= t('shareToFeed') %>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+        <!-- Collapsible Comments Section (Hidden on feed until tapped) -->
+        <div class="js-comments-section <%= _showComments ? '' : 'd-none' %>" id="comments-<%= post._id %>" data-post-id="<%= post._id %>" data-loaded="<%= _showComments ? '1' : '0' %>">
+            <% if (viewerId) { %>
+            <div class="d-flex mb-3 js-comment-input-row">
+                <div class="avatar avatar-xs me-2">
+                    <a href="/my-profile"><img alt="" class="avatar-img rounded-circle" src="<%= currentUser.avatarUrl || '/images/avatar/12.jpg' %>"/></a>
+                </div>
+                <form class="nav nav-item w-100 position-relative js-comment-form" data-post-id="<%= post._id %>">
+                    <textarea class="form-control pe-5 bg-light" data-autoresize="" name="content" placeholder="<%= t('addCommentPlaceholder') %>" rows="1" style="resize: none;"></textarea>
+                    <button class="nav-link bg-transparent px-3 position-absolute top-50 end-0 translate-middle-y border-0" type="submit" aria-label="Post comment">
+                        <i class="bi bi-send-fill"></i>
+                    </button>
+                </form>
+            </div>
+            <% } %>
+            <!-- Comment wrap START -->
+            <ul class="comment-wrap list-unstyled mb-0 js-comment-list" data-post-id="<%= post._id %>">
+                <% if (_showComments) { %>
+                <% (post.comments || []).forEach(function(c) {
+                     const cname = [c.authorId?.firstName, c.authorId?.lastName].filter(Boolean).join(' ') || 'Member';
+                %>
+                <li class="comment-item" data-comment-id="<%= c._id %>">
+                    <div class="d-flex position-relative">
+                        <div class="avatar avatar-xs">
+                            <a href="/u/<%= c.authorId?.username || 'member' %>"><img alt="" class="avatar-img rounded-circle" src="<%= c.authorId?.avatarUrl || '/images/avatar/05.jpg' %>"/></a>
+                        </div>
+                        <div class="ms-2 flex-grow-1 overflow-hidden" style="min-width: 0;">
+                            <div class="bg-light rounded-start-top-0 p-3 rounded">
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <h6 class="mb-1 text-truncate" style="min-width: 0;"><a href="/u/<%= c.authorId?.username || 'member' %>"><%= cname %><% if (isVerifiedUser(c.authorId)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %></a></h6>
+                                    <small class="flex-shrink-0 text-nowrap"><%= timeAgo(c.createdAt) %></small>
+                                </div>
+                                <% if (c._translation && c._translation.isTranslated) { %>
+                                    <p class="small mb-0 js-trans-body" data-translated="<%= c._translation.displayText %>" data-original="<%= c._translation.originalText %>" data-state="translated"><%= c._translation.displayText %></p>
+                                    <small class="text-secondary opacity-75 d-block fst-italic" style="font-size: 0.72rem;"><i class="bi bi-translate me-1"></i><%= c._translation.label %> · <a href="#" class="text-secondary text-decoration-underline js-toggle-trans"><%= t('seeOriginal') %></a></small>
+                                <% } else { %>
+                                    <p class="small mb-0"><%= c.content %></p>
+                                <% } %>
+                            </div>
+                            <ul class="nav nav-divider py-2 small">
+                                <li class="nav-item">
+                                    <a class="nav-link js-comment-react <%= c.viewerLiked ? 'active' : '' %>" href="#!" data-comment-id="<%= c._id %>">Like (<span class="js-c-likes"><%= c.likesCount || 0 %></span>)</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link js-comment-reply-toggle" href="#!" data-comment-id="<%= c._id %>" data-post-id="<%= post._id %>">Reply</a>
+                                </li>
+                                <% if (isOwner && viewerId && String(c.authorId?._id) !== viewerId) { %>
+                                <li class="nav-item">
+                                    <a class="nav-link text-primary js-comment-private-reply" href="#!" data-comment-id="<%= c._id %>" data-post-id="<%= post._id %>" data-recipient-id="<%= c.authorId?._id %>" data-recipient-name="<%= cname %>"><i class="bi bi-envelope pe-1"></i>Message privately</a>
+                                </li>
+                                <% } %>
+                                <% if (viewerId && (String(c.authorId?._id) === viewerId || canModerate)) { %>
+                                <li class="nav-item">
+                                    <a class="nav-link text-danger js-comment-delete" href="#!" data-comment-id="<%= c._id %>">Delete</a>
+                                </li>
+                                <% } %>
+                            </ul>
+                        </div>
+                    </div>
+                    <% if (c.replies && c.replies.length) { %>
+                    <ul class="comment-item-nested list-unstyled">
+                        <% c.replies.forEach(function(r) {
+                             const rname = [r.authorId?.firstName, r.authorId?.lastName].filter(Boolean).join(' ') || 'Member';
+                        %>
+                        <li class="comment-item" data-comment-id="<%= r._id %>">
+                            <div class="d-flex">
+                                <div class="avatar avatar-xs">
+                                    <a href="/u/<%= r.authorId?.username || 'member' %>"><img alt="" class="avatar-img rounded-circle" src="<%= r.authorId?.avatarUrl || '/images/avatar/06.jpg' %>"/></a>
+                                </div>
+                                <div class="ms-2 flex-grow-1 overflow-hidden" style="min-width: 0;">
+                                    <div class="bg-light p-3 rounded">
+                                        <div class="d-flex justify-content-between align-items-center gap-2">
+                                            <h6 class="mb-1 text-truncate" style="min-width: 0;"><a href="/u/<%= r.authorId?.username || 'member' %>"><%= rname %><% if (isVerifiedUser(r.authorId)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %></a></h6>
+                                            <small class="flex-shrink-0 text-nowrap"><%= timeAgo(r.createdAt) %></small>
+                                        </div>
+                                        <% if (r._translation && r._translation.isTranslated) { %>
+                                            <p class="small mb-0 js-trans-body" data-translated="<%= r._translation.displayText %>" data-original="<%= r._translation.originalText %>" data-state="translated"><%= r._translation.displayText %></p>
+                                            <small class="text-secondary opacity-75 d-block fst-italic" style="font-size: 0.72rem;"><i class="bi bi-translate me-1"></i><%= r._translation.label %> · <a href="#" class="text-secondary text-decoration-underline js-toggle-trans"><%= t('seeOriginal') %></a></small>
+                                        <% } else { %>
+                                            <p class="small mb-0"><%= r.content %></p>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <% }) %>
+                    </ul>
+                    <% } %>
+                </li>
+                <% }) %>
+                <% } %>
+            </ul>
+            <% if (!_showComments) { %>
+            <div class="d-flex justify-content-between align-items-center mt-2 pt-1 js-comments-preview-footer">
+                <span class="small text-secondary js-comments-preview-summary"></span>
+                <a class="small fw-semibold" href="/posts/<%= post._id %>">View post details <i class="bi bi-arrow-right-short"></i></a>
+            </div>
+            <% } else if (typeof totalTopLevelComments !== 'undefined' && totalTopLevelComments > (post.comments || []).length) { %>
+            <div class="text-center mt-3">
+                <button type="button" class="btn btn-sm btn-primary-soft js-load-more-comments" data-post-id="<%= post._id %>" data-offset="<%= (post.comments || []).length %>">
+                    Load more comments
+                </button>
+            </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+<!-- Card feed item END -->

@@ -1,0 +1,113 @@
+<article class="group flex gap-3 sm:gap-4 js_forum-post<% if (L._hidden) { %> hidden<% } %>" <% if (L._id) { %>id="<%- (L._id) ?? '' %>"<% } %> data-handle="<%- (L._handle) ?? '' %>" data-id="<%- (L._post_id) ?? '' %>" data-index="<%- (L._index) ?? '' %>" data-ord="<%- (L._ord) ?? '' %>" data-time="<%- (L._post?.["time"]) ?? '' %>" data-signature="<%- (L._post?.["reactions_signature"]) ?? '' %>">
+  <div class="flex shrink-0 flex-col items-center">
+    <a class="block shrink-0 rounded-full" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._post?.["user_name"]) ?? '' %>" aria-label="<%- (L._post?.["user_fullname"]) ?? '' %>">
+      <img class="size-10 rounded-full object-cover ring-1 ring-base-content/10" src="<%- (L._post?.["user_picture"]) ?? '' %>" alt="">
+    </a>
+    <span class="mt-2 w-px grow bg-base-300 group-last:hidden" aria-hidden="true"></span>
+  </div>
+  <div class="mb-5 min-w-0 grow border-b border-base-300 pb-4 group-last:mb-0 group-last:border-b-0 group-last:pb-0">
+    <!-- author -->
+    <div class="flex min-h-10 items-center gap-2">
+      <div class="min-w-0 grow">
+        <div class="flex min-w-0 items-center gap-1.5">
+          <a class="truncate text-sm leading-5 font-semibold text-base-content! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L._post?.["user_name"]) ?? '' %>" title="<%- (L._post?.["user_fullname"]) ?? '' %>"><%- (L._post?.["user_fullname"]) ?? '' %></a>
+          <% if (L._post?.["user_group"] == 1) { %>
+            <span class="badge badge-soft badge-error badge-xs shrink-0 gap-0.5 rounded-full"><span class="icon-[tabler--shield-check] size-3" aria-hidden="true"></span><%- (__("Admin")) ?? '' %></span>
+          <% } else if (L._post?.["user_group"] == 2) { %>
+            <span class="badge badge-soft badge-info badge-xs shrink-0 gap-0.5 rounded-full"><span class="icon-[tabler--shield-half] size-3" aria-hidden="true"></span><%- (__("Moderator")) ?? '' %></span>
+          <% } %>
+        </div>
+        <div class="flex items-center gap-1 text-xs leading-4 text-base-content/55">
+          <span class="js_moment" data-time="<%- (L._post?.["time"]) ?? '' %>"><%- (L._post?.["time"]) ?? '' %></span>
+          <span aria-hidden="true">&middot;</span>
+          <a class="text-base-content/55! hover:text-primary!" href="<%- (L._link) ?? '' %>" title='<%- (__("Link")) ?? '' %>'>#<span class="js_forum-index"><%- (L._index) ?? '' %></span></a>
+        </div>
+      </div>
+      <% if (L.user?._logged_in) { %>
+        <!-- menu -->
+        <div class="dropdown relative inline-flex shrink-0 -me-1.5 [--offset:4] <% if (L.system?.["language"]?.["dir"] == "RTL") { %>[--placement:bottom-start]<% } else { %>[--placement:bottom-end]<% } %>">
+          <button type="button" class="dropdown-toggle heroui button button--ghost button--sm button--icon-only text-base-content/55 hover:text-base-content dropdown-open:bg-base-content/10 dropdown-open:text-base-content" aria-haspopup="menu" aria-expanded="false" aria-label='<%- (__("More")) ?? '' %>'>
+            <span class="icon-[tabler--dots] size-5" aria-hidden="true"></span>
+          </button>
+          <div class="dropdown-menu dropdown-open:opacity-100 z-50 hidden w-56 max-w-[calc(100vw-2rem)] rounded-box border border-base-content/10 bg-base-100 p-1.5 text-base-content shadow-xl" role="menu" aria-label='<%- (__("More")) ?? '' %>'>
+            <% if (L._manage) { %>
+              <a class="dropdown-close dropdown-item gap-3 rounded-field px-3 py-2 text-start text-sm font-medium whitespace-normal text-base-content!<% if (L._handle == "reply") { %> js_forum-edit<% } %>" href="<%- (L._edit) ?? '' %>" <% if (L._handle == "reply") { %>data-id="<%- (L._post_id) ?? '' %>"<% } %> role="menuitem">
+                <i class="icon-[tabler--edit] size-[1.125rem] shrink-0 text-base-content/55" aria-hidden="true"></i>
+                <span class="min-w-0 flex-1 wrap-break-word"><%- (__("Edit")) ?? '' %></span>
+              </a>
+              <div class="-mx-1.5 my-1.5 border-t border-base-content/10" role="separator"></div>
+              <button type="button" class="dropdown-close dropdown-item gap-3 rounded-field px-3 py-2 text-start text-sm font-medium whitespace-normal text-error! hover:bg-error/10! focus-visible:bg-error/10! js_delete-forum" data-handle="<%- (L._handle) ?? '' %>" data-id="<%- (L._post_id) ?? '' %>" role="menuitem">
+                <i class="icon-[tabler--trash] size-[1.125rem] shrink-0" aria-hidden="true"></i>
+                <span class="min-w-0 flex-1 wrap-break-word"><%- (__("Delete")) ?? '' %></span>
+              </button>
+            <% } else { %>
+              <button type="button" class="js_modal dropdown-close dropdown-item gap-3 rounded-field px-3 py-2 text-start text-sm font-medium whitespace-normal text-error! hover:bg-error/10! focus-visible:bg-error/10!" data-url="data/report.php?do=create&handle=forum_<%- (L._handle) ?? '' %>&id=<%- (L._post_id) ?? '' %>" role="menuitem">
+                <i class="icon-[tabler--flag] size-[1.125rem] shrink-0" aria-hidden="true"></i>
+                <span class="min-w-0 flex-1 wrap-break-word"><%- (__("Report")) ?? '' %></span>
+              </button>
+            <% } %>
+          </div>
+        </div>
+        <!-- menu -->
+      <% } %>
+    </div>
+    <!-- author -->
+
+    <% if (L._post?.["reply_to"]) { %>
+      <!-- quote -->
+      <div class="mt-3">
+        <%- _inc("__forum_quote.tpl", { "_quote": (L._post?.["reply_to"]), "_quote_url": (L._thread_url) }) %>
+      </div>
+      <!-- quote -->
+    <% } %>
+
+    <!-- content -->
+    <div class="js_forum-post-content mt-3 min-w-0 break-words text-[0.9375rem] leading-relaxed text-base-content/85 [&_a]:text-primary [&_a]:underline [&_blockquote]:border-s-4 [&_blockquote]:border-base-300 [&_blockquote]:ps-4 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-xl [&_ol]:list-decimal [&_ol]:ps-6 [&_p]:mb-3 [&_p:last-child]:mb-0 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-base-200 [&_pre]:p-4 [&_ul]:list-disc [&_ul]:ps-6">
+      <%- (L._post?.["parsed_text"]) ?? '' %>
+    </div>
+    <!-- content -->
+
+    <!-- actions -->
+    <div class="mt-3 -ms-2.5 flex flex-wrap items-center gap-1">
+      <% if (L.user?._logged_in) { %>
+        <!-- reactions -->
+        <div class="reactions-wrapper unselectable flex h-8 cursor-pointer items-center rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] px-2.5 text-sm font-medium text-base-content/70 transition-colors hover:bg-base-200 hover:text-base-content <% if (L._post?.["i_react"]) { %>js_unreact-forum<% } %>" data-reaction="<%- (L._post?.["i_reaction"]) ?? '' %>">
+          <!-- reaction-btn -->
+          <div class="reaction-btn flex items-center justify-center gap-1.5">
+            <% if (!L._post?.["i_react"]) { %>
+              <div class="reaction-btn-icon inline-flex">
+                <% if (L.system?.["reaction_single"]) { %><div class="inline-emoji no_animation inline-flex size-4 grayscale opacity-60"><%- _inc("__reaction_emojis.tpl", { "_reaction": (L.system?.["reaction_single"]?.["reaction"]) }) %></div><% } else { %><span class="icon-[tabler--mood-smile] size-4" aria-hidden="true"></span><% } %>
+              </div>
+              <span class="reaction-btn-name"><% if (L.system?.["reaction_single"]) { %><%- (__(L.system?.["reaction_single"]?.["title"])) ?? '' %><% } else { %><%- (__("React")) ?? '' %><% } %></span>
+            <% } else { %>
+              <div class="reaction-btn-icon inline-flex">
+                <div class="inline-emoji no_animation inline-flex size-4">
+                  <%- _inc("__reaction_emojis.tpl", { "_reaction": (L._post?.["i_reaction"]) }) %>
+                </div>
+              </div>
+              <span class="reaction-btn-name" style="color: <%- (L.system?.["reactions"]?.[L._post?.["i_reaction"]]?.["color"]) ?? '' %>;"><%- (__(L.system?.["reactions"]?.[L._post?.["i_reaction"]]?.["title"])) ?? '' %></span>
+            <% } %>
+          </div>
+          <!-- reaction-btn -->
+
+          <%- _inc("__reactions_container.tpl", { "_handle": ("forum") }) %>
+        </div>
+        <!-- reactions -->
+      <% } %>
+      <% if (L._can_reply) { %>
+        <!-- reply -->
+        <a class="heroui button button--ghost button--sm rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] text-base-content/70! hover:text-base-content! js_forum-reply-to" href="#forum-reply" <% if (L._handle == "reply") { %>data-id="<%- (L._post_id) ?? '' %>" data-name="<%- (L._post?.["user_fullname"]) ?? '' %>" data-picture="<%- (L._post?.["user_picture"]) ?? '' %>" data-text="<%- (_mod(L._post?.["text_snippet"], "truncate", 300)) ?? '' %>"<% } %>>
+          <span class="icon-[tabler--arrow-back-up] size-4" aria-hidden="true"></span>
+          <%- (__("Reply")) ?? '' %>
+        </a>
+        <!-- reply -->
+      <% } %>
+      <!-- reactions stats -->
+      <span class="js_forum-reactions-stats ms-auto flex items-center">
+        <%- _inc("__forum_post.reactions_stats.tpl", {}) %>
+      </span>
+      <!-- reactions stats -->
+    </div>
+    <!-- actions -->
+  </div>
+</article>

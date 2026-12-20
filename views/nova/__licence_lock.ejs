@@ -1,0 +1,45 @@
+<% if (!L._mini) { %>
+  <% L._lock_rows = (6); %>
+<% } %>
+<div class="admin-licence-lock<% if (L._mini) { %> admin-licence-lock-mini<% } %> admin-licence-lock-<%- (L.licence_lock?.["type"]) ?? '' %>" role="status" aria-labelledby="admin-licence-lock-title">
+  <% if (!L._mini) { %>
+    <div class="admin-licence-lock-backdrop" aria-hidden="true">
+      <% { const __fStep_1 = (Number(1) || 1); const __fEnd_1 = (Number(L._lock_rows) || 0); for (L.row = Number(1) || 0; __fStep_1 > 0 ? L.row <= __fEnd_1 : L.row >= __fEnd_1; L.row += __fStep_1) { %>
+        <div class="admin-licence-lock-row">
+          <div class="admin-licence-lock-avatar"></div>
+          <div class="admin-licence-lock-lines">
+            <div class="admin-licence-lock-line"></div>
+            <div class="admin-licence-lock-line short"></div>
+          </div>
+          <div class="admin-licence-lock-toggle"></div>
+        </div>
+      <% } } %>
+    </div>
+  <% } %>
+  <div class="admin-licence-lock-message">
+    <div class="admin-licence-lock-card">
+      <div class="admin-licence-lock-icon">
+        <% if (L.licence_lock?.["type"] == "success") { %>
+          <span class="icon-[tabler--circle-check] size-6" aria-hidden="true"></span>
+        <% } else { %>
+          <span class="icon-[tabler--lock] size-6" aria-hidden="true"></span>
+        <% } %>
+      </div>
+      <div class="admin-licence-lock-body">
+        <% if (L._title) { %>
+          <h2 id="admin-licence-lock-title"><%- (L._title) ?? '' %></h2>
+          <p><%- (L.licence_lock?.["title"]) ?? '' %></p>
+        <% } else { %>
+          <h2 id="admin-licence-lock-title"><%- (L.licence_lock?.["title"]) ?? '' %></h2>
+          <p><%- (L.licence_lock?.["text"]) ?? '' %></p>
+        <% } %>
+      </div>
+      <div class="admin-licence-lock-actions">
+        <a class="heroui button button--primary" href="<%- (L.licence_lock?.["url"]) ?? '' %>">
+          <span class="icon-[tabler--key] size-4" aria-hidden="true"></span>
+          <%- (__("Go to License Page")) ?? '' %>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

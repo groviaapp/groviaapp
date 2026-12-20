@@ -1,0 +1,8 @@
+<option <% if (L.data?.["forum_section"] == L.forum?.["forum_id"]) { %>selected style="font-weight: 600;" <% } %> value="<%- (L.forum?.["forum_id"]) ?? '' %>" <% if (!L.forum?.["iteration"]) { %>class="bg-info" <% } %>>
+  <% if (L.forum?.["iteration"]) { %><%- (str_repeat("- - ", L.forum?.["iteration"])) ?? '' %><% } %><%- (__(_mod(L.forum?.["forum_name"], "truncate", 30))) ?? '' %>
+</option>
+<% if (L.forum?.["childs"]) { %>
+  <% { const __entries_1 = _each(L.forum?.["childs"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._forum = __v_1;  L.__loop__forum = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+    <%- _inc("admin.forums.recursive_options.tpl", { "forum": (L._forum) }) %>
+  <% } } } %>
+<% } %>

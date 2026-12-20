@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/OverlayScrollbars-master/css/OverlayScrollbars.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/glightbox-master/dist/css/glightbox.min.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row gx-0">
+            <!-- Sidebar START -->
+            <div class="col-lg-4 col-xxl-3" id="chatTabs" role="tablist">
+                <!-- Divider / mobile toggler -->
+                <% const _activeCount = (conversations || []).filter(c => !c.isArchived).length; %>
+                <% const _archivedCount = (conversations || []).filter(c => c.isArchived).length; %>
+                <div class="d-flex align-items-center justify-content-between mb-3 d-lg-none">
+                    <button aria-controls="offcanvasNavbar" class="border-0 bg-transparent p-0 d-flex align-items-center"
+                            data-bs-target="#offcanvasNavbar" data-bs-toggle="offcanvas" type="button">
+                        <span class="btn btn-primary btn-sm"><i class="fa-solid fa-sliders-h"></i></span>
+                        <span class="h6 mb-0 fw-bold ms-2"><%= t('chatsLabel') %> (<%= _activeCount %>)</span>
+                    </button>
+                    <a class="icon-md rounded-circle btn btn-sm btn-primary-soft js-open-new-chat-compose" href="#" title="<%= t('newMessage') %>">
+                        <i class="bi bi-pencil-square"></i>
+                    </a>
+                </div>
+                <div class="card card-body border-end-0 border-bottom-0 rounded-bottom-0 d-none d-lg-block">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h1 class="h5 mb-0"><%= t('activeChats') %> <span class="badge bg-success bg-opacity-10 text-success" id="activeChatsCountBadge"><%= _activeCount %></span></h1>
+                        <!-- Chat new create message item START -->
+                        <div class="dropend position-relative">
+                            <div class="nav">
+                                <a class="icon-md rounded-circle btn btn-sm btn-primary-soft nav-link js-open-new-chat-compose" href="#" title="<%= t('newMessage') %>">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <!-- Chat new create message item END -->
+                    </div>
+                </div>
+                <nav class="navbar navbar-light navbar-expand-lg mx-0">
+                    <div class="offcanvas offcanvas-start" id="offcanvasNavbar" tabindex="-1">
+                        <div class="offcanvas-header border-bottom">
+                            <h5 class="offcanvas-title mb-0"><%= t('activeChats') %></h5>
+                            <button class="btn-close text-reset ms-auto" data-bs-dismiss="offcanvas" type="button"></button>
+                        </div>
+                        <div class="offcanvas-body p-0">
+                            <div class="card card-chat-list rounded-end-lg-0 card-body border-end-lg-0 rounded-top-0 w-100 d-flex flex-column overflow-hidden">
+                                <!-- Search chat START -->
+                                <form class="position-relative flex-shrink-0" onsubmit="return false;">
+                                    <input aria-label="Search" id="chatListSearch" class="form-control py-2 pe-5" placeholder="<%= t('searchChats') %>" type="search"/>
+                                    <button class="btn bg-transparent text-secondary px-2 py-0 position-absolute top-50 end-0 translate-middle-y" type="button">
+                                        <i class="bi bi-search fs-5"></i>
+                                    </button>
+                                </form>
+                                <!-- Search chat END -->
+                                <ul class="nav nav-pills nav-pills-soft nav-fill gap-1 mt-3 flex-shrink-0" id="chatFolderTabs">
+                                    <li class="nav-item">
+                                        <button type="button" class="nav-link py-1 px-2 small mb-0 active js-chat-folder" data-folder="active"><%= t('activeTab') %> (<span id="folderActiveCount"><%= _activeCount %></span>)</button>
+                                    </li>
+                                    <li class="nav-item">
+                                        <button type="button" class="nav-link py-1 px-2 small mb-0 js-chat-folder" data-folder="archived"><%= t('archivedTab') %> (<span id="folderArchivedCount"><%= _archivedCount %></span>)</button>
+                                    </li>
+                                </ul>
+                                <!-- Chat list tab START -->
+                                <div class="mt-2 flex-grow-1 overflow-hidden" style="min-height: 0;">
+                                    <div class="chat-tab-list h-100" style="overflow-y: auto; overflow-x: hidden;">
+                                        <ul class="nav flex-column nav-pills nav-pills-soft" id="conversationList">
+                                            <% let _firstActiveShown = false; %>
+                                            <% (conversations || []).forEach(function(conv) {
+                                                 const others = Array.isArray(conv.others) ? conv.others : [];
+                                                 const peer = others[0] || {};
+                                                 const count = others.length;
+                                                 const avatarsJson = JSON.stringify(others.slice(0, 4).map(o => o.avatarUrl || '/images/avatar/01.jpg'));
+                                                 const isActiveInit = !conv.isArchived && !_firstActiveShown;
+                                                 if (isActiveInit) _firstActiveShown = true;
+                                            %>
+                                            <li class="overflow-hidden"
+                                                data-bs-dismiss="offcanvas"
+                                                data-conv-title="<%= conv.displayTitle.toLowerCase() %>"
+                                                data-archived="<%= conv.isArchived ? '1' : '0' %>"
+                                                style="<%= conv.isArchived ? 'display:none; max-width:100%;' : 'max-width:100%;' %>">
+                                                <a class="nav-link text-start w-100 mb-1 overflow-hidden js-select-conv <%= isActiveInit ? 'active' : '' %>"
+                                                   style="min-width: 0;"
+                                                   href="#"
+                                                   data-conv-id="<%= conv._id %>"
+                                                   data-title="<%= conv.displayTitle %>"
+                                                   data-avatar="<%= peer.avatarUrl || '/images/avatar/placeholder.jpg' %>"
+                                                   data-avatars="<%= avatarsJson %>"
+                                                   data-peer-id="<%= count === 1 ? (peer._id || '') : '' %>"
+                                                   data-peer-username="<%= count === 1 ? (peer.username || '') : '' %>"
+                                                   data-is-group="<%= (conv.type === 'group' || count > 1) ? '1' : '0' %>"
+                                                   data-is-online="<%= peer.isOnline ? '1' : '0' %>"
+                                                   data-has-story="<%= peer.hasUnviewedStory ? '1' : '0' %>"
+                                                   data-is-muted="<%= conv.isMuted ? '1' : '0' %>"
+                                                   data-is-archived="<%= conv.isArchived ? '1' : '0' %>"
+                                                   data-is-unread="<%= conv.isUnread ? '1' : '0' %>"
+                                                   data-member-count="<%= count + 1 %>">
+                                                    <div class="d-flex align-items-center">
+                                                        <% if (count >= 4) { %>
+                                                        <div class="flex-shrink-0 avatar me-2">
+                                                            <ul class="avatar-group avatar-group-four">
+                                                                <% others.slice(0, 4).forEach(function(o) { %>
+                                                                <li class="avatar avatar-xxs"><img alt="avatar" class="avatar-img rounded-circle" src="<%= o.avatarUrl || '/images/avatar/placeholder.jpg' %>"/></li>
+                                                                <% }) %>
+                                                            </ul>
+                                                        </div>
+                                                        <% } else if (count === 3) { %>
+                                                        <div class="flex-shrink-0 avatar me-2">
+                                                            <ul class="avatar-group avatar-group-three">
+                                                                <% others.forEach(function(o) { %>
+                                                                 <li class="avatar avatar-xs"><img alt="avatar" class="avatar-img rounded-circle" src="<%= o.avatarUrl || '/images/avatar/placeholder.jpg' %>"/></li>
+                                                                <% }) %>
+                                                            </ul>
+                                                        </div>
+                                                        <% } else if (count === 2) { %>
+                                                        <div class="flex-shrink-0 avatar me-2">
+                                                            <ul class="avatar-group avatar-group-two">
+                                                                <% others.forEach(function(o) { %>
+                                                                <li class="avatar avatar-xs"><img alt="avatar" class="avatar-img rounded-circle" src="<%= o.avatarUrl || '/images/avatar/placeholder.jpg' %>"/></li>
+                                                                <% }) %>
+                                                            </ul>
+                                                        </div>
+                                                        <% } else { %>
+                                                        <div class="flex-shrink-0 avatar me-2 <%= peer.hasUnviewedStory ? 'avatar-story ' : '' %><%= peer.isOnline ? 'status-online' : 'status-offline' %> js-presence-dot" data-user-id="<%= peer._id || '' %>">
+                                                            <img alt="" class="avatar-img rounded-circle" src="<%= peer.avatarUrl || '/images/avatar/placeholder.jpg' %>"/>
+                                                        </div>
+                                                        <% } %>
+                                                        <div class="flex-grow-1 d-block overflow-hidden" style="min-width: 0; max-width: 100%;">
+                                                            <div class="d-flex align-items-center justify-content-between gap-1" style="min-width: 0;">
+                                                                <h6 class="mb-0 mt-1 text-truncate flex-grow-1" style="min-width: 0;"><%= conv.displayTitle %><% if (count === 1 && peer.isVerified) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %></h6>
+                                                                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                                                                    <i class="bi bi-volume-mute text-secondary small js-conv-muted-icon <%= conv.isMuted ? '' : 'd-none' %>" title="Muted"></i>
+                                                                    <span class="badge bg-primary rounded-circle p-1 js-conv-unread-dot <%= conv.isUnread ? '' : 'd-none' %>" title="Unread" style="width:8px;height:8px;"></span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="small text-secondary text-truncate" style="max-width: 100%;"><%= conv.lastMessageText || 'No messages yet' %></div>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </li>
+                                            <% }) %>
+                                            <li class="p-3 text-center small text-secondary <%= conversations && conversations.length ? 'd-none' : '' %>" id="conversationEmptyMsg">No conversations in this view. Click <i class="bi bi-pencil-square"></i> above to start chatting!</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <!-- Chat list tab END -->
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+            <!-- Sidebar END -->
+
+            <!-- Chat conversation START -->
+            <div class="col-lg-8 col-xxl-9">
+                <div class="card card-chat rounded-start-lg-0 border-start-lg-0">
+                    <div class="card-body h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <div class="d-flex align-items-center overflow-hidden flex-grow-1" style="min-width: 0;">
+                                <div class="flex-shrink-0 avatar me-2" id="activeChatAvatarWrap"><img id="activeChatAvatar" alt="" class="avatar-img rounded-circle" src="/images/avatar/placeholder.jpg"/></div>
+                                <div class="d-block flex-grow-1 overflow-hidden" style="min-width: 0;">
+                                    <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                        <h6 class="mb-0 mt-1 text-truncate" id="activeChatTitle"><%= t('selectConversation') %></h6>
+                                    </div>
+                                    <div class="small text-secondary text-truncate" id="activeChatStatus"><%= t('chooseChatHint') %></div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center flex-shrink-0">
+                                <button id="audioCallBtn" class="icon-md rounded-circle btn btn-primary-soft me-2 px-2" title="<%= t('audioCall') %>" type="button"><i class="bi bi-telephone-fill"></i></button>
+                                <button id="videoCallBtn" class="icon-md rounded-circle btn btn-primary-soft me-2 px-2" title="<%= t('videoCall') %>" type="button"><i class="bi bi-camera-video-fill"></i></button>
+                                <div class="dropdown">
+                                    <a class="icon-md rounded-circle btn btn-primary-soft px-2" data-bs-toggle="dropdown" href="#"><i class="bi bi-three-dots-vertical"></i></a>
+                                    <ul class="dropdown-menu dropdown-menu-end" id="activeConvMenu">
+                                        <li><a class="dropdown-item js-conv-action" id="convActionUnread" href="#" data-action="mark_unread"><i class="bi bi-check-lg me-2 fw-icon"></i><%= t('markAsUnread') %></a></li>
+                                        <li><a class="dropdown-item js-conv-action" id="convActionMute" href="#" data-action="mute"><i class="bi bi-mic-mute me-2 fw-icon"></i><%= t('muteConversation') %></a></li>
+                                        <li><a class="dropdown-item" id="activeProfileLink" href="/my-profile"><i class="bi bi-person-check me-2 fw-icon"></i><%= t('viewProfile') %></a></li>
+                                        <li><a class="dropdown-item js-view-conv-members" href="#"><i class="bi bi-people me-2 fw-icon"></i><%= t('viewMembers') %></a></li>
+                                        <li><a class="dropdown-item text-danger js-conv-action" href="#" data-action="delete"><i class="bi bi-trash me-2 fw-icon"></i><%= t('deleteChat') %></a></li>
+                                        <li><hr class="dropdown-divider"/></li>
+                                        <li><a class="dropdown-item js-conv-action" id="convActionArchive" href="#" data-action="archive"><i class="bi bi-archive me-2 fw-icon"></i><%= t('archiveChat') %></a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <hr/>
+                        <div id="activeConvCallBanner" class="alert alert-success d-none align-items-center justify-content-between py-2 px-3 mb-2">
+                            <div class="d-flex align-items-center gap-2 small">
+                                <i class="bi bi-telephone-inbound-fill text-success fs-5"></i>
+                                <div>
+                                    <span class="fw-semibold" id="activeConvCallText">Call in progress</span>
+                                    <span class="text-secondary ms-1" id="activeConvCallMeta"></span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-success js-join-conv-call">Join Call</button>
+                        </div>
+                        <div class="chat-conversation-content flex-grow-1" id="chatMessageFeed" style="flex: 1 1 0%; min-height: 240px; height: auto; overflow-y: auto;"></div>
+                        <div id="mainChatTyping" class="d-none my-1">
+                            <div class="d-flex mb-1 align-items-end">
+                                <div class="flex-shrink-0 avatar avatar-xs me-2">
+                                    <img id="mainChatTypingAvatar" alt="" class="avatar-img rounded-circle" src="/images/avatar/placeholder.jpg"/>
+                                </div>
+                                <div class="d-flex flex-column align-items-start">
+                                    <div class="smaller text-secondary mb-1 d-none" id="mainChatTypingLabel"></div>
+                                    <div class="bg-light text-secondary p-3 rounded-2">
+                                        <div class="typing d-flex align-items-center">
+                                            <div class="dot"></div>
+                                            <div class="dot"></div>
+                                            <div class="dot"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="mainChatAttachPreview" class="small text-primary mt-1 d-none"></div>
+                        <div class="mt-auto pt-3 flex-shrink-0 border-top">
+                            <form id="mainChatSendForm" class="d-flex align-items-end gap-2">
+                                <input type="hidden" id="activeConvId"/>
+                                <div class="d-flex align-items-center gap-1 flex-shrink-0 pb-1">
+                                    <div class="dropup">
+                                        <button class="btn btn-sm btn-light rounded-circle icon-sm p-0 d-flex align-items-center justify-content-center text-warning" type="button" data-bs-toggle="dropdown" title="Emoji"><i class="fa-solid fa-face-smile fs-6"></i></button>
+                                        <div class="dropdown-menu p-2 shadow-sm">
+                                            <div class="d-flex flex-wrap gap-1" style="min-width: 190px;">
+                                                <% ['😊','👍','❤️','🔥','😂','🎉','🙌','😍','🙏','👏','💯','✨'].forEach(function(em) { %>
+                                                <button type="button" class="btn btn-sm btn-light p-1 js-insert-emoji" data-target="#mainChatInput" data-emoji="<%= em %>"><%= em %></button>
+                                                <% }) %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <% const _chatAccept = (typeof chatUploadConfig !== 'undefined' && chatUploadConfig.allowOtherFileTypes) ? 'image/*,video/mp4,video/webm,audio/*,.pdf,.txt,.zip' : 'image/*'; %>
+                                    <label class="btn btn-sm btn-light rounded-circle icon-sm p-0 d-flex align-items-center justify-content-center text-secondary mb-0" title="<%= (typeof chatUploadConfig !== 'undefined' && chatUploadConfig.allowOtherFileTypes) ? 'Attach file' : 'Attach image' %>" style="cursor:pointer;">
+                                        <i class="fa-solid fa-paperclip fs-6"></i>
+                                        <input type="file" id="chatAttachFile" accept="<%= _chatAccept %>" hidden/>
+                                    </label>
+                                </div>
+                                <textarea id="mainChatInput" class="form-control rounded-pill px-3 py-2 flex-grow-1 mb-0" data-autoresize="" placeholder="Type a message..." rows="1" style="resize: none; min-width: 0; max-height: 110px;"></textarea>
+                                <button class="btn btn-primary rounded-circle icon-md p-0 d-flex align-items-center justify-content-center flex-shrink-0" type="submit" aria-label="Send message" title="Send"><i class="fa-solid fa-paper-plane"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Chat conversation END -->
+        </div>
+    </div>
+</main>
+
+<%- include('partials/chat-widget', { hideChatFab: true }) %>
+
+<!-- Chat Members Modal START -->
+<div class="modal fade" id="modalChatMembers" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-people me-2"></i>Conversation Members</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-0">
+        <ul class="list-group list-group-flush" id="chatMembersModalList"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Chat Members Modal END -->
+
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/OverlayScrollbars-master/js/OverlayScrollbars.min.js"></script>
+<script src="/vendor/glightbox-master/dist/js/glightbox.min.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+(function() {
+  const me = document.querySelector('meta[name="current-user-id"]')?.getAttribute('content') || '';
+  const feed = document.getElementById('chatMessageFeed');
+  const activeIdInput = document.getElementById('activeConvId');
+  const attachInput = document.getElementById('chatAttachFile');
+  const attachPreview = document.getElementById('mainChatAttachPreview');
+  let activePeerId = '';
+  let activePeerName = '';
+  let activePeerAvatar = '/images/avatar/placeholder.jpg';
+  let activeFolder = 'active';
+  let currentParticipants = [];
+  let lastTypingSent = 0;
+  let lastRenderedMsgAt = null;
+  let lastRenderedDayKey = '';
+  let lastMsgTimestampIso = '';
+  let lastRenderedSenderKey = '';
+  let lastRenderedMinuteStr = '';
+  let lastRenderedMsgDiv = null;
+  let defaultStatusText = 'Choose a chat to view messages';
+  let defaultStatusOnline = false;
+  const renderedMessageIds = new Set();
+
+  function formatChatSessionStamp(dateInput) {
+    const d = dateInput ? new Date(dateInput) : new Date();
+    if (Number.isNaN(d.getTime())) return '';
+    const tzOpt = window.__VIEWER_TIMEZONE__ ? { timeZone: window.__VIEWER_TIMEZONE__ } : {};
+    try {
+      const datePart = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', ...tzOpt });
+      const timePart = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true, ...tzOpt }).toLowerCase();
+      return `${datePart}, ${timePart}`;
+    } catch {
+      const datePart = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const timePart = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }).toLowerCase();
+      return `${datePart}, ${timePart}`;
+    }
+  }
+
+  function formatChatBubbleTime(dateInput) {
+    const d = dateInput ? new Date(dateInput) : new Date();
+    if (Number.isNaN(d.getTime())) return '';
+    const tzOpt = window.__VIEWER_TIMEZONE__ ? { timeZone: window.__VIEWER_TIMEZONE__ } : {};
+    try {
+      return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, ...tzOpt });
+    } catch {
+      return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    }
+  }
+
+  function haveAllOthersRead(readByArr, senderIdVal) {
+    const readSet = new Set((readByArr || []).map((id) => String(id?._id || id)));
+    const senderKey = String(senderIdVal || me);
+    const others = (currentParticipants || []).filter((p) => String(p._id) !== senderKey);
+    if (!others.length) return false;
+    return others.every((p) => readSet.has(String(p._id)));
+  }
+
+  function updateSentMessageTicksForMap(receiptsMap) {
+    if (!receiptsMap) return;
+    feed.querySelectorAll('.js-sent-msg[data-msg-id]').forEach((row) => {
+      const mid = row.dataset.msgId;
+      const list = receiptsMap[mid];
+      if (!Array.isArray(list)) return;
+      row.dataset.readBy = JSON.stringify(list);
+      const allRead = haveAllOthersRead(list, me);
+      const icon = row.querySelector('.js-msg-tick-icon');
+      if (icon) {
+        icon.className = allRead ? 'fa-solid fa-check-double text-info js-msg-tick-icon' : 'fa-solid fa-check js-msg-tick-icon';
+        icon.title = allRead ? 'Read by all members' : 'Delivered';
+      }
+    });
+  }
+
+  function addReaderToSentMessages(readerId) {
+    if (!readerId) return;
+    const rKey = String(readerId);
+    feed.querySelectorAll('.js-sent-msg[data-msg-id]').forEach((row) => {
+      let arr = [];
+      try { arr = JSON.parse(row.dataset.readBy || '[]'); } catch { arr = []; }
+      if (!arr.includes(rKey)) arr.push(rKey);
+      row.dataset.readBy = JSON.stringify(arr);
+      const allRead = haveAllOthersRead(arr, me);
+      const icon = row.querySelector('.js-msg-tick-icon');
+      if (icon) {
+        icon.className = allRead ? 'fa-solid fa-check-double text-info js-msg-tick-icon' : 'fa-solid fa-check js-msg-tick-icon';
+        icon.title = allRead ? 'Read by all members' : 'Delivered';
+      }
+    });
+  }
+
+  function setTypingVisual(typers) {
+    const box = document.getElementById('mainChatTyping');
+    const av = document.getElementById('mainChatTypingAvatar');
+    const lbl = document.getElementById('mainChatTypingLabel');
+    const statusEl = document.getElementById('activeChatStatus');
+    const active = Array.isArray(typers) ? typers.filter((t) => String(t.userId) !== String(me)) : [];
+    if (!box) return;
+    if (active.length > 0) {
+      const lead = active[0];
+      if (av) av.src = lead.avatarUrl || activePeerAvatar || '/images/avatar/placeholder.jpg';
+      if (lbl) {
+        if (currentParticipants.length > 2) {
+          lbl.textContent = active.length > 1 ? `${active.length} people are typing...` : `${lead.userName || 'Member'} is typing...`;
+          lbl.classList.remove('d-none');
+        } else {
+          lbl.classList.add('d-none');
+        }
+      }
+      box.classList.remove('d-none');
+      if (statusEl) {
+        statusEl.textContent = active.length > 1 ? `${active.length} typing...` : (currentParticipants.length > 2 ? `${lead.userName || 'Member'} is typing...` : 'Typing...');
+        statusEl.classList.add('text-primary');
+      }
+      feed.scrollTop = feed.scrollHeight;
+    } else {
+      box.classList.add('d-none');
+      if (statusEl) {
+        statusEl.classList.remove('text-primary');
+        statusEl.textContent = defaultStatusText;
+        statusEl.classList.toggle('text-success', defaultStatusOnline);
+        statusEl.classList.toggle('text-secondary', !defaultStatusOnline);
+      }
+    }
+  }
+
+  function renderMessage(m, opts = {}) {
+    if (!m || (m._id && renderedMessageIds.has(String(m._id)))) return;
+    if (m._id) renderedMessageIds.add(String(m._id));
+
+    const msgDate = m.createdAt ? new Date(m.createdAt) : new Date();
+    const dayKey = !Number.isNaN(msgDate.getTime()) ? msgDate.toDateString() : '';
+    const gapMs = lastRenderedMsgAt && !Number.isNaN(msgDate.getTime()) ? (msgDate.getTime() - lastRenderedMsgAt.getTime()) : 0;
+
+    if (!lastRenderedMsgAt || dayKey !== lastRenderedDayKey || gapMs > 60 * 60 * 1000) {
+      const divider = document.createElement('div');
+      divider.className = 'text-center small my-2 text-secondary js-chat-date-divider';
+      divider.textContent = formatChatSessionStamp(msgDate);
+      feed.appendChild(divider);
+    }
+    if (!Number.isNaN(msgDate.getTime())) {
+      lastRenderedMsgAt = msgDate;
+      lastRenderedDayKey = dayKey;
+      lastMsgTimestampIso = msgDate.toISOString();
+    }
+
+    if (opts.unreadDividerCount > 0) {
+      const uDiv = document.createElement('div');
+      uDiv.id = 'chatNewMessagesDivider';
+      uDiv.className = 'text-center small my-2 fw-semibold text-primary js-new-messages-divider';
+      uDiv.textContent = `${opts.unreadDividerCount} New ${opts.unreadDividerCount === 1 ? 'Message' : 'Messages'}`;
+      feed.appendChild(uDiv);
+    }
+
+    const mine = String(m.senderId?._id || m.senderId) === String(me);
+    const senderKey = String(m.senderId?._id || m.senderId || (mine ? me : 'other'));
+    const div = document.createElement('div');
+    div.className = mine ? 'd-flex justify-content-end text-end mb-1 js-sent-msg' : 'd-flex mb-1';
+    if (m._id) div.dataset.msgId = String(m._id);
+
+    const galleryId = activeIdInput.value || 'chat';
+    const attachHtml = window.SocialApp.renderChatMessageAttachments(m.attachments || [], galleryId, mine);
+    const gifHtml = m.gifUrl
+      ? `<div class="card shadow-none p-1 border rounded mt-2"><a href="${window.SocialApp.escapeHtml(m.gifUrl)}" data-glightbox="type: image" data-gallery="chat-${window.SocialApp.escapeHtml(galleryId)}"><img alt="GIF" class="rounded img-fluid" style="max-height:180px; cursor:zoom-in;" src="${window.SocialApp.escapeHtml(m.gifUrl)}"/></a></div>`
+      : '';
+    const sharedPost = m.sharedPostId && typeof m.sharedPostId === 'object' ? m.sharedPostId : null;
+    const sharedHtml = sharedPost ? window.SocialApp.renderSharedPostCardHtml(sharedPost, mine) : '';
+    const textHtml = window.SocialApp.resolveMessageTranslationHtml(m, mine);
+    const t = formatChatBubbleTime(msgDate);
+    const sameMinuteBurst = Boolean(lastRenderedMsgDiv && lastRenderedSenderKey === senderKey && lastRenderedMinuteStr === `${dayKey}_${t}`);
+    if (sameMinuteBurst && lastRenderedMsgDiv) {
+      const prevMeta = lastRenderedMsgDiv.querySelector('.js-msg-time-row');
+      if (prevMeta) prevMeta.classList.add('d-none');
+    }
+    const fullStamp = formatChatSessionStamp(msgDate);
+    const readIds = (m.readBy || []).map((id) => String(id?._id || id));
+    div.dataset.readBy = JSON.stringify(readIds);
+    const allRead = mine ? haveAllOthersRead(readIds, me) : false;
+
+    if (mine) {
+      div.innerHTML = `<div class="w-100"><div class="d-flex flex-column align-items-end"><div class="bg-primary text-white p-2 px-3 rounded-2 text-break text-start" title="${window.SocialApp.escapeHtml(fullStamp)}" style="max-width: 82%;">${textHtml}${attachHtml}${gifHtml}${sharedHtml}</div><div class="d-flex my-1 align-items-center js-msg-time-row"><div class="small text-secondary">${t}</div><div class="small ms-2"><i class="fa-solid ${allRead ? 'fa-check-double text-info' : 'fa-check'} js-msg-tick-icon" title="${allRead ? 'Read by all members' : 'Delivered'}"></i></div></div></div></div>`;
+    } else {
+      const av = m.senderId?.avatarUrl || '/images/avatar/placeholder.jpg';
+      const sName = m.senderId ? [m.senderId.firstName, m.senderId.lastName].filter(Boolean).join(' ') : '';
+      const sTick = (m.senderId && (m.senderId.isVerifiedBadge || m.senderId.planTier === 'pro'))
+        ? '<i class="bi bi-patch-check-fill text-success small ms-1"></i>'
+        : '';
+      const senderLabel = (!sameMinuteBurst && currentParticipants.length > 2 && sName) ? `<div class="smaller fw-semibold text-primary mb-1">${window.SocialApp.escapeHtml(sName)}${sTick}</div>` : '';
+      div.innerHTML = `<div class="flex-shrink-0 avatar avatar-xs me-2">${sameMinuteBurst ? '' : `<img alt="" class="avatar-img rounded-circle" src="${window.SocialApp.escapeHtml(av)}"/>`}</div><div class="flex-grow-1" style="min-width:0;"><div class="w-100"><div class="d-flex flex-column align-items-start">${senderLabel}<div class="bg-light text-body p-2 px-3 rounded-2 text-break" title="${window.SocialApp.escapeHtml(fullStamp)}" style="max-width: 82%;">${textHtml}${attachHtml}${gifHtml}${sharedHtml}</div><div class="small my-1 text-secondary js-msg-time-row">${t}</div></div></div></div>`;
+    }
+    lastRenderedSenderKey = senderKey;
+    lastRenderedMinuteStr = `${dayKey}_${t}`;
+    lastRenderedMsgDiv = div;
+    feed.appendChild(div);
+    window.SocialApp.initLightboxes();
+    if (!opts.skipScroll) feed.scrollTop = feed.scrollHeight;
+  }
+
+  function renderStackedAvatarWrap(wrapEl, avatars, singleFallback, opts = {}) {
+    if (!wrapEl) return;
+    wrapEl.classList.remove('avatar-story', 'status-online', 'status-offline');
+    wrapEl.removeAttribute('data-user-id');
+    if (!Array.isArray(avatars) || avatars.length <= 1) {
+      const src = (avatars && avatars[0]) || singleFallback || '/images/avatar/placeholder.jpg';
+      if (opts.hasStory) wrapEl.classList.add('avatar-story');
+      wrapEl.innerHTML = `<img id="activeChatAvatar" alt="" class="avatar-img rounded-circle" src="${window.SocialApp.escapeHtml(src)}"/>`;
+      return;
+    }
+    const list = avatars.slice(0, 4);
+    const cls = list.length >= 4 ? 'avatar-group-four' : list.length === 3 ? 'avatar-group-three' : 'avatar-group-two';
+    const itemCls = list.length >= 4 ? 'avatar-xxs' : 'avatar-xs';
+    wrapEl.innerHTML = `<ul class="avatar-group ${cls}">${list.map((src) => `<li class="avatar ${itemCls}"><img alt="avatar" class="avatar-img rounded-circle" src="${window.SocialApp.escapeHtml(src)}"/></li>`).join('')}</ul>`;
+  }
+
+  function updateFolderCountsAndFilter() {
+    const items = Array.from(document.querySelectorAll('#conversationList li[data-archived]'));
+    const activeCount = items.filter((li) => li.dataset.archived !== '1').length;
+    const archivedCount = items.filter((li) => li.dataset.archived === '1').length;
+    const b = document.getElementById('activeChatsCountBadge');
+    const fa = document.getElementById('folderActiveCount');
+    const far = document.getElementById('folderArchivedCount');
+    if (b) b.textContent = String(activeCount);
+    if (fa) fa.textContent = String(activeCount);
+    if (far) far.textContent = String(archivedCount);
+
+    const q = (document.getElementById('chatListSearch')?.value || '').trim().toLowerCase();
+    let visibleCount = 0;
+    items.forEach((li) => {
+      const matchesFolder = activeFolder === 'archived' ? li.dataset.archived === '1' : li.dataset.archived !== '1';
+      const matchesQuery = !q || (li.dataset.convTitle || '').includes(q);
+      const show = matchesFolder && matchesQuery;
+      li.style.display = show ? '' : 'none';
+      if (show) visibleCount++;
+    });
+    document.getElementById('conversationEmptyMsg')?.classList.toggle('d-none', visibleCount > 0);
+  }
+
+  function resetActiveConversationPanel() {
+    activeIdInput.value = '';
+    activePeerId = '';
+    activePeerName = '';
+    activePeerAvatar = '/images/avatar/placeholder.jpg';
+    currentParticipants = [];
+    renderedMessageIds.clear();
+    lastRenderedMsgAt = null;
+    lastRenderedDayKey = '';
+    lastMsgTimestampIso = '';
+    lastRenderedSenderKey = '';
+    lastRenderedMinuteStr = '';
+    lastRenderedMsgDiv = null;
+    defaultStatusText = 'Choose a chat to view messages';
+    defaultStatusOnline = false;
+    setTypingVisual([]);
+    document.getElementById('activeChatTitle').textContent = 'Select a conversation';
+    document.getElementById('activeChatStatus').textContent = 'Choose a chat to view messages';
+    renderStackedAvatarWrap(document.getElementById('activeChatAvatarWrap'), [], '/images/avatar/placeholder.jpg');
+    feed.innerHTML = '';
+  }
+
+  function syncConvDropdownUI(el) {
+    if (!el) return;
+    const unreadBtn = document.getElementById('convActionUnread');
+    const muteBtn = document.getElementById('convActionMute');
+    const archBtn = document.getElementById('convActionArchive');
+    const profLink = document.getElementById('activeProfileLink');
+    const isUnread = el.dataset.isUnread === '1';
+    const isMuted = el.dataset.isMuted === '1';
+    const isArchived = el.dataset.isArchived === '1';
+    const isGroup = el.dataset.isGroup === '1';
+
+    if (unreadBtn) {
+      const i18n = window.__I18N__ || {};
+      unreadBtn.dataset.action = isUnread ? 'mark_read' : 'mark_unread';
+      unreadBtn.innerHTML = isUnread
+        ? `<i class="bi bi-check2-all me-2 fw-icon"></i>${i18n.markAsRead || 'Mark as read'}`
+        : `<i class="bi bi-check-lg me-2 fw-icon"></i>${i18n.markAsUnread || 'Mark as unread'}`;
+    }
+    if (muteBtn) {
+      const i18n = window.__I18N__ || {};
+      muteBtn.dataset.action = isMuted ? 'unmute' : 'mute';
+      muteBtn.innerHTML = isMuted
+        ? `<i class="bi bi-volume-up me-2 fw-icon"></i>${i18n.unmuteConversation || 'Unmute conversation'}`
+        : `<i class="bi bi-mic-mute me-2 fw-icon"></i>${i18n.muteConversation || 'Mute conversation'}`;
+    }
+    if (archBtn) {
+      const i18n = window.__I18N__ || {};
+      archBtn.dataset.action = isArchived ? 'unarchive' : 'archive';
+      archBtn.innerHTML = isArchived
+        ? `<i class="bi bi-inbox me-2 fw-icon"></i>${i18n.unarchiveChat || 'Unarchive chat'}`
+        : `<i class="bi bi-archive me-2 fw-icon"></i>${i18n.archiveChat || 'Archive chat'}`;
+    }
+    if (profLink) {
+      const i18n = window.__I18N__ || {};
+      if (isGroup || !el.dataset.peerUsername) {
+        profLink.href = '#';
+        profLink.dataset.openMembers = '1';
+        profLink.innerHTML = `<i class="bi bi-people me-2 fw-icon"></i>${i18n.viewGroupMembers || 'View group members'}`;
+      } else {
+        profLink.href = '/u/' + el.dataset.peerUsername;
+        delete profLink.dataset.openMembers;
+        profLink.innerHTML = `<i class="bi bi-person-check me-2 fw-icon"></i>${i18n.viewProfile || 'View profile'}`;
+      }
+    }
+  }
+
+  function renderMembersModal() {
+    const ul = document.getElementById('chatMembersModalList');
+    if (!ul) return;
+    if (!currentParticipants.length) {
+      ul.innerHTML = '<li class="list-group-item text-secondary small">Select a conversation to view members.</li>';
+      return;
+    }
+    ul.innerHTML = currentParticipants.map((p) => {
+      const isMe = String(p._id) === String(me);
+      const statusDot = p.isOnline ? 'status-online' : 'status-offline';
+      const storyCls = p.hasUnviewedStory ? 'avatar-story' : '';
+      const roleBadge = p.role === 'admin' ? '<span class="badge bg-primary bg-opacity-10 text-primary ms-2">Admin</span>' : '';
+      const actionHtml = isMe
+        ? '<span class="badge bg-light text-secondary">You</span>'
+        : `<div class="d-flex gap-1 ms-auto">
+             <a href="/u/${window.SocialApp.escapeHtml(p.username)}" class="btn btn-xs btn-primary-soft">${window.SocialApp.escapeHtml((window.__I18N__ && window.__I18N__.viewProfile) || 'Profile')}</a>
+             <button type="button" class="btn btn-xs btn-success-soft js-call-member-direct" data-user-id="${window.SocialApp.escapeHtml(p._id)}" data-name="${window.SocialApp.escapeHtml(p.fullName)}" data-avatar="${window.SocialApp.escapeHtml(p.avatarUrl)}" data-kind="audio" title="Voice call"><i class="bi bi-telephone-fill"></i></button>
+             <button type="button" class="btn btn-xs btn-info-soft js-call-member-direct" data-user-id="${window.SocialApp.escapeHtml(p._id)}" data-name="${window.SocialApp.escapeHtml(p.fullName)}" data-avatar="${window.SocialApp.escapeHtml(p.avatarUrl)}" data-kind="video" title="Video call"><i class="bi bi-camera-video-fill"></i></button>
+           </div>`;
+      return `<li class="list-group-item d-flex align-items-center gap-2 py-2">
+        <div class="avatar avatar-sm ${storyCls} ${statusDot} flex-shrink-0">
+          <img src="${window.SocialApp.escapeHtml(p.avatarUrl || '/images/avatar/placeholder.jpg')}" alt="" class="avatar-img rounded-circle"/>
+        </div>
+        <div class="overflow-hidden me-2">
+          <div class="fw-semibold fs-6 text-truncate">${window.SocialApp.escapeHtml(p.fullName)}${p.isVerified ? '<i class="bi bi-patch-check-fill text-success small ms-1"></i>' : ''}${roleBadge}</div>
+          <div class="small text-secondary text-truncate">@${window.SocialApp.escapeHtml(p.username)} · ${p.isOnline ? 'Online' : 'Offline'}</div>
+        </div>
+        ${actionHtml}
+      </li>`;
+    }).join('');
+  }
+
+  async function openConv(el, opts = {}) {
+    if (!el) return;
+    document.querySelectorAll('.js-select-conv').forEach((x) => x.classList.remove('active'));
+    el.classList.add('active');
+    const cid = el.dataset.convId;
+    activeIdInput.value = cid;
+    activePeerId = el.dataset.peerId || '';
+    activePeerName = el.dataset.title || 'Chat';
+    activePeerAvatar = el.dataset.avatar || '/images/avatar/placeholder.jpg';
+    document.getElementById('activeChatTitle').textContent = activePeerName;
+
+    // Clicking a conversation marks it read in UI unless explicitly suppressed
+    if (opts.markRead !== false) {
+      el.dataset.isUnread = '0';
+      el.querySelector('.js-conv-unread-dot')?.classList.add('d-none');
+    }
+    syncConvDropdownUI(el);
+
+    let avatars = [];
+    try { avatars = JSON.parse(el.dataset.avatars || '[]'); } catch { avatars = []; }
+    renderStackedAvatarWrap(document.getElementById('activeChatAvatarWrap'), avatars, activePeerAvatar, {
+      peerId: activePeerId,
+      isOnline: el.dataset.isOnline === '1',
+      hasStory: el.dataset.hasStory === '1',
+    });
+
+    const data = await window.SocialApp.apiFetch(`/api/conversations/${cid}/messages${opts.markRead === false ? '?markRead=0' : ''}`);
+    currentParticipants = Array.isArray(data.participants) ? data.participants : [];
+    const othersOnly = currentParticipants.filter((p) => String(p._id) !== String(me));
+    const titleEl = document.getElementById('activeChatTitle');
+    if (titleEl) {
+      const singleVerified = othersOnly.length === 1 && othersOnly[0].isVerified;
+      titleEl.innerHTML = `${window.SocialApp.escapeHtml(activePeerName)}${singleVerified ? '<i class="bi bi-patch-check-fill text-success small ms-1"></i>' : ''}`;
+    }
+
+    const statusEl = document.getElementById('activeChatStatus');
+    if (statusEl) {
+      if (othersOnly.length === 1) {
+        const peerOnline = Boolean(othersOnly[0].isOnline);
+        el.dataset.isOnline = peerOnline ? '1' : '0';
+        el.dataset.hasStory = othersOnly[0].hasUnviewedStory ? '1' : '0';
+        defaultStatusText = peerOnline ? 'Online' : 'Offline';
+        defaultStatusOnline = peerOnline;
+        statusEl.textContent = defaultStatusText;
+        statusEl.classList.toggle('text-success', peerOnline);
+        statusEl.classList.toggle('text-secondary', !peerOnline);
+      } else {
+        const onlineNames = othersOnly.filter((o) => o.isOnline).length;
+        defaultStatusText = onlineNames > 0 ? `${onlineNames} online` : 'Group conversation';
+        defaultStatusOnline = false;
+        statusEl.textContent = defaultStatusText;
+        statusEl.classList.remove('text-success');
+        statusEl.classList.add('text-secondary');
+      }
+    }
+
+    feed.innerHTML = '';
+    renderedMessageIds.clear();
+    lastRenderedMsgAt = null;
+    lastRenderedDayKey = '';
+    lastMsgTimestampIso = '';
+    const unreadFirstId = data.unreadFirstMessageId ? String(data.unreadFirstMessageId) : null;
+    const unreadCnt = Number(data.unreadDividerCount || 0);
+    (data.messages || []).forEach((m) => {
+      const showDivider = unreadFirstId && String(m._id) === unreadFirstId && unreadCnt > 0;
+      renderMessage(m, { unreadDividerCount: showDivider ? unreadCnt : 0, skipScroll: true });
+    });
+    const unreadDivEl = document.getElementById('chatNewMessagesDivider');
+    if (unreadDivEl) {
+      unreadDivEl.scrollIntoView({ block: 'center', behavior: 'auto' });
+    } else {
+      feed.scrollTop = feed.scrollHeight;
+    }
+    setTypingVisual(data.activeTypers || []);
+    renderActiveCallBanner(data.activeCall || null);
+    window.SocialApp.subscribeConversationChannel(cid);
+  }
+
+  let currentActiveCall = null;
+  function renderActiveCallBanner(callState) {
+    currentActiveCall = callState && callState.conversationId === activeIdInput.value ? callState : null;
+    const banner = document.getElementById('activeConvCallBanner');
+    const txt = document.getElementById('activeConvCallText');
+    const meta = document.getElementById('activeConvCallMeta');
+    if (!banner) return;
+    if (currentActiveCall && (currentActiveCall.joinedIds || []).length > 0) {
+      banner.classList.remove('d-none');
+      banner.classList.add('d-flex');
+      if (txt) txt.textContent = (currentActiveCall.kind === 'video' ? 'Video' : 'Voice') + ' call in progress';
+      if (meta) meta.textContent = '· ' + currentActiveCall.joinedIds.length + ' joined';
+    } else {
+      banner.classList.add('d-none');
+      banner.classList.remove('d-flex');
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const sel = e.target.closest('.js-select-conv');
+    if (sel) { e.preventDefault(); openConv(sel); return; }
+
+    const folderBtn = e.target.closest('.js-chat-folder');
+    if (folderBtn) {
+      e.preventDefault();
+      activeFolder = folderBtn.dataset.folder || 'active';
+      document.querySelectorAll('.js-chat-folder').forEach((b) => b.classList.toggle('active', b === folderBtn));
+      updateFolderCountsAndFilter();
+      const firstVisible = Array.from(document.querySelectorAll('#conversationList li[data-archived]')).find((li) => li.style.display !== 'none')?.querySelector('.js-select-conv');
+      if (firstVisible) openConv(firstVisible);
+      else resetActiveConversationPanel();
+      return;
+    }
+
+    const viewMembers = e.target.closest('.js-view-conv-members, #activeProfileLink[data-open-members="1"]');
+    if (viewMembers) {
+      e.preventDefault();
+      renderMembersModal();
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalChatMembers')).show();
+      return;
+    }
+
+    const joinConvCallBtn = e.target.closest('.js-join-conv-call');
+    if (joinConvCallBtn) {
+      e.preventDefault();
+      if (!activeIdInput.value || !currentActiveCall) return;
+      window.SocialApp.joinConversationCall({
+        conversationId: activeIdInput.value,
+        conversationTitle: activePeerName,
+        conversationAvatar: activePeerAvatar,
+        participants: currentParticipants,
+        callState: currentActiveCall,
+      });
+      return;
+    }
+
+    const directMemberCall = e.target.closest('.js-call-member-direct');
+    if (directMemberCall) {
+      e.preventDefault();
+      bootstrap.Modal.getInstance(document.getElementById('modalChatMembers'))?.hide();
+      window.SocialApp.startWebRtcCall({
+        targetUserId: directMemberCall.dataset.userId,
+        targetName: directMemberCall.dataset.name,
+        targetAvatar: directMemberCall.dataset.avatar,
+        kind: directMemberCall.dataset.kind || 'audio',
+      });
+    }
+  });
+
+  // Support deep link ?conv=<id> from floating chat or New Message
+  updateFolderCountsAndFilter();
+  const urlConv = new URLSearchParams(location.search).get('conv');
+  let initial = (urlConv && document.querySelector(`.js-select-conv[data-conv-id="${urlConv}"]`)) || null;
+  if (initial && initial.closest('li')?.dataset.archived === '1') {
+    activeFolder = 'archived';
+    document.querySelectorAll('.js-chat-folder').forEach((b) => b.classList.toggle('active', b.dataset.folder === 'archived'));
+    updateFolderCountsAndFilter();
+  }
+  if (!initial) {
+    initial = Array.from(document.querySelectorAll('#conversationList li[data-archived]')).find((li) => li.style.display !== 'none')?.querySelector('.js-select-conv');
+  }
+  if (initial) openConv(initial);
+
+  document.getElementById('chatListSearch')?.addEventListener('input', updateFolderCountsAndFilter);
+
+  attachInput?.addEventListener('change', () => {
+    const f = attachInput.files?.[0];
+    if (!f) {
+      if (attachPreview) { attachPreview.innerHTML = ''; attachPreview.classList.add('d-none'); }
+      return;
+    }
+    const err = window.SocialApp.validateChatAttachment(f);
+    if (err) {
+      attachInput.value = '';
+      if (attachPreview) { attachPreview.innerHTML = ''; attachPreview.classList.add('d-none'); }
+      window.SocialApp.showToast(err, 'warning');
+      return;
+    }
+    window.SocialApp.renderChatAttachmentPreview(f, attachPreview, attachInput);
+  });
+
+  document.getElementById('mainChatInput')?.addEventListener('input', () => {
+    const cid = activeIdInput.value;
+    if (!cid || Date.now() - lastTypingSent < 2000) return;
+    lastTypingSent = Date.now();
+    window.SocialApp.apiFetch('/api/messaging/typing', {
+      method: 'POST',
+      body: JSON.stringify({ conversationId: cid, isTyping: true }),
+    }).catch(() => {});
+  });
+
+  document.getElementById('mainChatSendForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const cid = activeIdInput.value;
+    const inp = document.getElementById('mainChatInput');
+    if (!cid) return window.SocialApp.showToast('Select or start a conversation first.', 'warning');
+    try {
+      const attachments = [];
+      if (attachInput?.files?.[0]) {
+        const fileObj = attachInput.files[0];
+        const err = window.SocialApp.validateChatAttachment(fileObj);
+        if (err) return window.SocialApp.showToast(err, 'warning');
+        const up = await window.SocialApp.uploadFileToR2(fileObj, 'chat');
+        attachments.push({ assetId: up.assetId, url: up.url, name: fileObj.name, mimeType: up.mimeType, sizeBytes: fileObj.size });
+        attachInput.value = '';
+        if (attachPreview) { attachPreview.innerHTML = ''; attachPreview.classList.add('d-none'); }
+      }
+      const body = inp.value.trim();
+      if (!body && !attachments.length) return;
+      document.getElementById('chatNewMessagesDivider')?.remove();
+      window.SocialApp.apiFetch('/api/messaging/typing', {
+        method: 'POST',
+        body: JSON.stringify({ conversationId: cid, isTyping: false }),
+      }).catch(() => {});
+      const res = await window.SocialApp.apiFetch(`/api/conversations/${cid}/messages`, {
+        method: 'POST',
+        body: JSON.stringify({ body, attachments }),
+      });
+      inp.value = '';
+      inp.style.height = '';
+      renderMessage(res.message);
+    } catch (err) {
+      window.SocialApp.showToast(err.message || 'Failed to send message.', 'danger');
+    }
+  });
+
+  document.getElementById('mainChatInput')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      document.getElementById('mainChatSendForm')?.requestSubmit();
+    }
+  });
+
+  window.addEventListener('social:message:new', (ev) => {
+    if (ev.detail?.conversationId === activeIdInput.value && String(ev.detail.message?.senderId?._id) !== String(me)) {
+      setTypingVisual([]);
+      renderMessage(ev.detail.message);
+      window.SocialApp.apiFetch(`/api/conversations/${activeIdInput.value}/read`, { method: 'POST' }).catch(() => {});
+    }
+  });
+
+  window.addEventListener('social:message:read', (ev) => {
+    if (ev.detail?.conversationId === activeIdInput.value && ev.detail?.userId) {
+      addReaderToSentMessages(ev.detail.userId);
+    }
+  });
+
+  let typingHideTimer = null;
+  window.addEventListener('social:message:typing', (ev) => {
+    if (ev.detail?.conversationId === activeIdInput.value && String(ev.detail.userId) !== String(me)) {
+      if (ev.detail.isTyping === false) {
+        setTypingVisual([]);
+        return;
+      }
+      setTypingVisual([{
+        userId: ev.detail.userId,
+        userName: ev.detail.userName,
+        avatarUrl: ev.detail.avatarUrl || activePeerAvatar,
+      }]);
+      clearTimeout(typingHideTimer);
+      typingHideTimer = setTimeout(() => setTypingVisual([]), 3500);
+    }
+  });
+
+  // Live fallback & resilience poll for typing indicator, new messages, and double-tick read receipts
+  setInterval(async () => {
+    const cid = activeIdInput.value;
+    if (!cid || document.hidden) return;
+    try {
+      const url = `/api/conversations/${cid}/live${lastMsgTimestampIso ? '?after=' + encodeURIComponent(lastMsgTimestampIso) : ''}`;
+      const live = await window.SocialApp.apiFetch(url);
+      if (Array.isArray(live.newMessages) && live.newMessages.length) {
+        live.newMessages.forEach((m) => renderMessage(m));
+      }
+      if (live.readReceipts) {
+        updateSentMessageTicksForMap(live.readReceipts);
+      }
+      setTypingVisual(live.activeTypers || []);
+      if (live.activeCall !== undefined) {
+        renderActiveCallBanner(live.activeCall || null);
+      }
+    } catch { }
+  }, window.__PUSHER_CONFIG__?.enabled ? 5000 : 2500);
+
+  document.querySelectorAll('.js-conv-action').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const cid = activeIdInput.value;
+      if (!cid) return;
+      const action = btn.dataset.action;
+      const el = document.querySelector(`.js-select-conv[data-conv-id="${cid}"]`);
+      const li = el?.closest('li');
+      try {
+        await window.SocialApp.apiFetch(`/api/conversations/${cid}/action`, {
+          method: 'POST',
+          body: JSON.stringify({ action }),
+        });
+
+        if (action === 'mark_unread') {
+          if (el) {
+            el.dataset.isUnread = '1';
+            el.querySelector('.js-conv-unread-dot')?.classList.remove('d-none');
+            syncConvDropdownUI(el);
+          }
+          window.SocialApp.showToast('Marked as unread.', 'info');
+        } else if (action === 'mark_read') {
+          if (el) {
+            el.dataset.isUnread = '0';
+            el.querySelector('.js-conv-unread-dot')?.classList.add('d-none');
+            syncConvDropdownUI(el);
+          }
+          window.SocialApp.showToast('Marked as read.', 'success');
+        } else if (action === 'mute' || action === 'unmute') {
+          const muted = action === 'mute';
+          if (el) {
+            el.dataset.isMuted = muted ? '1' : '0';
+            el.querySelector('.js-conv-muted-icon')?.classList.toggle('d-none', !muted);
+            syncConvDropdownUI(el);
+          }
+          window.SocialApp.showToast(muted ? 'Conversation muted.' : 'Conversation unmuted.', 'success');
+        } else if (action === 'archive' || action === 'unarchive') {
+          const archived = action === 'archive';
+          if (el && li) {
+            el.dataset.isArchived = archived ? '1' : '0';
+            li.dataset.archived = archived ? '1' : '0';
+            syncConvDropdownUI(el);
+          }
+          updateFolderCountsAndFilter();
+          const nextVisible = Array.from(document.querySelectorAll('#conversationList li[data-archived]')).find((x) => x.style.display !== 'none')?.querySelector('.js-select-conv');
+          if (nextVisible) openConv(nextVisible);
+          else resetActiveConversationPanel();
+          window.SocialApp.showToast(archived ? 'Chat archived.' : 'Chat moved back to Active.', 'success');
+        } else if (action === 'delete') {
+          li?.remove();
+          updateFolderCountsAndFilter();
+          const nextVisible = Array.from(document.querySelectorAll('#conversationList li[data-archived]')).find((x) => x.style.display !== 'none')?.querySelector('.js-select-conv');
+          if (nextVisible) openConv(nextVisible);
+          else resetActiveConversationPanel();
+          window.SocialApp.showToast('Chat deleted.', 'success');
+        }
+      } catch (err) {
+        window.SocialApp.showToast(err.message || 'Action failed.', 'danger');
+      }
+    });
+  });
+
+  window.addEventListener('social:call:state', (ev) => {
+    const cs = ev.detail;
+    if (!cs) {
+      renderActiveCallBanner(null);
+      return;
+    }
+    if (cs.conversationId === activeIdInput.value) {
+      renderActiveCallBanner(cs);
+    }
+  });
+
+  function initiateChatCall(kind) {
+    if (!activeIdInput.value) {
+      return window.SocialApp.showToast('Select a conversation first.', 'warning');
+    }
+    if (currentActiveCall && currentActiveCall.conversationId === activeIdInput.value) {
+      return window.SocialApp.joinConversationCall({
+        conversationId: activeIdInput.value,
+        conversationTitle: activePeerName,
+        conversationAvatar: activePeerAvatar,
+        participants: currentParticipants,
+        callState: currentActiveCall,
+      });
+    }
+    if (currentParticipants.length > 0 && typeof window.SocialApp.startConversationCall === 'function') {
+      return window.SocialApp.startConversationCall({
+        conversationId: activeIdInput.value,
+        conversationTitle: activePeerName,
+        conversationAvatar: activePeerAvatar,
+        participants: currentParticipants,
+        kind,
+      });
+    }
+    if (activePeerId) {
+      window.SocialApp.startWebRtcCall({
+        targetUserId: activePeerId,
+        targetName: activePeerName,
+        targetAvatar: activePeerAvatar,
+        kind,
+      });
+    }
+  }
+
+  document.getElementById('audioCallBtn')?.addEventListener('click', () => initiateChatCall('audio'));
+  document.getElementById('videoCallBtn')?.addEventListener('click', () => initiateChatCall('video'));
+})();
+</script>
+</body>
+</html>

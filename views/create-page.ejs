@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/choices.js/public/assets/styles/choices.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/dropzone/dist/dropzone.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/flatpickr/dist/flatpickr.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <%- include('partials/left-sidebar') %>
+            <!-- Main content START -->
+            <div class="col-md-8 col-lg-6 vstack gap-4">
+                <!-- Create a page START -->
+                <div class="card">
+                    <!-- Title START -->
+                    <div class="card-header border-0 pb-0 d-flex justify-content-between align-items-center">
+                        <h1 class="h4 card-title mb-0">Create a page</h1>
+                        <a class="btn btn-sm btn-primary-soft" href="/pages">Browse Pages</a>
+                    </div>
+                    <!-- Title END -->
+                    <!-- Create a page form START -->
+                    <div class="card-body">
+                        <form class="row g-3" id="createPageForm">
+                            <!-- Page information -->
+                            <div class="col-12">
+                                <label class="form-label"><%= t('pageNameLabel') %></label>
+                                <input name="pageName" class="form-control" placeholder="<%= t('pageNameLabel') %>" type="text" required maxlength="140"/>
+                                <small><%= t('pageNameHint') %></small>
+                            </div>
+                            <!-- Display name -->
+                            <div class="col-sm-6 col-lg-4">
+                                <label class="form-label"><%= t('displayNameLabel') %></label>
+                                <input name="displayName" class="form-control" placeholder="<%= t('displayNameLabel') %>" type="text" required maxlength="140"/>
+                            </div>
+                            <!-- Email -->
+                            <div class="col-sm-6 col-lg-4">
+                                <label class="form-label"><%= t('emailLabel') %></label>
+                                <input name="email" class="form-control" placeholder="<%= t('emailLabel') %>" type="email" required maxlength="140"/>
+                            </div>
+                            <!-- Category -->
+                            <div class="col-sm-6 col-lg-4">
+                                <label class="form-label"><%= t('categoryRequiredLabel') %></label>
+                                <select name="category" class="form-select js-choice" data-search-enabled="true" required>
+                                    <% ((typeof platformCategories !== 'undefined' && platformCategories.page) || ['Technology', 'Comedy', 'Education', 'Entertainment', 'Hotel', 'Travel', 'Business']).forEach(function(cat) { %>
+                                    <option value="<%= cat %>" <%= cat === 'Technology' ? 'selected' : '' %>><%= cat %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+                            <!-- Website URL -->
+                            <div class="col-sm-6">
+                                <label class="form-label"><%= t('websiteUrlLabel') %></label>
+                                <input name="websiteUrl" class="form-control" placeholder="https://example.com/" type="text"/>
+                            </div>
+                            <!-- Phone number -->
+                            <div class="col-lg-6">
+                                <label class="form-label"><%= t('phoneNumberLabel') %></label>
+                                <input name="phone" class="form-control" placeholder="<%= t('phoneNumberLabel') %>" type="text"/>
+                            </div>
+                            <!-- About page -->
+                            <div class="col-12">
+                                <label class="form-label"><%= t('aboutPageLabel') %></label>
+                                <textarea name="about" id="createPageAbout" class="form-control" placeholder="<%= t('descriptionLabel') %>" rows="3" maxlength="300" required></textarea>
+                                <small id="createPageAboutCounter"><%= t('charactersLimitHint') %></small>
+                            </div>
+                            <!-- Divider -->
+                            <hr/>
+                            <!-- Social Links START -->
+                            <div class="col-12">
+                                <h5 class="card-title mb-0"><%= t('socialLinksHeading') %></h5>
+                            </div>
+                            <!-- Facebook -->
+                            <div class="col-sm-6">
+                                <label class="form-label">Facebook</label>
+                                <div class="input-group">
+                                    <span class="input-group-text border-0"><i class="bi bi-facebook text-facebook"></i></span>
+                                    <input name="facebook" class="form-control" placeholder="https://www.facebook.com" type="text"/>
+                                </div>
+                            </div>
+                            <!-- Twitter -->
+                            <div class="col-sm-6">
+                                <label class="form-label">Twitter</label>
+                                <div class="input-group">
+                                    <span class="input-group-text border-0"><i class="bi bi-twitter text-twitter"></i></span>
+                                    <input name="twitter" class="form-control" placeholder="https://www.twitter.com" type="text"/>
+                                </div>
+                            </div>
+                            <!-- Instagram -->
+                            <div class="col-sm-6">
+                                <label class="form-label">Instagram</label>
+                                <div class="input-group">
+                                    <span class="input-group-text border-0"><i class="bi bi-instagram text-instagram"></i></span>
+                                    <input name="instagram" class="form-control" placeholder="https://www.instagram.com" type="text"/>
+                                </div>
+                            </div>
+                            <!-- Pinterest -->
+                            <div class="col-sm-6">
+                                <label class="form-label">Pinterest</label>
+                                <div class="input-group">
+                                    <span class="input-group-text border-0"><i class="bi bi-pinterest text-pinterest"></i></span>
+                                    <input name="pinterest" class="form-control" placeholder="https://www.pinterest.com" type="text"/>
+                                </div>
+                            </div>
+                            <!-- Button -->
+                            <div class="col-12 text-end">
+                                <button class="btn btn-primary mb-0" id="createPageSubmitBtn" type="submit"><%= t('createPageBtn') %></button>
+                            </div>
+                        </form>
+                    </div>
+                    <!-- Create a page form END -->
+                </div>
+                <!-- Create a page END -->
+            </div>
+            <!-- Main content END -->
+        </div>
+    </div>
+</main>
+<%- include('partials/chat-widget') %>
+<%- include('partials/feed-modals') %>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/choices.js/public/assets/scripts/choices.min.js"></script>
+<script src="/vendor/dropzone/dist/min/dropzone.min.js"></script>
+<script src="/vendor/flatpickr/dist/flatpickr.min.js"></script>
+<%- include('partials/footer-script') %>
+<script>
+const aboutTa = document.getElementById('createPageAbout');
+const aboutCnt = document.getElementById('createPageAboutCounter');
+aboutTa?.addEventListener('input', () => {
+  if (aboutCnt) aboutCnt.textContent = `Character limit: ${Math.max(0, 300 - aboutTa.value.length)} remaining (300 max)`;
+});
+
+document.getElementById('createPageForm')?.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const btn = document.getElementById('createPageSubmitBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const payload = Object.fromEntries(new FormData(this).entries());
+    const res = await window.SocialApp.apiFetch('/api/pages', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    window.SocialApp.showToast('Page created!', 'success');
+    window.location.href = res.redirect || ('/pages/' + res.page.slug);
+  } catch (err) {
+    window.SocialApp.showToast(err.message, 'danger');
+    if (btn) btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

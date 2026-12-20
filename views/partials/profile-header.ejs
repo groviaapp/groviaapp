@@ -1,0 +1,471 @@
+<%
+  const _pu = typeof profileUser !== 'undefined' && profileUser ? profileUser : {
+    firstName: 'Member', lastName: '', username: 'member', avatarUrl: '/images/avatar/placeholder.jpg',
+    coverUrl: '/images/bg/05.jpg', connectionsCount: 0, followersCount: 0, designation: '', location: '', createdAt: new Date()
+  };
+  const _pname = [_pu.firstName, _pu.lastName].filter(Boolean).join(' ') || 'Member';
+  const _base = (typeof isOwnProfile !== 'undefined' && isOwnProfile) ? '/my-profile' : ('/u/' + _pu.username);
+  const _tab = typeof activeProfileTab !== 'undefined' ? activeProfileTab : 'posts';
+  const _isFollowing = typeof viewerIsFollowing !== 'undefined' ? Boolean(viewerIsFollowing) : false;
+  const _conn = typeof viewerConnection !== 'undefined' ? viewerConnection : null;
+  const _bdayVal = _pu.birthday ? new Date(_pu.birthday).toISOString().slice(0, 10) : '';
+  const _hasProfileStory = typeof profileStory !== 'undefined' && profileStory && Array.isArray(profileStory.items) && profileStory.items.length > 0;
+  const _hasUnviewedStory = typeof profileHasUnviewedStory !== 'undefined' && Boolean(profileHasUnviewedStory);
+%>
+<!-- My profile START -->
+<div class="card">
+    <!-- Cover image -->
+    <div class="h-200px rounded-top position-relative" style="background-image:url(<%= _pu.coverUrl || '/images/bg/05.jpg' %>); background-position: center; background-size: cover; background-repeat: no-repeat;">
+        <% if (typeof isOwnProfile !== 'undefined' && isOwnProfile) { %>
+        <button type="button" class="btn btn-sm btn-light position-absolute top-0 end-0 m-2 m-sm-3 js-trigger-edit-cover" title="<%= t('editCover') %>">
+            <i class="bi bi-camera-fill pe-sm-1"></i><span class="d-none d-sm-inline"> <%= t('editCover') %></span>
+        </button>
+        <% } %>
+    </div>
+    <!-- Card body START -->
+    <div class="card-body py-0">
+        <div class="d-sm-flex align-items-start text-center text-sm-start">
+            <div>
+                <div id="profileAvatarRing" class="avatar avatar-xxl mt-n5 mb-3 position-relative <%= _hasProfileStory ? (_hasUnviewedStory ? 'avatar-story' : 'avatar-story-seen') : '' %>">
+                    <% if (_hasProfileStory) { %>
+                    <a href="<%= _pu.avatarUrl || '/images/avatar/placeholder.jpg' %>" class="d-block w-100 h-100 js-open-profile-story" role="button" title="<%= _hasUnviewedStory ? 'View story' : 'View profile picture' %>">
+                        <img alt="<%= _pname %>" class="avatar-img rounded-circle border border-white border-3" src="<%= _pu.avatarUrl || '/images/avatar/placeholder.jpg' %>"/>
+                    </a>
+                    <% } else { %>
+                    <a href="<%= _pu.avatarUrl || '/images/avatar/placeholder.jpg' %>" data-glightbox="" data-gallery="profile-avatar-<%= _pu._id || 'me' %>" class="d-block w-100 h-100" title="View profile picture">
+                        <img alt="<%= _pname %>" class="avatar-img rounded-circle border border-white border-3" src="<%= _pu.avatarUrl || '/images/avatar/placeholder.jpg' %>"/>
+                    </a>
+                    <% } %>
+                    <% if (typeof isOwnProfile !== 'undefined' && isOwnProfile) { %>
+                    <button type="button" class="btn btn-xs btn-light rounded-circle icon-xs position-absolute bottom-0 end-0 border js-trigger-edit-avatar" style="z-index: 3;" title="Change avatar">
+                        <i class="bi bi-camera-fill"></i>
+                    </button>
+                    <% } %>
+                </div>
+            </div>
+            <div class="ms-sm-4 mt-sm-3 flex-grow-1 overflow-hidden" style="min-width: 0;">
+                <h1 class="mb-0 h5">
+                    <%= _pname %>
+                    <% if (isVerifiedUser(_pu)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %>
+                    <% if (_pu.isProfileLocked) { %><i class="bi bi-lock-fill text-secondary small ms-1" title="Locked profile"></i><% } %>
+                </h1>
+                <p class="mb-0 text-break">
+                    <a href="<%= _base === '/my-profile' ? '/my-profile-connections' : (_base + '/connections') %>" class="text-reset"><%= _pu.connectionsCount || 0 %> <%= t('connectionsLower') %></a> ·
+                    <a href="<%= _base === '/my-profile' ? '/my-profile-connections?tab=followers' : (_base + '/connections?tab=followers') %>" class="text-reset"><span class="js-followers-count" data-user-id="<%= _pu._id %>"><%= _pu.followersCount || 0 %></span> <%= t('followersLower') %></a> ·
+                    @<%= _pu.username %>
+                </p>
+            </div>
+            <div class="d-flex flex-nowrap align-items-center justify-content-center justify-content-sm-end mt-3 ms-sm-auto gap-1 gap-sm-2 flex-shrink-0 profile-action-bar">
+                <% const _isBlockedByMe = Boolean(_conn && _conn.status === 'blocked' && String(_conn.blockedBy) === String(currentUser?._id)); %>
+                <% const _isBlockedOther = Boolean(_conn && _conn.status === 'blocked'); %>
+                <% if (typeof isOwnProfile !== 'undefined' && isOwnProfile) { %>
+                <button class="btn btn-sm btn-danger-soft text-nowrap" data-bs-toggle="modal" data-bs-target="#modalEditProfile" type="button">
+                    <i class="bi bi-pencil-fill pe-1"></i> <%= t('editProfile') %>
+                </button>
+                <% } else if (typeof currentUser !== 'undefined' && currentUser && _pu._id && _isBlockedByMe) { %>
+                <button class="btn btn-sm btn-danger-soft text-nowrap js-user-unblock" data-user-id="<%= _pu._id %>" data-user-name="<%= _pname %>" type="button">
+                    <i class="bi bi-unlock-fill pe-1"></i><%= t('unblockLabel') %> <%= _pname %>
+                </button>
+                <% } else if (typeof currentUser !== 'undefined' && currentUser && _pu._id && !_isBlockedOther) {
+                     const _isProtectedAdmin = Boolean(_pu.isFounder || _pu.role === 'admin' || _pu.role === 'super_admin');
+                     const _canUnfollowTarget = !(_isProtectedAdmin && !platformConfig?.allowUnfollowAdmin && !['admin', 'super_admin'].includes(currentUser.role));
+                %>
+                <% if (_isFollowing && !_canUnfollowTarget) { %>
+                <button class="btn btn-sm btn-primary text-nowrap" disabled title="Protected admin account" type="button">
+                    <i class="bi bi-person-check-fill pe-1"></i><%= t('followingBtn') %>
+                </button>
+                <% } else { %>
+                <button class="btn btn-sm <%= _isFollowing ? 'btn-danger-soft' : 'btn-primary-soft' %> text-nowrap js-follow-btn" data-user-id="<%= _pu._id %>" data-user-name="<%= _pname %>" data-can-unfollow="<%= _canUnfollowTarget ? '1' : '0' %>" type="button">
+                    <i class="bi <%= _isFollowing ? 'bi-person-dash' : 'bi-person-plus' %> pe-1"></i><%= _isFollowing ? t('unfollow') : t('follow') %>
+                </button>
+                <% } %>
+                <% if (_conn && _conn.status === 'accepted') { %>
+                <button class="btn btn-sm btn-success-soft text-nowrap" type="button" disabled><i class="bi bi-people-fill pe-1"></i><%= t('connected') %></button>
+                <% } else if (_conn && _conn.status === 'pending') { %>
+                <button class="btn btn-sm btn-light text-nowrap" type="button" disabled><i class="bi bi-hourglass-split pe-1"></i><%= t('requested') %></button>
+                <% } else { %>
+                <button class="btn btn-sm btn-primary-soft text-nowrap js-conn-request" data-user-id="<%= _pu._id %>" type="button">
+                    <i class="bi bi-person-plus pe-1"></i><%= t('connect') %>
+                </button>
+                <% } %>
+                <button class="btn btn-sm btn-primary text-nowrap js-start-dm" data-user-id="<%= _pu._id %>" type="button">
+                    <i class="bi bi-chat-left-text pe-1"></i><%= t('messageBtn') %>
+                </button>
+                <% } else if (_pu._id && !_isBlockedOther) { %>
+                <a class="btn btn-sm btn-primary-soft text-nowrap" href="/sign-in?next=<%= encodeURIComponent('/u/' + _pu.username) %>">
+                    <i class="bi bi-person-plus pe-1"></i><%= t('follow') %>
+                </a>
+                <% } %>
+                <div class="dropdown flex-shrink-0">
+                    <button aria-expanded="false" class="btn btn-sm btn-light icon-sm" data-bs-toggle="dropdown" id="profileAction2" type="button">
+                        <i class="bi bi-three-dots"></i>
+                    </button>
+                    <ul aria-labelledby="profileAction2" class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item js-copy-link" href="#" data-url="/u/<%= _pu.username %>"><i class="bi bi-bookmark fa-fw pe-2"></i><%= t('shareProfileLink') %></a></li>
+                        <li><a class="dropdown-item" href="#" onclick="window.print();return false;"><i class="bi bi-file-earmark-pdf fa-fw pe-2"></i><%= t('saveProfilePdf') %></a></li>
+                        <% if (typeof isOwnProfile !== 'undefined' && isOwnProfile) { %>
+                        <li><a class="dropdown-item js-lock-profile" href="#"><i class="bi bi-lock fa-fw pe-2"></i><%= _pu.isProfileLocked ? t('unlockProfile') : t('lockProfile') %></a></li>
+                        <li><hr class="dropdown-divider"/></li>
+                        <li><a class="dropdown-item" href="/settings"><i class="bi bi-gear fa-fw pe-2"></i><%= t('profileSettings') %></a></li>
+                        <% } else if (typeof currentUser !== 'undefined' && currentUser && _pu._id) { %>
+                        <li><hr class="dropdown-divider"/></li>
+                        <li><a class="dropdown-item js-open-report" href="#" data-target-type="user" data-target-id="<%= _pu._id %>" data-owner-id="<%= _pu._id %>"><i class="bi bi-flag fa-fw pe-2"></i><%= t('reportUser') %></a></li>
+                        <% if (_isBlockedByMe) { %>
+                        <li><a class="dropdown-item text-success js-user-unblock" href="#" data-user-id="<%= _pu._id %>" data-user-name="<%= _pname %>"><i class="bi bi-unlock fa-fw pe-2"></i><%= t('unblockLabel') %> <%= _pname %></a></li>
+                        <% } else if (!_isBlockedOther) { %>
+                        <li><a class="dropdown-item text-danger js-user-block" href="#" data-user-id="<%= _pu._id %>" data-user-name="<%= _pname %>"><i class="bi bi-slash-circle fa-fw pe-2"></i><%= t('blockLabel') %> <%= _pname %></a></li>
+                        <% } %>
+                        <% } %>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <ul class="list-inline mb-0 text-center text-sm-start mt-3 mt-sm-2">
+            <% if (_pu.designation || _pu.headline) { %><li class="list-inline-item"><i class="bi bi-briefcase me-1"></i> <%= _pu.designation || _pu.headline %></li><% } %>
+            <% if (_pu.location) { %><li class="list-inline-item"><i class="bi bi-geo-alt me-1"></i> <%= _pu.location %></li><% } %>
+            <% if (_pu.createdAt) { %><li class="list-inline-item"><i class="bi bi-calendar2-plus me-1"></i> <%= t('joinedOnLabel') %> <%= new Date(_pu.createdAt).toLocaleDateString((typeof viewerLang !== 'undefined' && viewerLang === 'fr') ? 'fr-FR' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></li><% } %>
+        </ul>
+    </div>
+    <div class="card-footer mt-3 pt-2 pb-0">
+        <ul class="nav nav-bottom-line align-items-center justify-content-start mb-0 border-0">
+            <li class="nav-item"><a class="nav-link <%= _tab === 'posts' ? 'active' : '' %>" href="<%= _base %>"><%= t('postsTab') %></a></li>
+            <li class="nav-item"><a class="nav-link <%= _tab === 'about' ? 'active' : '' %>" href="<%= _base === '/my-profile' ? '/my-profile-about' : _base + '/about' %>"><%= t('about') %></a></li>
+            <li class="nav-item"><a class="nav-link <%= _tab === 'connections' ? 'active' : '' %>" href="<%= _base === '/my-profile' ? '/my-profile-connections' : _base + '/connections' %>"><%= t('connections') %> <span class="badge bg-success bg-opacity-10 text-success small"><%= _pu.connectionsCount || 0 %></span></a></li>
+            <li class="nav-item"><a class="nav-link <%= _tab === 'media' ? 'active' : '' %>" href="<%= _base === '/my-profile' ? '/my-profile-media' : _base + '/media' %>"><%= t('mediaTab') %></a></li>
+            <li class="nav-item"><a class="nav-link <%= _tab === 'videos' ? 'active' : '' %>" href="<%= _base === '/my-profile' ? '/my-profile-videos' : _base + '/videos' %>"><%= t('videos') %></a></li>
+            <li class="nav-item"><a class="nav-link <%= _tab === 'events' ? 'active' : '' %>" href="<%= _base === '/my-profile' ? '/my-profile-events' : _base + '/events' %>"><%= t('events') %></a></li>
+            <% if (typeof isOwnProfile !== 'undefined' && isOwnProfile) { %>
+            <li class="nav-item"><a class="nav-link <%= _tab === 'activity' ? 'active' : '' %>" href="/my-profile-activity"><%= t('activityTab') %></a></li>
+            <% } %>
+        </ul>
+    </div>
+</div>
+<!-- My profile END -->
+
+<% if (typeof isOwnProfile !== 'undefined' && isOwnProfile) { %>
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="modalEditProfile" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <form class="modal-content" id="editProfileForm">
+            <div class="modal-header">
+                <h5 class="modal-title"><%= t('editProfile') %></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Live Media Preview Banner + Avatar -->
+                <div class="position-relative mb-5">
+                    <div id="editCoverPreview" class="h-150px rounded border" style="background-image:url(<%= _pu.coverUrl || '/images/bg/05.jpg' %>); background-position: center; background-size: cover;"></div>
+                    <div class="avatar avatar-xl position-absolute top-100 start-0 translate-middle-y ms-3">
+                        <img id="editAvatarPreview" alt="" class="avatar-img rounded-circle border border-white border-3" src="<%= _pu.avatarUrl || '/images/avatar/placeholder.jpg' %>"/>
+                    </div>
+                </div>
+                <div class="row g-3 pt-2">
+                    <div class="col-sm-6">
+                        <label class="form-label"><%= t('changeAvatar') %></label>
+                        <input type="file" id="profileAvatarFile" class="form-control form-control-sm" accept="image/*"/>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label"><%= t('changeCoverPhoto') %></label>
+                        <input type="file" id="profileCoverFile" class="form-control form-control-sm" accept="image/*"/>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label"><%= t('firstName') %></label>
+                        <input name="firstName" class="form-control" value="<%= _pu.firstName || '' %>" required/>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label"><%= t('lastName') %></label>
+                        <input name="lastName" class="form-control" value="<%= _pu.lastName || '' %>"/>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label"><%= t('usernameLabel') %></label>
+                        <div class="input-group">
+                            <span class="input-group-text">@</span>
+                            <input name="username" class="form-control" value="<%= _pu.username || '' %>" required/>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label"><%= t('headlineLabel') %></label>
+                        <input name="headline" class="form-control" value="<%= _pu.headline || '' %>" placeholder="e.g. Web Developer"/>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label"><%= t('designationRoleLabel') %></label>
+                        <input name="designation" class="form-control" value="<%= _pu.designation || '' %>" placeholder="e.g. Lead Developer"/>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label"><%= t('birthdayLabel') %></label>
+                        <input name="birthday" type="date" class="form-control" value="<%= _bdayVal %>"/>
+                        <div class="form-check mt-1">
+                            <input class="form-check-input" id="editHideBirthdayCheck" name="hideBirthday" type="checkbox" <%= _pu.privacyPrefs?.hideBirthday ? 'checked' : '' %>/>
+                            <label class="form-check-label small" for="editHideBirthdayCheck"><%= t('hideBirthdayLabel') %></label>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label"><%= t('relationshipStatusLabel') %></label>
+                        <select name="relationshipStatus" class="form-select">
+                            <option value="" <%= !_pu.relationshipStatus ? 'selected' : '' %>><%= t('notSpecified') %></option>
+                            <% const _relOpts = [
+                              { v: 'Single', lbl: t('statusSingle') },
+                              { v: 'In a relationship', lbl: t('statusRelationship') },
+                              { v: 'Engaged', lbl: t('statusEngaged') },
+                              { v: 'Married', lbl: t('statusMarried') },
+                              { v: 'Complicated', lbl: t('statusComplicated') },
+                            ];
+                            _relOpts.forEach(function(st) { %>
+                            <option value="<%= st.v %>" <%= _pu.relationshipStatus === st.v ? 'selected' : '' %>><%= st.lbl %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label"><%= t('livesInLabel') %></label>
+                        <input name="location" class="form-control" value="<%= _pu.location || '' %>" placeholder="14 Adeola Odeku St, Victoria Island, Lagos, Nigeria"/>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label"><%= t('bioOverviewLabel') %></label>
+                        <textarea name="bio" class="form-control" rows="3" maxlength="500" placeholder="<%= t('bioPlaceholder') %>"><%= _pu.bio || '' %></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal"><%= t('cancelBtn') %></button>
+                <button type="submit" class="btn btn-primary" id="saveProfileBtn"><%= t('saveChangesBtn') %></button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const modalEl = document.getElementById('modalEditProfile');
+  const avInput = document.getElementById('profileAvatarFile');
+  const covInput = document.getElementById('profileCoverFile');
+  const avPrev = document.getElementById('editAvatarPreview');
+  const covPrev = document.getElementById('editCoverPreview');
+
+  avInput?.addEventListener('change', function () {
+    const f = this.files?.[0];
+    if (f && avPrev) avPrev.src = URL.createObjectURL(f);
+  });
+  covInput?.addEventListener('change', function () {
+    const f = this.files?.[0];
+    if (f && covPrev) covPrev.style.backgroundImage = `url(${URL.createObjectURL(f)})`;
+  });
+
+  document.querySelector('.js-trigger-edit-cover')?.addEventListener('click', () => {
+    if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    setTimeout(() => covInput?.focus(), 350);
+  });
+  document.querySelector('.js-trigger-edit-avatar')?.addEventListener('click', () => {
+    if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    setTimeout(() => avInput?.focus(), 350);
+  });
+
+  document.getElementById('editProfileForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const saveBtn = document.getElementById('saveProfileBtn');
+    if (saveBtn) saveBtn.disabled = true;
+    const fd = new FormData(this);
+    const payload = Object.fromEntries(fd.entries());
+    payload.hideBirthday = Boolean(this.querySelector('[name="hideBirthday"]')?.checked);
+    try {
+      const avFile = avInput?.files?.[0];
+      if (avFile) {
+        const up = await window.SocialApp.uploadFileToR2(avFile, 'avatar');
+        payload.avatarUrl = up.url;
+        payload.avatarMediaId = up.assetId;
+      }
+      const covFile = covInput?.files?.[0];
+      if (covFile) {
+        const up = await window.SocialApp.uploadFileToR2(covFile, 'cover');
+        payload.coverUrl = up.url;
+        payload.coverMediaId = up.assetId;
+      }
+      await window.SocialApp.apiFetch('/api/profile/update', { method: 'POST', body: JSON.stringify(payload) });
+      window.SocialApp.showToast('Profile updated!', 'success');
+      setTimeout(() => location.reload(), 400);
+    } catch (err) {
+      window.SocialApp.showToast(err.message, 'danger');
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
+    }
+  });
+
+  document.querySelector('.js-lock-profile')?.addEventListener('click', async (e) => {
+    e.preventDefault();
+    try {
+      const res = await window.SocialApp.apiFetch('/api/profile/lock-toggle', { method: 'POST' });
+      window.SocialApp.showToast(res.isProfileLocked ? 'Profile locked.' : 'Profile unlocked.', 'info');
+      setTimeout(() => location.reload(), 400);
+    } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+  });
+});
+</script>
+<% } %>
+<script>
+document.addEventListener('click', async (e) => {
+  const dmBtn = e.target.closest('.js-start-dm');
+  if (!dmBtn) return;
+  e.preventDefault();
+  try {
+    await window.SocialApp.apiFetch('/api/conversations/direct', {
+      method: 'POST',
+      body: JSON.stringify({ recipientId: dmBtn.dataset.userId }),
+    });
+    window.location.href = '/messaging';
+  } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+});
+</script>
+<% if (_hasProfileStory) { %>
+<div id="profileSingleStoryHost" class="storiesWrapper stories user-icon carousel" style="position:fixed; left:-9999px; top:0; width:64px; height:64px; opacity:0; pointer-events:none; overflow:hidden;"></div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const storyId = <%- JSON.stringify(String(profileStory._id || '')) %>;
+  const authorName = <%- JSON.stringify(_pname) %>;
+  const authorPhoto = <%- JSON.stringify(_pu.avatarUrl || '/images/avatar/placeholder.jpg') %>;
+  const viewerId = <%- JSON.stringify(typeof currentUser !== 'undefined' && currentUser ? String(currentUser._id) : 'guest') %>;
+  const rawItems = <%- JSON.stringify((profileStory.items || []).map(function(it) {
+    return {
+      id: String(it.id || it._id || ''),
+      storyId: String(it.storyId || profileStory._id || ''),
+      type: it.type || 'photo',
+      length: Number(it.length || it.durationSec || 5),
+      src: it.src || it.url || '',
+      preview: it.preview || it.previewUrl || it.src || it.url || '',
+      link: it.link || '',
+      linkText: it.linkText || '',
+      seen: Boolean(it.seen),
+      time: Math.floor(new Date(it.createdAt || Date.now()).getTime() / 1000)
+    };
+  })) %>;
+  const hostEl = document.getElementById('profileSingleStoryHost');
+  const ringEl = document.getElementById('profileAvatarRing');
+  if (!storyId || !rawItems.length || !hostEl) return;
+
+  const localKey = 'social_profile_seen_' + viewerId + '_' + storyId;
+  let guestSeen = [];
+  if (viewerId === 'guest') {
+    try { guestSeen = JSON.parse(localStorage.getItem(localKey) || '[]'); } catch {}
+  }
+
+  const seenSet = new Set(
+    rawItems.filter(function(it) { return it.seen || guestSeen.includes(it.id); }).map(function(it) { return it.id; })
+  );
+
+  function syncRingState() {
+    if (!ringEl) return;
+    const allSeen = rawItems.every(function(it) { return seenSet.has(it.id); });
+    ringEl.classList.toggle('avatar-story', !allSeen);
+    ringEl.classList.toggle('avatar-story-seen', allSeen);
+  }
+  syncRingState();
+
+  function getActiveSlideIndex(sid) {
+    const activeEl = document.querySelector('#zuck-modal .story-viewer[data-story-id="' + sid + '"] .slides .item.active');
+    if (activeEl) {
+      const parsed = parseInt(activeEl.getAttribute('data-index') || '', 10);
+      if (Number.isFinite(parsed) && parsed >= 0) return parsed;
+    }
+    const st = zuckInstance && zuckInstance.data && zuckInstance.data[sid];
+    return typeof st?.currentItem === 'number' ? st.currentItem : 0;
+  }
+
+  function markItemSeenAt(idx) {
+    const item = rawItems[idx];
+    if (!item || !item.id || seenSet.has(item.id)) return;
+    seenSet.add(item.id);
+    if (viewerId === 'guest') {
+      try { localStorage.setItem(localKey, JSON.stringify(Array.from(seenSet))); } catch {}
+    } else {
+      const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+      const ownerStoryId = item.storyId || storyId;
+      fetch('/api/stories/' + encodeURIComponent(ownerStoryId) + '/items/' + encodeURIComponent(item.id) + '/seen', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, csrf ? { 'x-csrf-token': csrf } : {}),
+        body: '{}',
+      }).catch(function() {});
+    }
+    if (zuckInstance && zuckInstance.data && zuckInstance.data[storyId]) {
+      if (zuckInstance.data[storyId].items && zuckInstance.data[storyId].items[idx]) {
+        zuckInstance.data[storyId].items[idx].seen = true;
+      }
+      zuckInstance.data[storyId].seen = rawItems.every(function(it) { return seenSet.has(it.id); });
+    }
+    syncRingState();
+  }
+
+  let zuckInstance = null;
+  if (typeof Zuck !== 'undefined') {
+    const itemsForZuck = rawItems.map(function(it) {
+      return Object.assign({}, it, { seen: seenSet.has(it.id) });
+    });
+    const firstUnseenIdx = itemsForZuck.findIndex(function(it) { return !it.seen; });
+    const allInitialSeen = firstUnseenIdx === -1;
+    zuckInstance = new Zuck('profileSingleStoryHost', {
+      backNative: false,
+      previousTap: true,
+      skin: 'snapgram',
+      autoFullSize: false,
+      avatars: true,
+      paginationArrows: true,
+      list: false,
+      cubeEffect: false,
+      localStorage: false,
+      stories: [{
+        id: storyId,
+        photo: authorPhoto,
+        name: authorName,
+        link: '',
+        lastUpdated: itemsForZuck[itemsForZuck.length - 1]?.time || Math.floor(Date.now() / 1000),
+        seen: allInitialSeen,
+        items: itemsForZuck
+      }],
+      callbacks: {
+        onOpen: function(sid, callback) {
+          if (zuckInstance && zuckInstance.data && zuckInstance.data[sid]) {
+            const nextIdx = rawItems.findIndex(function(it) { return !seenSet.has(it.id); });
+            zuckInstance.data[sid].currentItem = nextIdx >= 0 ? nextIdx : 0;
+          }
+          callback();
+          if (typeof window.__attachZuckSwipeClose === 'function') window.__attachZuckSwipeClose();
+          markItemSeenAt(getActiveSlideIndex(sid));
+        },
+        onView: function(sid) {
+          if (typeof window.__attachZuckSwipeClose === 'function') window.__attachZuckSwipeClose();
+          markItemSeenAt(getActiveSlideIndex(sid));
+        },
+        onNavigateItem: function(sid, _nextItemId, callback) {
+          callback();
+          markItemSeenAt(getActiveSlideIndex(sid));
+        },
+        onEnd: function(sid, callback) {
+          markItemSeenAt(getActiveSlideIndex(sid));
+          syncRingState();
+          callback();
+        },
+        onClose: function(sid, callback) {
+          markItemSeenAt(getActiveSlideIndex(sid));
+          syncRingState();
+          callback();
+        }
+      }
+    });
+  }
+
+  document.querySelectorAll('.js-open-profile-story').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const allSeenNow = rawItems.every(function(it) { return seenSet.has(it.id); });
+      if (allSeenNow && typeof GLightbox !== 'undefined') {
+        const lb = GLightbox({ elements: [{ href: authorPhoto, type: 'image', title: authorName }] });
+        lb.open();
+        return;
+      }
+      const trigger = hostEl.querySelector('.story[data-id="' + storyId + '"] .item-link')
+        || hostEl.querySelector('.story > a');
+      if (trigger) {
+        trigger.click();
+      }
+    });
+  });
+});
+</script>
+<% } %>

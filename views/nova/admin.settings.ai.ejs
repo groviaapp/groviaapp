@@ -1,0 +1,257 @@
+<section class="admin-settings-page" aria-labelledby="settings-ai-title">
+  <div class="admin-settings-heading grid gap-1.5">
+    <h1 id="settings-ai-title" class="text-2xl font-semibold"><%- (__("AI Settings")) ?? '' %></h1>
+    <p class="text-base-content/60 text-sm"><%- (__("AI features, APIs, and credit pricing.")) ?? '' %></p>
+  </div>
+  <nav class="tabs admin-settings-nav" role="tablist" aria-label="<%- (__("AI Settings")) ?? '' %>" aria-orientation="vertical">
+    <button type="button" id="settings-ai-tab-0" class="tab active-tab:tab-active active" data-tab="#General" aria-controls="General" role="tab" aria-selected="true"><span class="icon-[tabler--settings] size-4" aria-hidden="true"></span><%- (__("General")) ?? '' %></button>
+    <button type="button" id="settings-ai-tab-1" class="tab active-tab:tab-active" data-tab="#APIs" aria-controls="APIs" role="tab" aria-selected="false"><span class="icon-[tabler--plug-connected] size-4" aria-hidden="true"></span><%- (__("AI Providers")) ?? '' %></button>
+    <button type="button" id="settings-ai-tab-2" class="tab active-tab:tab-active" data-tab="#Credit" aria-controls="Credit" role="tab" aria-selected="false"><span class="icon-[tabler--coins] size-4" aria-hidden="true"></span><%- (__("AI Credit")) ?? '' %></button>
+  </nav>
+  <div class="admin-settings-panel js_admin-settings-panel" id="General" role="tabpanel" tabindex="0">
+    <form class="js_ajax-forms" data-url="admin/settings.php?edit=ai_settings">
+      <div class="admin-settings-layout block">
+<div class="admin-settings-form flex min-w-0 flex-col gap-4">
+          <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+            <div class="admin-settings-section flex flex-col gap-5 p-6">
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field" role="group" aria-labelledby="ai_mode-label">
+                <div class="label-text" id="ai_mode-label"><%- (__("AI Mode")) ?? '' %></div>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <div class="admin-settings-choice my-1 flex items-start gap-2.5 admin-settings-choice-inline m-0 inline-flex">
+                    <input type="radio" name="ai_mode" id="ai_mode_live" value="live" class="radio radio-primary" <% if (L.system?.["ai_mode"] == "live") { %>checked<% } %> aria-describedby="ai_mode-help">
+                    <label class="label-text" for="ai_mode_live"><%- (__("Live")) ?? '' %></label>
+                  </div>
+                  <div class="admin-settings-choice my-1 flex items-start gap-2.5 admin-settings-choice-inline m-0 inline-flex">
+                    <input type="radio" name="ai_mode" id="ai_mode_sandbox" value="sandbox" class="radio radio-primary" <% if (L.system?.["ai_mode"] == "sandbox") { %>checked<% } %> aria-describedby="ai_mode-help">
+                    <label class="label-text" for="ai_mode_sandbox"><%- (__("Sandbox")) ?? '' %></label>
+                  </div>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="ai_mode-help">
+                    <%- (__("AI Sandbox Mode will simulate AI responses without contacting live APIs")) ?? '' %><br>
+                    <%- (__("This is intended for testing and demonstration purposes only")) ?? '' %>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-section flex flex-col gap-5 p-6">
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("ai_post"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="ai_posts_enabled"><%- (__("AI Posts")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="ai_posts_enabled-help"><%- (__("Allow users to generate posts using AI")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="ai_posts_enabled" id="ai_posts_enabled" <% if (L.system?.["ai_posts_enabled"]) { %>checked<% } %> aria-describedby="ai_posts_enabled-help">
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="ai_posts_provider"><%- (__("AI Posts Provider")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="ai_posts_provider" id="ai_posts_provider" aria-describedby="ai_posts_provider-help">
+                    <% { const __entries_1 = _each(L.ai_providers); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._provider = __v_1; L._id = __k_1; L.__loop__provider = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                      <% if (L._provider?.["text"]) { %>
+                        <option value="<%- (L._id) ?? '' %>" <% if (L.system?.["ai_posts_provider"] == L._id) { %>selected<% } %>><%- (L._provider?.["title"]) ?? '' %><% if (!L._provider?.["enabled"]) { %> (<%- (__("No API key")) ?? '' %>)<% } %></option>
+                      <% } %>
+                    <% } } } %>
+                  </select>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="ai_posts_provider-help"><%- (__("Select your default AI posts provider")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-section flex flex-col gap-5 p-6">
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("ai_blog"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="ai_blogs_enabled"><%- (__("AI Blogs")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="ai_blogs_enabled-help"><%- (__("Allow users to generate blogs using AI")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="ai_blogs_enabled" id="ai_blogs_enabled" <% if (L.system?.["ai_blogs_enabled"]) { %>checked<% } %> aria-describedby="ai_blogs_enabled-help">
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="ai_blogs_provider"><%- (__("AI Blogs Provider")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="ai_blogs_provider" id="ai_blogs_provider" aria-describedby="ai_blogs_provider-help">
+                    <% { const __entries_2 = _each(L.ai_providers); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._provider = __v_2; L._id = __k_2; L.__loop__provider = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                      <% if (L._provider?.["text"]) { %>
+                        <option value="<%- (L._id) ?? '' %>" <% if (L.system?.["ai_blogs_provider"] == L._id) { %>selected<% } %>><%- (L._provider?.["title"]) ?? '' %><% if (!L._provider?.["enabled"]) { %> (<%- (__("No API key")) ?? '' %>)<% } %></option>
+                      <% } %>
+                    <% } } } %>
+                  </select>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="ai_blogs_provider-help"><%- (__("Select your default AI blogs provider")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-section flex flex-col gap-5 p-6">
+              <div class="admin-setting-switch js_admin-setting-switch">
+                <div class="admin-setting-icon">
+                  <%- _inc("__svg_icons.tpl", { "icon": ("ai_image"), "class": ("admin-setting-glyph"), "width": ("32px"), "height": ("32px") }) %>
+                </div>
+                <div>
+                  <label class="admin-setting-label block text-sm font-medium leading-normal" for="ai_images_enabled"><%- (__("AI Images")) ?? '' %></label>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="ai_images_enabled-help"><%- (__("Allow users to generate images using AI")) ?? '' %></div>
+                </div>
+                <div class="text-end">
+                  <input type="checkbox" class="switch switch-primary" name="ai_images_enabled" id="ai_images_enabled" <% if (L.system?.["ai_images_enabled"]) { %>checked<% } %> aria-describedby="ai_images_enabled-help">
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="ai_images_provider"><%- (__("AI Images Provider")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <select class="select w-full" name="ai_images_provider" id="ai_images_provider" aria-describedby="ai_images_provider-help">
+                    <% { const __entries_3 = _each(L.ai_providers); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L._provider = __v_3; L._id = __k_3; L.__loop__provider = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                      <% if (L._provider?.["image"]) { %>
+                        <option value="<%- (L._id) ?? '' %>" <% if (L.system?.["ai_images_provider"] == L._id) { %>selected<% } %>><%- (L._provider?.["title"]) ?? '' %><% if (!L._provider?.["enabled"]) { %> (<%- (__("No API key")) ?? '' %>)<% } %></option>
+                      <% } %>
+                    <% } } } %>
+                  </select>
+                  <div class="admin-setting-help text-sm leading-relaxed" id="ai_images_provider-help"><%- (__("Select your default AI images provider")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-section flex flex-col gap-5 p-6">
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="ai_texts_daily_limit"><%- (__("Texts Per Day")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="number" min="0" max="100000" class="input w-full" name="ai_texts_daily_limit" id="ai_texts_daily_limit" value="<%- (L.system?.["ai_texts_daily_limit"]) ?? '' %>" aria-describedby="ai_texts_daily_limit-help">
+                  <div class="admin-setting-help text-sm leading-relaxed" id="ai_texts_daily_limit-help"><%- (__("How many AI posts and blogs each member can generate per day (0 for unlimited, admins are not limited)")) ?? '' %></div>
+                </div>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="ai_images_daily_limit"><%- (__("Images Per Day")) ?? '' %></label>
+                <div class="admin-setting-control flex min-w-0 flex-col gap-2">
+                  <input type="number" min="0" max="100000" class="input w-full" name="ai_images_daily_limit" id="ai_images_daily_limit" value="<%- (L.system?.["ai_images_daily_limit"]) ?? '' %>" aria-describedby="ai_images_daily_limit-help">
+                  <div class="admin-setting-help text-sm leading-relaxed" id="ai_images_daily_limit-help"><%- (__("How many AI images each member can generate per day (0 for unlimited, admins are not limited)")) ?? '' %></div>
+                </div>
+              </div>
+            </div>
+            <div class="admin-settings-actions flex flex-col items-stretch gap-3 px-6 pb-6 pt-4">
+              <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+              </div>
+              <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                <button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="admin-settings-panel js_admin-settings-panel hidden" id="APIs" role="tabpanel" tabindex="0">
+    <section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+      <div class="admin-settings-section flex flex-col gap-5 p-6">
+        <div class="grid gap-1">
+          <h2 class="admin-settings-section-title m-0 flex items-center gap-2 text-sm font-semibold leading-snug"><span class="icon-[tabler--sparkles] size-5" aria-hidden="true"></span><%- (__("AI Providers")) ?? '' %></h2>
+          <p class="text-sm text-base-content/60"><%- (__("Add the API key of each provider you want to use, then choose it for posts, blogs or images in the General tab. You pay the provider directly for what your members generate.")) ?? '' %></p>
+        </div>
+        <div class="grid items-start gap-4 lg:grid-cols-2">
+          <% { const __entries_4 = _each(L.ai_providers); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L._provider = __v_4; L._id = __k_4; L.__loop__provider = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+            <form class="js_ajax-forms flex min-w-0 flex-col gap-4 rounded-box border border-base-300 p-4" data-url="admin/settings.php?edit=ai_provider">
+              <input type="hidden" name="provider" value="<%- (L._id) ?? '' %>">
+              <div class="flex items-center gap-3">
+                <img class="size-10 shrink-0 rounded-xl" src="<%- (L.system?.["system_url"]) ?? '' %>/content/themes/<%- (L.system?.["theme"]) ?? '' %>/images/svg/ai/<%- (L._id) ?? '' %>.svg" alt="" width="40" height="40">
+                <div class="grid min-w-0 flex-1 gap-0.5">
+                  <span class="truncate font-semibold" title="<%- (L._provider?.["title"]) ?? '' %>"><%- (L._provider?.["title"]) ?? '' %></span>
+                  <span class="flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs text-base-content/60">
+                    <span><% if (L._provider?.["text"] && L._provider?.["image"]) { %><%- (__("Text and images")) ?? '' %><% } else if (L._provider?.["text"]) { %><%- (__("Text")) ?? '' %><% } else { %><%- (__("Images")) ?? '' %><% } %></span>
+                    <span aria-hidden="true">·</span>
+                    <a class="link link-hover" href="<%- (L._provider?.["keys"]) ?? '' %>" target="_blank" rel="noopener noreferrer"><%- (__("Get an API key")) ?? '' %></a>
+                  </span>
+                </div>
+                <% if (L._provider?.["enabled"]) { %>
+                  <span class="badge badge-soft badge-success badge-sm shrink-0 rounded-full"><%- (__("Ready")) ?? '' %></span>
+                <% } else { %>
+                  <span class="badge badge-soft badge-sm shrink-0 rounded-full"><%- (__("No API key")) ?? '' %></span>
+                <% } %>
+              </div>
+              <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                <label class="label-text" for="ai-key-<%- (L._id) ?? '' %>"><%- (__("API key")) ?? '' %></label>
+                <% if (L.user?._data?.["user_demo"]) { %>
+                  <input type="password" class="input w-full" id="ai-key-<%- (L._id) ?? '' %>" value="*********" disabled>
+                <% } else { %>
+                  <input type="password" class="input w-full" id="ai-key-<%- (L._id) ?? '' %>" name="api_key" value="" placeholder="<% if (L._provider?.["masked"]) { %><%- (L._provider?.["masked"]) ?? '' %><% } else { %><%- (__("Paste your API key")) ?? '' %><% } %>" autocomplete="new-password" spellcheck="false">
+                <% } %>
+                <% if (L._provider?.["masked"]) { %>
+                  <div class="admin-setting-help flex flex-wrap items-center justify-between gap-2 text-sm leading-relaxed">
+                    <span><%- (__("Leave empty to keep the saved key")) ?? '' %></span>
+                    <label class="flex cursor-pointer items-center gap-1.5"><input type="checkbox" class="checkbox" name="clear_key" value="1"><%- (__("Remove the saved key")) ?? '' %></label>
+                  </div>
+                <% } else { %>
+                  <div class="admin-setting-help text-sm leading-relaxed"><%- (__("Save the key, then use Test Connection")) ?? '' %></div>
+                <% } %>
+              </div>
+              <% { const __entries_5 = _each(L._provider?.["types"]); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L._models = __v_5; L._type = __k_5; L.__loop__models = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+                <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="label-text" for="ai-<%- (L._type) ?? '' %>-model-<%- (L._id) ?? '' %>"><% if (L._type == "text") { %><%- (__("Text model")) ?? '' %><% } else { %><%- (__("Image model")) ?? '' %><% } %></label>
+                    <% if (L._provider?.["fetch"] && (L.__loop__models?.first)) { %>
+                      <button type="button" class="link link-hover inline-flex items-center gap-1 text-xs js_admin-tester" data-handle="ai_models_<%- (L._id) ?? '' %>" <% if (L.user?._data?.["user_demo"]) { %>disabled<% } %>><span class="icon-[tabler--refresh] size-3.5" aria-hidden="true"></span><%- (__("Refresh model list")) ?? '' %></button>
+                    <% } %>
+                  </div>
+                  <select class="select peer w-full" id="ai-<%- (L._type) ?? '' %>-model-<%- (L._id) ?? '' %>" name="<%- (L._type) ?? '' %>_model">
+                    <optgroup label="<%- (__("Recommended")) ?? '' %>">
+                      <% { const __entries_6 = _each(L._models?.["presets"]); if (__entries_6.length > 0) { for (let __idx_6 = 0; __idx_6 < __entries_6.length; __idx_6++) { const [__k_6, __v_6] = __entries_6[__idx_6]; L._title = __v_6; L._model = __k_6; L.__loop__title = { index: __idx_6, iteration: __idx_6 + 1, first: __idx_6 === 0, last: __idx_6 === __entries_6.length - 1, total: __entries_6.length, key: __k_6 }; %>
+                        <option value="<%- (L._model) ?? '' %>" <% if (L._models?.["model"] == L._model) { %>selected<% } %>><%- (L._title) ?? '' %></option>
+                      <% } } } %>
+                    </optgroup>
+                    <% if (L._models?.["fetched"]) { %>
+                      <optgroup label="<%- (__("All models on your account")) ?? '' %>">
+                        <% { const __entries_7 = _each(L._models?.["fetched"]); if (__entries_7.length > 0) { for (let __idx_7 = 0; __idx_7 < __entries_7.length; __idx_7++) { const [__k_7, __v_7] = __entries_7[__idx_7]; L._title = __v_7; L._model = __k_7; L.__loop__title = { index: __idx_7, iteration: __idx_7 + 1, first: __idx_7 === 0, last: __idx_7 === __entries_7.length - 1, total: __entries_7.length, key: __k_7 }; %>
+                          <option value="<%- (_mod(L._model, "escape")) ?? '' %>" <% if (L._models?.["model"] == L._model) { %>selected<% } %>><%- (_mod(L._title, "escape")) ?? '' %></option>
+                        <% } } } %>
+                      </optgroup>
+                    <% } %>
+                    <option value="other" <% if (!L._models?.["known"]) { %>selected<% } %>><%- (__("Other model…")) ?? '' %></option>
+                  </select>
+                  <input type="text" class="input hidden w-full peer-has-[option[value=other]:checked]:flex" name="<%- (L._type) ?? '' %>_custom" value="<% if (!L._models?.["known"]) { %><%- (_mod(L._models?.["model"], "escape")) ?? '' %><% } %>" placeholder="<%- (__("Model name, exactly as your provider writes it")) ?? '' %>" spellcheck="false" aria-label="<%- (__("Model name")) ?? '' %>">
+                </div>
+              <% } } } %>
+              <% if (L._id == "replicate") { %>
+                <div class="grid gap-4 sm:grid-cols-3">
+                  <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                    <label class="label-text" for="replicate_denoising_steps"><%- (__("Denoising Steps")) ?? '' %></label>
+                    <input type="text" class="input w-full" name="replicate_denoising_steps" id="replicate_denoising_steps" value="<%- (_mod(L.system?.["replicate_denoising_steps"], "escape")) ?? '' %>" inputmode="numeric" placeholder="1 - 500">
+                  </div>
+                  <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                    <label class="label-text" for="replicate_guidance_scale"><%- (__("Guidance Scale")) ?? '' %></label>
+                    <input type="text" class="input w-full" name="replicate_guidance_scale" id="replicate_guidance_scale" value="<%- (_mod(L.system?.["replicate_guidance_scale"], "escape")) ?? '' %>" inputmode="decimal" placeholder="1 - 20">
+                  </div>
+                  <div class="admin-setting-field flex min-w-0 flex-col gap-2 js_admin-setting-field">
+                    <label class="label-text" for="replicate_seed"><%- (__("Seed")) ?? '' %></label>
+                    <input type="text" class="input w-full" name="replicate_seed" id="replicate_seed" value="<%- (_mod(L.system?.["replicate_seed"], "escape")) ?? '' %>" inputmode="numeric" placeholder="<%- (__("Random")) ?? '' %>">
+                  </div>
+                </div>
+                <div class="admin-setting-help -mt-2 text-sm leading-relaxed"><%- (__("Leave these empty to use the model's own defaults. Not every model uses them.")) ?? '' %></div>
+              <% } %>
+              <div class="flex flex-col items-stretch gap-3 border-t border-base-300 pt-4">
+                <div class="admin-settings-feedback w-full min-w-0" aria-live="polite">
+                  <div class="alert alert-success admin-settings-notice [overflow-wrap:anywhere]" role="status" style="display: none"></div>
+                  <div class="alert alert-error alert-danger admin-settings-notice [overflow-wrap:anywhere]" role="alert" style="display: none"></div>
+                </div>
+                <div class="admin-settings-buttons flex w-full flex-wrap items-center justify-end gap-2">
+                  <button type="button" class="btn btn-outline js_admin-tester" data-handle="ai_test_<%- (L._id) ?? '' %>" <% if (L.user?._data?.["user_demo"]) { %>disabled<% } %>>
+                    <span class="icon-[tabler--plug-connected] size-4" aria-hidden="true"></span><%- (__("Test Connection")) ?? '' %>
+                  </button>
+                  <button type="submit" class="btn btn-primary" <% if (L.user?._data?.["user_demo"]) { %>disabled<% } %>><%- (__("Save Changes")) ?? '' %></button>
+                </div>
+              </div>
+            </form>
+          <% } } } %>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="admin-settings-panel js_admin-settings-panel hidden" id="Credit" role="tabpanel" tabindex="0">
+    <% if (L.licence_monetization && is_file(("content/themes/" + (L.system?.theme) + "/templates/admin.settings.ai.credit.tpl"))) { %>
+      <%- _inc("admin.settings.ai.credit.tpl", {}) %>
+    <% } else { %>
+      <%- _inc("__licence_lock.tpl", {}) %>
+    <% } %>
+  </div>
+</section>

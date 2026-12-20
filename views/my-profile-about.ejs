@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <link href="/vendor/glightbox-master/dist/css/glightbox.min.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/dropzone/dist/dropzone.css" rel="stylesheet" type="text/css"/>
+    <link href="/vendor/zuck.js/dist/zuck.min.css" rel="stylesheet" type="text/css"/>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<%
+  const _pu = profileUser || {};
+  const _locale = (typeof viewerLang !== 'undefined' && viewerLang === 'fr') ? 'fr-FR' : 'en-US';
+  const _bdayFormatted = _pu.birthday ? new Date(_pu.birthday).toLocaleDateString(_locale, { month: 'long', day: 'numeric', year: 'numeric' }) : t('notSet');
+  const _bdayIso = _pu.birthday ? new Date(_pu.birthday).toISOString().slice(0, 10) : '';
+  const _joinedFormatted = _pu.createdAt ? new Date(_pu.createdAt).toLocaleDateString(_locale, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Member';
+  const _userInterestIds = new Set((_pu.interests || []).map((i) => String(i._id || i)));
+  const _displayedInterests = Array.isArray(_pu.interests) ? _pu.interests : [];
+%>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8 vstack gap-4">
+                <%- include('partials/profile-header', { activeProfileTab: 'about' }) %>
+
+                <!-- Card Profile Info START -->
+                <div class="card">
+                    <div class="card-header border-0 pb-0 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0"><%= t('profileInfoTitle') %></h5>
+                        <% if (isOwnProfile) { %>
+                        <button class="btn btn-sm btn-primary-soft" data-bs-toggle="modal" data-bs-target="#modalEditProfile" type="button"><%= t('editAllBtn') %></button>
+                        <% } %>
+                    </div>
+                    <div class="card-body">
+                        <div class="rounded border px-3 py-2 mb-3">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <h6 class="mb-0"><%= t('overviewLabel') %></h6>
+                                <% if (isOwnProfile) { %>
+                                <div class="dropdown ms-auto">
+                                    <a aria-expanded="false" class="nav nav-link text-secondary mb-0" data-bs-toggle="dropdown" href="#" id="aboutOverviewAction">
+                                        <i class="bi bi-three-dots"></i>
+                                    </a>
+                                    <ul aria-labelledby="aboutOverviewAction" class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item js-edit-about-field" href="#" data-field="bio" data-label="<%= t('bioOverviewLabel') %>" data-type="textarea" data-value="<%= _pu.bio || '' %>"><i class="bi bi-pencil-square fa-fw pe-2"></i><%= t('editOverview') %></a></li>
+                                        <li><a class="dropdown-item js-edit-about-field" href="#" data-field="headline" data-label="<%= t('headlineLabel') %>" data-type="text" data-value="<%= _pu.headline || '' %>"><i class="bi bi-card-heading fa-fw pe-2"></i><%= t('editHeadline') %></a></li>
+                                        <li><a class="dropdown-item text-danger js-clear-about-field" href="#" data-field="bio"><i class="bi bi-trash fa-fw pe-2"></i><%= t('deleteOverview') %></a></li>
+                                    </ul>
+                                </div>
+                                <% } %>
+                            </div>
+                            <% if (_pu.headline) { %><p class="small text-secondary mb-1"><%= _pu.headline %></p><% } %>
+                            <p class="mb-0"><%= _pu.bio || t('noOverviewYet') %></p>
+                        </div>
+
+                        <div class="row g-4">
+                            <!-- Born -->
+                            <% if (isOwnProfile || !_pu.privacyPrefs?.hideBirthday) { %>
+                            <div class="col-sm-6">
+                                <div class="d-flex align-items-center rounded border px-3 py-2 gap-2">
+                                    <p class="mb-0 flex-grow-1 overflow-hidden text-break">
+                                        <i class="bi bi-calendar-date fa-fw me-2"></i><%= t('bornLabel') %>: <strong><%= _bdayFormatted %></strong>
+                                        <% if (isOwnProfile && _pu.privacyPrefs?.hideBirthday) { %><span class="badge bg-secondary bg-opacity-10 text-secondary ms-1"><%= t('hiddenBadge') %></span><% } %>
+                                    </p>
+                                    <% if (isOwnProfile) { %>
+                                    <div class="dropdown ms-auto flex-shrink-0">
+                                        <a aria-expanded="false" class="nav nav-link text-secondary mb-0" data-bs-toggle="dropdown" href="#"><i class="bi bi-three-dots"></i></a>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li><a class="dropdown-item js-edit-about-field" href="#" data-field="birthday" data-label="<%= t('birthdayLabel') %>" data-type="date" data-value="<%= _bdayIso %>"><i class="bi bi-pencil-square fa-fw pe-2"></i><%= t('editLabel') %></a></li>
+                                            <li><a class="dropdown-item js-toggle-hide-birthday" href="#" data-hide="<%= _pu.privacyPrefs?.hideBirthday ? 'false' : 'true' %>"><i class="bi <%= _pu.privacyPrefs?.hideBirthday ? 'bi-eye' : 'bi-eye-slash' %> fa-fw pe-2"></i><%= _pu.privacyPrefs?.hideBirthday ? t('showOnProfile') : t('hideFromOthers') %></a></li>
+                                            <li><a class="dropdown-item text-danger js-clear-about-field" href="#" data-field="birthday"><i class="bi bi-trash fa-fw pe-2"></i><%= t('deleteLabel') %></a></li>
+                                        </ul>
+                                    </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                            <% } %>
+                            <!-- Status -->
+                            <div class="col-sm-6">
+                                <div class="d-flex align-items-center rounded border px-3 py-2 gap-2">
+                                    <p class="mb-0 flex-grow-1 overflow-hidden text-break"><i class="bi bi-heart fa-fw me-2"></i><%= t('statusLabel') %>: <strong><%= _pu.relationshipStatus || t('notSet') %></strong></p>
+                                    <% if (isOwnProfile) { %>
+                                    <div class="dropdown ms-auto flex-shrink-0">
+                                        <a aria-expanded="false" class="nav nav-link text-secondary mb-0" data-bs-toggle="dropdown" href="#"><i class="bi bi-three-dots"></i></a>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li><a class="dropdown-item js-edit-about-field" href="#" data-field="relationshipStatus" data-label="<%= t('relationshipStatusLabel') %>" data-type="select" data-value="<%= _pu.relationshipStatus || '' %>"><i class="bi bi-pencil-square fa-fw pe-2"></i><%= t('editLabel') %></a></li>
+                                            <li><a class="dropdown-item text-danger js-clear-about-field" href="#" data-field="relationshipStatus"><i class="bi bi-trash fa-fw pe-2"></i><%= t('deleteLabel') %></a></li>
+                                        </ul>
+                                    </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                            <!-- Designation -->
+                            <div class="col-sm-6">
+                                <div class="d-flex align-items-center rounded border px-3 py-2 gap-2">
+                                    <p class="mb-0 flex-grow-1 overflow-hidden text-break"><i class="bi bi-briefcase fa-fw me-2"></i><strong><%= _pu.designation || _pu.headline || 'Member' %></strong></p>
+                                    <% if (isOwnProfile) { %>
+                                    <div class="dropdown ms-auto flex-shrink-0">
+                                        <a aria-expanded="false" class="nav nav-link text-secondary mb-0" data-bs-toggle="dropdown" href="#"><i class="bi bi-three-dots"></i></a>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li><a class="dropdown-item js-edit-about-field" href="#" data-field="designation" data-label="<%= t('designationRoleLabel') %>" data-type="text" data-value="<%= _pu.designation || _pu.headline || '' %>"><i class="bi bi-pencil-square fa-fw pe-2"></i><%= t('editLabel') %></a></li>
+                                            <li><a class="dropdown-item text-danger js-clear-about-field" href="#" data-field="designation"><i class="bi bi-trash fa-fw pe-2"></i><%= t('deleteLabel') %></a></li>
+                                        </ul>
+                                    </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                            <!-- Lives in -->
+                            <div class="col-sm-6">
+                                <div class="d-flex align-items-center rounded border px-3 py-2 gap-2">
+                                    <p class="mb-0 flex-grow-1 overflow-hidden text-break"><i class="bi bi-geo-alt fa-fw me-2"></i><%= t('livesInLabel') %>: <strong><%= _pu.location || t('notSet') %></strong></p>
+                                    <% if (isOwnProfile) { %>
+                                    <div class="dropdown ms-auto flex-shrink-0">
+                                        <a aria-expanded="false" class="nav nav-link text-secondary mb-0" data-bs-toggle="dropdown" href="#"><i class="bi bi-three-dots"></i></a>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li><a class="dropdown-item js-edit-about-field" href="#" data-field="location" data-label="<%= t('livesInLabel') %>" data-type="text" data-value="<%= _pu.location || '' %>"><i class="bi bi-pencil-square fa-fw pe-2"></i><%= t('editLabel') %></a></li>
+                                            <li><a class="dropdown-item text-danger js-clear-about-field" href="#" data-field="location"><i class="bi bi-trash fa-fw pe-2"></i><%= t('deleteLabel') %></a></li>
+                                        </ul>
+                                    </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                            <!-- Joined on -->
+                            <div class="col-sm-6">
+                                <div class="d-flex align-items-center rounded border px-3 py-2 gap-2">
+                                    <p class="mb-0 flex-grow-1 overflow-hidden text-break"><i class="bi bi-calendar2-plus fa-fw me-2"></i><%= t('joinedOnLabel') %>: <strong><%= _joinedFormatted %></strong></p>
+                                </div>
+                            </div>
+                            <!-- Email -->
+                            <% if (isOwnProfile) { %>
+                            <div class="col-sm-6">
+                                <div class="d-flex align-items-center rounded border px-3 py-2 gap-2">
+                                    <p class="mb-0 flex-grow-1 overflow-hidden text-break"><i class="bi bi-envelope fa-fw me-2"></i><%= t('emailLabel') %>: <strong><%= _pu.email || '' %></strong></p>
+                                    <div class="dropdown ms-auto flex-shrink-0">
+                                        <a aria-expanded="false" class="nav nav-link text-secondary mb-0" data-bs-toggle="dropdown" href="#"><i class="bi bi-three-dots"></i></a>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li><a class="dropdown-item" href="/settings"><i class="bi bi-gear fa-fw pe-2"></i><%= t('manageInSettings') %></a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <a class="btn btn-dashed rounded w-100" data-bs-toggle="modal" data-bs-target="#modalAddWorkplace" href="#!"><i class="bi bi-plus-circle-dotted me-1"></i><%= t('addWorkplaceBtn') %></a>
+                            </div>
+                            <div class="col-sm-6">
+                                <a class="btn btn-dashed rounded w-100" data-bs-toggle="modal" data-bs-target="#modalAddEducation" href="#!"><i class="bi bi-plus-circle-dotted me-1"></i><%= t('addEducationBtn') %></a>
+                            </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card Profile Info END -->
+
+                <!-- Card Experience & Education START -->
+                <div class="card">
+                    <div class="card-header border-0 pb-0 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0"><%= t('experienceEduTitle') %></h5>
+                        <% if (isOwnProfile) { %>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-xs btn-primary-soft" data-bs-toggle="modal" data-bs-target="#modalAddWorkplace" type="button">+ <%= t('addWorkplaceTitle') %></button>
+                            <button class="btn btn-xs btn-primary-soft" data-bs-toggle="modal" data-bs-target="#modalAddEducation" type="button">+ <%= t('addEducationTitle') %></button>
+                        </div>
+                        <% } %>
+                    </div>
+                    <div class="card-body">
+                        <% if ((!_pu.workplaces || !_pu.workplaces.length) && (!_pu.educations || !_pu.educations.length)) { %>
+                        <p class="small text-secondary mb-0"><%= t('noWorkEduYet') %></p>
+                        <% } %>
+                        <% (_pu.workplaces || []).forEach(function(w) { %>
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                            <div class="d-flex align-items-center flex-grow-1 overflow-hidden" style="min-width: 0;">
+                                <div class="avatar me-3 flex-shrink-0"><img class="avatar-img rounded-circle" src="<%= w.logoUrl || '/images/logo/08.svg' %>" alt=""/></div>
+                                <div class="overflow-hidden" style="min-width: 0;">
+                                    <h6 class="mb-0 text-truncate"><%= w.company %></h6>
+                                    <small class="text-secondary d-block text-truncate"><%= w.title %><%= w.title && (w.startDate || w.endDate) ? ' · ' : '' %><%= w.startDate || '' %><%= (w.startDate || w.endDate) ? ' – ' : '' %><%= w.endDate || t('presentLabel') %></small>
+                                </div>
+                            </div>
+                            <% if (isOwnProfile) { %>
+                            <div class="d-flex gap-1 flex-shrink-0">
+                                <button type="button"
+                                        class="btn btn-sm btn-primary-soft js-edit-work-open"
+                                        data-id="<%= w._id %>"
+                                        data-company="<%= w.company %>"
+                                        data-title="<%= w.title || '' %>"
+                                        data-start="<%= w.startDate || '' %>"
+                                        data-end="<%= w.endDate || 'Present' %>"><%= t('editLabel') %></button>
+                                <button type="button" class="btn btn-sm btn-danger-soft js-del-work" data-id="<%= w._id %>"><%= t('deleteLabel') %></button>
+                            </div>
+                            <% } %>
+                        </div>
+                        <% }) %>
+
+                        <% (_pu.educations || []).forEach(function(ed) { %>
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                            <div class="d-flex align-items-center flex-grow-1 overflow-hidden" style="min-width: 0;">
+                                <div class="avatar me-3 bg-light rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"><i class="bi bi-mortarboard fs-5 text-primary"></i></div>
+                                <div class="overflow-hidden" style="min-width: 0;">
+                                    <h6 class="mb-0 text-truncate"><%= ed.school %></h6>
+                                    <small class="text-secondary d-block text-truncate"><%= [ed.degree, ed.fieldOfStudy].filter(Boolean).join(' ') %> (<%= ed.startYear || '' %><%= (ed.startYear || ed.endYear) ? ' - ' : '' %><%= ed.endYear || '' %>)</small>
+                                </div>
+                            </div>
+                            <% if (isOwnProfile) { %>
+                            <div class="d-flex gap-1 flex-shrink-0">
+                                <button type="button"
+                                        class="btn btn-sm btn-primary-soft js-edit-edu-open"
+                                        data-id="<%= ed._id %>"
+                                        data-school="<%= ed.school %>"
+                                        data-degree="<%= ed.degree || '' %>"
+                                        data-field="<%= ed.fieldOfStudy || '' %>"
+                                        data-start="<%= ed.startYear || '' %>"
+                                        data-end="<%= ed.endYear || '' %>"><%= t('editLabel') %></button>
+                                <button type="button" class="btn btn-sm btn-danger-soft js-del-edu" data-id="<%= ed._id %>"><%= t('deleteLabel') %></button>
+                            </div>
+                            <% } %>
+                        </div>
+                        <% }) %>
+                    </div>
+                </div>
+                <!-- Card Experience & Education END -->
+
+                <!-- Card Interests START -->
+                <div class="card">
+                    <div class="card-header d-sm-flex justify-content-between border-0 pb-0">
+                        <h5 class="card-title mb-0"><%= t('interestsTitle') %></h5>
+                        <% if (isOwnProfile && typeof interestPages !== 'undefined' && interestPages.length) { %>
+                        <a class="btn btn-primary-soft btn-sm" href="#modalManageInterests" data-bs-toggle="modal"><%= t('manageInterestsBtn') %></a>
+                        <% } else { %>
+                        <a class="btn btn-primary-soft btn-sm" href="/groups"><%= t('exploreMoreBtn') %></a>
+                        <% } %>
+                    </div>
+                    <div class="card-body">
+                        <% if (_displayedInterests.length === 0) { %>
+                        <p class="small text-secondary mb-0"><%= t('noInterestsYet') %></p>
+                        <% } else { %>
+                        <div class="row g-4">
+                            <% _displayedInterests.forEach(function(pg) { %>
+                            <div class="col-sm-6 col-lg-4">
+                                <div class="d-flex align-items-center position-relative">
+                                    <div class="avatar">
+                                        <img class="avatar-img" src="<%= pg.avatarUrl || '/images/logo/08.svg' %>" alt="<%= pg.displayName || pg.pageName %>"/>
+                                    </div>
+                                    <div class="ms-2">
+                                        <h6 class="mb-0"><a class="stretched-link" href="/pages/<%= pg.slug %>"><%= pg.displayName || pg.pageName %></a></h6>
+                                        <p class="small mb-0"><%= formatCompact(pg.followersCount || 0) %> <%= t('followersLower') %></p>
+                                    </div>
+                                </div>
+                            </div>
+                            <% }) %>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+                <!-- Card Interests END -->
+            </div>
+
+            <%- include('partials/profile-right-sidebar', { activeProfileTab: 'about' }) %>
+        </div>
+    </div>
+</main>
+
+<% if (isOwnProfile) { %>
+<!-- Edit Single About Field Modal -->
+<div class="modal fade" id="modalEditAboutField" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="editAboutFieldForm">
+            <div class="modal-header"><h5 class="modal-title" id="editAboutFieldTitle"><%= t('editInfoTitle') %></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body" id="editAboutFieldInputWrap"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal"><%= t('cancelBtn') %></button>
+                <button type="submit" class="btn btn-primary"><%= t('saveBtn') %></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add Education Modal -->
+<div class="modal fade" id="modalAddEducation" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="addEducationForm">
+            <div class="modal-header"><h5 class="modal-title"><%= t('addEducationTitle') %></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <div class="col-12"><label class="form-label"><%= t('schoolLabel') %></label><input name="school" class="form-control" required/></div>
+                <div class="col-sm-6"><label class="form-label"><%= t('degreeLabel') %></label><input name="degree" class="form-control"/></div>
+                <div class="col-sm-6"><label class="form-label"><%= t('fieldOfStudyLabel') %></label><input name="fieldOfStudy" class="form-control"/></div>
+                <div class="col-sm-6"><label class="form-label"><%= t('startYearLabel') %></label><input name="startYear" class="form-control"/></div>
+                <div class="col-sm-6"><label class="form-label"><%= t('endYearLabel') %></label><input name="endYear" class="form-control"/></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal"><%= t('cancelBtn') %></button><button type="submit" class="btn btn-primary"><%= t('saveBtn') %></button></div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Education Modal -->
+<div class="modal fade" id="modalEditEducation" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="editEducationForm">
+            <div class="modal-header"><h5 class="modal-title"><%= t('editEducationTitle') %></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <input type="hidden" id="editEduId" name="itemId"/>
+                <div class="col-12"><label class="form-label"><%= t('schoolLabel') %></label><input id="editEduSchool" name="school" class="form-control" required/></div>
+                <div class="col-sm-6"><label class="form-label"><%= t('degreeLabel') %></label><input id="editEduDegree" name="degree" class="form-control"/></div>
+                <div class="col-sm-6"><label class="form-label"><%= t('fieldOfStudyLabel') %></label><input id="editEduField" name="fieldOfStudy" class="form-control"/></div>
+                <div class="col-sm-6"><label class="form-label"><%= t('startYearLabel') %></label><input id="editEduStart" name="startYear" class="form-control"/></div>
+                <div class="col-sm-6"><label class="form-label"><%= t('endYearLabel') %></label><input id="editEduEnd" name="endYear" class="form-control"/></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal"><%= t('cancelBtn') %></button><button type="submit" class="btn btn-primary"><%= t('saveChangesBtn') %></button></div>
+        </form>
+    </div>
+</div>
+
+<!-- Manage Interests Modal -->
+<div class="modal fade" id="modalManageInterests" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title"><%= t('manageInterestsBtn') %></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body vstack gap-2">
+                <% (typeof interestPages !== 'undefined' ? interestPages : []).forEach(function(pg) {
+                     const isAdded = _userInterestIds.has(String(pg._id));
+                %>
+                <div class="d-flex align-items-center justify-content-between border rounded p-2">
+                    <div class="d-flex align-items-center">
+                        <img class="avatar avatar-sm me-2 rounded" src="<%= pg.avatarUrl || '/images/logo/08.svg' %>" alt=""/>
+                        <div>
+                            <h6 class="mb-0 small"><%= pg.displayName || pg.pageName %></h6>
+                            <small class="text-secondary"><%= formatCompact(pg.followersCount || 0) %> <%= t('followersLower') %></small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm <%= isAdded ? 'btn-primary' : 'btn-primary-soft' %> js-toggle-interest" data-page-id="<%= pg._id %>">
+                        <%= isAdded ? t('followingBtn') : t('addInterestBtn') %>
+                    </button>
+                </div>
+                <% }) %>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-primary" onclick="location.reload()"><%= t('doneBtn') %></button></div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  let activeAboutField = '';
+
+  document.getElementById('addEducationForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    try {
+      await window.SocialApp.apiFetch('/api/profile/education', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(this))) });
+      location.reload();
+    } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+  });
+
+  document.getElementById('editEducationForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const id = document.getElementById('editEduId').value;
+    try {
+      await window.SocialApp.apiFetch('/api/profile/education/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify(Object.fromEntries(new FormData(this))) });
+      location.reload();
+    } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+  });
+
+  document.getElementById('editAboutFieldForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    if (!activeAboutField) return;
+    const val = this.querySelector('[name="fieldValue"]')?.value ?? '';
+    try {
+      await window.SocialApp.apiFetch('/api/profile/update', {
+        method: 'POST',
+        body: JSON.stringify({ [activeAboutField]: val }),
+      });
+      location.reload();
+    } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+  });
+
+  document.addEventListener('click', async (e) => {
+    const editAbout = e.target.closest('.js-edit-about-field');
+    if (editAbout) {
+      e.preventDefault();
+      activeAboutField = editAbout.dataset.field;
+      const type = editAbout.dataset.type || 'text';
+      const val = editAbout.dataset.value || '';
+      document.getElementById('editAboutFieldTitle').textContent = <%- JSON.stringify(t('editLabel')) %> + ' — ' + (editAbout.dataset.label || <%- JSON.stringify(t('editInfoTitle')) %>);
+      const wrap = document.getElementById('editAboutFieldInputWrap');
+      const esc = window.SocialApp.escapeHtml;
+      if (type === 'textarea') {
+        wrap.innerHTML = `<textarea name="fieldValue" class="form-control" rows="4">${esc(val)}</textarea>`;
+      } else if (type === 'select') {
+        const opts = [
+          { v: '', lbl: <%- JSON.stringify(t('notSpecified')) %> },
+          { v: 'Single', lbl: <%- JSON.stringify(t('statusSingle')) %> },
+          { v: 'In a relationship', lbl: <%- JSON.stringify(t('statusRelationship')) %> },
+          { v: 'Engaged', lbl: <%- JSON.stringify(t('statusEngaged')) %> },
+          { v: 'Married', lbl: <%- JSON.stringify(t('statusMarried')) %> },
+          { v: 'Complicated', lbl: <%- JSON.stringify(t('statusComplicated')) %> },
+        ];
+        wrap.innerHTML = `<select name="fieldValue" class="form-select">${opts.map((o) => `<option value="${esc(o.v)}" ${o.v === val ? 'selected' : ''}>${esc(o.lbl)}</option>`).join('')}</select>`;
+      } else {
+        wrap.innerHTML = `<input name="fieldValue" type="${type}" class="form-control" value="${esc(val)}"/>`;
+      }
+      new bootstrap.Modal(document.getElementById('modalEditAboutField')).show();
+      return;
+    }
+
+    const clearAbout = e.target.closest('.js-clear-about-field');
+    if (clearAbout) {
+      e.preventDefault();
+      try {
+        await window.SocialApp.apiFetch('/api/profile/update', {
+          method: 'POST',
+          body: JSON.stringify({ [clearAbout.dataset.field]: '' }),
+        });
+        location.reload();
+      } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+      return;
+    }
+
+    const toggleBday = e.target.closest('.js-toggle-hide-birthday');
+    if (toggleBday) {
+      e.preventDefault();
+      try {
+        await window.SocialApp.apiFetch('/api/profile/update', {
+          method: 'POST',
+          body: JSON.stringify({ hideBirthday: toggleBday.dataset.hide === 'true' }),
+        });
+        location.reload();
+      } catch (err) { window.SocialApp.showToast(err.message, 'danger'); }
+      return;
+    }
+
+    const editEdu = e.target.closest('.js-edit-edu-open');
+    if (editEdu) {
+      e.preventDefault();
+      document.getElementById('editEduId').value = editEdu.dataset.id || '';
+      document.getElementById('editEduSchool').value = editEdu.dataset.school || '';
+      document.getElementById('editEduDegree').value = editEdu.dataset.degree || '';
+      document.getElementById('editEduField').value = editEdu.dataset.field || '';
+      document.getElementById('editEduStart').value = editEdu.dataset.start || '';
+      document.getElementById('editEduEnd').value = editEdu.dataset.end || '';
+      new bootstrap.Modal(document.getElementById('modalEditEducation')).show();
+      return;
+    }
+
+    const w = e.target.closest('.js-del-work');
+    if (w) {
+      e.preventDefault();
+      await window.SocialApp.apiFetch('/api/profile/workplace/' + w.dataset.id, { method: 'DELETE' });
+      location.reload();
+      return;
+    }
+    const ed = e.target.closest('.js-del-edu');
+    if (ed) {
+      e.preventDefault();
+      await window.SocialApp.apiFetch('/api/profile/education/' + ed.dataset.id, { method: 'DELETE' });
+      location.reload();
+      return;
+    }
+    const intr = e.target.closest('.js-toggle-interest');
+    if (intr) {
+      e.preventDefault();
+      const res = await window.SocialApp.apiFetch('/api/profile/interests/toggle', {
+        method: 'POST',
+        body: JSON.stringify({ pageId: intr.dataset.pageId }),
+      });
+      intr.classList.toggle('btn-primary', res.added);
+      intr.classList.toggle('btn-primary-soft', !res.added);
+      intr.textContent = res.added ? <%- JSON.stringify(t('followingBtn')) %> : <%- JSON.stringify(t('addInterestBtn')) %>;
+    }
+  });
+});
+</script>
+<% } %>
+<%- include('partials/feed-modals') %>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/glightbox-master/dist/js/glightbox.min.js"></script>
+<script src="/vendor/zuck.js/dist/zuck.min.js"></script>
+<%- include('partials/footer-script') %>
+</body>
+</html>

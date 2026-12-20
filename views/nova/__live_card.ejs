@@ -1,0 +1,67 @@
+<% L._live_title = (_mod(L.post?.["live"]?.["live_title"], "default", "")); %>
+<% L._live_locked = ((L.post?.["needs_payment"] || L.post?.["needs_subscription"] || L.post?.["needs_pro_package"] || L.post?.["needs_age_verification"] || !L.post?.["live"])); %>
+<% L._live_now = ((L.post?.["live"] && !L.post?.["live"]?.["live_ended"])); %>
+<% L._live_lightbox = ((L._live_now && !L._live_locked && L.user?._logged_in)); %>
+<li class="group flex min-w-0 flex-col">
+  <% if (L._live_lightbox) { %>
+    <div class="js_lightbox-live relative block aspect-video cursor-pointer overflow-hidden rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-[2rem] bg-neutral-950" data-id="<%- (L.post?.["post_id"]) ?? '' %>" role="button" tabindex="0" aria-label="<% if (L._live_title) { %><%- (L._live_title) ?? '' %><% } else { %><%- (__("Live")) ?? '' %><% } %>">
+  <% } else { %>
+    <a class="relative block aspect-video overflow-hidden rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-[2rem] bg-neutral-950" href="<%- (L.system?.["system_url"]) ?? '' %>/posts/<%- (L.post?.["post_id"]) ?? '' %>" aria-label="<% if (L._live_title) { %><%- (L._live_title) ?? '' %><% } else { %><%- (__("Live")) ?? '' %><% } %>">
+  <% } %>
+    <% if (L._live_locked) { %>
+      <span class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-linear-to-br from-base-300 to-base-200 text-base-content/60" aria-hidden="true">
+        <span class="icon-[tabler--lock] size-8"></span>
+      </span>
+    <% } else if (L.post?.["live"]?.["video_thumbnail"]) { %>
+      <img class="size-full object-cover transition-transform duration-500 group-hover:scale-105<% if (!L._live_now) { %> grayscale-[40%]<% } %>" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.post?.["live"]?.["video_thumbnail"])) %>" alt="" loading="lazy">
+    <% } else { %>
+      <img class="size-full scale-125 object-cover opacity-50 blur-3xl" src="<%- (L.post?.["post_author_picture"]) ?? '' %>" alt="" loading="lazy" aria-hidden="true">
+    <% } %>
+    <span class="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-black/30" aria-hidden="true"></span>
+    <% if (L.post?.["live"]?.["category_name"]) { %>
+      <span class="absolute bottom-3 start-3 rounded-full bg-black/50 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm"><%- (__(L.post?.["live"]?.["category_name"])) ?? '' %></span>
+    <% } %>
+    <% if (L._live_now) { %>
+      <% if (L.post?.["live"]) { %>
+        <span class="absolute end-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-black/50 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+          <span class="icon-[tabler--eye] size-3.5" aria-hidden="true"></span>
+          <%- (L.post?.["live"]?.["live_viewers"]) ?? '' %> <%- (__("Watching")) ?? '' %>
+        </span>
+      <% } %>
+      <span class="pointer-events-none absolute start-1/2 <% if (L._live_locked) { %>top-3/4<% } else { %>top-1/2<% } %> grid -translate-x-1/2 -translate-y-1/2 place-items-center transition duration-300 group-hover:scale-105 rtl:translate-x-1/2">
+        <span class="absolute inset-0 animate-ping rounded-full bg-white/30 [animation-duration:2s]" aria-hidden="true"></span>
+        <span class="relative inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold whitespace-nowrap text-neutral-900 shadow-lg">
+          <span class="icon-[tabler--broadcast] size-4 text-error" aria-hidden="true"></span>
+          <%- (__("Join Live")) ?? '' %>
+        </span>
+      </span>
+    <% } else { %>
+      <span class="pointer-events-none absolute start-1/2 <% if (L._live_locked) { %>top-3/4<% } else { %>top-1/2<% } %> inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full bg-black/60 px-4 py-2 text-xs font-semibold whitespace-nowrap text-white/80 ring-1 ring-white/15 backdrop-blur-sm rtl:translate-x-1/2">
+        <span class="icon-[tabler--broadcast-off] size-4" aria-hidden="true"></span>
+        <%- (__("Live Ended")) ?? '' %>
+      </span>
+    <% } %>
+  <% if (L._live_lightbox) { %>
+    </div>
+  <% } else { %>
+    </a>
+  <% } %>
+
+  <div class="mt-3 flex min-w-0 gap-3">
+    <a class="shrink-0" href="<%- (L.post?.["post_author_url"]) ?? '' %>">
+      <img class="size-9 rounded-full object-cover" src="<%- (L.post?.["post_author_picture"]) ?? '' %>" alt="" loading="lazy">
+    </a>
+    <div class="min-w-0 grow">
+      <a class="line-clamp-2 text-sm font-semibold leading-snug text-base-content! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/posts/<%- (L.post?.["post_id"]) ?? '' %>" title="<% if (L._live_title) { %><%- (L._live_title) ?? '' %><% } else { %><%- (__("Live")) ?? '' %><% } %>">
+        <% if (L._live_title) { %><%- (L._live_title) ?? '' %><% } else { %><%- (__("Live")) ?? '' %><% } %>
+      </a>
+      <div class="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-base-content/60">
+        <span class="js_user-popover min-w-0 truncate" data-type="<%- (L.post?.["user_type"]) ?? '' %>" data-uid="<%- (L.post?.["user_id"]) ?? '' %>" title="<%- (L.post?.["post_author_name"]) ?? '' %>">
+          <a class="text-base-content/60! hover:text-primary!" href="<%- (L.post?.["post_author_url"]) ?? '' %>"><%- (L.post?.["post_author_name"]) ?? '' %></a>
+        </span>
+        <span aria-hidden="true">·</span>
+        <span class="js_moment shrink-0" data-time="<%- (L.post?.["time"]) ?? '' %>"><%- (L.post?.["time"]) ?? '' %></span>
+      </div>
+    </div>
+  </div>
+</li>

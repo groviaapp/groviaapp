@@ -1,0 +1,139 @@
+<% const _who=typeof whoToFollow !=='undefined' && Array.isArray(whoToFollow) ? whoToFollow : []; const _news=typeof
+    latestNews !=='undefined' && Array.isArray(latestNews) ? latestNews : []; %>
+    <!-- Right sidebar START -->
+    <div class="col-lg-3">
+        <div class="sidebar-sticky">
+            <div class="offcanvas-lg offcanvas-end" tabindex="-1" id="offcanvasRightSidebar"
+                aria-labelledby="offcanvasRightSidebarLabel">
+                <div class="offcanvas-header border-bottom">
+                    <h5 class="offcanvas-title" id="offcanvasRightSidebarLabel"><%= t('discoverNews') %></h5>
+                    <button aria-label="Close" class="btn-close text-reset ms-auto" data-bs-dismiss="offcanvas"
+                        data-bs-target="#offcanvasRightSidebar" type="button"></button>
+                </div>
+                <div class="offcanvas-body d-block p-3 p-lg-0">
+                    <div class="row g-4">
+                        <!-- Card follow START -->
+                        <div class="col-12">
+                            <div class="card">
+                                <!-- Card header START -->
+                                <div class="card-header pb-0 border-0">
+                                    <h5 class="card-title mb-0"><%= t('whoToFollow') %></h5>
+                                </div>
+                                <!-- Card header END -->
+                                <!-- Card body START -->
+                                <div class="card-body">
+                                    <% if (_who.length===0) { %>
+                                        <p class="small text-secondary mb-0"><%= t('noSuggestions') %></p>
+                                        <% } else { %>
+                                            <% _who.forEach(function(person) { const pname=[person.firstName,
+                                                person.lastName].filter(Boolean).join(' ');
+                                 const pavatar = person.avatarUrl || '/images/avatar/04.jpg'; const
+                                                psub=person.headline || person.designation || ('@' + person.username);
+                                                const pfollowBtn=person.isFollowing ? 'btn-primary' : 'btn-primary-soft'
+                                                ; const pfollowIcon=person.isFollowing ? 'bi bi-person-check-fill'
+                                                : 'fa-solid fa-plus' ; const pfollowTitle=person.isFollowing
+                                                ? t('followingBtn') : t('follow') ; const pmutualLabel=person.mutualCount===1
+                                                ? t('mutualConnection') : t('mutualConnections') ; %>
+                                                <!-- Connection item START -->
+                                                <div class="hstack gap-2 mb-3">
+                                                    <!-- Avatar -->
+                                                    <div class="avatar flex-shrink-0">
+                                                        <a href="/u/<%= person.username %>"><img alt="<%= pname %>"
+                                                                class="avatar-img rounded-circle"
+                                                                src="<%= pavatar %>" /></a>
+                                                    </div>
+                                                    <!-- Title -->
+                                                    <div class="overflow-hidden flex-grow-1" style="min-width: 0;">
+                                                        <div class="d-flex align-items-center">
+                                                            <a class="h6 mb-0 text-truncate"
+                                                                href="/u/<%= person.username %>" title="<%= pname %>"
+                                                                style="min-width: 0;">
+                                                                <%= pname %>
+                                                            </a>
+                                                            <% if (isVerifiedUser(person)) { %><i
+                                                                    class="bi bi-patch-check-fill text-success small ms-1 flex-shrink-0"></i>
+                                                                <% } %>
+                                                        </div>
+                                                        <p class="mb-0 small text-truncate">
+                                                            <%= psub %>
+                                                        </p>
+                                                        <% if (person.mutualCount> 0) { %>
+                                                            <a href="#"
+                                                                class="small text-secondary text-decoration-none d-block text-truncate js-view-mutuals"
+                                                                data-user-id="<%= person._id %>"
+                                                                data-user-name="<%= pname %>">
+                                                                <%= person.mutualCount %> <%= pmutualLabel %>
+                                                            </a>
+                                                        <% } else if (person.suggestionReason) { %>
+                                                            <small class="text-secondary d-block text-truncate"><%= person.suggestionReason %></small>
+                                                        <% } %>
+                                                    </div>
+                                                    <!-- Button -->
+                                                    <button type="button"
+                                                        class="btn <%= pfollowBtn %> rounded-circle icon-md ms-auto flex-shrink-0 js-follow-btn"
+                                                        data-user-id="<%= person._id %>" data-user-name="<%= pname %>"
+                                                        title="<%= pfollowTitle %>">
+                                                        <i class="<%= pfollowIcon %>"></i>
+                                                    </button>
+                                                </div>
+                                                <!-- Connection item END -->
+                                                <% }) %>
+                                                    <% } %>
+                                                        <!-- View more button -->
+                                                        <div class="d-grid mt-3">
+                                                            <a class="btn btn-sm btn-primary-soft"
+                                                                href="/my-profile-connections"><%= t('viewMore') %></a>
+                                                        </div>
+                                </div>
+                                <!-- Card body END -->
+                            </div>
+                        </div>
+                        <!-- Card follow END -->
+
+                        <!-- Card News START -->
+                        <div class="col-12">
+                            <div class="card">
+                                <!-- Card header START -->
+                                <div class="card-header pb-0 border-0">
+                                    <h5 class="card-title mb-0"><%= t('todaysNews') %></h5>
+                                </div>
+                                <!-- Card header END -->
+                                <!-- Card body START -->
+                                <div class="card-body">
+                                    <% if (_news.length===0) { %>
+                                        <p class="small text-secondary mb-0"><%= t('noNewsYet') %></p>
+                                        <% } else { %>
+                                            <% _news.forEach(function(item) { %>
+                                                <div class="mb-3">
+                                                    <h6 class="mb-0"><a href="/blog/<%= item.slug %>">
+                                                            <%= item.title %>
+                                                        </a></h6>
+                                                    <small>
+                                                        <%= timeAgo(item.publishedAt || item.createdAt) %>
+                                                    </small>
+                                                </div>
+                                                <% }) %>
+                                                    <% } %>
+                                                        <a class="btn btn-link btn-link-loader btn-sm text-secondary d-flex align-items-center"
+                                                            href="/blog" role="button">
+                                                            <div class="spinner-dots me-2">
+                                                                <span class="spinner-dot"></span>
+                                                                <span class="spinner-dot"></span>
+                                                                <span class="spinner-dot"></span>
+                                                            </div>
+                                                            <%= t('viewAllNews') %>
+                                                        </a>
+                                </div>
+                                <!-- Card body END -->
+                            </div>
+                        </div>
+
+                        <% if (typeof rightRailAds !== 'undefined' && rightRailAds && rightRailAds.length > 0) { %>
+                        <div class="col-12">
+                            <%- include('sponsored-placement', { placementAds: rightRailAds, placementVariant: 'sidebar' }) %>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            <!-- Right sidebar END -->

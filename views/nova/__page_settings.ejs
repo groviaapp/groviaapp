@@ -1,0 +1,340 @@
+<!-- page settings -->
+<div class="flex flex-col gap-6 lg:flex-row lg:items-start">
+  <aside class="w-full shrink-0 lg:w-64">
+    <nav class="card rounded-3xl border border-base-300 bg-base-100 p-3 shadow-none" aria-label='<%- (__("Page Settings")) ?? '' %>'>
+      <ul class="menu w-full gap-1 p-0 text-sm font-medium [--radius-field:1rem]">
+        <li class="menu-title px-4 pt-1 pb-2 text-[11px]! font-medium! uppercase tracking-wider text-base-content/40!"><span><%- (__("Page Settings")) ?? '' %></span></li>
+        <%- _inc("__settings_nav_item.tpl", { "_icon": ("icon-[tabler--settings]"), "_active": ((L.sub_view == "")), "_url": (((L.system?.["system_url"]) + "/pages/" + (L.spage?.["page_name"]) + "/settings")), "_title": (__("Settings")) }) %>
+        <%- _inc("__settings_nav_item.tpl", { "_icon": ("icon-[tabler--info-circle]"), "_active": ((L.sub_view == "info")), "_url": (((L.system?.["system_url"]) + "/pages/" + (L.spage?.["page_name"]) + "/settings/info")), "_title": (__("Information")) }) %>
+        <%- _inc("__settings_nav_item.tpl", { "_icon": ("icon-[tabler--user-shield]"), "_active": ((L.sub_view == "admins")), "_url": (((L.system?.["system_url"]) + "/pages/" + (L.spage?.["page_name"]) + "/settings/admins")), "_title": (__("Admins")) }) %>
+        <% if (L.system?.["pages_messages_enabled"]) { %>
+          <li>
+            <a href="<%- (L.system?.["system_url"]) ?? '' %>/pages/<%- (L.spage?.["page_name"]) ?? '' %>/settings/messages" class="<% if (L.sub_view == "messages") { %>menu-active<% } else { %>text-base-content!<% } %>" <% if (L.sub_view == "messages") { %>aria-current="page" <% } %>>
+              <span class="icon-[tabler--message-circle] size-5 shrink-0" aria-hidden="true"></span>
+              <span class="grow"><%- (__("Messages")) ?? '' %></span>
+              <% if (L.spage?.["unseen_messages_count"] > 0) { %>
+                <span class="js_page-inbox-counter badge badge-primary badge-sm rounded-full"><%- (L.spage?.["unseen_messages_count"]) ?? '' %></span>
+              <% } %>
+            </a>
+          </li>
+        <% } %>
+        <% if (L.user?._data?.["can_monetize_content"]) { %>
+          <%- _inc("__settings_nav_item.tpl", { "_icon": ("icon-[tabler--coin]"), "_active": ((L.sub_view == "monetization" && L.show != "coupons")), "_url": (((L.system?.["system_url"]) + "/pages/" + (L.spage?.["page_name"]) + "/settings/monetization?show=settings")), "_title": (__("Monetization")) }) %>
+          <%- _inc("__settings_nav_item.tpl", { "_icon": ("icon-[tabler--ticket]"), "_active": ((L.sub_view == "monetization" && L.show == "coupons")), "_url": (((L.system?.["system_url"]) + "/pages/" + (L.spage?.["page_name"]) + "/settings/monetization?show=coupons")), "_title": (__("Coupons")) }) %>
+        <% } %>
+        <% if (L.system?.["verification_requests"]) { %>
+          <%- _inc("__settings_nav_item.tpl", { "_icon": ("icon-[tabler--rosette-discount-check]"), "_active": ((L.sub_view == "verification")), "_url": (((L.system?.["system_url"]) + "/pages/" + (L.spage?.["page_name"]) + "/settings/verification")), "_title": (__("Verification")) }) %>
+        <% } %>
+        <% if (L.user?._data?.["user_id"] == L.spage?.["page_admin"]) { %>
+          <%- _inc("__settings_nav_item.tpl", { "_danger": (true), "_icon": ("icon-[tabler--trash]"), "_active": ((L.sub_view == "delete")), "_url": (((L.system?.["system_url"]) + "/pages/" + (L.spage?.["page_name"]) + "/settings/delete")), "_title": (__("Delete Page")) }) %>
+        <% } %>
+      </ul>
+    </nav>
+  </aside>
+  <div class="min-w-0 flex-1 space-y-6">
+    <% if (L.sub_view == "") { %>
+      <div class="card rounded-3xl border border-base-300 bg-base-100 shadow-none">
+        <form class="js_ajax-forms" data-url="modules/create.php?type=page&do=edit&edit=settings&id=<%- (L.spage?.["page_id"]) ?? '' %>">
+          <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--settings]"), "_title": (__("Page Settings")), "_text": (__("Manage your page details")) }) %>
+          <div class="card-body gap-6 pt-6">
+            <div class="w-full">
+              <label class="label-text mb-1.5 block" for="page-title"><%- (__("Name Your Page")) ?? '' %></label>
+              <input type="text" class="input w-full" id="page-title" name="title" value="<%- (L.spage?.["page_title"]) ?? '' %>">
+            </div>
+
+            <div class="w-full">
+              <label class="label-text mb-1.5 block" for="page-username"><%- (__("Page Username")) ?? '' %></label>
+              <div class="join w-full" dir="ltr">
+                <span class="join-item flex min-w-10 max-w-64 shrink-0 items-center border border-e-0 border-base-300 bg-base-200 px-3 text-sm text-base-content/60">
+                  <span class="truncate whitespace-nowrap" title="<%- (L.system?.["system_url"]) ?? '' %>/pages/"><%- (L.system?.["system_url"]) ?? '' %>/pages/</span>
+                </span>
+                <input type="text" class="input join-item min-w-0 flex-1" id="page-username" name="username" value="<%- (L.spage?.["page_name"]) ?? '' %>" aria-describedby="page-username-help">
+              </div>
+              <p id="page-username-help" class="helper-text"><%- (__("Can only contain alphanumeric characters (A–Z, 0–9) and periods ('.')")) ?? '' %></p>
+            </div>
+
+            <div class="w-full">
+              <label class="label-text mb-1.5 block" for="page-category"><%- (__("Category")) ?? '' %></label>
+              <select class="select w-full" id="page-category" name="category">
+                <option><%- (__("Select Category")) ?? '' %></option>
+                <% { const __entries_1 = _each(L.categories); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.category = __v_1;  L.__loop_category = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                  <%- _inc("__categories.recursive_options.tpl", { "data_category": (L.spage?.["page_category"]) }) %>
+                <% } } } %>
+              </select>
+            </div>
+
+            <% if (L.user?._data?.["can_receive_tip"] || L.system?.["pages_messages_enabled"]) { %>
+              <!-- general -->
+              <div class="flex flex-col divide-y divide-base-300 overflow-hidden rounded-xl border border-base-300">
+                <% if (L.user?._data?.["can_receive_tip"]) { %>
+                  <div class="flex items-center gap-4 p-4">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200" aria-hidden="true">
+                      <%- _inc("__svg_icons.tpl", { "icon": ("tip"), "class": ("main-icon"), "width": ("24px"), "height": ("24px") }) %>
+                    </span>
+                    <div class="min-w-0 grow">
+                      <div class="text-sm font-medium" id="page_tips_enabled-label"><%- (__("Tips Enabled")) ?? '' %></div>
+                      <p class="mt-0.5 hidden text-sm text-base-content/60 sm:block"><%- (__("Allow the send tips button on your page")) ?? '' %></p>
+                    </div>
+                    <input class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-labelledby="page_tips_enabled-label" type="checkbox" name="page_tips_enabled" id="page_tips_enabled" <% if (L.spage?.["page_tips_enabled"]) { %>checked<% } %>>
+                  </div>
+                <% } %>
+                <% if (L.system?.["pages_messages_enabled"]) { %>
+                  <div class="flex items-center gap-4 p-4">
+                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200" aria-hidden="true">
+                      <%- _inc("__svg_icons.tpl", { "icon": ("chat"), "class": ("main-icon"), "width": ("24px"), "height": ("24px") }) %>
+                    </span>
+                    <div class="min-w-0 grow">
+                      <div class="text-sm font-medium" id="page_messages_enabled-label"><%- (__("Messages Enabled")) ?? '' %></div>
+                      <p class="mt-0.5 hidden text-sm text-base-content/60 sm:block"><%- (__("Allow people to message your page")) ?? '' %></p>
+                    </div>
+                    <input class="switch switch-primary shrink-0 [--radius-selector:9999px]" aria-labelledby="page_messages_enabled-label" type="checkbox" name="page_messages_enabled" id="page_messages_enabled" <% if (L.spage?.["page_messages_enabled"]) { %>checked<% } %>>
+                  </div>
+                <% } %>
+              </div>
+              <!-- general -->
+            <% } %>
+
+            <!-- error -->
+            <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+            <!-- error -->
+          </div>
+          <div class="card-footer flex justify-end gap-3 border-t border-base-300 pt-6">
+            <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Save Changes")) ?? '' %></button>
+          </div>
+        </form>
+      </div>
+    <% } else if (L.sub_view == "info") { %>
+      <div class="card rounded-3xl border border-base-300 bg-base-100 shadow-none">
+        <form class="js_ajax-forms" data-url="modules/create.php?type=page&do=edit&edit=info&id=<%- (L.spage?.["page_id"]) ?? '' %>">
+          <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--info-circle]"), "_title": (__("Page Information")) }) %>
+          <div class="card-body gap-6 pt-6">
+            <div class="grid gap-6 sm:grid-cols-2">
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="page-company"><%- (__("Company")) ?? '' %></label>
+                <div class="input w-full items-center gap-2">
+                  <span class="icon-[tabler--building] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+                  <input type="text" class="grow" id="page-company" name="company" value="<%- (L.spage?.["page_company"]) ?? '' %>">
+                </div>
+              </div>
+
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="page-phone"><%- (__("Phone")) ?? '' %></label>
+                <div class="input w-full items-center gap-2">
+                  <span class="icon-[tabler--phone] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+                  <input type="text" class="grow" id="page-phone" name="phone" value="<%- (L.spage?.["page_phone"]) ?? '' %>" dir="ltr">
+                </div>
+              </div>
+
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="page-website"><%- (__("Website")) ?? '' %></label>
+                <div class="input w-full items-center gap-2">
+                  <span class="icon-[tabler--world] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+                  <input type="text" class="grow" id="page-website" name="website" value="<%- (L.spage?.["page_website"]) ?? '' %>" placeholder="https://" dir="ltr">
+                </div>
+                <span class="helper-text"><%- (__("Website link must start with http:// or https://")) ?? '' %></span>
+              </div>
+
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="page-location"><%- (__("Location")) ?? '' %></label>
+                <div class="input w-full items-center gap-2">
+                  <span class="icon-[tabler--map-pin] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+                  <input type="text" class="grow js_geocomplete" id="page-location" name="location" value="<%- (L.spage?.["page_location"]) ?? '' %>" autocomplete="off">
+                </div>
+                <input type="hidden" name="latitude" data-geo="lat" value="<%- (L.spage?.["page_latitude"]) ?? '' %>">
+                <input type="hidden" name="longitude" data-geo="lng" value="<%- (L.spage?.["page_longitude"]) ?? '' %>">
+              </div>
+
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="page-country"><%- (__("Country")) ?? '' %></label>
+                <select class="hidden" multiple name="country[]" id="page-country" data-select='{ "placeholder": "<%- (__("Select Country")) ?? '' %>", "hasSearch": true, "searchPlaceholder": "<%- (__("Search")) ?? '' %>", "searchClasses": "input", "searchWrapperClasses": "sticky top-0 z-1 bg-base-100 p-2", "toggleTag": "<button type=\"button\" aria-expanded=\"false\"></button>", "toggleClasses": "advance-select-toggle", "dropdownClasses": "advance-select-menu z-50 max-h-60 [clip-path:inset(0_round_var(--radius-box))] overflow-y-auto pt-0 opacity-0 transition-opacity duration-300 select-opened:opacity-100", "optionClasses": "advance-select-option selected:select-active", "optionTemplate": "<div class=\"flex w-full items-center justify-between\"><span data-title></span><span class=\"icon-[tabler--check] hidden size-4 shrink-0 text-primary selected:block\"></span></div>", "extraMarkup": "<span class=\"icon-[tabler--caret-up-down] pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-base-content/60\"></span>" }'>
+                  <% { const __entries_2 = _each(L.countries); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.country = __v_2;  L.__loop_country = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+                    <option value="<%- (L.country?.["country_id"]) ?? '' %>" <% if (in_array(L.country?.["country_id"], explode(",", L.spage?.["page_country"]))) { %>selected<% } %>><%- (L.country?.["country_name_with_flag"]) ?? '' %></option>
+                  <% } } } %>
+                </select>
+              </div>
+
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="page-language"><%- (__("Language")) ?? '' %></label>
+                <select class="select w-full" id="page-language" name="language">
+                  <option value="none"><%- (__("Select Language")) ?? '' %></option>
+                  <% { const __entries_3 = _each(L.languages); if (__entries_3.length > 0) { for (let __idx_3 = 0; __idx_3 < __entries_3.length; __idx_3++) { const [__k_3, __v_3] = __entries_3[__idx_3]; L.language = __v_3;  L.__loop_language = { index: __idx_3, iteration: __idx_3 + 1, first: __idx_3 === 0, last: __idx_3 === __entries_3.length - 1, total: __entries_3.length, key: __k_3 }; %>
+                    <option value="<%- (L.language?.["language_id"]) ?? '' %>" <% if (L.spage?.["page_language"] == L.language?.["language_id"]) { %>selected<% } %>><%- (L.language?.["title"]) ?? '' %></option>
+                  <% } } } %>
+                </select>
+              </div>
+            </div>
+
+            <div class="w-full">
+              <label class="label-text mb-1.5 block" for="page-description"><%- (__("About")) ?? '' %></label>
+              <textarea class="textarea w-full" id="page-description" name="description" rows="4" dir="auto"><%- (L.spage?.["page_description"]) ?? '' %></textarea>
+            </div>
+
+            <% if (L.custom_fields?.["basic"]) { %>
+              <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields?.["basic"]), "_registration": (false) }) %>
+            <% } %>
+
+            <!-- error -->
+            <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+            <!-- error -->
+          </div>
+          <div class="card-footer flex justify-end gap-3 border-t border-base-300 pt-6">
+            <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Save Changes")) ?? '' %></button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card rounded-3xl border border-base-300 bg-base-100 shadow-none">
+        <form class="js_ajax-forms" data-url="modules/create.php?type=page&do=edit&edit=action&id=<%- (L.spage?.["page_id"]) ?? '' %>">
+          <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--click]"), "_title": (__("Action Button")) }) %>
+          <div class="card-body gap-6 pt-6">
+            <div class="grid gap-6 sm:grid-cols-2">
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="page-action-text"><%- (__("Action Button Text")) ?? '' %></label>
+                <input type="text" class="input w-full" id="page-action-text" name="action_text" value="<%- (L.spage?.["page_action_text"]) ?? '' %>">
+              </div>
+
+              <div class="w-full">
+                <label class="label-text mb-1.5 block" for="page-action-url"><%- (__("Action Button URL")) ?? '' %></label>
+                <div class="input w-full items-center gap-2">
+                  <span class="icon-[tabler--link] size-5 shrink-0 text-base-content/50" aria-hidden="true"></span>
+                  <input type="text" class="grow" id="page-action-url" name="action_url" value="<%- (L.spage?.["page_action_url"]) ?? '' %>" placeholder="https://" dir="ltr">
+                </div>
+              </div>
+            </div>
+
+            <fieldset class="w-full">
+              <legend class="label-text mb-1.5 block"><%- (__("Action Button Color")) ?? '' %></legend>
+              <div class="flex flex-wrap gap-2">
+                <% { const __entries_4 = _each(["light", "primary", "success", "info", "warning", "danger"]); if (__entries_4.length > 0) { for (let __idx_4 = 0; __idx_4 < __entries_4.length; __idx_4++) { const [__k_4, __v_4] = __entries_4[__idx_4]; L._color = __v_4;  L.__loop__color = { index: __idx_4, iteration: __idx_4 + 1, first: __idx_4 === 0, last: __idx_4 === __entries_4.length - 1, total: __entries_4.length, key: __k_4 }; %>
+                  <label class="cursor-pointer">
+                    <input type="radio" class="peer sr-only" name="action_color" value="<%- (L._color) ?? '' %>" <% if (L.spage?.["page_action_color"] == L._color) { %>checked<% } %>>
+                    <span class="inline-flex min-h-10 items-center rounded-xl border-2 border-transparent px-3 text-sm font-medium peer-checked:border-primary peer-focus-visible:outline-2 peer-focus-visible:outline-primary <% if (L._color == "danger") { %>bg-error/15 text-error<% } else if (L._color == "light") { %>bg-base-200<% } else if (L._color == "primary") { %>bg-primary/15 text-primary<% } else if (L._color == "success") { %>bg-success/15 text-success<% } else if (L._color == "info") { %>bg-info/15 text-info<% } else { %>bg-warning/15 text-warning<% } %>"><%- (_mod(L._color, "capitalize")) ?? '' %></span>
+                  </label>
+                <% } } } %>
+              </div>
+            </fieldset>
+
+            <!-- error -->
+            <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+            <!-- error -->
+          </div>
+          <div class="card-footer flex justify-end gap-3 border-t border-base-300 pt-6">
+            <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Save Changes")) ?? '' %></button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card rounded-3xl border border-base-300 bg-base-100 shadow-none">
+        <form class="js_ajax-forms" data-url="modules/create.php?type=page&do=edit&edit=social&id=<%- (L.spage?.["page_id"]) ?? '' %>">
+          <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--share]"), "_title": (__("Social Links")) }) %>
+          <div class="card-body gap-6 pt-6">
+            <%- _inc("__social_links_inputs.tpl", { "_values": (L.spage?.["social_links_values"]), "_id_prefix": ("page-") }) %>
+
+            <!-- error -->
+            <div class="alert alert-error alert-danger hidden items-center" role="alert"></div>
+            <!-- error -->
+          </div>
+          <div class="card-footer flex justify-end gap-3 border-t border-base-300 pt-6">
+            <button type="submit" class="heroui button button--primary w-full sm:w-auto rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Save Changes")) ?? '' %></button>
+          </div>
+        </form>
+      </div>
+    <% } else if (L.sub_view == "admins") { %>
+      <div class="card rounded-3xl border border-base-300 bg-base-100 shadow-none">
+        <div class="card-header flex flex-wrap items-center gap-3 border-b border-base-300">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-base-content" aria-hidden="true">
+            <span class="icon-[tabler--user-shield] size-5"></span>
+          </span>
+          <div class="min-w-0 grow">
+            <h2 class="card-title text-lg"><%- (__("Admins")) ?? '' %></h2>
+          </div>
+          <span class="badge badge-soft rounded-full ms-auto shrink-0"><%- (L.spage?.["page_admins_count"]) ?? '' %></span>
+        </div>
+        <div class="card-body gap-6 pt-6">
+          <% if (L.spage?.["page_admins"]) { %>
+            <div class="flex flex-col gap-3">
+              <ul class="flex flex-col gap-1">
+                <% { const __entries_5 = _each(L.spage?.["page_admins"]); if (__entries_5.length > 0) { for (let __idx_5 = 0; __idx_5 < __entries_5.length; __idx_5++) { const [__k_5, __v_5] = __entries_5[__idx_5]; L._user = __v_5;  L.__loop__user = { index: __idx_5, iteration: __idx_5 + 1, first: __idx_5 === 0, last: __idx_5 === __entries_5.length - 1, total: __entries_5.length, key: __k_5 }; %>
+                  <%- _inc("__feeds_user.tpl", { "_tpl": ("list"), "_connection": (L._user?.["connection"]) }) %>
+                <% } } } %>
+              </ul>
+
+              <!-- see-more -->
+              <% if (L.spage?.["page_admins_count"] >= L.system?.["max_results_even"]) { %>
+                <div class="see-more js_see-more flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="page_admins" data-id="<%- (L.spage?.["page_id"]) ?? '' %>">
+                  <span><%- (__("See More")) ?? '' %></span>
+                  <div class="loading loading-spinner loading-sm hidden"></div>
+                </div>
+              <% } %>
+              <!-- see-more -->
+            </div>
+          <% } else { %>
+            <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--users]") }) %>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="card rounded-3xl border border-base-300 bg-base-100 shadow-none">
+        <div class="card-header flex flex-wrap items-center gap-3 border-b border-base-300">
+          <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-base-200 text-base-content" aria-hidden="true">
+            <span class="icon-[tabler--users] size-5"></span>
+          </span>
+          <div class="min-w-0 grow">
+            <h2 class="card-title text-lg"><%- (__("All Members")) ?? '' %></h2>
+          </div>
+          <span class="badge badge-soft rounded-full ms-auto shrink-0"><%- (L.spage?.["page_likes"]) ?? '' %></span>
+        </div>
+        <div class="card-body gap-6 pt-6">
+          <% if (L.spage?.["page_likes"] > 0) { %>
+            <div class="flex flex-col gap-3">
+              <ul class="flex flex-col gap-1">
+                <% { const __entries_6 = _each(L.spage?.["members"]); if (__entries_6.length > 0) { for (let __idx_6 = 0; __idx_6 < __entries_6.length; __idx_6++) { const [__k_6, __v_6] = __entries_6[__idx_6]; L._user = __v_6;  L.__loop__user = { index: __idx_6, iteration: __idx_6 + 1, first: __idx_6 === 0, last: __idx_6 === __entries_6.length - 1, total: __entries_6.length, key: __k_6 }; %>
+                  <%- _inc("__feeds_user.tpl", { "_tpl": ("list"), "_connection": (L._user?.["connection"]) }) %>
+                <% } } } %>
+              </ul>
+
+              <!-- see-more -->
+              <% if (L.spage?.["page_likes"] >= L.system?.["max_results_even"]) { %>
+                <div class="see-more js_see-more flex cursor-pointer items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 py-3 text-sm font-semibold transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary" data-get="page_members" data-id="<%- (L.spage?.["page_id"]) ?? '' %>">
+                  <span><%- (__("See More")) ?? '' %></span>
+                  <div class="loading loading-spinner loading-sm hidden"></div>
+                </div>
+              <% } %>
+              <!-- see-more -->
+            </div>
+          <% } else { %>
+            <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--users]") }) %>
+          <% } %>
+        </div>
+      </div>
+    <% } else if (L.sub_view == "messages") { %>
+      <%- _inc("__page_settings_messages.tpl", {}) %>
+    <% } else if (L.sub_view == "monetization") { %>
+      <%- _inc("__page_settings_monetization.tpl", {}) %>
+    <% } else if (L.sub_view == "verification") { %>
+      <%- _inc("__page_settings_verification.tpl", {}) %>
+    <% } else if (L.sub_view == "delete") { %>
+      <div class="card rounded-3xl border border-base-300 bg-base-100 shadow-none">
+        <%- _inc("__settings_card_header.tpl", { "_icon": ("icon-[tabler--trash]"), "_title": (__("Delete Page")) }) %>
+        <div class="card-body gap-6 pt-6">
+          <!-- danger zone -->
+          <div class="flex flex-col gap-4 rounded-xl border border-error/30 bg-error/5 p-4 sm:flex-row sm:items-center sm:p-5">
+            <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-error/10 text-error" aria-hidden="true">
+              <span class="icon-[tabler--alert-triangle] size-5"></span>
+            </span>
+            <div class="min-w-0 grow">
+              <div class="text-sm font-semibold text-error"><%- (__("Delete Page")) ?? '' %></div>
+              <p class="mt-0.5 text-sm text-base-content/70"><%- (__("Once you delete your page you will no longer can access it again")) ?? '' %></p>
+            </div>
+            <button type="button" class="heroui button button--danger w-full shrink-0 sm:w-auto js_delete-page rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" data-id="<%- (L.spage?.["page_id"]) ?? '' %>">
+              <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span>
+              <%- (__("Delete Page")) ?? '' %>
+            </button>
+          </div>
+          <!-- danger zone -->
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>
+<!-- page settings -->

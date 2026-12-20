@@ -1,0 +1,67 @@
+<section class="admin-settings-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-coinpayments-title">
+  <header class="admin-settings-heading grid gap-1.5">
+    <h1 id="admin-coinpayments-title" class="text-2xl font-semibold"><%- (__("CoinPayments & Alternative Gateways")) ?? '' %></h1>
+    <p class="text-base-content/60 text-sm"><%- (__("Configure optional cryptocurrency (CoinPayments), PayPal, and Stripe gateway credentials alongside Paystack.")) ?? '' %></p>
+  </header>
+
+  <form class="js_ajax-forms card border border-base-300 bg-base-100 p-6 shadow-none flex flex-col gap-5 max-w-4xl" data-url="admin/coinpayments.php">
+    <label class="flex items-center justify-between gap-4">
+      <div>
+        <div class="text-sm font-semibold"><%- (__("Enable CoinPayments (Crypto)")) ?? '' %></div>
+        <div class="text-xs text-base-content/60"><%- (__("Accept BTC, ETH, USDT, and supported crypto payments.")) ?? '' %></div>
+      </div>
+      <input type="hidden" name="coinpayments_enabled" value="off">
+      <input type="checkbox" class="switch switch-primary" name="coinpayments_enabled" value="on" <% if (L.system?.["coinpayments_enabled"]) { %>checked<% } %>>
+    </label>
+    <div class="grid gap-4 md:grid-cols-2">
+      <div>
+        <label class="label-text mb-1.5 block"><%- (__("CoinPayments Merchant ID")) ?? '' %></label>
+        <input type="text" class="input w-full [--border:1px]" name="coinpayments_merchant_id" value="<%- L.system?.coinpayments_merchant_id || '' %>">
+      </div>
+      <div>
+        <label class="label-text mb-1.5 block"><%- (__("CoinPayments IPN Secret")) ?? '' %></label>
+        <input type="password" class="input w-full [--border:1px]" name="coinpayments_ipn_secret" value="" placeholder="••••••••">
+      </div>
+    </div>
+
+    <div class="border-t border-base-300 pt-4 grid gap-4">
+      <label class="flex items-center justify-between gap-4">
+        <span class="text-sm font-semibold"><%- (__("Enable PayPal")) ?? '' %></span>
+        <input type="hidden" name="paypal_enabled" value="off">
+        <input type="checkbox" class="switch switch-primary" name="paypal_enabled" value="on" <% if (L.system?.["paypal_enabled"]) { %>checked<% } %>>
+      </label>
+      <div class="grid gap-4 md:grid-cols-2">
+        <div>
+          <label class="label-text mb-1.5 block"><%- (__("PayPal Client ID")) ?? '' %></label>
+          <input type="text" class="input w-full [--border:1px]" name="paypal_id" value="<%- L.system?.paypal_id || '' %>">
+        </div>
+        <div>
+          <label class="label-text mb-1.5 block"><%- (__("PayPal Secret")) ?? '' %></label>
+          <input type="password" class="input w-full [--border:1px]" name="paypal_secret" value="" placeholder="••••••••">
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-base-300 pt-4 grid gap-4">
+      <label class="flex items-center justify-between gap-4">
+        <span class="text-sm font-semibold"><%- (__("Enable Stripe Cards")) ?? '' %></span>
+        <input type="hidden" name="creditcard_enabled" value="off">
+        <input type="checkbox" class="switch switch-primary" name="creditcard_enabled" value="on" <% if (L.system?.["creditcard_enabled"]) { %>checked<% } %>>
+      </label>
+      <div class="grid gap-4 md:grid-cols-2">
+        <div>
+          <label class="label-text mb-1.5 block"><%- (__("Stripe Publishable Key")) ?? '' %></label>
+          <input type="text" class="input w-full [--border:1px]" name="stripe_live_publishable" value="<%- L.system?.stripe_live_publishable || '' %>">
+        </div>
+        <div>
+          <label class="label-text mb-1.5 block"><%- (__("Stripe Secret Key")) ?? '' %></label>
+          <input type="password" class="input w-full [--border:1px]" name="stripe_live_secret" value="" placeholder="••••••••">
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-soft alert-error alert-danger hidden"></div>
+    <div class="alert alert-soft alert-success hidden"></div>
+    <div class="flex justify-end"><button type="submit" class="btn btn-primary"><%- (__("Save Changes")) ?? '' %></button></div>
+  </form>
+</section>

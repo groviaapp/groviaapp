@@ -1,0 +1,15 @@
+<%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--gift]"), "_title": (__("Friends' Birthdays")) }) %>
+<div class="modal__body flex flex-col gap-4">
+  <% if (L.birthdays) { %>
+    <ul class="flex flex-col divide-y divide-base-300">
+      <% { const __entries_1 = _each(L.birthdays); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._birthday = __v_1;  L.__loop__birthday = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <%- _inc("__birthday_user.tpl", { "_birthday_type": ("today") }) %>
+      <% } } } %>
+    </ul>
+  <% } else { %>
+    <%- _inc("_no_data.tpl", { "_empty_compact": (true), "_empty_icon": ("icon-[tabler--cake]"), "_empty_title": (__("No birthdays today")) }) %>
+  <% } %>
+</div>
+<div class="modal__footer">
+  <a class="heroui button button--tertiary button--full-width" href="<%- (L.system?.["system_url"]) ?? '' %>/birthdays"><%- (__("See Upcoming Birthdays")) ?? '' %></a>
+</div>

@@ -1,0 +1,347 @@
+<%
+  const _chats = typeof navConversations !== 'undefined' && Array.isArray(navConversations) ? navConversations : [];
+  const _contacts = typeof navContacts !== 'undefined' && Array.isArray(navContacts) ? navContacts : [];
+  const _hideFab = typeof hideChatFab !== 'undefined' && hideChatFab;
+%>
+<!-- Main Chat START -->
+<div class="<%= _hideFab ? '' : 'd-none d-lg-block' %>">
+    <% if (!_hideFab) { %>
+    <a aria-controls="offcanvasChat" class="icon-md btn btn-primary position-fixed end-0 bottom-0 me-5 mb-5"
+       data-bs-toggle="offcanvas" href="#offcanvasChat" role="button" title="Messaging">
+        <i class="bi bi-chat-left-text-fill"></i>
+    </a>
+    <!-- Chat sidebar START -->
+    <div class="offcanvas offcanvas-end" data-bs-backdrop="false" data-bs-scroll="true" id="offcanvasChat" tabindex="-1">
+        <div class="offcanvas-header d-flex justify-content-between">
+            <h5 class="offcanvas-title">Messaging</h5>
+            <div class="d-flex">
+                <a class="btn btn-secondary-soft-hover py-1 px-2 js-open-new-chat-compose" href="#" title="New message">
+                    <i class="bi bi-pencil-square"></i>
+                </a>
+                <div class="dropdown">
+                    <a aria-expanded="false" class="btn btn-secondary-soft-hover py-1 px-2" data-bs-toggle="dropdown" href="#" id="chatAction">
+                        <i class="bi bi-three-dots"></i>
+                    </a>
+                    <ul aria-labelledby="chatAction" class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item js-mark-all-read" href="#"><i class="bi bi-check-square fa-fw pe-2"></i>Mark all as read</a></li>
+                        <li><a class="dropdown-item" href="/settings#nav-setting-tab-5"><i class="bi bi-gear fa-fw pe-2"></i>Chat setting</a></li>
+                        <li><a class="dropdown-item" href="/settings#nav-setting-tab-2"><i class="bi bi-bell fa-fw pe-2"></i>Notification setting</a></li>
+                        <li><a class="dropdown-item" href="/settings#nav-setting-tab-3"><i class="bi bi-slash-circle fa-fw pe-2"></i>Block setting</a></li>
+                        <li><hr class="dropdown-divider"/></li>
+                        <li><a class="dropdown-item js-open-group-compose" href="#"><i class="bi bi-people fa-fw pe-2"></i>Create a group chat</a></li>
+                    </ul>
+                </div>
+                <a aria-label="Close" class="btn btn-secondary-soft-hover py-1 px-2" data-bs-dismiss="offcanvas" href="#">
+                    <i class="fa-solid fa-xmark"></i>
+                </a>
+            </div>
+        </div>
+        <div class="offcanvas-body pt-0 custom-scrollbar">
+            <form class="rounded position-relative mb-2" onsubmit="return false;">
+                <input aria-label="Search" id="drawerChatSearch" class="form-control ps-5 bg-light" placeholder="Search..." type="search"/>
+                <button class="btn bg-transparent px-3 py-0 position-absolute top-50 start-0 translate-middle-y" type="button"><i class="bi bi-search fs-5"></i></button>
+            </form>
+            <ul class="list-unstyled" id="drawerChatList">
+                <% if (_chats.length === 0) { %>
+                    <li class="mt-3 text-center small text-secondary">No conversations yet. Click <i class="bi bi-pencil-square"></i> above to start one.</li>
+                <% } else { %>
+                    <% _chats.filter(c => !c.isArchived).forEach(function(conv) {
+                         const others = Array.isArray(conv.others) ? conv.others : [];
+                         const peer = others[0] || {};
+                         const count = others.length;
+                    %>
+                    <li class="mt-3 hstack gap-3 align-items-center position-relative overflow-hidden js-open-chat-toast"
+                        data-conversation-id="<%= conv._id %>"
+                        data-title="<%= conv.displayTitle %>"
+                        data-avatar="<%= peer.avatarUrl || '/images/avatar/placeholder.jpg' %>"
+                        data-peer-id="<%= count === 1 ? (peer._id || '') : '' %>"
+                        data-peer-username="<%= count === 1 ? (peer.username || '') : '' %>"
+                        data-is-online="<%= peer.isOnline ? '1' : '0' %>"
+                        data-has-story="<%= peer.hasUnviewedStory ? '1' : '0' %>"
+                        data-is-unread="<%= conv.isUnread ? '1' : '0' %>"
+                        data-is-muted="<%= conv.isMuted ? '1' : '0' %>"
+                        data-search-title="<%= conv.displayTitle.toLowerCase() %>"
+                        style="cursor:pointer;">
+                        <% if (count >= 4) { %>
+                        <div class="avatar flex-shrink-0">
+                            <ul class="avatar-group avatar-group-four">
+                                <% others.slice(0, 4).forEach(function(o) { %>
+                                <li class="avatar avatar-xxs"><img alt="avatar" class="avatar-img rounded-circle" src="<%= o.avatarUrl || '/images/avatar/placeholder.jpg' %>"/></li>
+                                <% }) %>
+                            </ul>
+                        </div>
+                        <% } else if (count === 3) { %>
+                        <div class="avatar flex-shrink-0">
+                            <ul class="avatar-group avatar-group-three">
+                                <% others.forEach(function(o) { %>
+                                <li class="avatar avatar-xs"><img alt="avatar" class="avatar-img rounded-circle" src="<%= o.avatarUrl || '/images/avatar/01.jpg' %>"/></li>
+                                <% }) %>
+                            </ul>
+                        </div>
+                        <% } else if (count === 2) { %>
+                        <div class="avatar flex-shrink-0">
+                            <ul class="avatar-group avatar-group-two">
+                                <% others.forEach(function(o) { %>
+                                <li class="avatar avatar-xs"><img alt="avatar" class="avatar-img rounded-circle" src="<%= o.avatarUrl || '/images/avatar/01.jpg' %>"/></li>
+                                <% }) %>
+                            </ul>
+                        </div>
+                        <% } else { %>
+                        <div class="avatar <%= peer.hasUnviewedStory ? 'avatar-story ' : '' %><%= peer.isOnline ? 'status-online' : 'status-offline' %> js-presence-dot" data-user-id="<%= peer._id || '' %>">
+                            <img alt="" class="avatar-img rounded-circle" src="<%= peer.avatarUrl || '/images/avatar/placeholder.jpg' %>"/>
+                        </div>
+                        <% } %>
+                        <div class="flex-grow-1 overflow-hidden" style="min-width: 0;">
+                            <a class="h6 mb-0 stretched-link d-block text-truncate" href="#!"><%= conv.displayTitle %></a>
+                            <div class="small text-secondary text-truncate"><%= conv.lastMessageText || 'Start chatting' %></div>
+                        </div>
+                        <div class="small ms-auto text-nowrap">
+                            <% if (conv.isUnread) { %><i class="bi bi-dot text-primary fs-4"></i><% } %>
+                            <%= timeAgo(conv.lastMessageAt) %>
+                        </div>
+                    </li>
+                    <% }) %>
+                <% } %>
+                <li class="mt-3 d-grid">
+                    <a class="btn btn-primary-soft" href="/messaging">See all in messaging</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <% } %>
+
+    <!-- Floating Chat Toasts START -->
+    <div aria-atomic="true" aria-live="polite" class="position-relative">
+        <div class="<%= _hideFab ? 'toast-container chat-widget-container position-fixed bottom-0 end-0 p-3 d-flex gap-3 align-items-end' : 'toast-container chat-widget-container toast-chat d-flex gap-3 align-items-end' %>" style="z-index: 1060;">
+            <!-- Active Conversation Chat Toast -->
+            <div aria-atomic="true" aria-live="assertive" class="toast mb-0 bg-mode" data-bs-autohide="false" id="chatToast" role="alert">
+                <div class="toast-header bg-mode">
+                    <div class="d-flex justify-content-between align-items-center w-100">
+                        <div class="d-flex">
+                            <div class="flex-shrink-0 avatar me-2">
+                                <img alt="" id="chatToastAvatar" class="avatar-img rounded-circle" src="/images/avatar/placeholder.jpg"/>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0 mt-1" id="chatToastTitle">Chat</h6>
+                                <div class="small text-secondary" id="chatToastStatus">Active</div>
+                            </div>
+                        </div>
+                        <div class="d-flex">
+                            <div class="dropdown">
+                                <a aria-expanded="false" class="btn btn-secondary-soft-hover py-1 px-2" data-bs-auto-close="outside" data-bs-toggle="dropdown" href="#" id="chatToastActionsDropdown"><i class="bi bi-three-dots-vertical"></i></a>
+                                <ul aria-labelledby="chatToastActionsDropdown" class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item js-toast-call" data-kind="video" href="#"><i class="bi bi-camera-video me-2 fw-icon"></i>Video call</a></li>
+                                    <li><a class="dropdown-item js-toast-call" data-kind="audio" href="#"><i class="bi bi-telephone me-2 fw-icon"></i>Audio call</a></li>
+                                    <li><a class="dropdown-item js-toast-conv-action" data-action="delete" href="#"><i class="bi bi-trash me-2 fw-icon"></i>Delete</a></li>
+                                    <li><a class="dropdown-item js-toast-conv-action" data-action="mark_unread" href="#"><i class="bi bi-chat-square-text me-2 fw-icon"></i>Mark as unread</a></li>
+                                    <li><a class="dropdown-item js-toast-conv-action" data-action="mute" href="#"><i class="bi bi-volume-up me-2 fw-icon"></i>Muted</a></li>
+                                    <li><a class="dropdown-item js-toast-conv-action" data-action="archive" href="#"><i class="bi bi-archive me-2 fw-icon"></i>Archive</a></li>
+                                    <li><hr class="dropdown-divider"/></li>
+                                    <li><a class="dropdown-item js-toast-report" href="#"><i class="bi bi-flag me-2 fw-icon"></i>Report</a></li>
+                                </ul>
+                            </div>
+                            <a aria-controls="collapseChat" aria-expanded="true" class="btn btn-secondary-soft-hover py-1 px-2" data-bs-toggle="collapse" href="#collapseChat"><i class="bi bi-dash-lg"></i></a>
+                            <button aria-label="Close" class="btn btn-secondary-soft-hover py-1 px-2" data-bs-dismiss="toast" type="button"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="toast-body collapse show" id="collapseChat">
+                    <div class="d-flex flex-column">
+                        <div id="chatToastMessages" style="height: 200px; overflow-y: auto;"></div>
+                        <div id="chatToastTyping" class="d-none my-1">
+                            <div class="d-inline-flex bg-light text-secondary p-2 rounded-2">
+                                <div class="typing d-flex align-items-center"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                            </div>
+                        </div>
+                        <div id="chatToastAttachmentPreview" class="small text-primary mt-1 d-none"></div>
+                        <div class="mt-auto pt-2 border-top">
+                            <form id="chatToastForm" class="d-flex align-items-end gap-2">
+                                <input type="hidden" id="chatToastConvId"/>
+                                <input type="hidden" id="chatToastPeerId"/>
+                                <div class="d-flex align-items-center gap-1 flex-shrink-0 pb-1">
+                                    <div class="dropup">
+                                        <button class="btn btn-sm btn-light rounded-circle icon-xs p-0 d-flex align-items-center justify-content-center text-warning" type="button" data-bs-toggle="dropdown" title="Emoji"><i class="fa-solid fa-face-smile"></i></button>
+                                        <div class="dropdown-menu p-2 shadow-sm">
+                                            <div class="d-flex flex-wrap gap-1" style="min-width: 170px;">
+                                                <% ['😊','👍','❤️','🔥','😂','🎉','🙌','😍','🙏'].forEach(function(em) { %>
+                                                <button type="button" class="btn btn-sm btn-light p-1 js-insert-emoji" data-target="#chatToastInput" data-emoji="<%= em %>"><%= em %></button>
+                                                <% }) %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <% const _chatWidgetAccept = (typeof chatUploadConfig !== 'undefined' && chatUploadConfig.allowOtherFileTypes) ? 'image/*,video/mp4,video/webm,audio/*,.pdf,.txt,.zip' : 'image/*'; %>
+                                    <label class="btn btn-sm btn-light rounded-circle icon-xs p-0 d-flex align-items-center justify-content-center text-secondary mb-0" title="<%= (typeof chatUploadConfig !== 'undefined' && chatUploadConfig.allowOtherFileTypes) ? 'Attach file' : 'Attach image' %>" style="cursor:pointer;">
+                                        <i class="fa-solid fa-paperclip"></i>
+                                        <input type="file" id="chatToastFileInput" accept="<%= _chatWidgetAccept %>" hidden/>
+                                    </label>
+                                </div>
+                                <textarea id="chatToastInput" class="form-control form-control-sm rounded-pill px-3 py-1 flex-grow-1 mb-0" data-autoresize="" placeholder="Type a message..." rows="1" style="resize: none; min-width: 0;"></textarea>
+                                <button class="btn btn-sm btn-primary rounded-circle icon-sm p-0 d-flex align-items-center justify-content-center flex-shrink-0" type="submit" aria-label="Send message" title="Send"><i class="fa-solid fa-paper-plane"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Message / Member Selection Floating Compose Toast (Matches reference messaging UI) -->
+            <div aria-atomic="true" aria-live="assertive" class="toast mb-0 bg-mode" data-bs-autohide="false" id="chatToastCompose" role="alert">
+                <div class="toast-header bg-mode d-flex justify-content-between">
+                    <h6 class="mb-0" id="chatComposeHeading">New message</h6>
+                    <button aria-label="Close" class="btn btn-secondary-soft-hover py-1 px-2" data-bs-dismiss="toast" type="button"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="toast-body collapse show" id="collapseChatCompose">
+                    <form id="chatComposeForm">
+                        <div class="input-group mb-3">
+                            <span class="input-group-text border-0">To</span>
+                            <input id="newChatMemberSearch" class="form-control" placeholder="Type a name or multiple names" type="text" autocomplete="off"/>
+                        </div>
+                        <div class="h-200px overflow-y-auto custom-scrollbar mb-3">
+                            <div id="newChatSelectedChips" class="d-flex flex-wrap gap-1 mb-2 empty-d-none"></div>
+                            <div id="newChatGroupTitleWrap" class="mb-2 d-none">
+                                <input type="text" id="newChatGroupTitle" class="form-control form-control-sm" placeholder="Group chat name (optional)"/>
+                            </div>
+                            <div id="newChatMemberDropdown" class="list-group list-group-flush">
+                                <% _contacts.forEach(function(mc) {
+                                     const mname = [mc.firstName, mc.lastName].filter(Boolean).join(' ');
+                                %>
+                                <button type="button" class="list-group-item list-group-item-action border-0 d-flex align-items-center gap-2 rounded py-2 px-2 js-pick-chat-member"
+                                        data-user-id="<%= mc._id %>"
+                                        data-name="<%= mname %>"
+                                        data-avatar="<%= mc.avatarUrl || '/images/avatar/01.jpg' %>"
+                                        data-search="<%= (mname + ' ' + mc.username).toLowerCase() %>">
+                                    <img src="<%= mc.avatarUrl || '/images/avatar/01.jpg' %>" alt="" class="avatar-img rounded-circle" style="width:30px;height:30px;object-fit:cover;"/>
+                                    <span class="fw-semibold text-truncate" style="font-size:0.95rem;"><%= mname %><% if (isVerifiedUser(mc)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %></span>
+                                    <span class="small text-secondary ms-auto">@<%= mc.username %></span>
+                                </button>
+                                <% }) %>
+                            </div>
+                        </div>
+                        <div id="newChatAttachPreview" class="small text-primary mb-1 d-none"></div>
+                        <div class="d-flex align-items-end gap-2 pt-1 border-top">
+                            <div class="d-flex align-items-center gap-1 flex-shrink-0 pb-1">
+                                <div class="dropup">
+                                    <button class="btn btn-sm btn-light rounded-circle icon-xs p-0 d-flex align-items-center justify-content-center text-warning" type="button" data-bs-toggle="dropdown" title="Emoji"><i class="fa-solid fa-face-smile"></i></button>
+                                    <div class="dropdown-menu p-2 shadow-sm">
+                                        <div class="d-flex flex-wrap gap-1" style="min-width: 170px;">
+                                            <% ['😊','👍','❤️','🔥','😂','🎉','🙌','🙏'].forEach(function(em) { %>
+                                            <button type="button" class="btn btn-sm btn-light p-1 js-insert-emoji" data-target="#newChatMessageInput" data-emoji="<%= em %>"><%= em %></button>
+                                            <% }) %>
+                                        </div>
+                                    </div>
+                                </div>
+                                <label class="btn btn-sm btn-light rounded-circle icon-xs p-0 d-flex align-items-center justify-content-center text-secondary mb-0" title="<%= (typeof chatUploadConfig !== 'undefined' && chatUploadConfig.allowOtherFileTypes) ? 'Attach file' : 'Attach image' %>" style="cursor:pointer;">
+                                    <i class="fa-solid fa-paperclip"></i>
+                                    <input type="file" id="newChatFileInput" accept="<%= _chatWidgetAccept %>" hidden/>
+                                </label>
+                            </div>
+                            <textarea id="newChatMessageInput" class="form-control form-control-sm rounded-pill px-3 py-1 mb-0 flex-grow-1" data-autoresize="" placeholder="Type a message..." rows="1" spellcheck="false" style="resize: none; min-width: 0;"></textarea>
+                            <button class="btn btn-sm btn-primary rounded-circle icon-sm p-0 d-flex align-items-center justify-content-center flex-shrink-0" type="submit" aria-label="Send message" title="Send"><i class="fa-solid fa-paper-plane"></i></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Floating Chat Toasts END -->
+
+    <!-- WebRTC Incoming Call Modal START -->
+    <div class="modal fade" id="modalIncomingCall" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content text-center">
+          <div class="modal-body p-4">
+            <div class="avatar avatar-xl mx-auto mb-3 status-online">
+              <img id="incomingCallAvatar" src="/images/avatar/placeholder.jpg" alt="" class="avatar-img rounded-circle"/>
+            </div>
+            <h5 class="mb-1" id="incomingCallName">Incoming Call</h5>
+            <p class="small text-secondary mb-1" id="incomingCallConvLabel"></p>
+            <p class="small text-primary mb-4" id="incomingCallTypeLabel">Voice call...</p>
+            <div class="d-flex justify-content-center gap-3">
+              <button type="button" class="btn btn-danger rounded-circle icon-lg js-webrtc-decline" title="Decline">
+                <i class="bi bi-telephone-x-fill"></i>
+              </button>
+              <button type="button" class="btn btn-success rounded-circle icon-lg js-webrtc-accept" title="Accept & Join">
+                <i class="bi bi-telephone-fill"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- WebRTC Incoming Call Modal END -->
+
+    <!-- WebRTC Active Call Modal START -->
+    <div class="modal fade" id="modalActiveCall" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-md-down" id="modalActiveCallDialog">
+        <div class="modal-content d-flex flex-column h-100">
+          <div class="modal-header border-0 pb-2 flex-shrink-0">
+            <div class="d-flex align-items-center gap-2 overflow-hidden">
+              <div class="avatar avatar-sm flex-shrink-0 d-none" id="activeCallHeaderAvatarWrap">
+                <img id="activeCallPeerAvatar" src="/images/avatar/placeholder.jpg" alt="" class="avatar-img rounded-circle"/>
+              </div>
+              <div class="overflow-hidden">
+                <h6 class="mb-0 fs-6 fw-semibold text-truncate" id="activeCallPeerName">In Call</h6>
+                <small class="text-secondary" id="callStatusText">Connecting...</small>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 ms-auto">
+              <button type="button" class="btn btn-sm btn-primary-soft js-webrtc-toggle-roster d-none" id="callRosterToggleBtn" title="Members &amp; Ring">
+                <i class="bi bi-people-fill me-1"></i><span id="callRosterCountBadge">1</span>
+              </button>
+              <button type="button" class="btn btn-sm btn-secondary-soft js-webrtc-toggle-expand d-none d-md-inline-flex" id="callExpandBtn" title="Expand / Minimize">
+                <i class="bi bi-arrows-fullscreen"></i>
+              </button>
+              <button type="button" class="btn-close js-webrtc-end" aria-label="End call"></button>
+            </div>
+          </div>
+          <div class="modal-body pt-1 flex-grow-1 d-flex flex-column overflow-hidden">
+            <div class="row g-3 flex-grow-1 h-100 m-0">
+              <div class="col-12 d-flex flex-column p-0 p-md-2" id="callStageCol">
+                <div id="callStageContainer" class="call-stage-shell position-relative bg-dark rounded overflow-hidden d-flex align-items-center justify-content-center p-2 p-md-3 flex-grow-1 w-100">
+                  <div id="callStageGrid" class="row g-2 g-md-3 w-100 h-100 justify-content-center align-items-center"></div>
+                  <div id="callRemoteAudioPool" class="d-none"></div>
+                  <audio id="localCallMonitorAudio" autoplay playsinline muted class="d-none"></audio>
+                  <!-- Local Self PIP (portrait-ratio friendly on mobile, mirrors camera, shows mic indicator) -->
+                  <div id="localCallWrap" class="call-local-pip position-absolute bottom-0 end-0 m-2 m-md-3 rounded overflow-hidden border border-2 border-light shadow bg-dark d-flex align-items-center justify-content-center" style="z-index: 8;">
+                    <video id="localCallVideo" autoplay muted playsinline class="w-100 h-100 object-fit-cover d-none" style="transform: scaleX(-1);"></video>
+                    <div id="localCallOffCard" class="w-100 h-100 d-flex flex-column align-items-center justify-content-center bg-dark bg-opacity-75 text-white p-2 text-center">
+                      <div class="avatar avatar-sm mb-1">
+                        <img id="localCallAvatar" src="<%= (typeof currentUser !== 'undefined' && currentUser && currentUser.avatarUrl) ? currentUser.avatarUrl : '/images/avatar/placeholder.jpg' %>" alt="" class="avatar-img rounded-circle"/>
+                      </div>
+                      <div class="small fw-semibold">You</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-4 d-none" id="callRosterCol">
+                <div class="card border h-100">
+                  <div class="card-header d-flex justify-content-between align-items-center py-2 px-3">
+                    <h6 class="mb-0 small fw-bold">Members</h6>
+                    <button type="button" class="btn btn-xs btn-primary-soft js-webrtc-ring-all" title="Ring all members not in call">
+                      <i class="bi bi-bell-fill me-1"></i>Ring all
+                    </button>
+                  </div>
+                  <ul class="list-group list-group-flush overflow-auto" id="callParticipantsRoster" style="max-height: 280px;"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-0 justify-content-center gap-3 pt-2 pb-3 flex-shrink-0">
+            <button type="button" class="btn btn-secondary-soft rounded-circle icon-md js-webrtc-toggle-mic" title="Mute / Unmute mic">
+              <i class="bi bi-mic-fill"></i>
+            </button>
+            <button type="button" class="btn btn-secondary-soft rounded-circle icon-md js-webrtc-toggle-cam" title="Turn camera on / off">
+              <i class="bi bi-camera-video-fill"></i>
+            </button>
+            <button type="button" class="btn btn-secondary-soft rounded-circle icon-md js-webrtc-toggle-monitor" id="callMonitorSelfBtn" title="Hear myself (mic monitor)">
+              <i class="bi bi-headphones"></i>
+            </button>
+            <button type="button" class="btn btn-danger rounded-circle icon-md js-webrtc-end" title="Leave / End call">
+              <i class="bi bi-telephone-x-fill"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- WebRTC Active Call Modal END -->
+</div>
+<!-- Main Chat END -->

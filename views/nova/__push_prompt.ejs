@@ -1,0 +1,65 @@
+<div class="js_push-prompt card hidden border border-base-300 bg-base-100 shadow-none" data-pwa="<% if (L.system?.["pwa_enabled"]) { %>1<% } else { %>0<% } %>" role="region" aria-label='<%- (__("Push Notifications")) ?? '' %>'>
+  <div class="card-body gap-0 p-4 sm:p-5">
+    <!-- ask -->
+    <div class="hidden flex-col gap-4 sm:flex-row sm:items-center [&:not(.hidden)]:flex" data-push-state="ask">
+      <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden="true">
+        <span class="icon-[tabler--bell-ringing] size-6"></span>
+      </span>
+      <div class="min-w-0 grow">
+        <h3 class="font-semibold"><%- (__("Turn on push notifications")) ?? '' %></h3>
+        <p class="mt-0.5 text-sm text-base-content/60"><%- (__("Get notified about new messages, comments and friend requests, even when this site is closed")) ?? '' %></p>
+      </div>
+      <div class="flex shrink-0 gap-2">
+        <button type="button" class="js_push-prompt-dismiss heroui button button--tertiary button--sm text-base-content rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Not Now")) ?? '' %></button>
+        <button type="button" class="js_push-prompt-enable heroui button button--primary button--sm rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Turn On")) ?? '' %></button>
+      </div>
+    </div>
+    <!-- ask -->
+
+    <!-- granted -->
+    <div class="hidden flex-col gap-4 sm:flex-row sm:items-center [&:not(.hidden)]:flex" data-push-state="granted">
+      <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-success/10 text-success" aria-hidden="true">
+        <span class="icon-[tabler--circle-check] size-6"></span>
+      </span>
+      <div class="min-w-0 grow">
+        <h3 class="font-semibold"><%- (__("Push notifications are on")) ?? '' %></h3>
+        <p class="mt-0.5 text-sm text-base-content/60"><%- (__("We sent a test notification to this device. You can choose what you get in your notifications settings")) ?? '' %></p>
+      </div>
+      <a class="heroui button button--tertiary button--sm shrink-0 text-base-content rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]" href="<%- (L.system?.["system_url"]) ?? '' %>/settings/notifications"><%- (__("Settings")) ?? '' %></a>
+    </div>
+    <!-- granted -->
+
+    <!-- blocked -->
+    <div class="hidden flex-col gap-4 sm:flex-row sm:items-start [&:not(.hidden)]:flex" data-push-state="blocked">
+      <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-warning/10 text-warning" aria-hidden="true">
+        <span class="icon-[tabler--bell-off] size-6"></span>
+      </span>
+      <div class="min-w-0 grow">
+        <h3 class="font-semibold"><%- (__("Notifications are blocked")) ?? '' %></h3>
+        <ol class="mt-1 list-decimal ps-5 text-sm text-base-content/60">
+          <li><%- (__("Click the lock icon next to the address bar")) ?? '' %></li>
+          <li><%- (__("Find Notifications and choose Allow")) ?? '' %></li>
+          <li><%- (__("Reload this page")) ?? '' %></li>
+        </ol>
+      </div>
+      <div class="flex shrink-0 gap-2">
+        <button type="button" class="js_push-prompt-dismiss heroui button button--tertiary button--sm text-base-content rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Not Now")) ?? '' %></button>
+        <button type="button" class="js_push-prompt-reload heroui button button--primary button--sm rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Reload")) ?? '' %></button>
+      </div>
+    </div>
+    <!-- blocked -->
+
+    <!-- ios -->
+    <div class="hidden flex-col gap-4 sm:flex-row sm:items-center [&:not(.hidden)]:flex" data-push-state="ios">
+      <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden="true">
+        <span class="icon-[tabler--device-mobile-share] size-6"></span>
+      </span>
+      <div class="min-w-0 grow">
+        <h3 class="font-semibold"><%- (__("Get notifications on your iPhone")) ?? '' %></h3>
+        <p class="mt-0.5 text-sm text-base-content/60"><%- (__("Tap the Share button, then Add to Home Screen. Open the site from your Home Screen to turn on notifications")) ?? '' %></p>
+      </div>
+      <button type="button" class="js_push-prompt-dismiss heroui button button--tertiary button--sm shrink-0 text-base-content rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]"><%- (__("Not Now")) ?? '' %></button>
+    </div>
+    <!-- ios -->
+  </div>
+</div>

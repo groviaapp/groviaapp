@@ -1,0 +1,192 @@
+<%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--tag]"), "_title": (__("Edit Offer")) }) %>
+<form class="js_ajax-forms" data-url="posts/edit.php">
+  <div class="modal__body flex flex-col gap-4">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <!-- discount type -->
+      <div class="w-full">
+        <label class="label-text mb-1.5 block" for="js_discount-type"><%- (__("Type")) ?? '' %></label>
+        <select class="select w-full [--border:1px]" id="js_discount-type" name="discount_type">
+          <option value="discount_percent" <% if (L.post?.["offer"]?.["discount_type"] == "discount_percent") { %>selected<% } %>><%- (__("Discount Percent")) ?? '' %></option>
+          <option value="discount_amount" <% if (L.post?.["offer"]?.["discount_type"] == "discount_amount") { %>selected<% } %>><%- (__("Discount Amount")) ?? '' %></option>
+          <option value="buy_get_discount" <% if (L.post?.["offer"]?.["discount_type"] == "buy_get_discount") { %>selected<% } %>><%- (__("Buy X Get Y Discount")) ?? '' %></option>
+          <option value="spend_get_off" <% if (L.post?.["offer"]?.["discount_type"] == "spend_get_off") { %>selected<% } %>><%- (__("Spend X Get Y Off")) ?? '' %></option>
+          <option value="free_shipping" <% if (L.post?.["offer"]?.["discount_type"] == "free_shipping") { %>selected<% } %>><%- (__("Free Shipping")) ?? '' %></option>
+        </select>
+      </div>
+      <!-- discount type -->
+      <!-- discount percent -->
+      <div id="js_discount-percent" class="w-full <% if (L.post?.["offer"]?.["discount_type"] !="discount_percent") { %>hidden<% } %>">
+        <label class="label-text mb-1.5 block" for="offer-editor-discount-percent"><%- (__("Discount Percent")) ?? '' %></label>
+        <select class="select w-full [--border:1px]" name="discount_percent" id="offer-editor-discount-percent">
+          <% { const __fStep_1 = (Number(1) || 1); const __fEnd_1 = (Number(99) || 0); for (L.i = Number(1) || 0; __fStep_1 > 0 ? L.i <= __fEnd_1 : L.i >= __fEnd_1; L.i += __fStep_1) { %>
+            <option value="<%- (L.i) ?? '' %>" <% if (L.post?.["offer"]?.["discount_percent"] == L.i) { %>selected<% } %>><%- (L.i) ?? '' %>%</option>
+          <% } } %>
+        </select>
+      </div>
+      <!-- discount percent -->
+      <!-- discount amount -->
+      <div id="js_discount-amount" class="w-full <% if (L.post?.["offer"]?.["discount_type"] !="discount_amount") { %>hidden<% } %>">
+        <span class="label-text mb-1.5 block"><%- (__("Discount Amount")) ?? '' %></span>
+        <div class="input w-full [--border:1px]">
+          <% if (L.system?.["system_currency_dir"] == "left") { %>
+            <span class="my-auto me-2 shrink-0 font-medium text-base-content/60"><%- (L.system?.["system_currency_symbol"]) ?? '' %></span>
+          <% } %>
+          <input name="discount_amount" type="text" class="grow" placeholder="0.00" value="<%- (L.post?.["offer"]?.["discount_amount"]) ?? '' %>">
+          <% if (L.system?.["system_currency_dir"] == "right") { %>
+            <span class="my-auto ms-2 shrink-0 font-medium text-base-content/60"><%- (L.system?.["system_currency_symbol"]) ?? '' %></span>
+          <% } %>
+        </div>
+      </div>
+      <!-- discount amount -->
+    </div>
+    <!-- buy get discount -->
+    <div id="js_buy-get-discount" <% if (L.post?.["offer"]?.["discount_type"] != "buy_get_discount") { %>class="hidden" <% } %>>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="w-full">
+          <label class="label-text mb-1.5 block" for="offer-editor-buy-x"><%- (__("Buy")) ?? '' %></label>
+          <input name="buy_x" type="text" class="input w-full [--border:1px]" value="<%- (L.post?.["offer"]?.["buy_x"]) ?? '' %>" id="offer-editor-buy-x">
+          <p class="mt-1.5 text-sm text-base-content/60"><%- (__("Enter numric value (Example: 5)")) ?? '' %></p>
+        </div>
+        <div class="w-full">
+          <label class="label-text mb-1.5 block" for="offer-editor-get-y"><%- (__("Get")) ?? '' %></label>
+          <input name="get_y" type="text" class="input w-full [--border:1px]" value="<%- (L.post?.["offer"]?.["get_y"]) ?? '' %>" id="offer-editor-get-y">
+          <p class="mt-1.5 text-sm text-base-content/60"><%- (__("Enter numric value (Example: 2)")) ?? '' %></p>
+        </div>
+      </div>
+    </div>
+    <!-- buy get discount -->
+    <!-- spend get off -->
+    <div id="js_spend-get-off" <% if (L.post?.["offer"]?.["discount_type"] != "spend_get_off") { %>class="hidden" <% } %>>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="w-full">
+          <span class="label-text mb-1.5 block"><%- (__("Spend")) ?? '' %></span>
+          <div class="input w-full [--border:1px]">
+            <% if (L.system?.["system_currency_dir"] == "left") { %>
+              <span class="my-auto me-2 shrink-0 font-medium text-base-content/60"><%- (L.system?.["system_currency_symbol"]) ?? '' %></span>
+            <% } %>
+            <input name="spend_x" type="text" class="grow" placeholder="0.00" value="<%- (L.post?.["offer"]?.["spend_x"]) ?? '' %>">
+            <% if (L.system?.["system_currency_dir"] == "right") { %>
+              <span class="my-auto ms-2 shrink-0 font-medium text-base-content/60"><%- (L.system?.["system_currency_symbol"]) ?? '' %></span>
+            <% } %>
+          </div>
+        </div>
+        <div class="w-full">
+          <span class="label-text mb-1.5 block"><%- (__("Amount Off")) ?? '' %></span>
+          <div class="input w-full [--border:1px]">
+            <% if (L.system?.["system_currency_dir"] == "left") { %>
+              <span class="my-auto me-2 shrink-0 font-medium text-base-content/60"><%- (L.system?.["system_currency_symbol"]) ?? '' %></span>
+            <% } %>
+            <input name="amount_y" type="text" class="grow" placeholder="0.00" value="<%- (L.post?.["offer"]?.["amount_y"]) ?? '' %>">
+            <% if (L.system?.["system_currency_dir"] == "right") { %>
+              <span class="my-auto ms-2 shrink-0 font-medium text-base-content/60"><%- (L.system?.["system_currency_symbol"]) ?? '' %></span>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- spend get off -->
+    <div class="grid gap-4 sm:grid-cols-2">
+      <!-- end date -->
+      <div class="w-full">
+        <label class="label-text mb-1.5 block" for="offer-editor-end-date"><%- (__("End Date")) ?? '' %></label>
+        <input type="datetime-local" class="input w-full [--border:1px]" name="end_date" value="<%- (L.post?.["offer"]?.["end_date"]) ?? '' %>" id="offer-editor-end-date">
+      </div>
+      <!-- end date -->
+      <!-- category -->
+      <div class="w-full">
+        <label class="label-text mb-1.5 block" for="offer-editor-category"><%- (__("Category")) ?? '' %></label>
+        <select class="select w-full [--border:1px]" name="category" id="offer-editor-category">
+          <% { const __entries_2 = _each(L.offers_categories); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L.category = __v_2;  L.__loop_category = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+            <%- _inc("__categories.recursive_options.tpl", { "data_category": (L.post?.["offer"]?.["category_id"]) }) %>
+          <% } } } %>
+        </select>
+      </div>
+      <!-- category -->
+    </div>
+
+    <!-- title -->
+    <div class="w-full">
+      <label class="label-text mb-1.5 block" for="offer-editor-title"><%- (__("Discounted Items and/or Services")) ?? '' %></label>
+      <input name="title" type="text" class="input w-full [--border:1px]" value="<%- (L.post?.["offer"]?.["title"]) ?? '' %>" id="offer-editor-title">
+    </div>
+    <!-- title -->
+    <!-- original price -->
+    <div class="w-full">
+      <label class="label-text mb-1.5 block" for="offer-editor-price"><%- (__("Original Price")) ?? '' %></label>
+      <input name="price" type="text" class="input w-full [--border:1px]" value="<%- (L.post?.["offer"]?.["price"]) ?? '' %>" id="offer-editor-price">
+    </div>
+    <!-- original price -->
+    <!-- description -->
+    <div class="w-full">
+      <label class="label-text mb-1.5 block" for="offer-editor-description"><%- (__("Description")) ?? '' %></label>
+      <textarea name="description" rows="5" dir="auto" class="textarea w-full [--border:1px]" id="offer-editor-description"><%- (L.post?.["text_plain"]) ?? '' %></textarea>
+    </div>
+    <!-- description -->
+    <!-- custom fields -->
+    <% if (L.custom_fields?.["basic"]) { %>
+      <%- _inc("__custom_fields.tpl", { "_custom_fields": (L.custom_fields?.["basic"]), "_registration": (false) }) %>
+    <% } %>
+    <!-- custom fields -->
+    <!-- thumbnail -->
+    <% if (L.post?.["offer"]?.["thumbnail"]) { %>
+      <div class="w-full">
+        <span class="label-text mb-1.5 block"><%- (__("Thumbnail")) ?? '' %></span>
+        <%- _inc("__x_image.tpl", { "_x_name": ("thumbnail"), "_x_value": (L.post?.["offer"]?.["thumbnail"]) }) %>
+      </div>
+    <% } %>
+    <!-- thumbnail -->
+    <!-- error -->
+    <div class="alert alert-soft alert-error alert-danger hidden"></div>
+    <!-- error -->
+  </div>
+  <div class="modal__footer justify-end gap-2">
+    <input type="hidden" name="handle" value="offer">
+    <input type="hidden" name="id" value="<%- (L.post?.["post_id"]) ?? '' %>">
+    <button type="button" class="button button--tertiary" data-overlay="#modal"><%- (__("Cancel")) ?? '' %></button>
+    <button type="submit" class="button button--primary"><%- (__("Save")) ?? '' %></button>
+  </div>
+</form>
+
+<script>
+  $(function() {
+    /* handle offer input dependencies */
+    $('#js_discount-type').on('change', function() {
+      switch ($(this).val()) {
+        case "discount_percent":
+          $("#js_discount-percent").show();
+          $("#js_discount-amount").hide();
+          $("#js_buy-get-discount").hide();
+          $("#js_spend-get-off").hide();
+          break;
+
+        case "discount_amount":
+          $("#js_discount-percent").hide();
+          $("#js_discount-amount").show();
+          $("#js_buy-get-discount").hide();
+          $("#js_spend-get-off").hide();
+          break;
+
+        case "buy_get_discount":
+          $("#js_discount-percent").hide();
+          $("#js_discount-amount").hide();
+          $("#js_buy-get-discount").show();
+          $("#js_spend-get-off").hide();
+          break;
+
+        case "spend_get_off":
+          $("#js_discount-percent").hide();
+          $("#js_discount-amount").hide();
+          $("#js_buy-get-discount").hide();
+          $("#js_spend-get-off").show();
+          break;
+
+        case "free_shipping":
+          $("#js_discount-percent").hide();
+          $("#js_discount-amount").hide();
+          $("#js_buy-get-discount").hide();
+          $("#js_spend-get-off").hide();
+          break;
+      }
+    });
+  })
+</script>

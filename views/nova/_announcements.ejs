@@ -1,0 +1,13 @@
+<% { const __entries_1 = _each(L.announcements); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.announcement = __v_1;  L.__loop_announcement = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+  <div class="js_announcement flex items-start gap-3 rounded-box p-3 sm:p-4 <% if (L.announcement?.["type"] == "success") { %>border border-success/20 bg-success/10<% } else if (L.announcement?.["type"] == "warning") { %>border border-warning/25 bg-warning/10<% } else if (L.announcement?.["type"] == "danger") { %>border border-error/20 bg-error/10<% } else { %>border border-info/20 bg-info/10<% } %>" role="status">
+    <div class="min-w-0 grow self-center break-words">
+      <% if (L.announcement?.["title"]) { %><h3 class="font-semibold text-base-content"><%- (L.announcement?.["title"]) ?? '' %></h3><% } %>
+      <div class="text-sm text-base-content/70 [&_a]:link [&_a]:link-primary"><%- (L.announcement?.["code"]) ?? '' %></div>
+    </div>
+    <% if (L.announcement?.["closable"]) { %>
+      <button type="button" class="js_announcment-remover heroui button button--ghost button--sm button--icon-only size-7.5 rounded-full shrink-0 text-base-content/60" data-id="<%- (L.announcement?.["announcement_id"]) ?? '' %>" aria-label='<%- (__("Close")) ?? '' %>' title='<%- (__("Close")) ?? '' %>'>
+        <span class="icon-[tabler--x] size-4" aria-hidden="true"></span>
+      </button>
+    <% } %>
+  </div>
+<% } } } %>

@@ -1,0 +1,169 @@
+<% if (L.type == "user") { %>
+  <!-- user popover -->
+  <div class="user-popover-content relative z-[1090] w-80 overflow-hidden rounded-box border border-base-300 bg-base-100 text-base-content shadow-lg">
+    <div class="user-card">
+      <div class="user-card-cover h-24 bg-linear-to-br from-primary/35 via-primary/10 to-base-200 bg-cover bg-center" <% if (L.profile?.["user_cover"]) { %>style="background-image:url('<%- _mediaUrl(L.system?.["system_uploads"], (L.profile?.["user_cover"])) %>');" <% } %>></div>
+      <div class="flex items-start gap-3 px-4 pb-4">
+        <a class="user-card-avatar -mt-8 block size-16 shrink-0 overflow-hidden rounded-box bg-base-100 p-0.5 ring-1 ring-base-300" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.profile?.["user_name"]) ?? '' %>">
+          <img class="size-full rounded-[calc(var(--radius-box)-0.125rem)] object-cover" src="<%- (L.profile?.["user_picture"]) ?? '' %>" alt="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L.profile?.["user_name"]) ?? '' %><% } else { %><%- (L.profile?.["user_firstname"]) ?? '' %> <%- (L.profile?.["user_lastname"]) ?? '' %><% } %>">
+        </a>
+        <div class="user-card-info min-w-0 flex-1 pt-2">
+          <div class="flex min-w-0 items-center gap-1">
+            <a class="name truncate text-sm font-semibold text-base-content! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.profile?.["user_name"]) ?? '' %>" title="<% if (L.system?.["show_usernames_enabled"]) { %> <%- (L.profile?.["user_name"]) ?? '' %> <% } else { %> <%- (L.profile?.["user_firstname"]) ?? '' %> <%- (L.profile?.["user_lastname"]) ?? '' %> <% } %>">
+              <% if (L.system?.["show_usernames_enabled"]) { %>
+                <%- (L.profile?.["user_name"]) ?? '' %>
+              <% } else { %>
+                <%- (L.profile?.["user_firstname"]) ?? '' %> <%- (L.profile?.["user_lastname"]) ?? '' %>
+              <% } %>
+            </a>
+            <% if (L.profile?.["user_verified"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("verified"), "_badge_type": ("user"), "_badge_size": (16) }) %>
+            <% } %>
+            <% if (L.profile?.["user_country"] || L.profile?.["user_country_flag"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("country"), "_badge_flag": (L.profile?.["user_country_flag"]), "_badge_country_code": (L.profile?.["user_country_code"]), "_badge_country_name": (L.profile?.["user_country"]), "_badge_size": (16) }) %>
+            <% } %>
+            <% if (L.profile?.["user_is_admin"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("admin"), "_badge_size": (16) }) %>
+            <% } %>
+            <% if (L.profile?.["user_subscribed"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("pro"), "_badge_package": (L.profile?.["package_name"]), "_badge_size": (16) }) %>
+            <% } %>
+            <% if (L.profile?.["user_is_founder"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("founder"), "_badge_size": (16) }) %>
+            <% } %>
+            <% if (L.profile?.["user_trusted"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("trusted"), "_badge_size": (16) }) %>
+            <% } %>
+          </div>
+          <a class="info mt-0.5 block text-xs text-base-content/55! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.profile?.["user_name"]) ?? '' %>/followers"><%- (L.profile?.["followers_count"]) ?? '' %> <%- (__("followers")) ?? '' %></a>
+        </div>
+      </div>
+    </div>
+
+    <% if ((L.profile?.["mutual_friends_count"] && L.profile?.["mutual_friends_count"] > 0) || (L.system?.["work_info_enabled"] && !is_empty(L.profile?.["user_work_title"]) && (L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.["user_privacy_work"] == "public" || L.profile?.["we_friends"])) || (L.system?.["location_info_enabled"] && !is_empty(L.profile?.["user_hometown"]) && (L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.["user_privacy_location"] == "public" || L.profile?.["we_friends"]))) { %>
+      <div class="user-card-meta flex flex-col gap-2 border-t border-base-300 px-4 py-3 text-xs leading-5 text-base-content/70">
+        <!-- mutual friends -->
+        <% if (L.profile?.["mutual_friends_count"] && L.profile?.["mutual_friends_count"] > 0) { %>
+          <button type="button" class="js_modal flex min-w-0 max-w-full cursor-pointer items-center gap-2.5 text-start hover:text-primary" data-url="users/mutual_friends.php?uid=<%- (L.profile?.["user_id"]) ?? '' %>">
+            <% if (L.profile?.["mutual_friends"]) { %>
+              <span class="avatar-group shrink-0 -space-x-2">
+                <% { const __entries_1 = _each(L.profile?.["mutual_friends"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._mutual_friend = __v_1;  L.__loop__mutual_friend = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+                  <span class="avatar">
+                    <span class="size-6 rounded-full ring-2 ring-base-100">
+                      <img src="<%- (L._mutual_friend?.["user_picture"]) ?? '' %>" alt="" loading="lazy">
+                    </span>
+                  </span>
+                <% } } } %>
+              </span>
+            <% } else { %>
+              <span class="icon-[tabler--users] size-4 shrink-0 text-base-content/45" aria-hidden="true"></span>
+            <% } %>
+            <span class="truncate" title="<%- (L.profile?.["mutual_friends_count"]) ?? '' %> <%- (__("mutual friends")) ?? '' %>"><span class="font-semibold text-base-content"><%- (L.profile?.["mutual_friends_count"]) ?? '' %></span> <%- (__("mutual friends")) ?? '' %></span>
+          </button>
+        <% } %>
+        <!-- mutual friends -->
+
+        <!-- work -->
+        <% if (L.system?.["work_info_enabled"]) { %>
+          <% if (!is_empty(L.profile?.["user_work_title"])) { %>
+            <% if (L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.["user_privacy_work"] == "public" || L.profile?.["we_friends"]) { %>
+              <div class="flex items-start gap-2.5">
+                <span class="icon-[tabler--briefcase] mt-0.5 size-4 shrink-0 text-base-content/45" aria-hidden="true"></span>
+                <span><%- (L.profile?.["user_work_title"]) ?? '' %> <%- (__("at")) ?? '' %> <span class="font-medium text-base-content"><%- (L.profile?.["user_work_place"]) ?? '' %></span></span>
+              </div>
+            <% } %>
+          <% } %>
+        <% } %>
+        <!-- work -->
+
+        <!-- hometown -->
+        <% if (L.system?.["location_info_enabled"]) { %>
+          <% if (!is_empty(L.profile?.["user_hometown"])) { %>
+            <% if (L.profile?.["user_id"] == L.user?._data?.["user_id"] || L.profile?.["user_privacy_location"] == "public" || L.profile?.["we_friends"]) { %>
+              <div class="flex items-start gap-2.5">
+                <span class="icon-[tabler--home] mt-0.5 size-4 shrink-0 text-base-content/45" aria-hidden="true"></span>
+                <span><%- (__("From")) ?? '' %> <span class="font-medium text-base-content"><%- (L.profile?.["user_hometown"]) ?? '' %></span></span>
+              </div>
+            <% } %>
+          <% } %>
+        <% } %>
+        <!-- hometown -->
+      </div>
+    <% } %>
+
+    <div class="popover-footer flex flex-wrap items-center gap-2 border-t border-base-300 bg-base-200/55 p-3">
+      <% if (L.user?._data?.["user_id"] != L.profile?.["user_id"]) { %>
+        <!-- add friend -->
+        <% if (L.system?.["friends_enabled"]) { %>
+          <% if (L.profile?.["we_friends"]) { %>
+            <%- _inc("__connection_button.tpl", { "_state": ("friends"), "_uid": (L.profile?.["user_id"]) }) %>
+          <% } else if (L.profile?.["he_request"]) { %>
+            <%- _inc("__connection_button.tpl", { "_state": ("friend_request"), "_uid": (L.profile?.["user_id"]) }) %>
+          <% } else if (L.profile?.["i_request"]) { %>
+            <%- _inc("__connection_button.tpl", { "_state": ("friend_sent"), "_uid": (L.profile?.["user_id"]) }) %>
+          <% } else { %>
+            <%- _inc("__connection_button.tpl", { "_state": ("friend_add"), "_uid": (L.profile?.["user_id"]) }) %>
+          <% } %>
+        <% } %>
+        <!-- add friend -->
+
+        <!-- follow -->
+        <% if (L.profile?.["i_follow"]) { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("following"), "_uid": (L.profile?.["user_id"]) }) %>
+        <% } else { %>
+          <%- _inc("__connection_button.tpl", { "_state": ("follow"), "_uid": (L.profile?.["user_id"]) }) %>
+        <% } %>
+        <!-- follow -->
+
+        <!-- message -->
+        <% if (L.user?._logged_in) { %>
+          <% if (L.system?.["chat_enabled"] && L.profile?.["user_privacy_chat"] == "public" || (L.profile?.["user_privacy_chat"] == "friends" && L.profile?.["we_friends"])) { %>
+            <button type="button" class="heroui button button--tertiary button--sm ms-auto rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] js_chat-start <% if (!L.profile?.["chat_price"]) { %>button--icon-only size-7.5<% } %>" data-uid="<%- (L.profile?.["user_id"]) ?? '' %>" data-name="<% if (L.system?.["show_usernames_enabled"]) { %><%- (L.profile?.["user_name"]) ?? '' %><% } else { %><%- (L.profile?.["user_firstname"]) ?? '' %> <%- (L.profile?.["user_lastname"]) ?? '' %><% } %>" data-link="<%- (L.profile?.["user_name"]) ?? '' %>" data-picture="<%- (L.profile?.["user_picture"]) ?? '' %>" aria-label='<%- (__("Message")) ?? '' %>'>
+              <span class="icon-[tabler--message-circle] size-4" aria-hidden="true"></span>
+              <% if (L.profile?.["chat_price"]) { %><small><%- (print_money(L.profile?.["chat_price"])) ?? '' %></small><% } %>
+            </button>
+          <% } %>
+        <% } %>
+        <!-- message -->
+      <% } else { %>
+        <!-- edit -->
+        <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings/profile" class="heroui button button--primary button--sm w-full rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem]">
+          <span class="icon-[tabler--edit] size-4" aria-hidden="true"></span><%- (__("Update")) ?? '' %>
+        </a>
+        <!-- edit -->
+      <% } %>
+    </div>
+  </div>
+  <!-- user popover -->
+<% } else { %>
+  <!-- page popover -->
+  <div class="user-popover-content relative z-[1090] w-80 overflow-hidden rounded-box border border-base-300 bg-base-100 text-base-content shadow-lg">
+    <div class="user-card">
+      <div class="user-card-cover h-24 bg-linear-to-br from-primary/35 via-primary/10 to-base-200 bg-cover bg-center" <% if (L.profile?.["page_cover"]) { %>style="background-image:url('<%- _mediaUrl(L.system?.["system_uploads"], (L.profile?.["page_cover"])) %>');" <% } %>></div>
+      <div class="flex items-start gap-3 px-4 pb-4">
+        <a class="user-card-avatar -mt-8 block size-16 shrink-0 overflow-hidden rounded-box bg-base-100 p-0.5 ring-1 ring-base-300" href="<%- (L.system?.["system_url"]) ?? '' %>/pages/<%- (L.profile?.["page_name"]) ?? '' %>">
+          <img class="size-full rounded-[calc(var(--radius-box)-0.125rem)] object-cover" src="<%- (L.profile?.["page_picture"]) ?? '' %>" alt="<%- (L.profile?.["page_title"]) ?? '' %>">
+        </a>
+        <div class="user-card-info min-w-0 flex-1 pt-2">
+          <div class="flex min-w-0 items-center gap-1">
+            <a class="name truncate text-sm font-semibold text-base-content! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/pages/<%- (L.profile?.["page_name"]) ?? '' %>" title="<%- (L.profile?.["page_title"]) ?? '' %>"><%- (L.profile?.["page_title"]) ?? '' %></a>
+            <% if (L.profile?.["page_verified"]) { %>
+              <%- _inc("__badge.tpl", { "_badge": ("verified"), "_badge_type": ("page") }) %>
+            <% } %>
+          </div>
+          <div class="info mt-0.5 text-xs text-base-content/55"><%- (L.profile?.["page_likes"]) ?? '' %> <%- (__("Likes")) ?? '' %></div>
+        </div>
+      </div>
+    </div>
+    <div class="popover-footer flex items-center gap-2 border-t border-base-300 bg-base-200/55 p-3 [&>.button]:w-full">
+      <!-- like -->
+      <% if (L.profile?.["i_like"]) { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("page_liked"), "_id": (L.profile?.["page_id"]) }) %>
+      <% } else { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("page_like"), "_id": (L.profile?.["page_id"]) }) %>
+      <% } %>
+      <!-- like -->
+    </div>
+  </div>
+  <!-- page popover -->
+<% } %>

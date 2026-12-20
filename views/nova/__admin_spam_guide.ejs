@@ -1,0 +1,129 @@
+<!-- guide -->
+<section class="card admin-settings-card min-w-0 overflow-hidden border border-base-300 bg-base-100 shadow-none">
+  <div class="flex flex-col gap-6 p-6 text-base-content">
+    <!-- steps -->
+    <div class="flex flex-col gap-3">
+      <h2 class="m-0 text-sm font-semibold"><%- (__("How Spam Control Works")) ?? '' %></h2>
+      <ol class="m-0 list-none divide-y divide-base-300 rounded-[12px] border border-base-300 p-0">
+        <li class="flex items-start gap-3 p-4">
+          <span class="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-base-200" aria-hidden="true"><span class="icon-[tabler--flag] size-5"></span></span>
+          <div class="grid min-w-0 gap-0.5">
+            <span class="text-sm font-semibold">1. <%- (__("Something looks like spam")) ?? '' %></span>
+            <span class="text-sm text-base-content/70"><%- (__("A member reports it, it matches one of your rules, or a plugin finds it.")) ?? '' %></span>
+          </div>
+        </li>
+        <li class="flex items-start gap-3 p-4">
+          <span class="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-base-200" aria-hidden="true"><span class="icon-[tabler--inbox] size-5"></span></span>
+          <div class="grid min-w-0 gap-0.5">
+            <span class="text-sm font-semibold">2. <%- (__("It waits in Spam Review")) ?? '' %></span>
+            <span class="text-sm text-base-content/70"><%- (__("Spam Review has three tabs, and each one asks you a different question.")) ?? '' %></span>
+          </div>
+        </li>
+        <li class="flex items-start gap-3 p-4">
+          <span class="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-base-200" aria-hidden="true"><span class="icon-[tabler--checks] size-5"></span></span>
+          <div class="grid min-w-0 gap-0.5">
+            <span class="text-sm font-semibold">3. <%- (__("You decide")) ?? '' %></span>
+            <span class="text-sm text-base-content/70"><%- (__("If it's fine, choose Approve or Not Spam. If it isn't, mark the content as spam, or mark the account as a spammer.")) ?? '' %></span>
+          </div>
+        </li>
+        <li class="flex items-start gap-3 p-4">
+          <span class="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-base-200" aria-hidden="true"><span class="icon-[tabler--history] size-5"></span></span>
+          <div class="grid min-w-0 gap-0.5">
+            <span class="text-sm font-semibold">4. <%- (__("It is saved in Spam History")) ?? '' %></span>
+            <span class="text-sm text-base-content/70"><%- (__("See every decision there, and change it if you made a mistake.")) ?? '' %></span>
+          </div>
+        </li>
+      </ol>
+    </div>
+    <!-- steps -->
+    <!-- review tabs -->
+    <div class="flex flex-col gap-3">
+      <h2 class="m-0 text-sm font-semibold"><%- (__("Review Tabs")) ?? '' %></h2>
+      <ul class="m-0 list-none divide-y divide-base-300 rounded-[12px] border border-base-300 p-0">
+        <li class="flex items-start gap-3 p-4">
+          <span class="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-base-200" aria-hidden="true"><span class="icon-[tabler--users] size-5"></span></span>
+          <div class="grid min-w-0 gap-0.5">
+            <span class="text-xs text-base-content/60"><%- (__("Accounts")) ?? '' %></span>
+            <span class="text-sm font-semibold"><%- (__("Is this account a spammer?")) ?? '' %></span>
+            <span class="text-sm text-base-content/70"><%- (__("Suspected accounts, and spammers who asked for a review.")) ?? '' %></span>
+          </div>
+        </li>
+        <li class="flex items-start gap-3 p-4">
+          <span class="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-base-200" aria-hidden="true"><span class="icon-[tabler--flag] size-5"></span></span>
+          <div class="grid min-w-0 gap-0.5">
+            <span class="text-xs text-base-content/60"><%- (__("Reports")) ?? '' %></span>
+            <span class="text-sm font-semibold"><%- (__("Were members right to report this as spam?")) ?? '' %></span>
+            <span class="text-sm text-base-content/70"><%- (__("What your members reported for a spam reason. Other reports are only on the main Reports page.")) ?? '' %></span>
+          </div>
+        </li>
+        <li class="flex items-start gap-3 p-4">
+          <span class="flex size-9 shrink-0 items-center justify-center rounded-[8px] bg-base-200" aria-hidden="true"><span class="icon-[tabler--clock-pause] size-5"></span></span>
+          <div class="grid min-w-0 gap-0.5">
+            <span class="text-xs text-base-content/60"><%- (__("On Hold")) ?? '' %></span>
+            <span class="text-sm font-semibold"><%- (__("Should this post or comment go public?")) ?? '' %></span>
+            <span class="text-sm text-base-content/70"><%- (__("Posts and comments that could be spam, so they are not public until you approve them.")) ?? '' %></span>
+          </div>
+        </li>
+      </ul>
+      <% if (L.system?.["spam_reports_threshold"] > 0) { %>
+        <p class="m-0 text-sm text-base-content/70"><%- (__("One case can be in all three. For example, when enough members report a post, it is in Reports, its author becomes Suspected and is in Accounts, and what they post next waits in On Hold.")) ?? '' %></p>
+      <% } %>
+    </div>
+    <!-- review tabs -->
+    <!-- statuses -->
+    <div class="flex flex-col gap-3">
+      <h2 class="m-0 text-sm font-semibold"><%- (__("Account Statuses")) ?? '' %></h2>
+      <div class="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-2 text-sm">
+        <div><span class="badge badge-soft badge-sm rounded-full whitespace-nowrap"><%- (__("Regular Account")) ?? '' %></span></div>
+        <div class="text-base-content/70"><%- (__("No spam signals. Normal site limits apply")) ?? '' %></div>
+        <% if (L.system?.["spam_probation_enabled"]) { %>
+          <div><span class="badge badge-soft badge-info badge-sm rounded-full whitespace-nowrap"><%- (__("New Account")) ?? '' %></span></div>
+          <div class="text-base-content/70"><%- (__("New account on probation. Links and blogs wait for approval and limits are lower")) ?? '' %></div>
+        <% } %>
+        <div><span class="badge badge-soft badge-success badge-sm rounded-full whitespace-nowrap"><%- (__("Trusted")) ?? '' %></span></div>
+        <div class="text-base-content/70"><%- (__("Skips every spam check and is never flagged automatically")) ?? '' %></div>
+        <div><span class="badge badge-soft badge-warning badge-sm rounded-full whitespace-nowrap"><%- (__("Suspected")) ?? '' %></span></div>
+        <div class="text-base-content/70"><%- (__("Flagged for review. New posts wait for approval and comments are held until you decide")) ?? '' %></div>
+        <div><span class="badge badge-soft badge-error badge-sm rounded-full whitespace-nowrap"><%- (__("Spammer")) ?? '' %></span></div>
+        <div class="text-base-content/70"><%- (__("Marked as a spammer. The mode decides what this account can still do")) ?? '' %></div>
+      </div>
+    </div>
+    <!-- statuses -->
+    <!-- modes -->
+    <div class="flex flex-col gap-3">
+      <h2 class="m-0 text-sm font-semibold"><%- (__("Spammer Modes")) ?? '' %></h2>
+      <div class="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-2 text-sm">
+        <div><span class="badge badge-soft badge-info badge-sm rounded-full whitespace-nowrap"><%- (__("Read-only")) ?? '' %></span></div>
+        <div class="text-base-content/70"><%- (__("They can sign in and browse, but can't post, comment, message or react")) ?? '' %></div>
+        <div><span class="badge badge-soft badge-primary badge-sm rounded-full whitespace-nowrap"><%- (__("Shadow Ban")) ?? '' %></span></div>
+        <div class="text-base-content/70"><%- (__("They can still post, but only they can see it")) ?? '' %></div>
+        <div><span class="badge badge-soft badge-error badge-sm rounded-full whitespace-nowrap"><%- (__("Ban")) ?? '' %></span></div>
+        <div class="text-base-content/70"><%- (__("They can't use the site")) ?? '' %></div>
+      </div>
+    </div>
+    <!-- modes -->
+    <!-- notes -->
+    <div class="flex flex-col gap-3">
+      <h2 class="m-0 text-sm font-semibold"><%- (__("Good to Know")) ?? '' %></h2>
+      <ul class="m-0 list-disc space-y-1.5 ps-5 text-sm text-base-content/70">
+        <li><%- (__("Click the badge under Why to open the setting, rule, reports, log entry or plugin behind it.")) ?? '' %></li>
+        <li><%- (__("Reports never hide anything by themselves.")) ?? '' %></li>
+        <% if (L.system?.["spam_reports_threshold"] > 0) { %>
+          <li><%- (__("After enough reports from different members, the account becomes Suspected. You choose how many in Settings.")) ?? '' %></li>
+        <% } %>
+        <li><%- (__("Clearing a suspected account or a spammer approves what it has on hold and shows its hidden content again, except what was marked as spam.")) ?? '' %></li>
+        <% if (L.system?.["posts_approval_enabled"]) { %>
+          <li><%- (__("Its posts may still need your site's normal approval in Posts, Pending.")) ?? '' %></li>
+        <% } %>
+        <% if (L.system?.["spam_purge_days"] > 0) { %>
+          <li><%- (__("Hidden spam is deleted after the number of days in Settings. Content on hold is never deleted.")) ?? '' %></li>
+        <% } else { %>
+          <li><%- (__("Hidden spam is kept until you delete it.")) ?? '' %></li>
+        <% } %>
+        <li><%- (__("Admins, moderators and trusted accounts are never flagged automatically.")) ?? '' %></li>
+      </ul>
+    </div>
+    <!-- notes -->
+  </div>
+</section>
+<!-- guide -->

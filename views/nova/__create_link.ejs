@@ -1,0 +1,22 @@
+<li>
+  <% L._module_icon = (""); %>
+  <% if (L.system?.["system_theme_icons"] == "svg" && L._module) { %>
+    <% L._module_icon = (_mod(L._module, "theme_module_icon", "size-10 shrink-0")); %>
+  <% } %>
+  <a <% if (L._class) { %>href="#" class="<%- (L._class) ?? '' %> dropdown-item items-center gap-3 whitespace-normal text-base-content!" <% } else if (L._modal) { %>href="#" class="js_modal dropdown-item items-center gap-3 whitespace-normal text-base-content!" data-url="<%- (L._modal) ?? '' %>" <% if (L._size) { %>data-size="<%- (L._size) ?? '' %>" <% } %><% if (L._static) { %>data-static="true" <% } %><% } else { %>href="<%- (L._url) ?? '' %>" class="dropdown-item items-center gap-3 whitespace-normal text-base-content!" <% } %>role="menuitem">
+    <% if (L._module_icon) { %>
+      <%- (L._module_icon) ?? '' %>
+    <% } else { %>
+      <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-field <%- (L._color) ?? '' %>"><span class="<%- (L._icon) ?? '' %> size-5" aria-hidden="true"></span></span>
+    <% } %>
+    <span class="flex min-w-0 grow flex-col gap-0.5">
+      <span class="text-sm font-semibold"><%- (L._label) ?? '' %></span>
+      <% if (L._desc) { %>
+        <span class="text-xs font-normal text-base-content/60"><%- (L._desc) ?? '' %></span>
+      <% } %>
+    </span>
+    <% if (L._paid) { %>
+      <span class="badge badge-xs badge-soft badge-error shrink-0"><%- (__("Paid")) ?? '' %></span>
+    <% } %>
+  </a>
+</li>

@@ -1,0 +1,38 @@
+<!-- upcoming events -->
+<section class="card overflow-hidden rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2.5rem] bg-[#F9F9F9] shadow-none dark:bg-base-300">
+  <%- _inc("__card_header.tpl", { "_card_title": (__("Upcoming Events")), "_card_url": (L._url), "_card_label": (__("See All")) }) %>
+  <div class="card-body rounded-t-3xl corner-squircle supports-[corner-shape:squircle]:rounded-t-[2.5rem] bg-base-100 p-2">
+    <ul class="flex flex-col gap-1">
+      <% { const __entries_1 = _each(L._events); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._event = __v_1;  L.__loop__event = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <li>
+          <a class="group flex min-w-0 items-center gap-3 rounded-2xl p-2 text-base-content! transition-colors hover:bg-base-200" href="<%- (L.system?.["system_url"]) ?? '' %>/events/<%- (L._event?.["event_id"]) ?? '' %>">
+            <time class="flex w-12 shrink-0 flex-col overflow-hidden rounded-xl bg-base-200 text-center" datetime="<%- (_mod(L._event?.["event_start_date"], "date_format", "%Y-%m-%dT%H:%M")) ?? '' %>">
+              <span class="bg-primary py-0.5 text-[0.6875rem] leading-4 font-semibold tracking-wide text-primary-content uppercase"><%- (__(_mod(L._event?.["event_start_date"], "date_format", "%b"))) ?? '' %></span>
+              <span class="py-1 text-lg leading-6 font-bold"><%- (_mod(L._event?.["event_start_date"], "date_format", "%e")) ?? '' %></span>
+            </time>
+            <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span class="truncate text-sm font-semibold group-hover:text-primary" title="<%- (L._event?.["event_title"]) ?? '' %>"><%- (L._event?.["event_title"]) ?? '' %></span>
+              <span class="flex min-w-0 items-center gap-1.5 text-xs text-base-content/60">
+                <span class="icon-[tabler--clock] size-3.5 shrink-0" aria-hidden="true"></span>
+                <span class="truncate"><%- (__(_mod(L._event?.["event_start_date"], "date_format", "%a"))) ?? '' %>, <%- (_mod(L._event?.["event_start_date"], "date_format", "%I:%M %p")) ?? '' %></span>
+              </span>
+              <% if (L._event?.["event_is_online"]) { %>
+                <span class="flex min-w-0 items-center gap-1.5 text-xs text-base-content/60">
+                  <span class="icon-[tabler--broadcast] size-3.5 shrink-0" aria-hidden="true"></span>
+                  <span class="truncate"><%- (__("Online Event")) ?? '' %></span>
+                </span>
+              <% } else if (L._event?.["event_location"]) { %>
+                <span class="flex min-w-0 items-center gap-1.5 text-xs text-base-content/60">
+                  <span class="icon-[tabler--map-pin] size-3.5 shrink-0" aria-hidden="true"></span>
+                  <span class="truncate" title="<%- (L._event?.["event_location"]) ?? '' %>"><%- (L._event?.["event_location"]) ?? '' %></span>
+                </span>
+              <% } %>
+            </span>
+            <span class="icon-[tabler--chevron-right] size-4 shrink-0 text-base-content/30 transition-colors group-hover:text-primary rtl:rotate-180" aria-hidden="true"></span>
+          </a>
+        </li>
+      <% } } } %>
+    </ul>
+  </div>
+</section>
+<!-- upcoming events -->

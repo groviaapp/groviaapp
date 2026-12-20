@@ -1,0 +1,19 @@
+<!-- profile locked -->
+<div class="flex items-center gap-4 bg-base-100 rounded-box p-4 shadow-surface sm:px-5 dark:shadow-none">
+  <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-primary-content" aria-hidden="true">
+    <span class="icon-[tabler--shield-lock-filled] size-7"></span>
+  </span>
+  <div class="min-w-0 grow">
+    <% if (L.user?._logged_in && L.user?._data?.["user_id"] == L.profile?.["user_id"]) { %>
+      <div class="text-base font-semibold"><%- (__("You locked your profile")) ?? '' %></div>
+      <button type="button" class="js_modal link link-primary link-animated text-sm font-medium" data-url="#profile-lock"><%- (__("Learn more")) ?? '' %></button>
+    <% } else { %>
+      <div class="text-base font-semibold"><%- (_mod(__("%s locked their profile"), "replace", "%s", L.profile?.["name"])) ?? '' %></div>
+      <div class="text-sm text-base-content/60"><%- (__("Only their friends can see what they share on their profile")) ?? '' %></div>
+    <% } %>
+  </div>
+  <% if (!L.user?._logged_in || L.user?._data?.["user_id"] != L.profile?.["user_id"]) { %>
+    <button type="button" class="js_modal heroui button button--tertiary shrink-0 text-primary" data-url="#profile-locked"><%- (__("Learn more")) ?? '' %></button>
+  <% } %>
+</div>
+<!-- profile locked -->

@@ -1,0 +1,8 @@
+<% if (L._why?.["url"]) { %>
+  <a class="badge badge-soft <% if (L._why?.["type"] == "settings") { %>badge-info<% } else if (L._why?.["type"] == "rule") { %>badge-warning<% } else if (L._why?.["type"] == "report") { %>badge-error<% } else if (L._why?.["type"] == "plugin") { %>badge-primary<% } else if (L._why?.["type"] == "admin") { %>badge-success<% } %> badge-sm w-fit gap-1 rounded-full whitespace-nowrap hover:underline" href="<%- (_mod(L._why?.["url"], "escape", "html")) ?? '' %>" title="<%- (__("View")) ?? '' %>: <%- (_mod(L._why?.["label"], "escape", "html")) ?? '' %>">
+    <%- (_mod(L._why?.["label"], "escape", "html")) ?? '' %>
+    <span class="icon-[tabler--arrow-up-right] size-3 rtl:-scale-x-100" aria-hidden="true"></span>
+  </a>
+<% } else { %>
+  <span class="badge badge-soft <% if (L._why?.["type"] == "settings") { %>badge-info<% } else if (L._why?.["type"] == "rule") { %>badge-warning<% } else if (L._why?.["type"] == "report") { %>badge-error<% } else if (L._why?.["type"] == "plugin") { %>badge-primary<% } else if (L._why?.["type"] == "admin") { %>badge-success<% } %> badge-sm w-fit rounded-full whitespace-nowrap"><%- (_mod(L._why?.["label"], "escape", "html")) ?? '' %></span>
+<% } %>

@@ -1,0 +1,57 @@
+<li class="group flex min-w-0 flex-col overflow-hidden rounded-box border border-base-300 <% if (L._darker) { %>bg-base-200<% } else { %>bg-base-100<% } %> transition-shadow hover:shadow-md">
+  <a class="relative block aspect-[5/2] overflow-hidden bg-linear-to-br from-primary/25 via-primary/10 to-secondary/20 bg-cover bg-center" href="<%- (L.system?.["system_url"]) ?? '' %>/groups/<%- (L._group?.["group_name"]) ?? '' %>" tabindex="-1" aria-hidden="true" <% if (L._group?.["group_cover"]) { %>style="background-image: url('<%- _mediaUrl(L.system?.["system_uploads"], (L._group?.["group_cover"])) %>')"<% } %>>
+    <% if (L._promoted) { %>
+      <span class="badge badge-warning badge-sm absolute start-3 top-3 gap-1 rounded-full">
+        <span class="icon-[tabler--speakerphone] size-3"></span>
+        <%- (__("Promoted")) ?? '' %>
+      </span>
+    <% } %>
+    <span class="absolute end-3 top-3 flex items-center gap-1 rounded-full bg-black/50 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+      <% if (L._group?.["group_privacy"] == "secret") { %>
+        <span class="icon-[tabler--eye-off] size-3.5"></span><%- (__("Secret Group")) ?? '' %>
+      <% } else if (L._group?.["group_privacy"] == "closed") { %>
+        <span class="icon-[tabler--lock] size-3.5"></span><%- (__("Closed Group")) ?? '' %>
+      <% } else { %>
+        <span class="icon-[tabler--world] size-3.5"></span><%- (__("Public Group")) ?? '' %>
+      <% } %>
+    </span>
+  </a>
+
+  <div class="flex grow flex-col gap-3 px-4 pb-4">
+    <a class="relative z-1 -mt-8 w-fit shrink-0 rounded-2xl ring-4 <% if (L._darker) { %>ring-base-200<% } else { %>ring-base-100<% } %>" href="<%- (L.system?.["system_url"]) ?? '' %>/groups/<%- (L._group?.["group_name"]) ?? '' %>" tabindex="-1" aria-hidden="true">
+      <img class="size-16 rounded-2xl bg-base-100 object-cover" src="<%- (L._group?.["group_picture"]) ?? '' %>" alt="" loading="lazy">
+    </a>
+    <div class="min-w-0">
+      <a class="line-clamp-1 font-semibold text-base-content! hover:text-primary!" href="<%- (L.system?.["system_url"]) ?? '' %>/groups/<%- (L._group?.["group_name"]) ?? '' %>" title="<%- (L._group?.["group_title"]) ?? '' %>"><%- (L._group?.["group_title"]) ?? '' %></a>
+      <div class="mt-0.5 flex items-center gap-1 text-xs text-base-content/60">
+        <% if (L._group?.["monetization_plan"]) { %>
+          <span class="badge badge-soft badge-info badge-sm rounded-full"><%- (print_money(L._group?.["monetization_plan"]?.["price"])) ?? '' %> / <%- _inc("__period.tpl", { "_num": (L._group?.["monetization_plan"]?.["period_num"]), "_period": (L._group?.["monetization_plan"]?.["period"]) }) %></span>
+        <% } else { %>
+          <span class="icon-[tabler--users] size-3.5" aria-hidden="true"></span>
+          <%- (L._group?.["group_members"]) ?? '' %> <%- (__("Members")) ?? '' %>
+        <% } %>
+      </div>
+    </div>
+    <% if (L._group?.["group_description"]) { %>
+      <p class="line-clamp-2 text-sm text-base-content/65" title="<%- (_mod(L._group?.["group_description"], "strip_tags")) ?? '' %>"><%- (_mod(_mod(L._group?.["group_description"], "strip_tags"), "truncate", 140)) ?? '' %></p>
+    <% } %>
+
+    <div class="mt-auto flex pt-1 [&>.button]:grow">
+      <% if (L._connection == "unsubscribe") { %>
+        <% if (L.user?._data?.["user_id"] == L._group?.["plan_user_id"]) { %>
+          <button type="button" class="heroui button button--danger-soft button--sm rounded-[0.625rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] js_unsubscribe-plan" data-id="<%- (L._group?.["plan_id"]) ?? '' %>">
+            <span class="icon-[tabler--trash] size-4" aria-hidden="true"></span><%- (__("Unsubscribe")) ?? '' %>
+          </button>
+        <% } %>
+      <% } else if (L._group?.["i_joined"] == "approved") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("group_joined"), "_id": (L._group?.["group_id"]), "_privacy": (L._group?.["group_privacy"]) }) %>
+      <% } else if (L._group?.["i_joined"] == "pending") { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("group_pending"), "_id": (L._group?.["group_id"]), "_privacy": (L._group?.["group_privacy"]) }) %>
+      <% } else if (L.user?._data?.["user_id"] == L._group?.["group_admin"]) { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("group_join"), "_id": (L._group?.["group_id"]), "_privacy": ("public") }) %>
+      <% } else { %>
+        <%- _inc("__connection_button.tpl", { "_state": ("group_join"), "_id": (L._group?.["group_id"]), "_privacy": (L._group?.["group_privacy"]), "_questions": (L._group?.["group_questions_enabled"]) }) %>
+      <% } %>
+    </div>
+  </div>
+</li>

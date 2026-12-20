@@ -1,0 +1,536 @@
+<% const _mu = typeof currentUser !== 'undefined' && currentUser ? currentUser : null; %>
+<!-- Modal create Feed START -->
+<div aria-hidden="true" aria-labelledby="modalLabelCreateFeed" class="modal fade" id="modalCreateFeed" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content js-post-create-form" data-form-kind="feed">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLabelCreateFeed"><%= t('createPostTitle') %></h5>
+                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="postType" class="js-composer-post-type" value="text"/>
+                <!-- Add Feed -->
+                <div class="d-flex mb-3">
+                    <div class="avatar avatar-xs me-2 flex-shrink-0">
+                        <img alt="" class="avatar-img rounded-circle" src="<%= _mu?.avatarUrl || '/images/avatar/placeholder.jpg' %>"/>
+                    </div>
+                    <div class="w-100">
+                        <textarea name="content" autofocus class="form-control pe-4 fs-3 lh-1 border-0 js-composer-textarea" placeholder="<%= t('shareThoughtsPlaceholder') %>" rows="4"></textarea>
+                    </div>
+                </div>
+
+                <!-- Selected meta pills (Question / Feeling / Check-in) -->
+                <div class="d-flex flex-wrap gap-1 mb-2 d-none js-composer-meta-pills">
+                    <span class="badge bg-info bg-opacity-10 text-info d-none js-pill-question">
+                        <i class="bi bi-question-circle-fill pe-1"></i>Question post
+                        <a href="#" class="text-info ms-1 text-decoration-none js-clear-question">&times;</a>
+                    </span>
+                </div>
+
+                <!-- Collapsible Feeling/Activity Drawer -->
+                <div class="border rounded p-2 mb-3 bg-light d-none js-feeling-drawer">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <small class="fw-semibold">How are you feeling or doing?</small>
+                        <button type="button" class="btn-close btn-close-sm js-close-feeling-drawer" aria-label="Close" style="font-size: 0.65rem;"></button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-1 mb-2">
+                        <% ['😊 Happy', '🤩 Excited', '🙏 Grateful', '🎉 Celebrating', '🤔 Thinking', '🚀 Building', '❤️ Blessed'].forEach(function(feel) { %>
+                        <button type="button" class="btn btn-xs btn-white border js-pick-feeling" data-feeling="<%= feel %>"><%= feel %></button>
+                        <% }) %>
+                    </div>
+                    <input type="text" name="feelingActivity" class="form-control form-control-sm js-feeling-input" placeholder="Or type custom feeling / activity..."/>
+                </div>
+
+                <!-- Collapsible Check-in Location Drawer -->
+                <div class="border rounded p-2 mb-3 bg-light d-none position-relative js-geo-picker-box js-location-drawer">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <small class="fw-semibold"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Check in location</small>
+                        <button type="button" class="btn-close btn-close-sm js-close-location-drawer" aria-label="Close" style="font-size: 0.65rem;"></button>
+                    </div>
+                    <div class="input-group input-group-sm">
+                        <input type="text" name="locationCheckIn" class="form-control form-control-sm js-geo-address-input" placeholder="Search city or neighborhood (e.g. Victoria Island, Lagos)" autocomplete="off"/>
+                        <button type="button" class="btn btn-white border js-geo-locate-btn" title="Spot my exact location"><i class="bi bi-crosshair"></i></button>
+                    </div>
+                    <input type="hidden" name="geoLat" class="js-geo-lat"/>
+                    <input type="hidden" name="geoLng" class="js-geo-lng"/>
+                    <input type="hidden" name="geoCity" class="js-geo-city"/>
+                    <input type="hidden" name="geoState" class="js-geo-state"/>
+                    <input type="hidden" name="geoCountry" class="js-geo-country"/>
+                    <div class="kivi-suggest-dropdown d-none js-geo-suggestions"></div>
+                </div>
+
+                <!-- Collapsible Poll Builder Drawer -->
+                <div class="border rounded p-2 mb-3 bg-light d-none js-poll-fields">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <small class="fw-semibold"><i class="bi bi-bar-chart-fill text-primary me-1"></i>Create a Poll</small>
+                        <button type="button" class="btn-close btn-close-sm js-close-poll-drawer" aria-label="Close" style="font-size: 0.65rem;"></button>
+                    </div>
+                    <input type="text" name="pollQuestion" class="form-control form-control-sm mb-2" placeholder="Ask a poll question..."/>
+                    <div class="vstack gap-1 js-poll-options-list">
+                        <input type="text" name="pollOption1" class="form-control form-control-sm" placeholder="Option 1"/>
+                        <input type="text" name="pollOption2" class="form-control form-control-sm" placeholder="Option 2"/>
+                        <input type="text" name="pollOption3" class="form-control form-control-sm" placeholder="Option 3 (optional)"/>
+                        <input type="text" name="pollOption4" class="form-control form-control-sm" placeholder="Option 4 (optional)"/>
+                    </div>
+                </div>
+
+                <!-- Feed rect START (Exact template icon circle toolbar) -->
+                <div class="hstack gap-2 flex-wrap">
+                    <a class="icon-md bg-success bg-opacity-10 text-success rounded-circle" data-bs-target="#feedActionPhoto" data-bs-toggle="modal" href="#" title="Photo"><i class="bi bi-image-fill"></i></a>
+                    <a class="icon-md bg-info bg-opacity-10 text-info rounded-circle" data-bs-target="#feedActionVideo" data-bs-toggle="modal" href="#" title="Video"><i class="bi bi-camera-reels-fill"></i></a>
+                    <a class="icon-md bg-danger bg-opacity-10 text-danger rounded-circle" data-bs-target="#modalCreateEvents" data-bs-toggle="modal" href="#" title="Events"><i class="bi bi-calendar2-event-fill"></i></a>
+                    <a class="icon-md bg-warning bg-opacity-10 text-warning rounded-circle js-toggle-feeling-drawer" href="#" title="Feeling/Activity"><i class="bi bi-emoji-smile-fill"></i></a>
+                    <a class="icon-md bg-light text-secondary rounded-circle js-toggle-location-drawer" href="#" title="Check in"><i class="bi bi-geo-alt-fill"></i></a>
+                    <a class="icon-md bg-primary bg-opacity-10 text-primary rounded-circle js-toggle-poll-fields" href="#" title="Create poll"><i class="bi bi-bar-chart-fill"></i></a>
+                    <a class="icon-md bg-info bg-opacity-10 text-info rounded-circle js-toggle-question-mode" href="#" title="Ask a question"><i class="bi bi-question-circle-fill"></i></a>
+                </div>
+                <!-- Feed rect END -->
+            </div>
+            <div class="modal-footer row justify-content-between g-2">
+                <div class="col-5 col-lg-4">
+                    <select name="audience" class="form-select js-choice choice-select-text-none" data-position="top" data-search-enabled="false">
+                        <option value="public"><%= t('audiencePublic') %></option>
+                        <option value="friends"><%= t('audienceFriends') %></option>
+                        <option value="only_me"><%= t('audienceOnlyMe') %></option>
+                        <option value="custom"><%= t('audienceCustom') %></option>
+                    </select>
+                </div>
+                <div class="col-7 col-lg-8 text-end">
+                    <button class="btn btn-danger-soft me-1 me-sm-2 js-live-video-btn" type="button"><i class="bi bi-camera-video-fill pe-1"></i><%= t('liveVideoBtn') %></button>
+                    <button class="btn btn-success-soft" type="submit"><%= t('postSubmitBtn') %></button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal create Feed photo START -->
+<div aria-hidden="true" aria-labelledby="feedActionPhotoLabel" class="modal fade" id="feedActionPhoto" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content js-post-create-form" data-form-kind="photo">
+            <div class="modal-header">
+                <h5 class="modal-title" id="feedActionPhotoLabel"><%= t('addPostPhotoTitle') %></h5>
+                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex mb-3">
+                    <div class="avatar avatar-xs me-2 flex-shrink-0">
+                        <img alt="" class="avatar-img rounded-circle" src="<%= _mu?.avatarUrl || '/images/avatar/placeholder.jpg' %>"/>
+                    </div>
+                    <div class="w-100">
+                        <textarea name="content" class="form-control pe-4 fs-3 lh-1 border-0" placeholder="<%= t('shareThoughtsPlaceholder') %>" rows="2"></textarea>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label mb-0"><%= t('uploadAttachmentLabel') %></label>
+                        <select name="audience" class="form-select form-select-sm w-auto">
+                            <option value="public"><%= t('audiencePublic') %></option>
+                            <option value="friends"><%= t('audienceFriends') %></option>
+                            <option value="only_me"><%= t('audienceOnlyMe') %></option>
+                        </select>
+                    </div>
+                    <div class="dropzone dropzone-default card shadow-none js-r2-dropzone" data-purpose="post" data-dropzone='{"maxFiles":4}'>
+                        <div class="dz-message">
+                            <i class="bi bi-images display-3"></i>
+                            <p><%= t('dragPhotoHint') %></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger-soft me-2" data-bs-dismiss="modal" type="button"><%= t('cancelBtn') %></button>
+                <button class="btn btn-success-soft" type="submit"><%= t('postSubmitBtn') %></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal create Feed video START -->
+<div aria-hidden="true" aria-labelledby="feedActionVideoLabel" class="modal fade" id="feedActionVideo" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content js-post-create-form" data-form-kind="video">
+            <div class="modal-header">
+                <h5 class="modal-title" id="feedActionVideoLabel"><%= t('addPostVideoTitle') %></h5>
+                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex mb-3">
+                    <div class="avatar avatar-xs me-2 flex-shrink-0">
+                        <img alt="" class="avatar-img rounded-circle" src="<%= _mu?.avatarUrl || '/images/avatar/placeholder.jpg' %>"/>
+                    </div>
+                    <div class="w-100">
+                        <textarea name="content" class="form-control pe-4 fs-3 lh-1 border-0" placeholder="<%= t('shareThoughtsPlaceholder') %>" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label mb-0"><%= t('uploadAttachmentLabel') %></label>
+                        <select name="audience" class="form-select form-select-sm w-auto">
+                            <option value="public"><%= t('audiencePublic') %></option>
+                            <option value="friends"><%= t('audienceFriends') %></option>
+                            <option value="only_me"><%= t('audienceOnlyMe') %></option>
+                        </select>
+                    </div>
+                    <div class="dropzone dropzone-default card shadow-none js-r2-dropzone" data-purpose="video" data-dropzone='{"maxFiles":2}'>
+                        <div class="dz-message">
+                            <i class="bi bi-camera-reels display-3"></i>
+                            <p><%= t('dragVideoHint') %></p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label small text-secondary mb-1">Or paste YouTube / Vimeo embed link</label>
+                    <input type="url" name="externalVideoUrl" class="form-control form-control-sm" placeholder="https://www.youtube.com/embed/... (optional)"/>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger-soft me-2" data-bs-dismiss="modal" type="button"><%= t('cancelBtn') %></button>
+                <button class="btn btn-success-soft" type="submit"><%= t('postSubmitBtn') %></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal create events START -->
+<div aria-hidden="true" aria-labelledby="modalLabelCreateEvents" class="modal fade" id="modalCreateEvents" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <form class="modal-content js-event-create-form">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLabelCreateEvents"><%= t('createEventModalTitle') %></h5>
+                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label"><%= t('eventCoverBannerLabel') %></label>
+                        <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+                            <img id="createEventCoverPreview" src="/images/events/01.jpg" alt="Event cover" class="rounded border" style="width: 140px; height: 84px; object-fit: cover;"/>
+                            <div class="flex-grow-1">
+                                <input type="file" id="createEventCoverFile" class="form-control form-control-sm" accept="image/*"/>
+                                <small class="text-secondary"><%= t('dragCoverDropzoneHint') %></small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-8">
+                        <label class="form-label"><%= t('eventTitleLabel') %></label>
+                        <input name="title" class="form-control" placeholder="<%= t('eventTitleLabel') %>" type="text" required/>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label"><%= t('categoryLabel') %></label>
+                        <select name="category" class="form-select">
+                            <% ((typeof platformCategories !== 'undefined' && platformCategories.event) || ['Technology', 'Business', 'Music & Arts', 'Education', 'Spa & Wellness']).forEach(function(cat) { %>
+                            <option value="<%= cat %>"><%= cat %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label"><%= t('descriptionLabel') %></label>
+                        <textarea name="description" class="form-control" placeholder="<%= t('descriptionLabel') %>" rows="2" required></textarea>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label"><%= t('eventDateLabel') %></label>
+                        <input name="startDate" class="form-control flatpickr" data-date-format="Y-m-d" data-min-date="today" placeholder="<%= t('eventDateLabel') %>" type="text" autocomplete="off" required/>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label"><%= t('eventTimeLabel') %></label>
+                        <input name="startTime" class="form-control flatpickr" data-enabletime="true" data-nocalendar="true" data-date-format="h:i K" data-minute-increment="15" placeholder="<%= t('eventTimeLabel') %>" type="text" autocomplete="off"/>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label"><%= t('eventDurationLabel') %></label>
+                        <input name="durationText" class="form-control" placeholder="2hr 30m" type="text"/>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label"><%= t('eventFormatLabel') %></label>
+                        <select name="eventTypeLabel" class="form-select">
+                            <option value="Public"><%= t('publicGroupLabel') %></option>
+                            <option value="Online"><%= t('onlineTab') %></option>
+                            <option value="Hybrid">Hybrid</option>
+                            <option value="Workshop">Workshop</option>
+                            <option value="Private"><%= t('privateGroupLabel') %></option>
+                        </select>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label"><%= t('entryFeesLabel') %></label>
+                        <select name="entryFeeLabel" class="form-select">
+                            <option value="Free">Free</option>
+                            <option value="Paid">Paid Ticket</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label"><%= t('ticketPriceLabel') %></label>
+                        <input name="ticketPrice" class="form-control" placeholder="Free or ₦5,000" type="text"/>
+                    </div>
+                    <div class="col-sm-8 position-relative js-geo-picker-box" id="eventCreateMapPicker">
+                        <label class="form-label d-flex align-items-center justify-content-between">
+                            <span><%= t('locationAddressLabel') %></span>
+                            <span class="badge bg-primary bg-opacity-10 text-primary fw-normal js-geo-status-badge d-none">Pinned</span>
+                        </label>
+                        <div class="input-group">
+                            <input name="location" class="form-control js-geo-address-input" placeholder="14 Adeola Odeku St, Victoria Island, Lagos or Online" type="text" autocomplete="off" required/>
+                            <button type="button" class="btn btn-light js-geo-pin-btn" title="Pin typed address"><i class="bi bi-geo-alt"></i></button>
+                            <button type="button" class="btn btn-primary-soft js-geo-locate-btn" title="Use my current location"><i class="bi bi-crosshair me-1"></i>Use GPS</button>
+                        </div>
+                        <input type="hidden" name="geoLat" class="js-geo-lat"/>
+                        <input type="hidden" name="geoLng" class="js-geo-lng"/>
+                        <input type="hidden" name="geoCity" class="js-geo-city"/>
+                        <input type="hidden" name="geoState" class="js-geo-state"/>
+                        <input type="hidden" name="geoCountry" class="js-geo-country"/>
+                        <input type="hidden" name="geoPostcode" class="js-geo-postcode"/>
+                        <div class="kivi-suggest-dropdown d-none js-geo-suggestions"></div>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label">Organizer</label>
+                        <input name="organizerName" class="form-control" placeholder="Organizer name" value="<%= typeof currentUser !== 'undefined' && currentUser ? currentUser.fullName : '' %>" type="text"/>
+                    </div>
+                    <div class="col-12">
+                        <div class="kivi-map-shell">
+                            <div class="kivi-map-viewport kivi-map-viewport--themed" style="height: 190px;">
+                                <div class="kivi-map-loader d-none"><span class="spinner-border spinner-border-sm text-primary"></span><small>Updating map pin...</small></div>
+                                <button type="button" class="kivi-map-mode-pill js-map-theme-toggle"><i class="bi bi-moon-stars"></i> <span>Dark Map</span></button>
+                                <iframe id="createEventMapFrame" title="Event map preview" height="190" loading="lazy"
+                                        src="https://maps.google.com/maps?q=Victoria+Island,+Lagos,+Nigeria&amp;t=&amp;z=13&amp;ie=UTF8&amp;iwloc=&amp;output=embed"></iframe>
+                            </div>
+                            <div class="kivi-map-toolbar">
+                                <span class="text-truncate js-geo-toolbar-label"><i class="bi bi-geo-alt-fill text-primary me-1"></i>Pin resolves live on Google Map</span>
+                                <a href="https://www.google.com/maps/search/?api=1&query=Lagos,+Nigeria" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-link p-0 js-geo-external-link">Open Google Map <i class="bi bi-box-arrow-up-right ms-1"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" id="createEventOnlineCheck" name="isOnline" type="checkbox" value="true"/>
+                            <label class="form-check-label small" for="createEventOnlineCheck">Mark as an Online / Virtual event</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Add guests</label>
+                        <input name="guestEmail" class="form-control" placeholder="Guest email(s), comma-separated" type="text"/>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Upload attachment (flyer / schedule)</label>
+                        <div class="dropzone dropzone-default card shadow-none js-r2-dropzone" data-purpose="event" data-dropzone='{"maxFiles":2}'>
+                            <div class="dz-message">
+                                <i class="bi bi-file-earmark-text display-3"></i>
+                                <p>Drop presentation and document here or click to upload.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger-soft me-2" data-bs-dismiss="modal" type="button"><%= t('cancelBtn') %></button>
+                <button class="btn btn-success-soft" id="createEventSubmitBtn" type="submit"><%= t('createNowBtn') %></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal create Story START -->
+<div aria-hidden="true" class="modal fade" id="modalCreateStory" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content js-story-create-form">
+            <div class="modal-header">
+                <h5 class="modal-title"><%= t('postStory') %></h5>
+                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-0 fw-semibold"><%= t('publishStoryTitle') %></label>
+                        <label class="btn btn-xs btn-primary-soft mb-0" style="cursor:pointer;">
+                            <i class="bi bi-camera-video me-1"></i>Choose Photo / Video
+                            <input type="file" id="storyQuickFileInput" accept="image/*,video/*" hidden/>
+                        </label>
+                    </div>
+                    <div id="storyLocalPreviewWrap" class="rounded border overflow-hidden mb-2 d-none position-relative bg-dark text-center" style="max-height: 260px;">
+                        <img id="storyLocalPreviewImg" src="" alt="Story preview" class="img-fluid d-none" style="max-height: 260px; object-fit: contain;"/>
+                        <video id="storyLocalPreviewVid" controls muted playsinline class="w-100 d-none" style="max-height: 260px;"></video>
+                        <span id="storyUploadStatusBadge" class="badge bg-dark bg-opacity-75 text-white position-absolute top-0 start-0 m-2">Preparing...</span>
+                        <button type="button" id="storyClearMediaBtn" class="btn btn-xs btn-danger position-absolute top-0 end-0 m-2" title="Clear media"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                    <div class="dropzone dropzone-default card shadow-none js-r2-dropzone" id="storyDropzoneBox" data-purpose="story" data-dropzone='{"maxFiles":1,"acceptedFiles":"image/*,video/*"}'>
+                        <div class="dz-message">
+                            <i class="bi bi-camera-reels display-3"></i>
+                            <p><%= t('dragStoryHint') %></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-6">
+                        <input type="url" name="link" class="form-control" placeholder="Optional link URL"/>
+                    </div>
+                    <div class="col-sm-6">
+                        <input type="text" name="linkText" class="form-control" placeholder="Link label (e.g. Learn more)"/>
+                    </div>
+                </div>
+                <div class="border-top pt-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0 fw-semibold">My Active Statuses (24h)</h6>
+                        <span class="badge bg-primary bg-opacity-10 text-primary" id="myActiveStoriesCount">0</span>
+                    </div>
+                    <div id="myActiveStoriesList" class="vstack gap-2">
+                        <p class="small text-secondary mb-0">No active status items yet.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger-soft me-2" data-bs-dismiss="modal" type="button"><%= t('cancelBtn') %></button>
+                <button class="btn btn-success-soft" id="storySubmitBtn" type="submit"><%= t('shareStoryBtn') %></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Story Viewers START -->
+<div aria-hidden="true" class="modal fade" id="modalStoryViewers" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-eye-fill text-primary me-2"></i>Viewed by <span id="storyViewersTotalBadge" class="badge bg-primary bg-opacity-10 text-primary ms-1">0</span></h5>
+                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body p-0">
+                <ul class="list-group list-group-flush" id="storyViewersList">
+                    <li class="list-group-item text-secondary small text-center py-3">No views yet.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal Story Viewers END -->
+
+<!-- Modal Report Content START -->
+<div aria-hidden="true" class="modal fade" id="modalReportContent" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content js-report-form">
+            <div class="modal-header">
+                <h5 class="modal-title"><%= t('reportContentTitle') %></h5>
+                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="targetType" id="reportTargetType"/>
+                <input type="hidden" name="targetId" id="reportTargetId"/>
+                <input type="hidden" name="targetOwnerId" id="reportTargetOwnerId"/>
+                <div class="mb-3">
+                    <label class="form-label"><%= t('reasonLabel') %></label>
+                    <select name="reason" class="form-select">
+                        <option value="Spam or misleading">Spam or misleading</option>
+                        <option value="Harassment or hate speech">Harassment or hate speech</option>
+                        <option value="Inappropriate or unsafe media">Inappropriate or unsafe media</option>
+                        <option value="Impersonation or fraud">Impersonation or fraud</option>
+                    </select>
+                </div>
+                <div class="mb-0">
+                    <label class="form-label"><%= t('additionalDetailsLabel') %></label>
+                    <textarea name="details" class="form-control" rows="3" placeholder="..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" data-bs-dismiss="modal" type="button"><%= t('cancelBtn') %></button>
+                <button class="btn btn-danger-soft" type="submit"><%= t('submitReportBtn') %></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Edit Post START -->
+<div aria-hidden="true" class="modal fade" id="modalEditPost" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content js-edit-post-form">
+            <div class="modal-header">
+                <h5 class="modal-title"><%= t('editPostTitle') %></h5>
+                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="postId" id="editPostId"/>
+                <textarea name="content" id="editPostContent" class="form-control" rows="4" required></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" data-bs-dismiss="modal" type="button"><%= t('cancelBtn') %></button>
+                <button class="btn btn-primary" type="submit"><%= t('saveChangesBtn') %></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Share to News Feed (Posts & Events with optional caption) START -->
+<div aria-hidden="true" class="modal fade" id="modalShareToFeed" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content js-share-feed-submit">
+            <div class="modal-header">
+                <h5 class="modal-title" id="shareFeedModalTitle">Share to News Feed</h5>
+                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="repostOfId" id="shareFeedRepostId"/>
+                <input type="hidden" name="eventId" id="shareFeedEventId"/>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-0 fw-semibold">Say something about this</label>
+                        <select name="audience" class="form-select form-select-sm w-auto">
+                            <option value="public" selected>Public</option>
+                            <option value="friends">Friends</option>
+                            <option value="only_me">Only me</option>
+                        </select>
+                    </div>
+                    <textarea name="content" id="shareFeedCaption" class="form-control" rows="3" placeholder="Add your thoughts or caption (optional)..."></textarea>
+                </div>
+                <!-- Embedded Preview -->
+                <div class="card border p-3 bg-light" id="shareFeedPreviewBox">
+                    <div class="d-flex align-items-center gap-3">
+                        <img id="shareFeedPreviewThumb" src="" alt="" class="rounded d-none flex-shrink-0" style="width: 64px; height: 64px; object-fit: cover;"/>
+                        <div class="overflow-hidden">
+                            <div class="fw-semibold fs-6 text-body" id="shareFeedPreviewAuthor"></div>
+                            <p class="small text-secondary mb-0 text-truncate" id="shareFeedPreviewSnippet"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" data-bs-dismiss="modal" type="button">Cancel</button>
+                <button class="btn btn-primary" id="shareFeedSubmitBtn" type="submit">Share now</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Send via Direct Message START -->
+<div aria-hidden="true" class="modal fade" id="modalSendViaDM" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content js-send-dm-submit">
+            <div class="modal-header">
+                <h5 class="modal-title">Send via Direct Message</h5>
+                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="dmSharePostId"/>
+                <input type="hidden" id="dmShareEventId"/>
+                <input type="hidden" id="dmShareUrl"/>
+                <div class="card border p-2 mb-3 bg-light">
+                    <div class="d-flex align-items-center gap-2">
+                        <img id="dmSharePreviewThumb" src="" alt="" class="rounded d-none flex-shrink-0" style="width: 48px; height: 48px; object-fit: cover;"/>
+                        <div class="overflow-hidden">
+                            <div class="fw-semibold fs-6" id="dmSharePreviewAuthor"></div>
+                            <div class="small text-secondary text-truncate" id="dmSharePreviewSnippet"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Select recipient(s)</label>
+                    <input type="search" id="dmShareSearchInput" class="form-control form-control-sm mb-2" placeholder="Search people..."/>
+                    <div id="dmShareContactsList" class="border rounded p-2" style="max-height: 200px; overflow-y: auto;">
+                        <p class="small text-secondary mb-0 text-center py-2">Loading contacts...</p>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <textarea id="dmShareNoteInput" class="form-control form-control-sm" rows="2" placeholder="Add an optional note..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" data-bs-dismiss="modal" type="button">Cancel</button>
+                <button class="btn btn-primary" id="dmShareSubmitBtn" type="submit"><i class="bi bi-send-fill pe-1"></i>Send</button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,51 @@
+<section class="admin-settings-page flex min-w-0 flex-col gap-6" aria-labelledby="admin-earnings-title">
+  <header class="admin-settings-heading grid gap-1.5">
+    <h1 id="admin-earnings-title" class="text-2xl font-semibold"><%- (__("Platform Earnings")) ?? '' %></h1>
+    <p class="text-base-content/60 text-sm"><%- (__("Live revenue summary across Pro Packages, Sponsored Ads, Wallet Top-ups, and Creator Monetization.")) ?? '' %></p>
+  </header>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <article class="card border border-base-300 bg-base-100 p-5 shadow-none">
+      <span class="text-xs text-base-content/60"><%- (__("Total Revenue")) ?? '' %></span>
+      <p class="mt-2 text-2xl font-bold tabular-nums"><%- print_money(L.data?.total_revenue || 0) %></p>
+    </article>
+    <article class="card border border-base-300 bg-base-100 p-5 shadow-none">
+      <span class="text-xs text-base-content/60"><%- (__("This Month")) ?? '' %></span>
+      <p class="mt-2 text-2xl font-bold tabular-nums text-success"><%- print_money(L.data?.month_revenue || 0) %></p>
+    </article>
+    <article class="card border border-base-300 bg-base-100 p-5 shadow-none">
+      <span class="text-xs text-base-content/60"><%- (__("Pro Subscribers")) ?? '' %></span>
+      <p class="mt-2 text-2xl font-bold tabular-nums text-primary"><%- L.data?.pro_subscribers || 0 %></p>
+    </article>
+    <article class="card border border-base-300 bg-base-100 p-5 shadow-none">
+      <span class="text-xs text-base-content/60"><%- (__("Sponsored Ad Budgets")) ?? '' %></span>
+      <p class="mt-2 text-2xl font-bold tabular-nums text-warning"><%- print_money(L.data?.ads_revenue || 0) %></p>
+    </article>
+  </div>
+
+  <section class="card border border-base-300 bg-base-100 shadow-none">
+    <div class="card-header border-b border-base-300 px-6 py-4">
+      <h2 class="text-base font-semibold"><%- (__("Recent Completed Transactions")) ?? '' %></h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="table admin-list-table">
+        <thead>
+          <tr><th><%- (__("User")) ?? '' %></th><th><%- (__("Source")) ?? '' %></th><th><%- (__("Gateway")) ?? '' %></th><th><%- (__("Amount")) ?? '' %></th><th><%- (__("Date")) ?? '' %></th></tr>
+        </thead>
+        <tbody>
+          <% { const __rows = _each(L.rows); if (__rows.length > 0) { for (let i = 0; i < __rows.length; i++) { const r = __rows[i][1]; %>
+            <tr>
+              <td class="font-semibold"><%- r.user_fullname %></td>
+              <td><span class="badge badge-soft badge-sm rounded-full"><%- r.node_type %></span></td>
+              <td class="text-xs uppercase"><%- r.gateway || 'wallet' %></td>
+              <td class="font-semibold tabular-nums"><%- print_money(r.amount) %></td>
+              <td class="text-xs text-base-content/60"><%- r.time %></td>
+            </tr>
+          <% } } else { %>
+            <tr><td colspan="5" class="text-center py-8 text-base-content/60"><%- (__("No completed transactions yet.")) ?? '' %></td></tr>
+          <% } } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

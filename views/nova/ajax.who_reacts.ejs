@@ -1,0 +1,43 @@
+<%- _inc("__modal_header.tpl", { "_icon": ("icon-[tabler--mood-smile]"), "_title": (__("Reactions")) }) %>
+<div class="modal__body flex flex-col gap-4">
+  <!-- panel nav -->
+  <div class="tabs tabs--secondary w-full" data-orientation="horizontal">
+    <div class="tabs__list-container w-full overflow-x-auto [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden!">
+      <div class="tabs__list gap-1" role="tablist" data-orientation="horizontal">
+        <a class="tabs__tab js_modal h-10 w-auto shrink-0 gap-1.5 px-3 font-semibold" href="#" role="tab" data-url="posts/who_reacts.php?<%- (L.get) ?? '' %>=<%- (L.id) ?? '' %>&reaction_type=all" <% if (L.reaction_type == "all") { %>data-selected="true" aria-selected="true"<% } %>>
+          <%- (__("All")) ?? '' %>
+          <span class="text-base-content/60"><%- (_mod(L.reactions_counts?.["all"], "abbreviate_count")) ?? '' %></span>
+          <% if (L.reaction_type == "all") { %><span class="tabs__indicator"></span><% } %>
+        </a>
+        <% { const __entries_1 = _each(L.system?.["reactions_enabled"]); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.reaction = __v_1;  L.__loop_reaction = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+          <% if (L.reactions_counts?.[L.reaction?.["reaction"]] > 0 || L.reaction_type == L.reaction?.["reaction"]) { %>
+            <a class="tabs__tab js_modal h-10 w-auto shrink-0 gap-1.5 px-3 font-semibold" href="#" role="tab" data-url="posts/who_reacts.php?<%- (L.get) ?? '' %>=<%- (L.id) ?? '' %>&reaction_type=<%- (L.reaction?.["reaction"]) ?? '' %>" title="<%- (__(L.reaction?.["title"])) ?? '' %>" <% if (L.reaction_type == L.reaction?.["reaction"]) { %>data-selected="true" aria-selected="true"<% } %>>
+              <span class="inline-emoji no_animation inline-flex size-5">
+                <%- _inc("__reaction_emojis.tpl", { "_reaction": (L.reaction?.["reaction"]) }) %>
+              </span>
+              <span class="text-base-content/60"><%- (_mod(L.reactions_counts?.[L.reaction?.["reaction"]], "abbreviate_count")) ?? '' %></span>
+              <% if (L.reaction_type == L.reaction?.["reaction"]) { %><span class="tabs__indicator" style="background-color: <%- (L.reaction?.["color"]) ?? '' %>;"></span><% } %>
+            </a>
+          <% } %>
+        <% } } } %>
+      </div>
+    </div>
+  </div>
+  <!-- panel nav -->
+
+  <% if (L.users) { %>
+    <ul class="-mx-3 flex flex-col">
+      <% { const __entries_2 = _each(L.users); if (__entries_2.length > 0) { for (let __idx_2 = 0; __idx_2 < __entries_2.length; __idx_2++) { const [__k_2, __v_2] = __entries_2[__idx_2]; L._user = __v_2;  L.__loop__user = { index: __idx_2, iteration: __idx_2 + 1, first: __idx_2 === 0, last: __idx_2 === __entries_2.length - 1, total: __entries_2.length, key: __k_2 }; %>
+        <%- _inc("__feeds_user.tpl", { "_tpl": ("list"), "_connection": (L._user?.["connection"]), "_reaction": (L._user?.["reaction"]) }) %>
+      <% } } } %>
+    </ul>
+
+    <% if (count(L.users) >= L.system?.["max_results"]) { %>
+      <!-- see-more -->
+      <%- _inc("__modal_see_more.tpl", { "_get": (((L.handle) + "_reactions")), "_filter": (L.reaction_type), "_id": (L.id) }) %>
+      <!-- see-more -->
+    <% } %>
+  <% } else { %>
+    <%- _inc("_no_data.tpl", { "_empty_icon": ("icon-[tabler--mood-smile]"), "_empty_title": (__("No reactions yet")) }) %>
+  <% } %>
+</div>

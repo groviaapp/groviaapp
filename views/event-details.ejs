@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/title-meta') %>
+    <%- include('partials/head-css') %>
+</head>
+<body>
+<%- include('partials/navbar') %>
+<main>
+    <div class="container">
+        <div class="row g-4">
+            <%- include('partials/left-sidebar') %>
+            <!-- Main content START -->
+            <div class="col-md-8 col-lg-9 vstack gap-4">
+                <% if (!event) { %>
+                <div class="card card-body text-center py-5">
+                    <i class="bi bi-calendar-x display-3 text-secondary"></i>
+                    <h4 class="mt-3">Event not found</h4>
+                    <p class="text-secondary">This event may have been removed or cancelled.</p>
+                    <div><a class="btn btn-primary-soft" href="/events">Browse all events</a></div>
+                </div>
+                <% } else {
+                    const isGoing = viewerRsvp && viewerRsvp.status === 'going';
+                    const isInterested = viewerRsvp && viewerRsvp.status === 'interested';
+                    const dt = event.startAt ? new Date(event.startAt) : new Date();
+                    const weekdayFull = dt.toLocaleDateString('en-US', { weekday: 'long' });
+                    const monthDay = `${dt.toLocaleDateString('en-US', { month: 'short' })} ${String(dt.getDate()).padStart(2, '0')}`;
+                    const totalResponded = Math.max((event.goingCount || 0) + (event.interestedCount || 0), (attendees || []).length);
+                    const ratingVal = (event.ratingAvg || 4.5).toFixed(1);
+                    const ratingTotal = event.ratingCount || 132;
+                    const visCount = event.stats?.visitors || Math.max(85, totalResponded * 4);
+                    const regCount = event.stats?.registered || Math.max(40, (event.goingCount || 0) * 6 + totalResponded);
+                    const attCount = event.stats?.attendance || (event.goingCount || 0);
+                %>
+                <!-- Hero Card START -->
+                <div class="card card-body card-overlay-bottom border-0"
+                     style="background-image:url(<%= event.coverUrl || '/images/events/06.jpg' %>); background-position: center; background-size: cover; background-repeat: no-repeat;">
+                    <div class="row g-3 justify-content-between">
+                        <div class="col-lg-2">
+                            <div class="bg-mode text-center rounded overflow-hidden p-1 d-inline-block">
+                                <div class="bg-primary p-2 text-white rounded-top small lh-1"><%= weekdayFull %></div>
+                                <h5 class="mb-0 py-2 lh-1"><%= monthDay %></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-3 justify-content-between align-items-center mt-5 pt-5 position-relative z-index-9">
+                        <div class="col-lg-9">
+                            <h1 class="h3 mb-1 text-white"><%= event.title %></h1>
+                            <a class="text-white" href="<%= event.creatorId?.username ? '/u/' + event.creatorId.username : '#!' %>">
+                                <%= event.organizerName || (event.creatorId ? (event.creatorId.firstName + ' ' + event.creatorId.lastName) : 'Community Organizer') %><% if (isVerifiedUser(event.creatorId)) { %><i class="bi bi-patch-check-fill text-success small ms-1"></i><% } %>
+                            </a>
+                        </div>
+                        <div class="col-lg-3 text-lg-end d-flex flex-wrap gap-2 justify-content-lg-end">
+                            <button class="btn <%= isGoing ? 'btn-success' : 'btn-primary' %> js-event-rsvp"
+                                    data-event-id="<%= event._id %>"
+                                    data-status="going"
+                                    data-toggle="true"
+                                    data-label-default="<%= event.ticketPrice && event.ticketPrice !== 'Free' ? ('Reserve (' + event.ticketPrice + ')') : t('goingBtn') %>"
+                                    data-label-active="<%= t('goingBtn') %> ✓"
+                                    type="button">
+                                <%= isGoing ? (t('goingBtn') + ' ✓') : (event.ticketPrice && event.ticketPrice !== 'Free' ? ('Reserve (' + event.ticketPrice + ')') : t('goingBtn')) %>
+                            </button>
+                            <a class="btn btn-light btn-sm align-self-center" href="/event-details-2?id=<%= event._id %>"><%= t('viewFullSchedule') %></a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Hero Card END -->
+
+                <!-- Card About START -->
+                <div class="card card-body">
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <p class="mb-0"><%= event.description || 'Join community builders, creators, and friends for this interactive event.' %></p>
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <h5><%= t('timingsLabel') %></h5>
+                            <p class="small mb-0"><%= event.startTime || '10:00 AM' %> (<%= event.durationText || '2hr' %>)</p>
+                            <p class="small mb-0"><%= event.scheduleText %></p>
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <h5><%= t('entryFeesLabel') %></h5>
+                            <p class="small mb-0"><span class="fw-semibold text-primary"><%= event.ticketPrice || event.entryFeeLabel || 'Free' %></span></p>
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <h5><%= t('categoryTypeLabel') %></h5>
+                            <p class="small mb-0"><%= event.eventTypeLabel || (event.isOnline ? t('onlineTab') : t('publicGroupLabel')) %></p>
+                            <p class="small mb-0"><%= event.category || 'General' %></p>
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <h5><%= t('estimatedTurnoutLabel') %></h5>
+                            <p class="small mb-0"><span class="js-event-going-count"><%= event.goingCount || 0 %></span> <%= t('goingBtn') %></p>
+                            <p class="small mb-0"><span class="js-event-interested-count"><%= event.interestedCount || 0 %></span> <%= t('interestedBtn') %></p>
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <ul class="d-flex list-unstyled mb-1">
+                                <li class="me-2"><%= ratingVal %></li>
+                                <li><i class="fa-solid fa-star text-warning"></i></li>
+                                <li><i class="fa-solid fa-star text-warning"></i></li>
+                                <li><i class="fa-solid fa-star text-warning"></i></li>
+                                <li><i class="fa-solid fa-star text-warning"></i></li>
+                                <li><i class="fa-solid fa-star-half-stroke text-warning"></i></li>
+                                <li class="ms-1 small"><%= ratingTotal %> Ratings</li>
+                            </ul>
+                            <p class="mb-0 small"><strong>Featured</strong> Event in <%= event.category || 'Community' %></p>
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="d-flex align-items-baseline gap-2">
+                                <h6 class="mb-1"><i class="bi bi-hand-thumbs-up-fill text-success"></i> <span class="js-event-interested-count"><%= event.interestedCount || 0 %></span></h6>
+                                <p class="small mb-1">People have shown interest recently</p>
+                            </div>
+                            <button class="btn <%= isInterested ? 'btn-success' : 'btn-success-soft' %> btn-sm js-event-rsvp"
+                                    data-event-id="<%= event._id %>"
+                                    data-status="interested"
+                                    data-toggle="true"
+                                    data-label-default="<%= t('interestedBtn') %>?"
+                                    data-label-active="<%= t('interestedBtn') %> ✓"
+                                    type="button">
+                                <%= isInterested ? (t('interestedBtn') + ' ✓') : (t('interestedBtn') + '?') %>
+                            </button>
+                        </div>
+                    </div>
+
+                    <hr class="mt-4"/>
+                    <div class="row align-items-center g-3">
+                        <div class="col-lg-6">
+                            <h5><%= t('attendeesHeading') %></h5>
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <% if (!attendees || attendees.length === 0) { %>
+                                <span class="small text-secondary"><%= t('noEventsFound') %></span>
+                                <% } else { %>
+                                <ul class="avatar-group list-unstyled align-items-center mb-0 flex-shrink-0">
+                                    <% attendees.slice(0, 6).forEach(function(att) { %>
+                                    <li class="avatar avatar-xs" title="<%= att.fullName %>">
+                                        <a href="/u/<%= att.username %>"><img alt="<%= att.fullName %>" class="avatar-img rounded-circle" src="<%= att.avatarUrl %>"/></a>
+                                    </li>
+                                    <% }) %>
+                                </ul>
+                                <small class="text-secondary"><span class="js-event-total-responded"><%= totalResponded %></span> <%= t('attendingLower') %></small>
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="row g-2">
+                                <div class="col-sm-4">
+                                    <div class="d-flex">
+                                        <i class="bi bi-globe fs-4"></i>
+                                        <div class="ms-3">
+                                            <h5 class="mb-0"><%= visCount %></h5>
+                                            <p class="mb-0">Visitors</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="d-flex">
+                                        <i class="bi bi-person-plus fs-4"></i>
+                                        <div class="ms-3">
+                                            <h5 class="mb-0"><%= regCount %></h5>
+                                            <p class="mb-0">Registered</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="d-flex">
+                                        <i class="bi bi-people fs-4"></i>
+                                        <div class="ms-3">
+                                            <h5 class="mb-0 js-event-going-count"><%= attCount %></h5>
+                                            <p class="mb-0">Attendance</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card About END -->
+
+                <!-- Related events & Location START -->
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="card h-100">
+                            <div class="card-header border-0">
+                                <h5 class="card-title mb-0"><%= t('relatedEventsTitle') %></h5>
+                            </div>
+                            <div class="card-body pt-0">
+                                <% if (!relatedEvents || relatedEvents.length === 0) { %>
+                                <p class="small text-secondary mb-0"><%= t('noEventsFound') %> <a href="/events"><%= t('discoverEventsHeading') %></a></p>
+                                <% } else { %>
+                                    <% relatedEvents.forEach(function(rel, idx) {
+                                        const relId = `RelInt_${rel._id}`;
+                                        const relInterested = rel.viewerRsvpStatus === 'interested';
+                                    %>
+                                    <div class="d-sm-flex flex-wrap align-items-center <%= idx < relatedEvents.length - 1 ? 'mb-3' : '' %>">
+                                        <div class="avatar avatar-md">
+                                            <a href="/events/<%= rel._id %>"><img alt="" class="avatar-img rounded-circle border border-white border-3" src="<%= rel.coverUrl || '/images/events/01.jpg' %>"/></a>
+                                        </div>
+                                        <div class="ms-sm-2 my-2 my-sm-0">
+                                            <h6 class="mb-0"><a href="/events/<%= rel._id %>"><%= rel.title %></a></h6>
+                                            <p class="small mb-0"><i class="bi bi-geo-alt pe-1"></i><%= rel.location || (rel.isOnline ? t('onlineTab') : 'TBA') %></p>
+                                        </div>
+                                        <div class="ms-sm-auto mt-2 mt-sm-0">
+                                            <input class="btn-check js-event-check" id="<%= relId %>" type="checkbox" data-event-id="<%= rel._id %>" <%= relInterested ? 'checked' : '' %>/>
+                                            <label class="btn btn-sm btn-outline-success" for="<%= relId %>"><i class="fa-solid fa-thumbs-up me-1"></i> <%= t('interestedBtn') %></label>
+                                        </div>
+                                    </div>
+                                    <% }) %>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card h-100">
+                            <div class="card-header border-0 pb-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <div>
+                                    <h5 class="card-title mb-0"><%= t('locationLabel') %></h5>
+                                    <p class="small mb-0 text-secondary"><i class="bi bi-geo-alt pe-1"></i><%= event.location || (event.isOnline ? 'Online Live Stream' : 'Location TBA') %></p>
+                                </div>
+                                <% if (typeof event.distanceKm === 'number') { %>
+                                <span class="badge bg-primary bg-opacity-10 text-primary"><i class="bi bi-sign-turn-right me-1"></i><%= event.distanceKm < 1 ? (Math.round(event.distanceKm * 1000) + ' m away') : (event.distanceKm.toFixed(1) + ' km away') %></span>
+                                <% } %>
+                            </div>
+                            <div class="card-body pt-0">
+                                <% if (event.isOnline && !event.location) { %>
+                                <div class="p-4 bg-light rounded text-center">
+                                    <i class="bi bi-camera-video fs-1 text-primary"></i>
+                                    <p class="small mb-0 mt-2">This is an online event. Confirmed attendees receive direct stream access.</p>
+                                </div>
+                                <% } else {
+                                    const evLat = event.geo?.lat || '';
+                                    const evLng = event.geo?.lng || '';
+                                    const evQuery = (evLat && evLng) ? `${evLat},${evLng}` : (event.location || 'Victoria Island, Lagos, Nigeria');
+                                %>
+                                <div class="kivi-map-shell js-dual-event-map"
+                                     data-event-lat="<%= evLat %>"
+                                     data-event-lng="<%= evLng %>"
+                                     data-event-address="<%= event.location || 'Victoria Island, Lagos, Nigeria' %>">
+                                    <div class="kivi-map-viewport kivi-map-viewport--themed" style="height: 225px;">
+                                        <button type="button" class="kivi-map-mode-pill js-map-theme-toggle"><i class="bi bi-moon-stars"></i> <span>Dark Map</span></button>
+                                        <iframe aria-hidden="false" height="225" loading="lazy"
+                                                src="https://maps.google.com/maps?q=<%= encodeURIComponent(evQuery) %>&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=&amp;output=embed"></iframe>
+                                    </div>
+                                    <div class="kivi-map-toolbar">
+                                        <div class="d-flex align-items-center gap-2 text-truncate" style="min-width: 0;">
+                                            <span class="small text-truncate js-dual-distance-text">
+                                                <i class="bi bi-compass text-primary me-1"></i>
+                                                <% if (typeof event.distanceKm === 'number') { %>
+                                                    <%= event.distanceKm < 1 ? (Math.round(event.distanceKm * 1000) + ' m from your location') : (event.distanceKm.toFixed(1) + ' km from your location') %>
+                                                <% } else { %>
+                                                    Tap Spot Location to measure distance
+                                                <% } %>
+                                            </span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <button type="button" class="btn btn-xs btn-primary-soft js-dual-spot-me"><i class="bi bi-crosshair me-1"></i>My Location</button>
+                                            <a class="btn btn-xs btn-primary js-dual-directions-link"
+                                               href="https://www.google.com/maps/dir/?api=1&amp;destination=<%= encodeURIComponent(evQuery) %>"
+                                               target="_blank" rel="noopener noreferrer"><i class="bi bi-sign-turn-right me-1"></i>Directions</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Related events & Location END -->
+                <% } %>
+            </div>
+            <!-- Main content END -->
+        </div>
+    </div>
+</main>
+<%- include('partials/chat-widget') %>
+<%- include('partials/feed-modals') %>
+<script src="/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<%- include('partials/footer-script') %>
+</body>
+</html>

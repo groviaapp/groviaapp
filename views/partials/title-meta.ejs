@@ -1,0 +1,25 @@
+<title><%= typeof pageTitle !== 'undefined' && pageTitle ? pageTitle : 'Grovia - Network, Community & Events' %></title>
+
+<!-- Meta Tags -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, shrink-to-fit=no, interactive-widget=resizes-content">
+<meta name="author" content="Grovia">
+<meta name="description" content="Grovia social network, communities, events, stories, and real-time conversations">
+<meta name="csrf-token" content="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+<meta name="current-user-id" content="<%= typeof currentUser !== 'undefined' && currentUser ? currentUser._id : '' %>">
+
+<!-- PWA & Favicon -->
+<meta name="theme-color" id="pwaThemeColorMeta" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Grovia">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/images/pwa/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+<link rel="shortcut icon" href="/images/favicon.svg">
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.gstatic.com" crossorigin rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
