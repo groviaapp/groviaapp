@@ -2321,8 +2321,14 @@ $(function () {
     modal_close();
     /* check the handle */
     if (handle == 'post') {
-      /* add generated text to publisher */
-      update_quill_editor($('#publisher-box').find('.js_quill').first().data('quill'), generated_text);
+      /* add generated text to publisher (with safe textarea fallback) */
+      var pubBox = $('#publisher-box');
+      var quillInst = pubBox.find('.js_quill').first().data('quill');
+      if (quillInst && typeof update_quill_editor === 'function') {
+        update_quill_editor(quillInst, generated_text);
+      } else {
+        pubBox.find('textarea[name="message"], .js_publisher-textarea').first().val(generated_text).trigger('input').trigger('change');
+      }
     } else if (handle == 'blog') {
       /* add generated title to blog title */
       if (generated_title) {

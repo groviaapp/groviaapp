@@ -1645,15 +1645,25 @@ async function handlePostsAjax(req, res) {
                     tags,
                     coverUrl: String(body.cover || '/images/post/3by2/01.jpg'),
                 });
-                await Post.create({
+                const publishTo = String(body.publish_to || 'timeline').toLowerCase();
+                const feedPostData = {
                     authorId: viewer._id,
                     type: 'article',
                     content: `${b.title}\n${b.excerpt || ''}`.trim(),
                     geo: viewer.geo || {},
                     audience: 'public',
                     listingRef: { kind: 'article', refId: b._id },
-                }).catch(() => {});
-                return res.json({ callback: `window.location.href = "/blogs/${b._id}/${b.slug}";`, blog_id: String(b._id) });
+                };
+                if (publishTo === 'page' && isOid(body.page_id)) feedPostData.pageId = body.page_id;
+                else if (publishTo === 'group' && isOid(body.group_id)) feedPostData.groupId = body.group_id;
+                else if (publishTo === 'event' && isOid(body.event_id)) feedPostData.eventId = body.event_id;
+                await Post.create(feedPostData).catch(() => {});
+                return res.json({
+                    success: true,
+                    message: 'Blog article published successfully!',
+                    callback: `window.location.href = "/blogs/${b._id}/${b.slug}";`,
+                    blog_id: String(b._id),
+                });
             }
 
             case 'who_reacts':

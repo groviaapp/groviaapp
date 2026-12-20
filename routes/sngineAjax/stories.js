@@ -1,6 +1,6 @@
 'use strict';
 
-const { Story, User, Follow, MediaCatalog } = require('../../models');
+const { Story, User, Follow, MediaCatalog, Notification } = require('../../models');
 const { isOid, getActiveStories } = require('../../services/sngineCoreService');
 
 const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v)(\?|$)/i;
@@ -282,8 +282,26 @@ async function handleStoriesAjax(req, res) {
                         item.reactions = (item.reactions || []).filter((r) => String(r.userId) !== String(viewer._id));
                         item.reactions.push({ userId: viewer._id, reaction, createdAt: new Date() });
                         await story.save();
+
+                        if (String(story.authorId) !== String(viewer._id)) {
+                            const emojiMap = { like: '👍', love: '❤️', haha: '😂', yay: '🎉', wow: '😮', sad: '😢', angry: '😡' };
+                            const icon = emojiMap[reaction] || '❤️';
+                            await Notification.create({
+                                recipientId: story.authorId,
+                                latestActorId: viewer._id,
+                                actorIds: [viewer._id],
+                                type: 'reaction',
+                                message: `${viewer.firstName || viewer.username} reacted ${icon} to your story`,
+                                actionUrl: `/stories/archive`,
+                            }).catch(() => {});
+                        }
+                        return res.json({
+                            ok: true,
+                            reaction,
+                            reactions_count: item.reactions.length,
+                        });
                     }
-                    return res.json({ ok: true });
+                    return res.json({ ok: true, reaction: '', reactions_count: 0 });
                 }
 
                 if (doAct === 'unreact') {
@@ -291,8 +309,13 @@ async function handleStoriesAjax(req, res) {
                     if (story && item) {
                         item.reactions = (item.reactions || []).filter((r) => String(r.userId) !== String(viewer._id));
                         await story.save();
+                        return res.json({
+                            ok: true,
+                            reaction: '',
+                            reactions_count: item.reactions.length,
+                        });
                     }
-                    return res.json({ ok: true });
+                    return res.json({ ok: true, reaction: '', reactions_count: 0 });
                 }
 
                 if (doAct === 'vote') {

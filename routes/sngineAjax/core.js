@@ -45,7 +45,12 @@ async function handleCoreAjax(req, res) {
                 req.session.userId = String(result.user._id);
                 await recordSessionActivity(req, result.user._id, maxAge);
                 const nextUrl = (typeof body.next === 'string' && body.next.startsWith('/')) ? body.next : '/';
-                return res.json({ callback: `window.location.href = ${JSON.stringify(nextUrl)};` });
+                const firstName = result.user.firstName || result.user.username || 'back';
+                return res.json({
+                    success: true,
+                    message: `Welcome ${firstName}! Signed in successfully, redirecting...`,
+                    callback: `setTimeout(function(){ window.location.href = ${JSON.stringify(nextUrl)}; }, 550);`,
+                });
             }
 
             case 'signup':

@@ -980,6 +980,10 @@ $(function () {
       $(this).attr('aria-pressed', ($(this).data('reaction') == item.reaction) ? 'true' : 'false');
     });
     $.post(api['stories/action'], { 'do': (undo) ? 'unreact' : 'react', 'id': item.id, 'reaction': reaction }, function (response) {
+      if (response && typeof response.reactions_count === 'number') {
+        item.reactions_count = response.reactions_count;
+        stories.viewer.find('.js_story-reactions-count').text(response.reactions_count);
+      }
       if (response && response.callback) {
         eval(response.callback);
       }
