@@ -194,18 +194,21 @@ async function handlePaymentsAjax(req, res) {
             }
         }
 
-        // 4. Tips to creators
+        // 4. Tips to creators (atomic debit)
         if (action === 'tips' || body.do === 'send_tip') {
             const amount = Number(body.amount || body.price || 0);
             const targetId = String(body.id || body.user_id || '');
             if (amount <= 0 || !isOid(targetId)) return res.json({ error: true, message: 'Enter a valid tip amount.' });
-            const freshMe = await User.findById(viewer._id);
-            if ((freshMe.walletBalance || 0) < amount) return res.json({ error: true, message: 'Insufficient wallet balance. Add funds to your wallet first.' });
+            const debited = await User.findOneAndUpdate(
+                { _id: viewer._id, walletBalance: { $gte: amount } },
+                { $inc: { walletBalance: -amount } },
+                { returnDocument: 'after' }
+            );
+            if (!debited) return res.json({ error: true, message: 'Insufficient wallet balance. Add funds to your wallet first.' });
             const commissionPct = Number(req.platformConfig?.sngineOptions?.tips_commission || 5);
             const creatorNet = Number((amount * (1 - commissionPct / 100)).toFixed(2));
-            await User.updateOne({ _id: viewer._id }, { $inc: { walletBalance: -amount } });
             await User.updateOne({ _id: targetId }, { $inc: { monetizationBalance: creatorNet } });
-            await WalletTransaction.create({ userId: viewer._id, counterpartyId: targetId, nodeType: 'tip', type: 'out', amount, status: 'completed' });
+            await WalletTransaction.create({ userId: viewer._id, counterpartyId: targetId, nodeType: 'tip', type: 'out', amount, gateway: 'wallet', status: 'completed' });
             return res.json({ success: true, message: `Tip sent successfully!` });
         }
 
@@ -224,12 +227,16 @@ async function handlePaymentsAjax(req, res) {
                 }
                 if (!targetUser) return res.json({ error: true, message: 'Recipient user not found.' });
                 if (String(targetUser._id) === String(viewer._id)) return res.json({ error: true, message: 'You cannot transfer to yourself.' });
-                if ((freshMe.walletBalance || 0) < amount) return res.json({ error: true, message: 'Insufficient wallet balance.' });
-                await User.updateOne({ _id: viewer._id }, { $inc: { walletBalance: -amount } });
+                const debited = await User.findOneAndUpdate(
+                    { _id: viewer._id, walletBalance: { $gte: amount } },
+                    { $inc: { walletBalance: -amount } },
+                    { returnDocument: 'after' }
+                );
+                if (!debited) return res.json({ error: true, message: 'Insufficient wallet balance.' });
                 await User.updateOne({ _id: targetUser._id }, { $inc: { walletBalance: amount } });
                 await WalletTransaction.create([
-                    { userId: viewer._id, counterpartyId: targetUser._id, nodeType: 'transfer', type: 'out', amount, status: 'completed' },
-                    { userId: targetUser._id, counterpartyId: viewer._id, nodeType: 'transfer', type: 'in', amount, status: 'completed' },
+                    { userId: viewer._id, counterpartyId: targetUser._id, nodeType: 'transfer', type: 'out', amount, gateway: 'wallet', status: 'completed' },
+                    { userId: targetUser._id, counterpartyId: viewer._id, nodeType: 'transfer', type: 'in', amount, gateway: 'wallet', status: 'completed' },
                 ]);
                 return res.json({ callback: `window.location.href = "/wallet?transferred=${amount}";` });
             }
@@ -238,11 +245,8 @@ async function handlePaymentsAjax(req, res) {
                 const pkg = await ProPackage.findById(body.package_id || body.id);
                 if (!pkg) return res.json({ error: true, message: 'Package not found.' });
                 const total = Number(pkg.price || 0);
-                if ((freshMe.walletBalance || 0) < total) {
-                    return res.json({ error: true, message: 'Insufficient wallet balance. Recharge via Paystack or Bank Transfer first.' });
-                }
-                await User.updateOne(
-                    { _id: viewer._id },
+                const debited = await User.findOneAndUpdate(
+                    { _id: viewer._id, walletBalance: { $gte: total } },
                     {
                         $inc: { walletBalance: -total, pointsBalance: Number(pkg.pointsBonus || 0) },
                         $set: {
@@ -251,21 +255,29 @@ async function handlePaymentsAjax(req, res) {
                             isVerifiedBadge: Boolean(pkg.verificationBadgeEnabled),
                             packageSubscribedAt: new Date(),
                         },
-                    }
+                    },
+                    { returnDocument: 'after' }
                 );
-                await WalletTransaction.create({ userId: viewer._id, nodeType: 'package', nodeId: pkg._id, type: 'out', amount: total, status: 'completed' });
+                if (!debited) {
+                    return res.json({ error: true, message: 'Insufficient wallet balance. Recharge via Paystack or Bank Transfer first.' });
+                }
+                await WalletTransaction.create({ userId: viewer._id, nodeType: 'package', nodeId: pkg._id, type: 'out', amount: total, gateway: 'wallet', status: 'completed' });
                 return res.json({ callback: `window.location.href = "/wallet?pkg_paid=${total}";` });
             }
 
             if (doAct === 'wallet_donate' && isOid(body.post_id || body.id)) {
                 if (amount <= 0) return res.json({ error: true, message: 'Invalid donation amount.' });
-                if ((freshMe.walletBalance || 0) < amount) return res.json({ error: true, message: 'Insufficient wallet balance.' });
-                await User.updateOne({ _id: viewer._id }, { $inc: { walletBalance: -amount } });
+                const debited = await User.findOneAndUpdate(
+                    { _id: viewer._id, walletBalance: { $gte: amount } },
+                    { $inc: { walletBalance: -amount } },
+                    { returnDocument: 'after' }
+                );
+                if (!debited) return res.json({ error: true, message: 'Insufficient wallet balance.' });
                 await FundingCampaign.updateOne(
                     { _id: body.post_id || body.id },
                     { $inc: { raisedAmount: amount }, $push: { donors: { userId: viewer._id, amount } } }
                 );
-                await WalletTransaction.create({ userId: viewer._id, nodeType: 'donate', nodeId: body.post_id || body.id, type: 'out', amount, status: 'completed' });
+                await WalletTransaction.create({ userId: viewer._id, nodeType: 'donate', nodeId: body.post_id || body.id, type: 'out', amount, gateway: 'wallet', status: 'completed' });
                 return res.json({ callback: 'window.location.reload();' });
             }
 
@@ -273,11 +285,15 @@ async function handlePaymentsAjax(req, res) {
                 const movie = await Movie.findById(body.id);
                 if (!movie) return res.json({ error: true, message: 'Movie not found.' });
                 const price = Number(movie.price || 0);
-                if ((freshMe.walletBalance || 0) < price) return res.json({ error: true, message: 'Insufficient wallet balance.' });
-                await User.updateOne({ _id: viewer._id }, { $inc: { walletBalance: -price } });
+                const debited = await User.findOneAndUpdate(
+                    { _id: viewer._id, walletBalance: { $gte: price } },
+                    { $inc: { walletBalance: -price } },
+                    { returnDocument: 'after' }
+                );
+                if (!debited) return res.json({ error: true, message: 'Insufficient wallet balance.' });
                 movie.purchasedBy.push({ userId: viewer._id, purchasedAt: new Date() });
                 await movie.save();
-                await WalletTransaction.create({ userId: viewer._id, nodeType: 'movie', nodeId: movie._id, type: 'out', amount: price, status: 'completed' });
+                await WalletTransaction.create({ userId: viewer._id, nodeType: 'movie', nodeId: movie._id, type: 'out', amount: price, gateway: 'wallet', status: 'completed' });
                 return res.json({ callback: 'window.location.reload();' });
             }
 
@@ -285,10 +301,14 @@ async function handlePaymentsAjax(req, res) {
                 const post = await Post.findById(body.id || body.post_id);
                 if (!post) return res.json({ error: true, message: 'Post not found.' });
                 const price = Number(post.paidPrice || amount || 0);
-                if ((freshMe.walletBalance || 0) < price) return res.json({ error: true, message: 'Insufficient wallet balance.' });
-                await User.updateOne({ _id: viewer._id }, { $inc: { walletBalance: -price } });
+                const debited = await User.findOneAndUpdate(
+                    { _id: viewer._id, walletBalance: { $gte: price } },
+                    { $inc: { walletBalance: -price } },
+                    { returnDocument: 'after' }
+                );
+                if (!debited) return res.json({ error: true, message: 'Insufficient wallet balance.' });
                 await User.updateOne({ _id: post.authorId }, { $inc: { monetizationBalance: price } });
-                await WalletTransaction.create({ userId: viewer._id, counterpartyId: post.authorId, nodeType: 'paid_post', nodeId: post._id, type: 'out', amount: price, status: 'completed' });
+                await WalletTransaction.create({ userId: viewer._id, counterpartyId: post.authorId, nodeType: 'paid_post', nodeId: post._id, type: 'out', amount: price, gateway: 'wallet', status: 'completed' });
                 return res.json({ callback: 'window.location.reload();' });
             }
 
@@ -296,10 +316,14 @@ async function handlePaymentsAjax(req, res) {
                 const plan = await MonetizationPlan.findById(body.id);
                 if (!plan) return res.json({ error: true, message: 'Subscription plan not found.' });
                 const price = Number(plan.price || 0);
-                if ((freshMe.walletBalance || 0) < price) return res.json({ error: true, message: 'Insufficient wallet balance.' });
-                await User.updateOne({ _id: viewer._id }, { $inc: { walletBalance: -price } });
+                const debited = await User.findOneAndUpdate(
+                    { _id: viewer._id, walletBalance: { $gte: price } },
+                    { $inc: { walletBalance: -price } },
+                    { returnDocument: 'after' }
+                );
+                if (!debited) return res.json({ error: true, message: 'Insufficient wallet balance.' });
                 await User.updateOne({ _id: plan.creatorId }, { $inc: { monetizationBalance: price } });
-                await WalletTransaction.create({ userId: viewer._id, counterpartyId: plan.creatorId, nodeType: 'subscribe', nodeId: plan._id, type: 'out', amount: price, status: 'completed' });
+                await WalletTransaction.create({ userId: viewer._id, counterpartyId: plan.creatorId, nodeType: 'subscribe', nodeId: plan._id, type: 'out', amount: price, gateway: 'wallet', status: 'completed' });
                 return res.json({ callback: 'window.location.reload();' });
             }
 
@@ -316,11 +340,15 @@ async function handlePaymentsAjax(req, res) {
                     return s + Number(p.price || 0) * Math.max(1, Number(it ? it.quantity : 1));
                 }, 0);
                 const total = Number(checkoutMeta?.data?.total ?? computedTotal);
-                if (total > 0 && Number(freshMe.walletBalance || 0) < total) {
-                    return res.json({ error: true, message: 'Insufficient wallet balance. Recharge your wallet via Paystack or Bank Transfer first.' });
-                }
                 if (total > 0) {
-                    await User.updateOne({ _id: viewer._id }, { $inc: { walletBalance: -total } });
+                    const debited = await User.findOneAndUpdate(
+                        { _id: viewer._id, walletBalance: { $gte: total } },
+                        { $inc: { walletBalance: -total } },
+                        { returnDocument: 'after' }
+                    );
+                    if (!debited) {
+                        return res.json({ error: true, message: 'Insufficient wallet balance. Recharge your wallet via Paystack or Bank Transfer first.' });
+                    }
                     await WalletTransaction.create({
                         userId: viewer._id,
                         nodeType: 'marketplace',
@@ -336,7 +364,7 @@ async function handlePaymentsAjax(req, res) {
                 return res.json({ callback: 'window.location.href = "/market/orders";' });
             }
 
-            // Credit-to-Wallet transfers (Affiliates, Points, Market, Funding, Monetization)
+            // Credit-to-Wallet transfers (atomic debit from source balance)
             const creditMap = {
                 wallet_withdraw_affiliates: { field: 'affiliateBalance', node: 'affiliates', rate: 1 },
                 wallet_withdraw_points: { field: 'pointsBalance', node: 'points', rate: 1 / Math.max(1, Number(req.platformConfig?.sngineOptions?.points_per_currency || 100)) },
@@ -346,11 +374,15 @@ async function handlePaymentsAjax(req, res) {
             };
             if (creditMap[doAct]) {
                 const cfg = creditMap[doAct];
-                const avail = Number(freshMe[cfg.field] || 0);
-                if (amount <= 0 || amount > avail) return res.json({ error: true, message: 'Insufficient credit balance.' });
+                if (amount <= 0) return res.json({ error: true, message: 'Enter a valid amount.' });
                 const credited = Number((amount * cfg.rate).toFixed(2));
-                await User.updateOne({ _id: viewer._id }, { $inc: { [cfg.field]: -amount, walletBalance: credited } });
-                await WalletTransaction.create({ userId: viewer._id, nodeType: cfg.node, type: 'in', amount: credited, status: 'completed' });
+                const debited = await User.findOneAndUpdate(
+                    { _id: viewer._id, [cfg.field]: { $gte: amount } },
+                    { $inc: { [cfg.field]: -amount, walletBalance: credited } },
+                    { returnDocument: 'after' }
+                );
+                if (!debited) return res.json({ error: true, message: 'Insufficient credit balance.' });
+                await WalletTransaction.create({ userId: viewer._id, nodeType: cfg.node, type: 'in', amount: credited, gateway: 'wallet', status: 'completed' });
                 return res.json({ callback: `window.location.href = "/wallet?replenished=${credited}";` });
             }
 

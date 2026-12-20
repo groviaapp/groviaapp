@@ -2,6 +2,11 @@
 
 const sharp = require('sharp');
 const { UserSocialMeta } = require('../../models');
+const {
+    getProviderConfig,
+    generateTextWithProvider,
+    generateImageWithProvider,
+} = require('../../services/aiProviders');
 
 function escapeXml(str) {
     return String(str || '')
@@ -275,16 +280,19 @@ async function handleAiAjax(req, res) {
             message: prompt.slice(0, 300),
         }).catch(() => {});
 
-        const openAiKey = getOpenAiKey(req);
-        const useLive = aiMode === 'live' && Boolean(openAiKey);
+        const postProviderId = String(sng.ai_posts_provider || 'openai').toLowerCase();
+        const blogProviderId = String(sng.ai_blogs_provider || 'openai').toLowerCase();
+        const imageProviderId = String(sng.ai_images_provider || 'openai').toLowerCase();
 
         if (handle === 'image') {
+            const provCfg = getProviderConfig(sng, imageProviderId);
+            const useLive = aiMode === 'live' && Boolean(provCfg && provCfg.image && provCfg.apiKey);
             let generatedImage = '';
             if (useLive) {
                 try {
-                    generatedImage = await callOpenAiImage(openAiKey, prompt, imageSize);
+                    generatedImage = await generateImageWithProvider({ sng, providerId: imageProviderId, prompt, imageSize });
                 } catch (liveErr) {
-                    console.warn('[Grovia AI Image fallback]', liveErr?.message || liveErr);
+                    console.warn(`[Grovia AI Image ${imageProviderId} fallback]`, liveErr?.message || liveErr);
                     generatedImage = await generateSandboxImageBase64(prompt, imageSize);
                 }
             } else {
@@ -295,17 +303,20 @@ async function handleAiAjax(req, res) {
                 generated_image: generatedImage,
                 ai_credits: credits,
                 images_balance: Math.floor(credits / imageCost),
+                provider: imageProviderId,
                 mode: useLive ? 'live' : 'sandbox',
             });
         }
 
         if (handle === 'blog') {
+            const provCfg = getProviderConfig(sng, blogProviderId);
+            const useLive = aiMode === 'live' && Boolean(provCfg && provCfg.text && provCfg.apiKey);
             let result;
             if (useLive) {
                 try {
-                    result = await callOpenAiText(openAiKey, prompt, maxResultLength, true);
+                    result = await generateTextWithProvider({ sng, providerId: blogProviderId, prompt, maxWords: maxResultLength, isBlog: true });
                 } catch (liveErr) {
-                    console.warn('[Grovia AI Blog fallback]', liveErr?.message || liveErr);
+                    console.warn(`[Grovia AI Blog ${blogProviderId} fallback]`, liveErr?.message || liveErr);
                     result = generateSandboxBlog(prompt, maxResultLength);
                 }
             } else {
@@ -319,18 +330,21 @@ async function handleAiAjax(req, res) {
                 content: result.generated_text,
                 ai_credits: credits,
                 words_balance: Math.floor(credits / wordCost),
+                provider: blogProviderId,
                 mode: useLive ? 'live' : 'sandbox',
             });
         }
 
         // Default: post
+        const provCfg = getProviderConfig(sng, postProviderId);
+        const useLive = aiMode === 'live' && Boolean(provCfg && provCfg.text && provCfg.apiKey);
         let generatedText;
         if (useLive) {
             try {
-                const resText = await callOpenAiText(openAiKey, prompt, maxResultLength, false);
+                const resText = await generateTextWithProvider({ sng, providerId: postProviderId, prompt, maxWords: maxResultLength, isBlog: false });
                 generatedText = resText.generated_text;
             } catch (liveErr) {
-                console.warn('[Grovia AI Post fallback]', liveErr?.message || liveErr);
+                console.warn(`[Grovia AI Post ${postProviderId} fallback]`, liveErr?.message || liveErr);
                 generatedText = generateSandboxPostText(prompt, maxResultLength);
             }
         } else {
@@ -344,6 +358,7 @@ async function handleAiAjax(req, res) {
             content: generatedText,
             ai_credits: credits,
             words_balance: Math.floor(credits / wordCost),
+            provider: postProviderId,
             mode: useLive ? 'live' : 'sandbox',
         });
     } catch (err) {

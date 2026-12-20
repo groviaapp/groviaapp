@@ -107,12 +107,51 @@ function parseBool(v) {
 
 async function saveAdminSettings(req) {
     const body = req.body || {};
+    const editMode = String(req.query?.edit || body.edit || '').trim();
     const cfg = await PlatformConfig.findOneAndUpdate(
         { key: 'global' },
         { $setOnInsert: { key: 'global' } },
         { upsert: true, new: true }
     );
     const merged = { ...(cfg.sngineOptions || {}) };
+
+    // Handle AdminCP -> AI Settings -> AI Providers card save
+    if (editMode === 'ai_provider') {
+        const { AI_PROVIDER_DEFS } = require('../../services/aiProviders');
+        const providerId = String(body.provider || '').trim().toLowerCase();
+        const def = AI_PROVIDER_DEFS[providerId];
+        if (!def) return { error: true, message: 'Unknown AI provider.' };
+        const aiProviders = { ...(merged.ai_providers && typeof merged.ai_providers === 'object' ? merged.ai_providers : {}) };
+        const current = { ...(aiProviders[providerId] && typeof aiProviders[providerId] === 'object' ? aiProviders[providerId] : {}) };
+
+        if (parseBool(body.clear_key)) {
+            current.api_key = '';
+        } else if (body.api_key && String(body.api_key).trim() && !String(body.api_key).includes('•')) {
+            current.api_key = String(body.api_key).trim();
+        }
+        if (def.text && 'text_model' in body) {
+            const tm = String(body.text_model || '').trim();
+            current.text_model = tm === 'other' ? String(body.text_custom || '').trim() : tm;
+        }
+        if (def.image && 'image_model' in body) {
+            const im = String(body.image_model || '').trim();
+            current.image_model = im === 'other' ? String(body.image_custom || '').trim() : im;
+        }
+        if (providerId === 'replicate') {
+            merged.replicate_denoising_steps = String(body.replicate_denoising_steps || '').trim();
+            merged.replicate_guidance_scale = String(body.replicate_guidance_scale || '').trim();
+            merged.replicate_seed = String(body.replicate_seed || '').trim();
+        }
+        aiProviders[providerId] = current;
+        merged.ai_providers = aiProviders;
+        cfg.sngineOptions = merged;
+        cfg.markModified('sngineOptions');
+        await cfg.save();
+        const { invalidateConfigCache } = require('../../middleware/auth');
+        invalidateConfigCache();
+        return { success: true, message: `${def.title} settings saved successfully.` };
+    }
+
     for (const [k, raw] of Object.entries(body)) {
         if (k === '_csrf' || k === 'secret') continue;
         // Brand lock: never let Sngine overwrite Grovia title
@@ -1264,9 +1303,19 @@ async function handleAdminAjax(req, res) {
 
             case 'newsletter':
             case 'notifications':
+            case 'test': {
+                const handle = String(query.handle || body.handle || '').trim();
+                if (handle.startsWith('ai_test_')) {
+                    const providerId = handle.replace('ai_test_', '').trim().toLowerCase();
+                    const { testAiProviderConnection } = require('../../services/aiProviders');
+                    const cfg = await PlatformConfig.findOne({ key: 'global' }).lean().catch(() => null);
+                    const out = await testAiProviderConnection(cfg?.sngineOptions || {}, providerId);
+                    return res.json(out);
+                }
+                return res.json({ success: true, message: `Grovia AdminCP "${action}" operation completed.` });
+            }
             case 'sitemap':
             case 'tools':
-            case 'test':
             case 'plugins':
             case 'reset': {
                 return res.json({ success: true, message: `Grovia AdminCP "${action}" operation completed.` });

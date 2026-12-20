@@ -1,0 +1,441 @@
+'use strict';
+
+const AI_PROVIDER_DEFS = {
+    openai: {
+        id: 'openai',
+        title: 'OpenAI',
+        text: true,
+        image: true,
+        fetch: true,
+        keys: 'https://platform.openai.com/api-keys',
+        envKey: 'OPENAI_API_KEY',
+        presets: {
+            text: {
+                'gpt-4o-mini': 'GPT-4o mini (Fast & affordable)',
+                'gpt-4o': 'GPT-4o (Flagship)',
+                'gpt-4.1-mini': 'GPT-4.1 mini',
+                'gpt-4.1': 'GPT-4.1',
+            },
+            image: {
+                'gpt-image-1': 'GPT Image 1',
+                'dall-e-3': 'DALL·E 3',
+            },
+        },
+        defaults: { text: 'gpt-4o-mini', image: 'gpt-image-1' },
+    },
+    gemini: {
+        id: 'gemini',
+        title: 'Google Gemini',
+        text: true,
+        image: true,
+        fetch: true,
+        keys: 'https://aistudio.google.com/apikey',
+        envKey: 'GEMINI_API_KEY',
+        presets: {
+            text: {
+                'gemini-2.0-flash': 'Gemini 2.0 Flash',
+                'gemini-2.5-flash': 'Gemini 2.5 Flash',
+                'gemini-2.5-pro': 'Gemini 2.5 Pro',
+            },
+            image: {
+                'imagen-3.0-generate-002': 'Imagen 3',
+            },
+        },
+        defaults: { text: 'gemini-2.0-flash', image: 'imagen-3.0-generate-002' },
+    },
+    anthropic: {
+        id: 'anthropic',
+        title: 'Anthropic Claude',
+        text: true,
+        image: false,
+        fetch: false,
+        keys: 'https://console.anthropic.com/settings/keys',
+        envKey: 'ANTHROPIC_API_KEY',
+        presets: {
+            text: {
+                'claude-3-5-haiku-latest': 'Claude 3.5 Haiku',
+                'claude-3-7-sonnet-latest': 'Claude 3.7 Sonnet',
+                'claude-sonnet-4-0': 'Claude Sonnet 4',
+            },
+        },
+        defaults: { text: 'claude-3-5-haiku-latest' },
+    },
+    deepseek: {
+        id: 'deepseek',
+        title: 'DeepSeek',
+        text: true,
+        image: false,
+        fetch: false,
+        keys: 'https://platform.deepseek.com/api_keys',
+        envKey: 'DEEPSEEK_API_KEY',
+        presets: {
+            text: {
+                'deepseek-chat': 'DeepSeek Chat (V3)',
+                'deepseek-reasoner': 'DeepSeek Reasoner (R1)',
+            },
+        },
+        defaults: { text: 'deepseek-chat' },
+    },
+    xai: {
+        id: 'xai',
+        title: 'xAI (Grok)',
+        text: true,
+        image: true,
+        fetch: false,
+        keys: 'https://console.x.ai/',
+        envKey: 'XAI_API_KEY',
+        presets: {
+            text: {
+                'grok-3-mini': 'Grok 3 mini',
+                'grok-3': 'Grok 3',
+            },
+            image: {
+                'grok-2-image': 'Grok 2 Image',
+            },
+        },
+        defaults: { text: 'grok-3-mini', image: 'grok-2-image' },
+    },
+    openrouter: {
+        id: 'openrouter',
+        title: 'OpenRouter',
+        text: true,
+        image: false,
+        fetch: false,
+        keys: 'https://openrouter.ai/keys',
+        envKey: 'OPENROUTER_API_KEY',
+        presets: {
+            text: {
+                'openai/gpt-4o-mini': 'OpenAI GPT-4o mini',
+                'anthropic/claude-3.5-haiku': 'Claude 3.5 Haiku',
+                'google/gemini-2.0-flash-001': 'Gemini 2.0 Flash',
+                'meta-llama/llama-3.3-70b-instruct': 'Llama 3.3 70B',
+            },
+        },
+        defaults: { text: 'openai/gpt-4o-mini' },
+    },
+    replicate: {
+        id: 'replicate',
+        title: 'Replicate',
+        text: false,
+        image: true,
+        fetch: false,
+        keys: 'https://replicate.com/account/api-tokens',
+        envKey: 'REPLICATE_API_TOKEN',
+        presets: {
+            image: {
+                'black-forest-labs/flux-schnell': 'FLUX Schnell (Fast)',
+                'black-forest-labs/flux-dev': 'FLUX Dev',
+                'stability-ai/sdxl': 'Stable Diffusion XL',
+            },
+        },
+        defaults: { image: 'black-forest-labs/flux-schnell' },
+    },
+};
+
+function maskApiKey(key) {
+    const s = String(key || '').trim();
+    if (!s) return '';
+    if (s.length <= 10) return '••••••••';
+    return `${s.slice(0, 4)}••••••${s.slice(-4)}`;
+}
+
+function getProviderConfig(sng = {}, providerId) {
+    const def = AI_PROVIDER_DEFS[providerId];
+    if (!def) return null;
+    const savedMap = sng.ai_providers && typeof sng.ai_providers === 'object' ? sng.ai_providers : {};
+    const saved = savedMap[providerId] && typeof savedMap[providerId] === 'object' ? savedMap[providerId] : {};
+    const legacyKey = providerId === 'openai' ? (sng.openai_api_key || sng.chatgpt_api_key || '') : '';
+    const rawKey = String(saved.api_key || legacyKey || process.env[def.envKey] || '').trim();
+    const textModel = def.text ? String(saved.text_model || def.defaults.text || '').trim() : '';
+    const imageModel = def.image ? String(saved.image_model || def.defaults.image || '').trim() : '';
+    return {
+        ...def,
+        apiKey: rawKey,
+        enabled: Boolean(rawKey),
+        masked: maskApiKey(rawKey),
+        textModel,
+        imageModel,
+        fetchedTextModels: saved.fetched_text || null,
+        fetchedImageModels: saved.fetched_image || null,
+    };
+}
+
+function buildAiProvidersTemplateData(sng = {}) {
+    const out = {};
+    for (const id of Object.keys(AI_PROVIDER_DEFS)) {
+        const cfg = getProviderConfig(sng, id);
+        const types = {};
+        if (cfg.text) {
+            const presets = cfg.presets.text || {};
+            types.text = {
+                model: cfg.textModel,
+                known: Boolean(presets[cfg.textModel] || (cfg.fetchedTextModels && cfg.fetchedTextModels[cfg.textModel])),
+                presets,
+                fetched: cfg.fetchedTextModels || null,
+            };
+        }
+        if (cfg.image) {
+            const presets = cfg.presets.image || {};
+            types.image = {
+                model: cfg.imageModel,
+                known: Boolean(presets[cfg.imageModel] || (cfg.fetchedImageModels && cfg.fetchedImageModels[cfg.imageModel])),
+                presets,
+                fetched: cfg.fetchedImageModels || null,
+            };
+        }
+        out[id] = {
+            id: cfg.id,
+            title: cfg.title,
+            text: cfg.text,
+            image: cfg.image,
+            keys: cfg.keys,
+            fetch: cfg.fetch,
+            enabled: cfg.enabled,
+            masked: cfg.masked,
+            types,
+        };
+    }
+    return out;
+}
+
+function parseImageSize(raw) {
+    const s = String(raw || '1024x1024').toLowerCase().trim();
+    if (s === '1024x1536') return { width: 1024, height: 1536, sizeParam: '1024x1536', aspect: '2:3' };
+    if (s === '1536x1024') return { width: 1536, height: 1024, sizeParam: '1536x1024', aspect: '3:2' };
+    return { width: 1024, height: 1024, sizeParam: '1024x1024', aspect: '1:1' };
+}
+
+async function callOpenAiCompatText({ url, apiKey, model, prompt, maxWords, isBlog, extraHeaders = {} }) {
+    const maxTokens = Math.max(120, Math.min(1200, Math.round((Number(maxWords) || 120) * 1.8)));
+    const sysPrompt = isBlog
+        ? 'You are Grovia AI, a helpful writing assistant. Respond strictly as JSON with keys "title" and "content". Keep content concise and engaging.'
+        : 'You are Grovia AI, a helpful social media writing assistant. Write an engaging social post in plain text matching the user prompt.';
+    const resp = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+            ...extraHeaders,
+        },
+        body: JSON.stringify({
+            model,
+            messages: [
+                { role: 'system', content: sysPrompt },
+                { role: 'user', content: maxWords ? `${prompt}\n\nTarget length: about ${maxWords} words.` : prompt },
+            ],
+            max_tokens: maxTokens,
+            temperature: 0.7,
+        }),
+    });
+    if (!resp.ok) {
+        const errText = await resp.text().catch(() => '');
+        throw new Error(`AI provider error (${resp.status}): ${errText.slice(0, 160)}`);
+    }
+    const data = await resp.json();
+    const raw = data?.choices?.[0]?.message?.content || '';
+    if (isBlog) {
+        try {
+            const parsed = JSON.parse(raw.replace(/^```json\s*|\s*```$/g, '').trim());
+            return {
+                generated_title: String(parsed.title || prompt).trim(),
+                generated_text: String(parsed.content || raw).trim(),
+            };
+        } catch {
+            return { generated_title: prompt.slice(0, 72), generated_text: raw.trim() };
+        }
+    }
+    return { generated_text: raw.trim() };
+}
+
+async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isBlog }) {
+    const cfg = getProviderConfig(sng, providerId || 'openai');
+    if (!cfg || !cfg.text || !cfg.apiKey) {
+        throw new Error(`AI provider "${providerId}" has no API key configured.`);
+    }
+
+    if (cfg.id === 'openai') {
+        return callOpenAiCompatText({ url: 'https://api.openai.com/v1/chat/completions', apiKey: cfg.apiKey, model: cfg.textModel, prompt, maxWords, isBlog });
+    }
+    if (cfg.id === 'deepseek') {
+        return callOpenAiCompatText({ url: 'https://api.deepseek.com/chat/completions', apiKey: cfg.apiKey, model: cfg.textModel, prompt, maxWords, isBlog });
+    }
+    if (cfg.id === 'xai') {
+        return callOpenAiCompatText({ url: 'https://api.x.ai/v1/chat/completions', apiKey: cfg.apiKey, model: cfg.textModel, prompt, maxWords, isBlog });
+    }
+    if (cfg.id === 'openrouter') {
+        return callOpenAiCompatText({
+            url: 'https://openrouter.ai/api/v1/chat/completions',
+            apiKey: cfg.apiKey,
+            model: cfg.textModel,
+            prompt,
+            maxWords,
+            isBlog,
+            extraHeaders: { 'HTTP-Referer': 'https://mygrovia.com', 'X-Title': 'Grovia' },
+        });
+    }
+    if (cfg.id === 'anthropic') {
+        const maxTokens = Math.max(120, Math.min(1200, Math.round((Number(maxWords) || 120) * 1.8)));
+        const resp = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': cfg.apiKey,
+                'anthropic-version': '2023-06-01',
+            },
+            body: JSON.stringify({
+                model: cfg.textModel,
+                max_tokens: maxTokens,
+                system: isBlog
+                    ? 'You are Grovia AI. Respond strictly as JSON with keys "title" and "content".'
+                    : 'You are Grovia AI. Write an engaging social post in plain text.',
+                messages: [{ role: 'user', content: prompt }],
+            }),
+        });
+        if (!resp.ok) throw new Error(`Anthropic error (${resp.status})`);
+        const data = await resp.json();
+        const raw = data?.content?.[0]?.text || '';
+        if (isBlog) {
+            try {
+                const parsed = JSON.parse(raw.replace(/^```json\s*|\s*```$/g, '').trim());
+                return { generated_title: String(parsed.title || prompt).trim(), generated_text: String(parsed.content || raw).trim() };
+            } catch {
+                return { generated_title: prompt.slice(0, 72), generated_text: raw.trim() };
+            }
+        }
+        return { generated_text: raw.trim() };
+    }
+    if (cfg.id === 'gemini') {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.textModel)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+        const sysPrompt = isBlog
+            ? 'Respond strictly as JSON with keys "title" and "content". '
+            : 'Write an engaging social media post in plain text. ';
+        const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: `${sysPrompt}${prompt}` }] }],
+            }),
+        });
+        if (!resp.ok) throw new Error(`Gemini error (${resp.status})`);
+        const data = await resp.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (isBlog) {
+            try {
+                const parsed = JSON.parse(raw.replace(/^```json\s*|\s*```$/g, '').trim());
+                return { generated_title: String(parsed.title || prompt).trim(), generated_text: String(parsed.content || raw).trim() };
+            } catch {
+                return { generated_title: prompt.slice(0, 72), generated_text: raw.trim() };
+            }
+        }
+        return { generated_text: raw.trim() };
+    }
+    throw new Error(`Unsupported text provider: ${providerId}`);
+}
+
+async function generateImageWithProvider({ sng, providerId, prompt, imageSize }) {
+    const cfg = getProviderConfig(sng, providerId || 'openai');
+    if (!cfg || !cfg.image || !cfg.apiKey) {
+        throw new Error(`AI image provider "${providerId}" has no API key configured.`);
+    }
+    const { sizeParam, aspect } = parseImageSize(imageSize);
+
+    if (cfg.id === 'openai' || cfg.id === 'xai') {
+        const url = cfg.id === 'xai'
+            ? 'https://api.x.ai/v1/images/generations'
+            : 'https://api.openai.com/v1/images/generations';
+        const resp = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${cfg.apiKey}`,
+            },
+            body: JSON.stringify({
+                model: cfg.imageModel,
+                prompt,
+                ...(cfg.id === 'openai' ? { size: sizeParam } : {}),
+                n: 1,
+            }),
+        });
+        if (!resp.ok) throw new Error(`${cfg.title} image error (${resp.status})`);
+        const data = await resp.json();
+        const b64 = data?.data?.[0]?.b64_json || '';
+        if (b64) return b64;
+        const imgUrl = data?.data?.[0]?.url || '';
+        if (imgUrl) {
+            const imgResp = await fetch(imgUrl);
+            return Buffer.from(await imgResp.arrayBuffer()).toString('base64');
+        }
+        throw new Error(`${cfg.title} returned no image data.`);
+    }
+
+    if (cfg.id === 'gemini') {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.imageModel)}:predict?key=${encodeURIComponent(cfg.apiKey)}`;
+        const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                instances: [{ prompt }],
+                parameters: { sampleCount: 1, aspectRatio: aspect },
+            }),
+        });
+        if (!resp.ok) throw new Error(`Gemini Imagen error (${resp.status})`);
+        const data = await resp.json();
+        const b64 = data?.predictions?.[0]?.bytesBase64Encoded || '';
+        if (!b64) throw new Error('Gemini returned no image bytes.');
+        return b64;
+    }
+
+    if (cfg.id === 'replicate') {
+        const input = { prompt, aspect_ratio: aspect };
+        if (sng.replicate_denoising_steps) input.num_inference_steps = Number(sng.replicate_denoising_steps);
+        if (sng.replicate_guidance_scale) input.guidance_scale = Number(sng.replicate_guidance_scale);
+        if (sng.replicate_seed) input.seed = Number(sng.replicate_seed);
+        const resp = await fetch(`https://api.replicate.com/v1/models/${cfg.imageModel}/predictions`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${cfg.apiKey}`,
+                Prefer: 'wait',
+            },
+            body: JSON.stringify({ input }),
+        });
+        if (!resp.ok) throw new Error(`Replicate error (${resp.status})`);
+        const data = await resp.json();
+        const outUrl = Array.isArray(data.output) ? data.output[0] : data.output;
+        if (!outUrl) throw new Error('Replicate returned no image URL.');
+        const imgResp = await fetch(outUrl);
+        return Buffer.from(await imgResp.arrayBuffer()).toString('base64');
+    }
+
+    throw new Error(`Unsupported image provider: ${providerId}`);
+}
+
+async function testAiProviderConnection(sng, providerId) {
+    const cfg = getProviderConfig(sng, providerId);
+    if (!cfg) return { error: true, message: 'Unknown AI provider.' };
+    if (!cfg.apiKey) return { error: true, message: `Add an API key for ${cfg.title} first.` };
+    try {
+        if (cfg.text) {
+            await generateTextWithProvider({ sng, providerId, prompt: 'Reply with OK.', maxWords: 5, isBlog: false });
+        } else {
+            // Replicate lightweight auth check
+            const resp = await fetch('https://api.replicate.com/v1/account', {
+                headers: { Authorization: `Bearer ${cfg.apiKey}` },
+            });
+            if (!resp.ok) throw new Error(`Replicate returned HTTP ${resp.status}`);
+        }
+        return { success: true, message: `${cfg.title} connection succeeded!` };
+    } catch (err) {
+        return { error: true, message: `${cfg.title} test failed: ${err.message}` };
+    }
+}
+
+module.exports = {
+    AI_PROVIDER_DEFS,
+    maskApiKey,
+    getProviderConfig,
+    buildAiProvidersTemplateData,
+    generateTextWithProvider,
+    generateImageWithProvider,
+    testAiProviderConnection,
+};

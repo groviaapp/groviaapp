@@ -497,12 +497,41 @@ async function handleDatingAjax(req, res) {
         }
 
         if (action === 'purchase') {
+            const item = String(body.do || body.item || 'super_like').toLowerCase();
+            const cost = Math.max(100, Number(body.amount || 500));
+            const debitUser = await User.findOneAndUpdate(
+                { _id: viewer._id, walletBalance: { $gte: cost } },
+                { $inc: { walletBalance: -cost } },
+                { returnDocument: 'after' }
+            );
+            if (!debitUser) {
+                return res.json({
+                    error: true,
+                    message: 'Insufficient wallet balance. Please fund your wallet via Paystack or Bank Transfer first.',
+                });
+            }
+            const { WalletTransaction } = require('../../models');
+            await WalletTransaction.create({
+                userId: viewer._id,
+                nodeType: 'dating',
+                type: 'out',
+                amount: cost,
+                gateway: 'wallet',
+                status: 'completed',
+                note: `Dating perk purchase (${item})`,
+            }).catch(() => {});
+            const incObj = item.includes('boost') ? {} : { superLikesCount: 5 };
+            const setObj = item.includes('boost') ? { boostExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) } : {};
             await DatingProfile.findOneAndUpdate(
                 { userId: viewer._id },
-                { $inc: { superLikesCount: 5 }, $push: { purchases: { itemType: body.do || body.item || 'boost', amount: Number(body.amount || 500) } } },
+                {
+                    ...(Object.keys(incObj).length ? { $inc: incObj } : {}),
+                    ...(Object.keys(setObj).length ? { $set: setObj } : {}),
+                    $push: { purchases: { itemType: item, amount: cost } },
+                },
                 { upsert: true }
             );
-            return res.json({ success: true, message: 'Dating perk activated!' });
+            return res.json({ success: true, message: 'Dating perk activated and wallet debited!' });
         }
 
         return res.json({ ok: true });

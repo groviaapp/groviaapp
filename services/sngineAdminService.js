@@ -1634,6 +1634,14 @@ function clampPercent(val, fallback = 50) {
     return Math.min(100, Math.max(0, n));
 }
 
+    if (view === 'settings' && subView === 'ai') {
+        const { buildAiProvidersTemplateData } = require('./aiProviders');
+        const cfg = await PlatformConfig.findOne({ key: 'global' }).lean().catch(() => null);
+        const sng = (cfg && cfg.sngineOptions && typeof cfg.sngineOptions === 'object') ? cfg.sngineOptions : {};
+        base.ai_providers = buildAiProvidersTemplateData(sng);
+        return base;
+    }
+
     if (view === 'settings' && subView === 'uploads') {
         const uploadSizeOptions = getUploadSizeOptions();
         base.upload_size_options = uploadSizeOptions;

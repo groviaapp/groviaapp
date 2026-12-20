@@ -1645,59 +1645,67 @@ router.get(['/wallet', '/wallet/:view'], requireAuth, async (req, res, next) => 
         let wallet_replenish_amount = 0;
         const ref = String(req.query.ref || req.query.reference || '').trim();
         if (ref) {
-            const pendingTx = await WalletTransaction.findOne({ reference: ref, userId: req.user._id, status: 'pending' });
+            const pendingTx = await WalletTransaction.findOne({ reference: ref, userId: req.user._id, status: 'pending', gateway: 'paystack' });
             if (pendingTx) {
                 let paidOk = false;
                 try {
                     const ps = getPaystackSettings(req.platformConfig);
-                    const ver = await verifyPaystackTransaction({
-                        secretKey: ps.secretKey,
-                        reference: ref,
-                        expectedAmountMajor: Number(pendingTx.amount || 0),
-                    });
-                    if (ver && ver.verified) paidOk = true;
+                    if (ps.secretKey) {
+                        const ver = await verifyPaystackTransaction({
+                            secretKey: ps.secretKey,
+                            reference: ref,
+                            expectedAmountMajor: Number(pendingTx.amount || 0),
+                        });
+                        if (ver && ver.verified) paidOk = true;
+                    }
                 } catch {
                     // pending verification
                 }
                 if (paidOk) {
-                    pendingTx.status = 'completed';
-                    await pendingTx.save();
-                    const handle = pendingTx.meta?.handle || pendingTx.nodeType || 'recharge';
-                    if ((handle === 'packages' || pendingTx.nodeType === 'package' || pendingTx.nodeType === 'packages') && isOid(pendingTx.nodeId)) {
-                        const pkg = await ProPackage.findById(pendingTx.nodeId).lean();
-                        if (pkg) {
-                            await User.updateOne(
-                                { _id: req.user._id },
-                                {
-                                    $set: {
-                                        planTier: 'pro',
-                                        packageId: pkg._id,
-                                        isVerifiedBadge: Boolean(pkg.verificationBadgeEnabled),
-                                        packageSubscribedAt: new Date(),
-                                    },
-                                    $inc: { pointsBalance: Number(pkg.pointsBonus || 0) },
-                                }
-                            );
+                    // Atomically claim the transaction so concurrent requests cannot double-credit
+                    const claimed = await WalletTransaction.findOneAndUpdate(
+                        { _id: pendingTx._id, status: 'pending' },
+                        { $set: { status: 'completed' } },
+                        { returnDocument: 'after' }
+                    );
+                    if (claimed) {
+                        const handle = claimed.meta?.handle || claimed.nodeType || 'recharge';
+                        if ((handle === 'packages' || claimed.nodeType === 'package' || claimed.nodeType === 'packages') && isOid(claimed.nodeId)) {
+                            const pkg = await ProPackage.findById(claimed.nodeId).lean();
+                            if (pkg) {
+                                await User.updateOne(
+                                    { _id: req.user._id },
+                                    {
+                                        $set: {
+                                            planTier: 'pro',
+                                            packageId: pkg._id,
+                                            isVerifiedBadge: Boolean(pkg.verificationBadgeEnabled),
+                                            packageSubscribedAt: new Date(),
+                                        },
+                                        $inc: { pointsBalance: Number(pkg.pointsBonus || 0) },
+                                    }
+                                );
+                            }
+                        } else if (handle === 'marketplace' || claimed.nodeType === 'marketplace') {
+                            const commissionPct = Number(req.platformConfig?.sngineOptions?.market_commission || 5);
+                            await fulfillMarketplaceCheckout(req.user._id, claimed.nodeId, 'paystack', commissionPct);
+                            return res.redirect('/market/orders');
+                        } else if ((handle === 'donate' || claimed.nodeType === 'donate') && isOid(claimed.nodeId)) {
+                            await FundingCampaign.updateOne(
+                                { _id: claimed.nodeId },
+                                { $inc: { raisedAmount: Number(claimed.amount || 0) }, $push: { donors: { userId: req.user._id, amount: Number(claimed.amount || 0) } } }
+                            ).catch(() => {});
+                        } else if ((handle === 'movies' || claimed.nodeType === 'movie') && isOid(claimed.nodeId)) {
+                            await Movie.updateOne(
+                                { _id: claimed.nodeId },
+                                { $push: { purchasedBy: { userId: req.user._id, purchasedAt: new Date() } } }
+                            ).catch(() => {});
+                        } else {
+                            await User.updateOne({ _id: req.user._id }, { $inc: { walletBalance: Number(claimed.amount || 0) } });
+                            req.user.walletBalance = Number(req.user.walletBalance || 0) + Number(claimed.amount || 0);
                         }
-                    } else if (handle === 'marketplace' || pendingTx.nodeType === 'marketplace') {
-                        const commissionPct = Number(req.platformConfig?.sngineOptions?.market_commission || 5);
-                        await fulfillMarketplaceCheckout(req.user._id, pendingTx.nodeId, 'paystack', commissionPct);
-                        return res.redirect('/market/orders');
-                    } else if ((handle === 'donate' || pendingTx.nodeType === 'donate') && isOid(pendingTx.nodeId)) {
-                        await FundingCampaign.updateOne(
-                            { _id: pendingTx.nodeId },
-                            { $inc: { raisedAmount: Number(pendingTx.amount || 0) }, $push: { donors: { userId: req.user._id, amount: Number(pendingTx.amount || 0) } } }
-                        ).catch(() => {});
-                    } else if ((handle === 'movies' || pendingTx.nodeType === 'movie') && isOid(pendingTx.nodeId)) {
-                        await Movie.updateOne(
-                            { _id: pendingTx.nodeId },
-                            { $push: { purchasedBy: { userId: req.user._id, purchasedAt: new Date() } } }
-                        ).catch(() => {});
-                    } else {
-                        await User.updateOne({ _id: req.user._id }, { $inc: { walletBalance: Number(pendingTx.amount || 0) } });
-                        req.user.walletBalance = Number(req.user.walletBalance || 0) + Number(pendingTx.amount || 0);
+                        wallet_replenish_amount = Number(claimed.amount || 0);
                     }
-                    wallet_replenish_amount = Number(pendingTx.amount || 0);
                 }
             }
         }
