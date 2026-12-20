@@ -535,7 +535,7 @@
                 <div class="admin-setting-control flex min-w-0 flex-col gap-2">
                   <div class="flex w-full items-center gap-4 sm:max-w-xs">
                     <input type="range" class="range range-primary range-sm [--color-neutral:var(--color-base-content)] grow" name="watermark_opacity" min="0" max="1" step="0.05" value="<%- (L.watermark_opacity_value) ?? '' %>" id="settings-uploads-field-11" aria-describedby="settings-uploads-field-11-help" oninput="this.nextElementSibling.value = Math.round(this.value * 100) + '%'">
-                    <output class="w-12 shrink-0 text-end text-sm font-medium tabular-nums" for="settings-uploads-field-11">{($watermark_opacity_value * 100)|string_format:"%.0f"}%</output>
+                    <output class="w-12 shrink-0 text-end text-sm font-medium tabular-nums" for="settings-uploads-field-11"><%- Math.round((Number(L.watermark_opacity_value) || 0) * 100) %>%</output>
                   </div>
                   <div class="admin-setting-help text-sm leading-relaxed" id="settings-uploads-field-11-help">
                     <%- (__("The opacity level of the watermark icon")) ?? '' %>
@@ -920,7 +920,7 @@
                 <div class="admin-setting-control flex min-w-0 flex-col gap-2">
                   <div class="flex w-full items-center gap-4 sm:max-w-xs">
                     <input type="range" class="range range-primary range-sm [--color-neutral:var(--color-base-content)] grow" name="watermark_videos_opacity" min="0" max="1" step="0.05" value="<%- (L.watermark_videos_opacity_value) ?? '' %>" id="settings-uploads-field-29" aria-describedby="settings-uploads-field-29-help" oninput="this.nextElementSibling.value = Math.round(this.value * 100) + '%'">
-                    <output class="w-12 shrink-0 text-end text-sm font-medium tabular-nums" for="settings-uploads-field-29">{($watermark_videos_opacity_value * 100)|string_format:"%.0f"}%</output>
+                    <output class="w-12 shrink-0 text-end text-sm font-medium tabular-nums" for="settings-uploads-field-29"><%- Math.round((Number(L.watermark_videos_opacity_value) || 0) * 100) %>%</output>
                   </div>
                   <div class="admin-setting-help text-sm leading-relaxed" id="settings-uploads-field-29-help">
                     <%- (__("The opacity level of the watermark icon")) ?? '' %>

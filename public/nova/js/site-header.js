@@ -99,7 +99,7 @@ function site_search_palette() {
 
   function query_url(query) {
     var hashtag = hashtag_of(query);
-    return (hashtag) ? search_url + 'hashtag/' + hashtag : search_url + query;
+    return (hashtag) ? search_url + 'hashtag/' + encodeURIComponent(hashtag) : search_url + encodeURIComponent(query);
   }
 
   function normalize(value) {
@@ -721,7 +721,11 @@ function site_search_palette() {
       set_active(rows.length - 1);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      go(rows[active]);
+      if (rows[active]) {
+        go(rows[active]);
+      } else if (input.value.trim()) {
+        window.location = query_url(input.value.trim());
+      }
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && command && !input.value) {
       e.preventDefault();
       clear_command();

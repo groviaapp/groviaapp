@@ -43,6 +43,65 @@ function streamToBuffer(stream) {
     });
 }
 
+function parseAllowedExtSet(raw, fallback) {
+    const src = (raw !== undefined && raw !== null && String(raw).trim() !== '') ? String(raw) : fallback;
+    const list = src
+        .split(/[,\s]+/)
+        .map((e) => e.trim().replace(/^\.+/, '').toLowerCase())
+        .filter((e) => /^[a-z0-9]+$/.test(e));
+    return new Set(list.length ? list : fallback.split(',').map((e) => e.trim().toLowerCase()));
+}
+
+function formatLimitLabel(kb) {
+    const n = Number(kb) || 0;
+    if (n >= 1048576) return `${(n / 1048576).toFixed(n % 1048576 === 0 ? 0 : 1)} GB`;
+    if (n >= 1024) return `${(n / 1024).toFixed(n % 1024 === 0 ? 0 : 1)} MB`;
+    return `${n} KB`;
+}
+
+function validateUploadConstraint({ uploadType, handle, ext, sizeBytes, sng }) {
+    const cleanExt = String(ext || '').replace(/^\.+/, '').toLowerCase();
+    const sizeKb = (Number(sizeBytes) || 0) / 1024;
+    const s = sng && typeof sng === 'object' ? sng : {};
+
+    if (uploadType === 'videos' || handle === 'video') {
+        const allowed = parseAllowedExtSet(s.video_extensions, 'mp4, mov, webm, m4v, ogg, mkv, avi, 3gp');
+        if (cleanExt && !allowed.has(cleanExt)) {
+            return `Video format .${cleanExt} is not allowed. Allowed formats: ${[...allowed].join(', ')}`;
+        }
+        const maxKb = Number(s.max_video_size) || 204800;
+        if (sizeKb > maxKb) {
+            return `Video file size exceeds the maximum allowed limit of ${formatLimitLabel(maxKb)}.`;
+        }
+    } else if (uploadType === 'sounds' || uploadType === 'audios' || handle === 'audio') {
+        const allowed = parseAllowedExtSet(s.audio_extensions, 'mp3, wav, ogg, m4a, aac, flac, opus');
+        if (cleanExt && !allowed.has(cleanExt)) {
+            return `Audio format .${cleanExt} is not allowed. Allowed formats: ${[...allowed].join(', ')}`;
+        }
+        const maxKb = Number(s.max_audio_size) || 20480;
+        if (sizeKb > maxKb) {
+            return `Audio file size exceeds the maximum allowed limit of ${formatLimitLabel(maxKb)}.`;
+        }
+    } else if (uploadType === 'files' || handle === 'file') {
+        const allowed = parseAllowedExtSet(s.file_extensions, 'pdf, doc, docx, xls, xlsx, ppt, pptx, zip, rar, txt, csv');
+        if (cleanExt && !allowed.has(cleanExt)) {
+            return `File format .${cleanExt} is not allowed. Allowed formats: ${[...allowed].join(', ')}`;
+        }
+        const maxKb = Number(s.max_file_size) || 25600;
+        if (sizeKb > maxKb) {
+            return `File size exceeds the maximum allowed limit of ${formatLimitLabel(maxKb)}.`;
+        }
+    } else if (uploadType === 'photos' || handle === 'picture-user' || handle === 'cover-user') {
+        let maxKb = Number(s.max_photo_size) || 10240;
+        if (handle === 'picture-user') maxKb = Number(s.max_avatar_size) || 5120;
+        else if (handle === 'cover-user') maxKb = Number(s.max_cover_size) || 10240;
+        if (sizeKb > maxKb) {
+            return `Image size exceeds the maximum allowed limit of ${formatLimitLabel(maxKb)}.`;
+        }
+    }
+    return null;
+}
+
 function guessMimeFromExt(ext, fallbackMime) {
     const map = {
         '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.webp': 'image/webp', '.heic': 'image/heic', '.heif': 'image/heif',
@@ -107,6 +166,14 @@ async function handleDataAjax(req, res) {
                 if (handle === 'chat' && !allowChatFiles && !CHAT_IMAGE_MIMES.includes(mime)) {
                     return res.json({ error: true, message: 'Only image attachments are currently enabled in chat.' });
                 }
+                const preErr = validateUploadConstraint({
+                    uploadType,
+                    handle,
+                    ext,
+                    sizeBytes: Number(body.fileSize || f.size || 0),
+                    sng: req.platformConfig?.sngineOptions,
+                });
+                if (preErr) return res.json({ error: true, message: preErr });
 
                 const chunkKey = `_chunks/${chunkGuid}/${String(chunkIndex).padStart(5, '0')}`;
                 let storedInR2 = false;
@@ -155,6 +222,25 @@ async function handleDataAjax(req, res) {
                     }
                 }
                 const fullBuf = Buffer.concat(assembledParts);
+                const sizeErr = validateUploadConstraint({
+                    uploadType,
+                    handle,
+                    ext,
+                    sizeBytes: fullBuf.length,
+                    sng: req.platformConfig?.sngineOptions,
+                });
+                if (sizeErr) {
+                    Promise.all(Array.from({ length: totalChunks }, (_, i) => {
+                        const partName = String(i).padStart(5, '0');
+                        const tmpPath = path.join(os.tmpdir(), 'grovia-chunks', chunkGuid, `${partName}.part`);
+                        try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch {}
+                        if (storedInR2 && typeof deleteR2Object === 'function') {
+                            return deleteR2Object(`_chunks/${chunkGuid}/${partName}`).catch(() => {});
+                        }
+                        return Promise.resolve();
+                    })).catch(() => {});
+                    return res.json({ error: true, message: sizeErr });
+                }
                 const key = `${uploadType}/${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}${ext}`;
                 const publicUrl = await storeFinalBuffer({ buf: fullBuf, key, uploadType, ext, mime });
 
@@ -193,6 +279,16 @@ async function handleDataAjax(req, res) {
                 const buf = f.data || f.buffer;
                 if (handle === 'chat' && !allowChatFiles && !CHAT_IMAGE_MIMES.includes(mime)) {
                     return res.json({ error: true, message: 'Only image attachments are currently enabled in chat.' });
+                }
+                const uploadErr = validateUploadConstraint({
+                    uploadType,
+                    handle,
+                    ext,
+                    sizeBytes: f.size || (buf ? buf.length : 0),
+                    sng: req.platformConfig?.sngineOptions,
+                });
+                if (uploadErr) {
+                    return res.json({ error: true, message: uploadErr });
                 }
                 const key = `${uploadType}/${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}${ext}`;
                 const publicUrl = await storeFinalBuffer({ buf, key, uploadType, ext, mime });
@@ -311,18 +407,69 @@ async function handleDataAjax(req, res) {
                 if (!q) return res.json({ results: '' });
                 const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
                 const [users, pages, groups, events] = await Promise.all([
-                    User.find({ $or: [{ firstName: re }, { lastName: re }, { username: re }] }).limit(5).lean(),
+                    User.find({ $or: [{ firstName: re }, { lastName: re }, { username: re }, { bio: re }] }).limit(5).lean(),
                     Page.find({ $or: [{ displayName: re }, { pageName: re }, { slug: re }] }).limit(3).lean(),
                     Group.find({ $or: [{ name: re }, { slug: re }] }).limit(3).lean(),
                     Event.find({ title: re }).limit(3).lean(),
                 ]);
                 const results = [
-                    ...users.map((u) => ({ type: 'user', name: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.username, url: `/${u.username}`, picture: u.avatarUrl || '/images/avatar/placeholder.jpg', verified: Boolean(u.isVerifiedBadge) })),
-                    ...pages.map((p) => ({ type: 'page', name: p.displayName || p.pageName || p.name || 'Page', url: `/pages/${p.slug}`, picture: p.avatarUrl || '/nova/images/blank/blank_page.png' })),
-                    ...groups.map((g) => ({ type: 'group', name: g.name, url: `/groups/${g.slug}`, picture: g.avatarUrl || '/nova/images/blank/blank_group.png' })),
-                    ...events.map((e) => ({ type: 'event', name: e.title, url: `/events/${e._id}`, picture: e.coverUrl || '/images/events/01.jpg' })),
+                    ...users.map((u) => {
+                        const first = u.firstName || u.username || '';
+                        const last = u.lastName || '';
+                        const fullname = `${first} ${last}`.trim() || u.username;
+                        return {
+                            type: 'user',
+                            user_id: String(u._id),
+                            user_name: u.username,
+                            user_firstname: first,
+                            user_lastname: last,
+                            user_fullname: fullname,
+                            user_picture: u.avatarUrl || '/images/avatar/placeholder.jpg',
+                            user_verified: Boolean(u.isVerifiedBadge),
+                            name: fullname,
+                            url: `/${u.username}`,
+                            picture: u.avatarUrl || '/images/avatar/placeholder.jpg',
+                            verified: Boolean(u.isVerifiedBadge),
+                        };
+                    }),
+                    ...pages.map((p) => {
+                        const title = p.displayName || p.pageName || p.name || 'Page';
+                        const slug = p.slug || String(p._id);
+                        return {
+                            type: 'page',
+                            page_id: String(p._id),
+                            page_name: slug,
+                            page_title: title,
+                            page_picture: p.avatarUrl || '/nova/images/blank/blank_page.png',
+                            name: title,
+                            url: `/pages/${slug}`,
+                            picture: p.avatarUrl || '/nova/images/blank/blank_page.png',
+                        };
+                    }),
+                    ...groups.map((g) => {
+                        const slug = g.slug || String(g._id);
+                        return {
+                            type: 'group',
+                            group_id: String(g._id),
+                            group_name: slug,
+                            group_title: g.name || 'Group',
+                            group_picture: g.avatarUrl || '/nova/images/blank/blank_group.png',
+                            name: g.name || 'Group',
+                            url: `/groups/${slug}`,
+                            picture: g.avatarUrl || '/nova/images/blank/blank_group.png',
+                        };
+                    }),
+                    ...events.map((e) => ({
+                        type: 'event',
+                        event_id: String(e._id),
+                        event_title: e.title || 'Event',
+                        event_picture: e.coverUrl || '/images/events/01.jpg',
+                        name: e.title || 'Event',
+                        url: `/events/${e._id}`,
+                        picture: e.coverUrl || '/images/events/01.jpg',
+                    })),
                 ];
-                const html = res.renderNovaHtml('ajax.search.tpl', { results });
+                const html = res.renderNovaHtml('ajax.search.tpl', { results, query: q });
                 return res.json({ results: html });
             }
 

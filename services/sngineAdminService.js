@@ -1596,6 +1596,67 @@ async function getAdminViewData(req, view, subView, id, system) {
         return base;
     }
 
+function getUploadSizeOptions() {
+    const options = {};
+    for (const mb of [1, 2, 5, 10, 20, 50, 100, 200, 500]) {
+        options[String(mb * 1024)] = `${mb} MB`;
+    }
+    for (const gb of [1, 2, 5, 10, 25]) {
+        options[String(gb * 1048576)] = `${gb} GB`;
+    }
+    return options;
+}
+
+function getUploadSizeOption(value, allowUnlimited = false) {
+    const numeric = Number(value);
+    if (allowUnlimited && (!Number.isFinite(numeric) || numeric <= 0)) {
+        return 0;
+    }
+    const keys = Object.keys(getUploadSizeOptions()).map((k) => Number(k));
+    if (!Number.isFinite(numeric) || numeric <= 0) {
+        return 102400; // 100 MB default matching PHP get_upload_size_option
+    }
+    for (const size of keys) {
+        if (numeric <= size) return size;
+    }
+    return keys[keys.length - 1];
+}
+
+function clampOpacity(val, fallback = 0.5) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(1, Math.max(0, n));
+}
+
+function clampPercent(val, fallback = 50) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(100, Math.max(0, n));
+}
+
+    if (view === 'settings' && subView === 'uploads') {
+        const uploadSizeOptions = getUploadSizeOptions();
+        base.upload_size_options = uploadSizeOptions;
+        base.upload_size_values = {
+            max_daily_upload_size: getUploadSizeOption(system.max_daily_upload_size, true),
+            max_photo_size: getUploadSizeOption(system.max_photo_size ?? 10240, false),
+            max_cover_size: getUploadSizeOption(system.max_cover_size ?? 10240, false),
+            max_avatar_size: getUploadSizeOption(system.max_avatar_size ?? 5120, false),
+            max_video_size: getUploadSizeOption(system.max_video_size ?? 204800, false),
+            max_audio_size: getUploadSizeOption(system.max_audio_size ?? 20480, false),
+            max_file_size: getUploadSizeOption(system.max_file_size ?? 25600, false),
+        };
+        base.watermark_opacity_value = clampOpacity(system.watermark_opacity, 0.5);
+        base.watermark_videos_opacity_value = clampOpacity(system.watermark_videos_opacity, 0.5);
+        base.watermark_positions = {
+            watermark_x: clampPercent(system.watermark_x, 95),
+            watermark_y: clampPercent(system.watermark_y, 95),
+            watermark_videos_x: clampPercent(system.watermark_videos_x, 50),
+            watermark_videos_y: clampPercent(system.watermark_videos_y, 50),
+        };
+        return base;
+    }
+
     if (view === 'stories') {
         if (subView === 'music') {
             const tracks = await MediaCatalog.find({ catalogType: 'story_music' }).lean();

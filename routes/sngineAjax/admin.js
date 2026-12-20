@@ -143,6 +143,36 @@ async function saveAdminSettings(req) {
     if ('paystack_secret' in body && body.paystack_secret) cfg.payments.paystackSecretKey = String(body.paystack_secret).trim();
     if ('chat_allow_files' in body) cfg.chatSettings.allowOtherFileTypes = parseBool(body.chat_allow_files);
 
+    // Normalize & sync upload size limits and allowed extensions
+    const normalizeExts = (val, fallback) => {
+        const parts = String(val || '')
+            .split(/[,\s]+/)
+            .map((e) => e.trim().replace(/^\.+/, '').toLowerCase())
+            .filter((e) => /^[a-z0-9]+$/.test(e));
+        return parts.length ? [...new Set(parts)].join(', ') : fallback;
+    };
+    if ('video_extensions' in body) {
+        merged.video_extensions = normalizeExts(body.video_extensions, 'mp4, mov, webm, m4v, ogg, mkv, avi, 3gp');
+    }
+    if ('audio_extensions' in body) {
+        merged.audio_extensions = normalizeExts(body.audio_extensions, 'mp3, wav, ogg, m4a, aac, flac, opus');
+    }
+    if ('file_extensions' in body) {
+        merged.file_extensions = normalizeExts(body.file_extensions, 'pdf, doc, docx, xls, xlsx, ppt, pptx, zip, rar, txt, csv');
+    }
+    for (const sizeKey of ['max_daily_upload_size', 'max_photo_size', 'max_cover_size', 'max_avatar_size', 'max_video_size', 'max_audio_size', 'max_file_size']) {
+        if (sizeKey in body) {
+            const kb = Math.max(0, Number(body[sizeKey]) || 0);
+            merged[sizeKey] = kb;
+        }
+    }
+    if ('max_video_size' in body && Number(body.max_video_size) > 0) {
+        cfg.maxVideoUploadMb = Math.max(1, Math.round(Number(body.max_video_size) / 1024));
+    }
+    if ('max_photo_size' in body && Number(body.max_photo_size) > 0) {
+        cfg.maxUploadMb = Math.max(1, Math.round(Number(body.max_photo_size) / 1024));
+    }
+
     cfg.sngineOptions = merged;
     cfg.markModified('sngineOptions');
     await cfg.save();

@@ -508,6 +508,22 @@ function buildNavigationHelpers(system, user, __) {
     };
 }
 
+function normalizeExtList(raw, fallback) {
+    const src = (raw !== undefined && raw !== null && String(raw).trim() !== '') ? String(raw) : fallback;
+    const parts = src
+        .split(/[,\s]+/)
+        .map((e) => e.trim().replace(/^\.+/, '').toLowerCase())
+        .filter((e) => /^[a-z0-9]+$/.test(e));
+    return parts.length ? [...new Set(parts)].join(', ') : fallback;
+}
+
+function toAcceptAttrs(raw, fallback) {
+    return normalizeExtList(raw, fallback)
+        .split(',')
+        .map((e) => `.${e.trim()}`)
+        .join(', ');
+}
+
 function buildSystemObject(req, cfg = {}, enabledLanguages = null) {
     const sng = (cfg && cfg.sngineOptions && typeof cfg.sngineOptions === 'object') ? cfg.sngineOptions : {};
     const langsList = (Array.isArray(enabledLanguages) && enabledLanguages.length > 0) ? enabledLanguages : SNGINE_LANGUAGES;
@@ -839,8 +855,18 @@ function buildSystemObject(req, cfg = {}, enabledLanguages = null) {
         noty_notifications_enabled: true,
         browser_notifications_enabled: false,
         allow_heif_images: false,
+        max_daily_upload_size: 0,
+        max_photo_size: 10240,
+        max_cover_size: 10240,
+        max_avatar_size: 5120,
+        max_video_size: 204800,
+        max_audio_size: 20480,
+        max_file_size: 25600,
+        video_extensions: 'mp4, mov, webm, m4v, ogg, mkv, avi, 3gp',
+        audio_extensions: 'mp3, wav, ogg, m4a, aac, flac, opus',
+        file_extensions: 'pdf, doc, docx, xls, xlsx, ppt, pptx, zip, rar, txt, csv',
         accpeted_video_extensions: '.mp4, .mov, .webm, .m4v, .ogg, .mkv, .avi, .3gp',
-        accpeted_audio_extensions: '.mp3, .wav, .ogg, .m4a, .aac',
+        accpeted_audio_extensions: '.mp3, .wav, .ogg, .m4a, .aac, .flac, .opus',
         accpeted_file_extensions: '.pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx, .zip, .rar, .txt, .csv',
         video_minimum_duration: 0,
         video_maximum_duration: 0,
@@ -862,6 +888,20 @@ function buildSystemObject(req, cfg = {}, enabledLanguages = null) {
         show_app_download_page: Boolean(cfg.showAppDownloadPage),
         // Merge any admin-saved Sngine system options
         ...sng,
+        // Normalize upload size settings & extension lists (syncing frontend accept attrs)
+        video_extensions: normalizeExtList(sng.video_extensions, 'mp4, mov, webm, m4v, ogg, mkv, avi, 3gp'),
+        audio_extensions: normalizeExtList(sng.audio_extensions, 'mp3, wav, ogg, m4a, aac, flac, opus'),
+        file_extensions: normalizeExtList(sng.file_extensions, 'pdf, doc, docx, xls, xlsx, ppt, pptx, zip, rar, txt, csv'),
+        accpeted_video_extensions: toAcceptAttrs(sng.video_extensions, 'mp4, mov, webm, m4v, ogg, mkv, avi, 3gp'),
+        accpeted_audio_extensions: toAcceptAttrs(sng.audio_extensions, 'mp3, wav, ogg, m4a, aac, flac, opus'),
+        accpeted_file_extensions: toAcceptAttrs(sng.file_extensions, 'pdf, doc, docx, xls, xlsx, ppt, pptx, zip, rar, txt, csv'),
+        max_daily_upload_size: sng.max_daily_upload_size !== undefined && sng.max_daily_upload_size !== '' ? Number(sng.max_daily_upload_size) || 0 : 0,
+        max_photo_size: Number(sng.max_photo_size) || 10240,
+        max_cover_size: Number(sng.max_cover_size) || 10240,
+        max_avatar_size: Number(sng.max_avatar_size) || 5120,
+        max_video_size: Number(sng.max_video_size) || 204800,
+        max_audio_size: Number(sng.max_audio_size) || 20480,
+        max_file_size: Number(sng.max_file_size) || 25600,
         // Re-assert Grovia Brand Lock & live request origin (never allow accidental Sngine or stale URL overwrite)
         system_url: baseUrl,
         system_title: sng.system_title && !/sngine/i.test(sng.system_title) ? sng.system_title : 'Grovia',
