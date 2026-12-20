@@ -229,9 +229,17 @@
 
     <!-- cover -->
     <section class="card border border-base-300 bg-base-100 p-5 shadow-none sm:p-6" aria-labelledby="blogs-section-cover">
-      <header class="mb-5 flex items-center gap-3">
-        <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"><% if (L.view == "new") { %>3<% } else { %>2<% } %></span>
-        <h2 id="blogs-section-cover" class="text-lg font-semibold"><%- (__("Cover")) ?? '' %></h2>
+      <header class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"><% if (L.view == "new") { %>3<% } else { %>2<% } %></span>
+          <h2 id="blogs-section-cover" class="text-lg font-semibold"><%- (__("Cover")) ?? '' %></h2>
+        </div>
+        <% if (L.system?.["ai_images_enabled"]) { %>
+          <button type="button" class="js_modal heroui button button--tertiary button--sm rounded-[0.75rem] corner-squircle supports-[corner-shape:squircle]:rounded-[1rem] border-0 bg-linear-to-r from-violet-600 via-fuchsia-500 to-sky-500 text-white shadow-md shadow-fuchsia-500/25 hover:from-violet-700 hover:via-fuchsia-600 hover:to-sky-600" data-size="large" data-url="ai/modal.php?handle=image">
+            <span class="icon-[tabler--photo-ai] size-4" aria-hidden="true"></span>
+            <%- (__("Generate Cover with AI")) ?? '' %>
+          </button>
+        <% } %>
       </header>
       <% if (L.view == "edit") { %>
         <%- _inc("__x_image.tpl", { "_x_name": ("cover"), "_x_value": (L.blog?.["blog"]?.["cover"]), "_x_class": ("aspect-[21/9] w-full") }) %>

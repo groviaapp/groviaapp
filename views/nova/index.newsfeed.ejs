@@ -352,25 +352,6 @@
           <!-- birthdays -->
         <% } %>
 
-        <% if (L.pro_members || L.promoted_pages || L.promoted_groups || L.promoted_events) { %>
-          <!-- promoted -->
-          <div class="flex flex-col gap-5 xl:hidden">
-            <% if (L.pro_members) { %>
-              <%- _inc("__promoted_strip.tpl", { "_items": (L.pro_members), "_type": ("users"), "_title": (__("Promoted Users")) }) %>
-            <% } %>
-            <% if (L.promoted_pages) { %>
-              <%- _inc("__promoted_strip.tpl", { "_items": (L.promoted_pages), "_type": ("pages"), "_title": (__("Promoted Pages")) }) %>
-            <% } %>
-            <% if (L.promoted_groups) { %>
-              <%- _inc("__promoted_strip.tpl", { "_items": (L.promoted_groups), "_type": ("groups"), "_title": (__("Promoted Groups")) }) %>
-            <% } %>
-            <% if (L.promoted_events) { %>
-              <%- _inc("__promoted_strip.tpl", { "_items": (L.promoted_events), "_type": ("events"), "_title": (__("Promoted Events")) }) %>
-            <% } %>
-          </div>
-          <!-- promoted -->
-        <% } %>
-
       <% } %>
 
       <% if (L.view == "") { %>

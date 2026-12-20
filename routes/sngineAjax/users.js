@@ -807,24 +807,66 @@ async function handleUsersAjax(req, res) {
                 const giftId = String(body.gift || body.gift_id || '');
                 const targetUid = String(body.uid || body.user_id || '');
                 if (body.do === 'send') {
-                    if (!isOid(giftId)) return res.json({ error: true, message: 'Please select a gift to send.' });
+                    if (!isOid(giftId)) return res.json({ error: true, message: 'You have to select a gift to send.' });
                     if (!isOid(targetUid)) return res.json({ error: true, message: 'Recipient not found.' });
-                    const gift = await Gift.findById(giftId);
+                    if (String(targetUid) === String(viewer._id)) {
+                        return res.json({ error: true, message: 'You cannot send a gift to yourself.' });
+                    }
+                    const [gift, recipient] = await Promise.all([
+                        Gift.findById(giftId),
+                        User.findById(targetUid).select('username firstName lastName').lean(),
+                    ]);
                     if (!gift) return res.json({ error: true, message: 'Gift not found.' });
+                    if (!recipient) return res.json({ error: true, message: 'Recipient not found.' });
+
+                    // Deduct points atomically if gifts_points_enabled is active and gift has a cost
+                    const giftsPointsEnabled = Boolean(req.platformConfig?.sngineOptions?.gifts_points_enabled);
+                    const cost = Math.max(0, Number(gift.price || 0));
+                    if (giftsPointsEnabled && cost > 0) {
+                        const debited = await User.findOneAndUpdate(
+                            { _id: viewer._id, pointsBalance: { $gte: cost } },
+                            { $inc: { pointsBalance: -cost } },
+                            { returnDocument: 'after' }
+                        );
+                        if (!debited) {
+                            return res.json({ error: true, message: `Insufficient points balance. This gift costs ${cost} points.` });
+                        }
+                    }
+
                     gift.sentRecords.push({ fromUserId: viewer._id, toUserId: targetUid, sentAt: new Date() });
                     await gift.save();
+
                     await Notification.create({
                         recipientId: targetUid,
                         latestActorId: viewer._id,
                         actorIds: [viewer._id],
                         type: 'celebration',
-                        message: `${viewer.firstName} sent you a gift!`,
-                        actionUrl: `/${viewer.username}`,
+                        message: `${viewer.firstName || viewer.username} sent you a gift: ${gift.title || 'Gift'}!`,
+                        actionUrl: `/${recipient.username}?gift=${gift._id}&from=${viewer._id}`,
                     }).catch(() => {});
-                    return res.json({ success: true, message: 'Gift sent successfully!' });
+
+                    return res.json({
+                        success: true,
+                        message: 'Your gift has been sent successfully!',
+                        title: 'Success',
+                        modal: 'SUCCESS',
+                        gift: {
+                            gift_id: String(gift._id),
+                            title: gift.title || 'Gift',
+                            image: gift.image,
+                            points: cost,
+                        },
+                    });
                 }
-                const gifts = await Gift.find().lean();
-                return res.json({ gifts });
+                const gifts = await Gift.find().sort({ createdAt: 1 }).lean();
+                return res.json({
+                    gifts: gifts.map((g) => ({
+                        gift_id: String(g._id),
+                        title: g.title || 'Gift',
+                        image: g.image,
+                        points: Number(g.price || 0),
+                    })),
+                });
             }
 
             case 'birthdays': {

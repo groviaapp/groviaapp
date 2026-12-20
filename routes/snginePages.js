@@ -2829,11 +2829,33 @@ async function renderProfileView(req, res, next, usernameParam, viewParam = '') 
             events: myEvents.map((e) => mapEventDoc(e, new Map(), viewerId)),
         };
 
+        // Resolve incoming gift celebration modal (?gift=<giftId>&from=<senderId>)
+        let giftObj = null;
+        const giftParam = String(req.query.gift || '').trim();
+        if (giftParam && isOid(giftParam)) {
+            const gDoc = await Gift.findById(giftParam).lean().catch(() => null);
+            if (gDoc) {
+                const fromId = String(req.query.from || '').trim();
+                const senderDoc = isOid(fromId)
+                    ? await User.findById(fromId).select('username firstName lastName').lean().catch(() => null)
+                    : null;
+                giftObj = {
+                    gift_id: String(gDoc._id),
+                    title: gDoc.title || 'Gift',
+                    image: gDoc.image || '/nova/images/reactions/love.png',
+                    points: Number(gDoc.price || 0),
+                    user_name: senderDoc ? senderDoc.username : profile.user_name,
+                    user_firstname: senderDoc ? (senderDoc.firstName || senderDoc.username) : profile.user_firstname,
+                    user_lastname: senderDoc ? (senderDoc.lastName || '') : profile.user_lastname,
+                };
+            }
+        }
+
         return res.renderNova('profile.tpl', {
             page: 'profile',
             view: viewParam,
             profile,
-            gift: null,
+            gift: giftObj,
             posts: posts.length ? posts : null,
             pinned_post: posts.find((p) => p.is_pinned) || null,
             page_title: `${profile.name} (@${profile.user_name}) — Grovia`,

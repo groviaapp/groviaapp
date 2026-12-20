@@ -2325,9 +2325,24 @@ $(function () {
       update_quill_editor($('#publisher-box').find('.js_quill').first().data('quill'), generated_text);
     } else if (handle == 'blog') {
       /* add generated title to blog title */
-      $('.js_blog-title').val(generated_title);
-      /* add generated text to blog */
-      tinymce.get('blog-editor').setContent(generated_text);
+      if (generated_title) {
+        $('.js_blog-title, #blog-title').val(generated_title).trigger('input');
+      }
+      /* convert plain text paragraphs to clean HTML for editor & fallback textarea */
+      var formattedHtml = String(generated_text || '').trim();
+      if (formattedHtml && !/<[a-z][\s\S]*>/i.test(formattedHtml)) {
+        formattedHtml = formattedHtml
+          .split(/\n{2,}/)
+          .map(function (p) { return '<p>' + p.replace(/\n/g, '<br>') + '</p>'; })
+          .join('');
+      }
+      var editorId = document.getElementById('blog-editor-edit') ? 'blog-editor-edit' : 'blog-editor';
+      var editor = (window.tinymce && typeof tinymce.get === 'function') ? tinymce.get(editorId) : null;
+      if (editor) {
+        editor.setContent(formattedHtml);
+        if (typeof editor.save === 'function') editor.save();
+      }
+      $('#' + editorId).val(formattedHtml || generated_text).trigger('change');
     }
   });
   /* generate AI image */
@@ -2374,18 +2389,50 @@ $(function () {
     /* close modal */
     modal_close();
     if (!imageSrc) return;
-    /* get form */
-    var form = $('#publisher-box').find('.js_publisher-images-uploader').find('form');
-    var input = form.find('input[type="file"]');
     /* convert base64 → File */
     var file = base64ToFile(imageSrc, 'ai-image.png');
-    /* create DataTransfer */
-    var dataTransfer = new DataTransfer();
-    dataTransfer.items.add(file);
-    /* assign files to input */
-    input[0].files = dataTransfer.files;
-    /* trigger upload */
-    input.trigger('change');
+    /* Blog cover upload path when on /blogs/new or /blogs/edit */
+    var publisherUploader = $('#publisher-box').find('.js_publisher-images-uploader').find('form');
+    if (publisherUploader.length) {
+      var input = publisherUploader.find('input[type="file"]');
+      var dataTransfer = new DataTransfer();
+      dataTransfer.items.add(file);
+      input[0].files = dataTransfer.files;
+      input.trigger('change');
+      return;
+    }
+    var coverHidden = $('input.js_x-image-input[name="cover"], input[name="cover"]').first();
+    if (coverHidden.length) {
+      var xImage = coverHidden.closest('.x-image');
+      var loader = xImage.find('.x-image-loader');
+      var fd = new FormData();
+      fd.append('file', file);
+      fd.append('type', 'photos');
+      fd.append('handle', 'x-image');
+      if (window.secret) fd.append('secret', window.secret);
+      loader.show();
+      $.ajax({
+        url: (window.ajax_path || '/includes/ajax/') + 'data/upload.php',
+        type: 'POST',
+        data: fd,
+        processData: false,
+        contentType: false,
+        dataType: 'json',
+        success: function (res) {
+          loader.hide();
+          var src = (res && (res.file || res.source)) || '';
+          if (!src) return;
+          coverHidden.val(src).trigger('change');
+          var previewUrl = /^https?:\/\//i.test(src) || src.charAt(0) === '/' ? src : ((window.uploads_path || '') + '/' + src);
+          xImage.css('background-image', 'url(' + previewUrl + ')').addClass('has-image');
+          xImage.find('.js_x-image-remover').removeClass('hidden').show();
+          xImage.find('.x-image-icon, .x-image-placeholder').hide();
+        },
+        error: function () {
+          loader.hide();
+        }
+      });
+    }
   });
 
 

@@ -113,6 +113,17 @@
       <!-- posts -->
       <% { const __entries_1 = _each(L.posts); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L.post = __v_1;  L.__loop_post = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
         <%- _inc("__feeds_post.tpl", { "_get": (L._get) }) %>
+        <% if (L._get == "newsfeed" && !L._filter) { %>
+          <% if (__idx_1 === 1 && L.pro_members) { %>
+            <li class="xl:hidden"><%- _inc("__promoted_strip.tpl", { "_items": (L.pro_members), "_type": ("users"), "_title": (__("Promoted Users")) }) %></li>
+          <% } else if (__idx_1 === 4 && L.promoted_pages) { %>
+            <li class="xl:hidden"><%- _inc("__promoted_strip.tpl", { "_items": (L.promoted_pages), "_type": ("pages"), "_title": (__("Promoted Pages")) }) %></li>
+          <% } else if (__idx_1 === 7 && L.promoted_groups) { %>
+            <li class="xl:hidden"><%- _inc("__promoted_strip.tpl", { "_items": (L.promoted_groups), "_type": ("groups"), "_title": (__("Promoted Groups")) }) %></li>
+          <% } else if (__idx_1 === 10 && L.promoted_events) { %>
+            <li class="xl:hidden"><%- _inc("__promoted_strip.tpl", { "_items": (L.promoted_events), "_type": ("events"), "_title": (__("Promoted Events")) }) %></li>
+          <% } %>
+        <% } %>
       <% } } } %>
       <!-- posts -->
     </ul>
