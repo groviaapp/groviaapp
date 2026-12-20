@@ -2272,14 +2272,31 @@ router.get(['/games', '/games/played', '/games/search', '/games/search/:query', 
 
 router.get(['/dating', '/dating/:view'], requireAuth, async (req, res, next) => {
     try {
-        const view = req.params.view || '';
-        const [{ countries, genders }, interestDocs, myProfileDoc, candidateDocs] = await Promise.all([
+        const {
+            buildDatingCard,
+            buildGenderLookup,
+            buildInterestMap,
+            matchesDatingFilters,
+        } = require('./sngineAjax/dating');
+
+        const requestedView = String(req.params.view || '').toLowerCase();
+        const validViews = ['', 'browse', 'likes', 'matches', 'profile'];
+        let view = validViews.includes(requestedView) ? requestedView : '';
+
+        const [{ countries, genders }, interestDocs, genderDocs, myProfileDoc, rawCandidates, likerDocs] = await Promise.all([
             loadCountriesAndGenders(),
             SystemCatalog.find({ catalogType: 'dating_interest', enabled: { $ne: false } }).sort({ order: 1 }).lean(),
+            SystemCatalog.find({ catalogType: 'gender', enabled: { $ne: false } }).sort({ order: 1 }).lean(),
             DatingProfile.findOne({ userId: req.user._id }).lean(),
-            DatingProfile.find({ active: true, userId: { $ne: req.user._id } })
-                .populate('userId', 'firstName lastName username avatarUrl location headline bio birthday gender isVerifiedBadge')
-                .limit(30)
+            DatingProfile.find({ active: true, status: { $ne: 'suspended' }, userId: { $ne: req.user._id } })
+                .populate('userId', 'firstName lastName username avatarUrl location headline bio birthday gender isVerifiedBadge lastActiveAt status')
+                .limit(100)
+                .lean(),
+            DatingProfile.find({
+                userId: { $ne: req.user._id },
+                swipes: { $elemMatch: { targetUserId: req.user._id, action: { $in: ['like', 'superlike'] } } },
+            })
+                .populate('userId', 'firstName lastName username avatarUrl location headline bio birthday gender isVerifiedBadge lastActiveAt status')
                 .lean(),
         ]);
 
@@ -2288,92 +2305,160 @@ router.get(['/dating', '/dating/:view'], requireAuth, async (req, res, next) => 
             icon: it.image || it.icon || '✨',
             title: it.name,
         }));
-        const interestMap = new Map();
-        for (const it of datingInterests) {
-            interestMap.set(it.interest_id, it);
-            interestMap.set(it.title.toLowerCase(), it);
-        }
-        const myInterestArr = Array.isArray(myProfileDoc?.interests) ? myProfileDoc.interests.map(String) : [];
-        const myInterestSet = new Set(myInterestArr);
-        const myPhotos = Array.isArray(myProfileDoc?.photos) && myProfileDoc.photos.length
-            ? myProfileDoc.photos.map((ph) => ({
-                photo_id: String(ph._id || ''),
-                url: ph.url || req.user.avatarUrl || '/images/avatar/placeholder.jpg',
-                status: 'approved',
-            }))
+        const interestMap = buildInterestMap(interestDocs);
+        const genderLookup = buildGenderLookup(genderDocs);
+
+        const myPhotos = myProfileDoc && Array.isArray(myProfileDoc.photos) && myProfileDoc.photos.length > 0
+            ? [...myProfileDoc.photos]
+                .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
+                .map((ph) => ({
+                    photo_id: String(ph._id || ''),
+                    url: typeof ph === 'string' ? ph : ph.url,
+                    status: 'approved',
+                }))
+                .filter((ph) => Boolean(ph.url))
             : null;
 
-        const myProfile = {
-            status: myProfileDoc?.active !== false ? 'active' : 'paused',
-            bio: myProfileDoc?.bio || req.user.bio || '',
-            city: myProfileDoc?.city || req.user.location || 'Lagos',
-            gender: myProfileDoc?.gender || req.user.gender || '',
-            min_age: myProfileDoc?.minAge || 18,
-            max_age: myProfileDoc?.maxAge || 45,
-            max_distance: myProfileDoc?.maxDistanceKm || 100,
-            birthdate: req.user.birthday ? new Date(req.user.birthday).toISOString().slice(0, 10) : '1999-05-15',
+        // Real onboarding state: require profile creation + at least 1 photo + active status
+        const isSuspended = myProfileDoc && myProfileDoc.status === 'suspended';
+        const isPaused = myProfileDoc && (myProfileDoc.active === false || myProfileDoc.status === 'paused');
+        const hasProfile = Boolean(myProfileDoc);
+        const hasPhotos = Boolean(myPhotos && myPhotos.length > 0);
+        const datingReady = hasProfile && hasPhotos && !isSuspended && !isPaused;
+
+        if (!datingReady) {
+            view = 'profile';
+        }
+
+        const myInterestArr = Array.isArray(myProfileDoc?.interests) ? myProfileDoc.interests.map(String) : [];
+        const myInterestSet = new Set([
+            ...myInterestArr,
+            ...myInterestArr.map((x) => x.toLowerCase()),
+        ]);
+
+        // Resolve stored gender/country IDs cleanly for form pre-selection
+        const storedGenderEntry = myProfileDoc?.gender ? genderLookup.get(String(myProfileDoc.gender).toLowerCase()) : null;
+        const storedShowGenders = Array.isArray(myProfileDoc?.showGenders) && myProfileDoc.showGenders.length
+            ? myProfileDoc.showGenders.map((g) => {
+                const entry = genderLookup.get(String(g).toLowerCase());
+                return entry ? entry.id : String(g);
+            })
+            : (myProfileDoc?.lookingFor && myProfileDoc.lookingFor !== 'all'
+                ? myProfileDoc.lookingFor.split(',').map((g) => {
+                    const entry = genderLookup.get(g.trim().toLowerCase());
+                    return entry ? entry.id : g.trim();
+                }).filter(Boolean)
+                : []);
+        let storedCountryId = myProfileDoc?.countryId || '';
+        if (!storedCountryId && myProfileDoc?.country) {
+            const matchCountry = countries.find((c) => String(c.country_name || '').toLowerCase() === String(myProfileDoc.country).toLowerCase());
+            if (matchCountry) storedCountryId = String(matchCountry.country_id);
+        }
+
+        const myProfile = myProfileDoc ? {
+            status: isSuspended ? 'suspended' : (isPaused ? 'paused' : 'active'),
+            bio: myProfileDoc.bio || '',
+            city: myProfileDoc.city || req.user.location || '',
+            country_id: storedCountryId,
+            gender: storedGenderEntry ? storedGenderEntry.id : (myProfileDoc.gender || ''),
+            min_age: Number(myProfileDoc.minAge || 18),
+            max_age: Number(myProfileDoc.maxAge || 50),
+            max_distance: Number(myProfileDoc.maxDistanceKm || 100),
+            birthdate: req.user.birthday ? new Date(req.user.birthday).toISOString().slice(0, 10) : '',
             interests: myInterestArr,
-            show_genders: Array.isArray(myProfileDoc?.lookingFor) ? myProfileDoc.lookingFor : (myProfileDoc?.lookingFor && myProfileDoc.lookingFor !== 'all' ? [myProfileDoc.lookingFor] : []),
-            hide_from_friends: false,
-            hide_age: false,
-            hide_distance: false,
-            incognito: false,
-            latitude: null,
+            show_genders: storedShowGenders,
+            hide_from_friends: myProfileDoc.hideFromFriends !== false,
+            hide_age: Boolean(myProfileDoc.hideAge),
+            hide_distance: Boolean(myProfileDoc.hideDistance),
+            incognito: Boolean(myProfileDoc.incognito),
+            latitude: myProfileDoc.lat ?? null,
+        } : null;
+
+        // Connected friend IDs (for hide_from_friends privacy filter)
+        const friendIdSet = new Set();
+        if (myProfile && myProfile.hide_from_friends) {
+            const conns = await Connection.find({
+                status: 'accepted',
+                $or: [{ requesterId: req.user._id }, { recipientId: req.user._id }],
+            }).select('requesterId recipientId').lean();
+            for (const c of conns) {
+                friendIdSet.add(String(c.requesterId) === String(req.user._id) ? String(c.recipientId) : String(c.requesterId));
+            }
+        }
+
+        const swipedIdSet = new Set((myProfileDoc?.swipes || []).map((s) => String(s.targetUserId)));
+        const matchIdSet = new Set((myProfileDoc?.matches || []).map((m) => String(m.userId)));
+
+        const allCandidateCards = rawCandidates
+            .filter((p) => p.userId && p.userId.status !== 'banned')
+            .filter((p) => !friendIdSet.has(String(p.userId._id)))
+            .map((p) => buildDatingCard(p.userId, p, {
+                genderLookup,
+                interestMap,
+                myInterestSet,
+            }));
+
+        // Filters for browse & discover
+        const filters = {
+            gender: String(req.query.gender || '').trim(),
+            min_age: Number(req.query.min_age || myProfile?.min_age || 18),
+            max_age: Number(req.query.max_age || myProfile?.max_age || 99),
+            distance: Number(req.query.distance || myProfile?.max_distance || 100),
+            city: String(req.query.city || '').trim(),
+            interest: String(req.query.interest || '').trim(),
         };
 
-        const members = candidateDocs.filter((p) => p.userId).map((p) => {
-            const u = p.userId;
-            const fullName = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.username;
-            const bYear = u.birthday ? new Date(u.birthday).getFullYear() : 1998;
-            const age = Math.max(18, Math.min(60, new Date().getFullYear() - bYear));
-            const photoUrls = Array.isArray(p.photos) && p.photos.length
-                ? p.photos.map((ph) => (typeof ph === 'string' ? ph : ph.url)).filter(Boolean)
-                : [u.avatarUrl || '/images/avatar/placeholder.jpg'];
-            const mappedInterests = (p.interests || []).slice(0, 6).map((item) => {
-                const key = String(item);
-                const meta = interestMap.get(key) || interestMap.get(key.toLowerCase());
-                return {
-                    interest_id: meta ? meta.interest_id : key,
-                    icon: meta ? meta.icon : '✨',
-                    title: meta ? meta.title : key,
-                    shared: myInterestSet.has(key) || (meta ? myInterestSet.has(meta.interest_id) : false),
-                };
-            });
-            const sharedCount = mappedInterests.filter((i) => i.shared).length;
-            const matchScore = Math.min(99, Math.max(62, 68 + sharedCount * 8));
-            return {
-                user_id: String(u._id),
-                user_name: u.username,
-                name: u.firstName || fullName,
-                fullname: fullName,
-                user_fullname: fullName,
-                user_firstname: u.firstName || fullName,
-                picture: photoUrls[0],
-                photo: photoUrls[0],
-                user_picture: photoUrls[0],
-                verified: Boolean(u.isVerifiedBadge),
-                user_verified: Boolean(u.isVerifiedBadge),
-                online: true,
-                age,
-                gender_name: u.gender || '',
-                city: p.city || u.location || 'Lagos',
-                bio: p.bio || u.bio || u.headline || '',
-                photos: photoUrls,
-                interests: mappedInterests,
-                shared: sharedCount,
-                match: matchScore,
-                distance: 12,
-                time: p.updatedAt ? new Date(p.updatedAt).toISOString() : new Date().toISOString(),
-            };
-        });
+        // Discover cards: apply profile preferences + exclude already swiped & matched
+        const discoverFilters = {
+            genders: myProfile?.show_genders || [],
+            min_age: myProfile?.min_age || 18,
+            max_age: myProfile?.max_age || 99,
+        };
+        const discoverCards = allCandidateCards
+            .filter((c) => !swipedIdSet.has(c.user_id) && !matchIdSet.has(c.user_id))
+            .filter((c) => matchesDatingFilters(c, discoverFilters, genderLookup, interestMap));
 
-        const matchIds = new Set((myProfileDoc?.matches || []).map((m) => String(m.userId)));
-        const matches = members.filter((m) => matchIds.has(m.user_id));
+        // Browse members: apply explicit browse filters (falling back to profile preference when gender is empty)
+        const browseFilters = {
+            gender: filters.gender || '',
+            genders: !filters.gender ? (myProfile?.show_genders || []) : [],
+            min_age: filters.min_age,
+            max_age: filters.max_age,
+            city: filters.city,
+            interest: filters.interest,
+        };
+        const browseMembers = allCandidateCards
+            .filter((c) => matchesDatingFilters(c, browseFilters, genderLookup, interestMap));
+
+        // Likes tab: real users who liked me and aren't matched/passed yet
+        const likesList = likerDocs
+            .filter((d) => d.userId && d.userId.status !== 'banned')
+            .filter((d) => !matchIdSet.has(String(d.userId._id)) && !swipedIdSet.has(String(d.userId._id)))
+            .map((d) => buildDatingCard(d.userId, d, {
+                genderLookup,
+                interestMap,
+                myInterestSet,
+            }));
+
+        // Matches tab: all mutual matches
+        let matches = [];
+        if (matchIdSet.size > 0) {
+            const matchedUsers = await User.find({ _id: { $in: [...matchIdSet] }, status: { $ne: 'banned' } }).lean();
+            const matchedDps = await DatingProfile.find({ userId: { $in: [...matchIdSet] } }).lean();
+            const dpByUid = new Map(matchedDps.map((d) => [String(d.userId), d]));
+            matches = matchedUsers.map((u) => buildDatingCard(u, dpByUid.get(String(u._id)), {
+                genderLookup,
+                interestMap,
+                myInterestSet,
+            }));
+        }
+
+        const membersForView = view === 'likes' ? likesList : browseMembers;
 
         return res.renderNova('dating.tpl', {
             page: 'dating',
             view,
-            dating_ready: true,
+            dating_ready: datingReady,
             dating_profile: myProfile,
             dating_photos: myPhotos,
             dating_interests: datingInterests,
@@ -2387,18 +2472,11 @@ router.get(['/dating', '/dating/:view'], requireAuth, async (req, res, next) => 
             },
             genders,
             countries,
-            filters: {
-                gender: String(req.query.gender || ''),
-                min_age: Number(req.query.min_age || myProfile.min_age),
-                max_age: Number(req.query.max_age || myProfile.max_age),
-                distance: Number(req.query.distance || myProfile.max_distance),
-                city: String(req.query.city || ''),
-                interest: String(req.query.interest || ''),
-            },
-            cards: members.length ? members : null,
-            members: members.length ? members : null,
+            filters,
+            cards: discoverCards.length ? discoverCards : null,
+            members: membersForView.length ? membersForView : null,
             matches: matches.length ? matches : null,
-            dating_likes_count: 0,
+            dating_likes_count: likesList.length,
             can_see_likes: true,
             can_use_incognito: true,
             dating_upgrade: false,
