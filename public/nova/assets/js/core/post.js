@@ -1305,32 +1305,52 @@ $(function () {
   $('body').on('click', '.js_close-publisher-modal', function (event) {
     close_publisher_modal($(this).closest('.modal'));
   });
-  /* ensure Create Post "More" (⋯) dropdown always opens cleanly on mobile (even if dynamically injected into modal) */
-  $('body').on('click', '.js_publisher-more-dropdown > .dropdown-toggle', function () {
+  /* Create Post "More" (⋯) menu: synchronous zero-flicker toggle on desktop & mobile */
+  $('body').on('click', '.js_publisher-more-toggle', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
     var btn = $(this);
     var wrap = btn.closest('.js_publisher-more-dropdown');
-    var menu = wrap.find('.js_publisher-more-menu');
-    var wasOpen = wrap.hasClass('open') || !menu.hasClass('hidden');
-    setTimeout(function () {
-      var nowOpen = wrap.hasClass('open') || !menu.hasClass('hidden');
-      if (nowOpen === wasOpen) {
-        if (wasOpen) {
-          wrap.removeClass('open');
-          menu.addClass('hidden').removeClass('open');
-          btn.attr('aria-expanded', 'false');
-        } else {
-          wrap.addClass('open');
-          menu.removeClass('hidden').addClass('open');
-          btn.attr('aria-expanded', 'true');
-        }
-      }
-    }, 30);
+    var menu = wrap.find('> .js_publisher-more-menu');
+    var willOpen = !wrap.hasClass('open');
+    $('.js_publisher-more-dropdown.open').not(wrap).each(function () {
+      $(this).removeClass('open').find('> .js_publisher-more-menu').addClass('hidden').removeClass('open');
+      $(this).find('> .js_publisher-more-toggle').attr('aria-expanded', 'false');
+    });
+    if (willOpen) {
+      wrap.addClass('open');
+      menu.removeClass('hidden').addClass('open');
+      btn.attr('aria-expanded', 'true');
+    } else {
+      wrap.removeClass('open');
+      menu.addClass('hidden').removeClass('open');
+      btn.attr('aria-expanded', 'false');
+    }
+  });
+  $('body').on('click', '.js_publisher-more-menu', function (e) {
+    e.stopPropagation();
+  });
+  $('body').on('click', function (e) {
+    if (!$(e.target).closest('.js_publisher-more-dropdown').length) {
+      $('.js_publisher-more-dropdown.open').each(function () {
+        $(this).removeClass('open').find('> .js_publisher-more-menu').addClass('hidden').removeClass('open');
+        $(this).find('> .js_publisher-more-toggle').attr('aria-expanded', 'false');
+      });
+    }
   });
   $('body').on('click', '.js_publisher-more-menu .js_publisher-tab, .js_publisher-more-menu a', function () {
     var wrap = $(this).closest('.js_publisher-more-dropdown');
     wrap.removeClass('open');
-    wrap.find('.js_publisher-more-menu').addClass('hidden').removeClass('open');
-    wrap.find('> .dropdown-toggle').attr('aria-expanded', 'false');
+    wrap.find('> .js_publisher-more-menu').addClass('hidden').removeClass('open');
+    wrap.find('> .js_publisher-more-toggle').attr('aria-expanded', 'false');
+  });
+  $(document).on('keydown', function (e) {
+    if (e.key === 'Escape') {
+      $('.js_publisher-more-dropdown.open').each(function () {
+        $(this).removeClass('open').find('> .js_publisher-more-menu').addClass('hidden').removeClass('open');
+        $(this).find('> .js_publisher-more-toggle').attr('aria-expanded', 'false');
+      });
+    }
   });
   /* publisher tabs */
   $('body').on('click', '.js_publisher-tab', function () {

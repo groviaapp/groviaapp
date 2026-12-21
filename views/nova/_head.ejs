@@ -182,6 +182,22 @@
         background-color: var(--color-base-100, #ffffff);
         color: var(--color-base-content, #111827);
       }
+      /* Create Post "More" (⋯) menu: deterministic positioning above toolbar on desktop & mobile */
+      .js_publisher-more-menu {
+        display: none;
+        position: absolute;
+        bottom: calc(100% + 0.5rem);
+        left: 0;
+        z-index: 100020;
+        background-color: var(--color-base-100, #ffffff);
+        color: var(--color-base-content, #18181b);
+      }
+      .js_publisher-more-dropdown.open > .js_publisher-more-menu,
+      .js_publisher-more-menu.open {
+        display: block !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
       @media (max-width: 767px) {
         input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
         select,
