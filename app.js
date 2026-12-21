@@ -145,6 +145,7 @@ app.get('/images/flags/:code.svg', (req, res) => {
 });
 
 // Mount Nova & Sngine-compatible static asset aliases (active in both local and Vercel runtimes)
+app.use('/nova/dist', express.static(path.join(staticRoot, 'nova', 'dist'), { maxAge: '365d', immutable: true }));
 app.use('/nova', express.static(path.join(staticRoot, 'nova'), { maxAge: '7d' }));
 app.use('/content/themes/nova', express.static(path.join(staticRoot, 'nova'), { maxAge: '7d' }));
 app.use('/includes/assets', express.static(path.join(staticRoot, 'nova', 'assets'), { maxAge: '7d' }));

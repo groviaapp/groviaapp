@@ -1464,23 +1464,27 @@ function buildSngineContext(req, res, extra = {}) {
         is_array: (v) => Array.isArray(v) || (Boolean(v) && typeof v === 'object'),
         is_file: (f) => {
             const clean = String(f ?? '').replace(/^undefined/i, '').replace(/^\/+/, '');
+            if (!globalThis.__GROVIA_IS_FILE_CACHE__) globalThis.__GROVIA_IS_FILE_CACHE__ = new Map();
+            const cache = globalThis.__GROVIA_IS_FILE_CACHE__;
+            if (IS_PROD_TPL_CACHE && cache.has(clean)) return cache.get(clean);
+            let exists = false;
             if (clean.startsWith('content/themes/nova/templates/')) {
                 const rel = clean.slice('content/themes/nova/templates/'.length).replace(/\.tpl$/i, '.ejs');
-                return fs.existsSync(path.join(NOVA_VIEWS_DIR, rel));
-            }
-            if (clean.startsWith('content/themes/nova/')) {
+                exists = fs.existsSync(path.join(NOVA_VIEWS_DIR, rel));
+            } else if (clean.startsWith('content/themes/nova/')) {
                 const rel = clean.slice('content/themes/nova/'.length);
-                return fs.existsSync(path.join(NOVA_PUBLIC_DIR, rel));
-            }
-            if (clean.startsWith('includes/assets/')) {
+                exists = fs.existsSync(path.join(NOVA_PUBLIC_DIR, rel));
+            } else if (clean.startsWith('includes/assets/')) {
                 const rel = clean.slice('includes/assets/'.length);
-                return fs.existsSync(path.join(NOVA_PUBLIC_DIR, 'assets', rel));
-            }
-            if (clean.startsWith('node_modules/')) {
+                exists = fs.existsSync(path.join(NOVA_PUBLIC_DIR, 'assets', rel));
+            } else if (clean.startsWith('node_modules/')) {
                 const rel = clean.slice('node_modules/'.length);
-                return fs.existsSync(path.join(NOVA_PUBLIC_DIR, 'vendor', rel));
+                exists = fs.existsSync(path.join(NOVA_PUBLIC_DIR, 'vendor', rel));
+            } else {
+                exists = fs.existsSync(path.join(PROJECT_ROOT, 'public', clean));
             }
-            return fs.existsSync(path.join(PROJECT_ROOT, 'public', clean));
+            if (IS_PROD_TPL_CACHE) cache.set(clean, exists);
+            return exists;
         },
         filemtime: () => String(Math.floor(Date.now() / 60000)),
         date: (fmt, ts) => formatDatePhp(ts ? new Date(ts * 1000) : new Date(), fmt),

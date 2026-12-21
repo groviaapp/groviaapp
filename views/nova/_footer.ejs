@@ -74,23 +74,23 @@
 <!-- Sounds -->
 <% if (L.user?._logged_in) { %>
   <!-- Notification -->
-  <audio id="notification-sound" preload="auto">
+  <audio id="notification-sound" preload="none">
     <source src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/sounds/notification.mp3" type="audio/mpeg">
   </audio>
   <!-- Notification -->
   <% if (L.system?.["chat_enabled"]) { %>
     <!-- Chat -->
-    <audio id="chat-sound" preload="auto">
+    <audio id="chat-sound" preload="none">
       <source src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/sounds/chat.mp3" type="audio/mpeg">
     </audio>
     <!-- Chat -->
     <!-- Call -->
-    <audio id="chat-calling-sound" preload="auto" loop="true">
+    <audio id="chat-calling-sound" preload="none" loop="true">
       <source src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/sounds/calling.mp3" type="audio/mpeg">
     </audio>
     <!-- Call -->
     <!-- Video -->
-    <audio id="chat-ringing-sound" preload="auto" loop="true">
+    <audio id="chat-ringing-sound" preload="none" loop="true">
       <source src="<%- (L.system?.["system_url"]) ?? '' %>/includes/assets/sounds/ringing.mp3" type="audio/mpeg">
     </audio>
     <!-- Video -->
@@ -101,6 +101,68 @@
 <% if (L.user?._logged_in) { %>
   <%- _inc("_footer.bottom_bar.tpl", {}) %>
 <% } %>
+
+<!-- Instant Navigation: Speculation Rules + hover/touchstart prefetch fallback -->
+<script type="speculationrules">
+{
+  "prefetch": [{
+    "where": {
+      "and": [
+        { "href_matches": "/*" },
+        { "not": { "href_matches": "/logout*" } },
+        { "not": { "href_matches": "/signout*" } },
+        { "not": { "href_matches": "/api/*" } },
+        { "not": { "href_matches": "/includes/*" } },
+        { "not": { "href_matches": "/admincp/*" } },
+        { "not": { "href_matches": "/wallet*" } }
+      ]
+    },
+    "eagerness": "moderate"
+  }]
+}
+</script>
+<script>
+(function(){
+  if (!document.head || !window.location) return;
+  var prefetched = new Set();
+  var timer = null;
+  var blockedRe = /\/(logout|signout|api\/|includes\/|admincp\/|modcp\/|wallet|delete)/i;
+  function shouldPrefetch(a) {
+    if (!a || !a.href || a.target === '_blank' || a.hasAttribute('download')) return false;
+    var url;
+    try { url = new URL(a.href, window.location.origin); } catch(e) { return false; }
+    if (url.origin !== window.location.origin) return false;
+    if (url.pathname === window.location.pathname && url.search === window.location.search) return false;
+    if (blockedRe.test(url.pathname)) return false;
+    if (prefetched.has(url.href)) return false;
+    return url.href;
+  }
+  function prefetch(href) {
+    if (!href || prefetched.has(href)) return;
+    if (navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''))) return;
+    prefetched.add(href);
+    var link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.as = 'document';
+    link.href = href;
+    document.head.appendChild(link);
+  }
+  document.addEventListener('touchstart', function(e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    var href = shouldPrefetch(a);
+    if (href) prefetch(href);
+  }, { passive: true });
+  document.addEventListener('mouseover', function(e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    var href = shouldPrefetch(a);
+    if (!href) return;
+    clearTimeout(timer);
+    timer = setTimeout(function() { prefetch(href); }, 65);
+  }, { passive: true });
+  document.addEventListener('mouseout', function() { clearTimeout(timer); }, { passive: true });
+})();
+</script>
+<!-- Instant Navigation -->
 
 <!-- PWA Install Banner -->
 <% if (L.system?.["pwa_enabled"] && L.system?.["pwa_banner_enabled"]) { %>
