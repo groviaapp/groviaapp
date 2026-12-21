@@ -1305,7 +1305,37 @@ $(function () {
   $('body').on('click', '.js_close-publisher-modal', function (event) {
     close_publisher_modal($(this).closest('.modal'));
   });
-  /* Create Post "More" (⋯) menu: synchronous zero-flicker toggle on desktop & mobile */
+  /* Create Post "More" (⋯) menu: synchronous zero-flicker PHP-parity popover above button */
+  function position_publisher_more_menu(btn, menu) {
+    var rect = btn[0].getBoundingClientRect();
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var menuW = Math.min(352, vw - 24);
+    var gap = 8;
+    var left = rect.left;
+    if (vw < 640) {
+      left = 12;
+      menu.css({ width: (vw - 24) + 'px' });
+    } else {
+      if (left + menuW > vw - 12) left = Math.max(12, rect.right - menuW);
+      if (left < 12) left = 12;
+      menu.css({ width: menuW + 'px' });
+    }
+    var bottomPx = Math.max(12, vh - rect.top + gap);
+    menu.css({
+      position: 'fixed',
+      left: left + 'px',
+      right: 'auto',
+      top: 'auto',
+      bottom: bottomPx + 'px',
+    });
+  }
+  function close_publisher_more_menus() {
+    $('.js_publisher-more-dropdown.open').each(function () {
+      $(this).removeClass('open').find('> .js_publisher-more-menu').addClass('hidden').removeClass('open');
+      $(this).find('> .js_publisher-more-toggle').attr('aria-expanded', 'false');
+    });
+  }
   $('body').on('click', '.js_publisher-more-toggle', function (e) {
     e.preventDefault();
     e.stopPropagation();
@@ -1313,18 +1343,18 @@ $(function () {
     var wrap = btn.closest('.js_publisher-more-dropdown');
     var menu = wrap.find('> .js_publisher-more-menu');
     var willOpen = !wrap.hasClass('open');
-    $('.js_publisher-more-dropdown.open').not(wrap).each(function () {
-      $(this).removeClass('open').find('> .js_publisher-more-menu').addClass('hidden').removeClass('open');
-      $(this).find('> .js_publisher-more-toggle').attr('aria-expanded', 'false');
-    });
+    close_publisher_more_menus();
     if (willOpen) {
       wrap.addClass('open');
       menu.removeClass('hidden').addClass('open');
+      position_publisher_more_menu(btn, menu);
       btn.attr('aria-expanded', 'true');
-    } else {
-      wrap.removeClass('open');
-      menu.addClass('hidden').removeClass('open');
-      btn.attr('aria-expanded', 'false');
+    }
+  });
+  $(window).on('resize scroll', function () {
+    var openWrap = $('.js_publisher-more-dropdown.open');
+    if (openWrap.length) {
+      position_publisher_more_menu(openWrap.find('> .js_publisher-more-toggle'), openWrap.find('> .js_publisher-more-menu'));
     }
   });
   $('body').on('click', '.js_publisher-more-menu', function (e) {
@@ -1332,25 +1362,14 @@ $(function () {
   });
   $('body').on('click', function (e) {
     if (!$(e.target).closest('.js_publisher-more-dropdown').length) {
-      $('.js_publisher-more-dropdown.open').each(function () {
-        $(this).removeClass('open').find('> .js_publisher-more-menu').addClass('hidden').removeClass('open');
-        $(this).find('> .js_publisher-more-toggle').attr('aria-expanded', 'false');
-      });
+      close_publisher_more_menus();
     }
   });
   $('body').on('click', '.js_publisher-more-menu .js_publisher-tab, .js_publisher-more-menu a', function () {
-    var wrap = $(this).closest('.js_publisher-more-dropdown');
-    wrap.removeClass('open');
-    wrap.find('> .js_publisher-more-menu').addClass('hidden').removeClass('open');
-    wrap.find('> .js_publisher-more-toggle').attr('aria-expanded', 'false');
+    close_publisher_more_menus();
   });
   $(document).on('keydown', function (e) {
-    if (e.key === 'Escape') {
-      $('.js_publisher-more-dropdown.open').each(function () {
-        $(this).removeClass('open').find('> .js_publisher-more-menu').addClass('hidden').removeClass('open');
-        $(this).find('> .js_publisher-more-toggle').attr('aria-expanded', 'false');
-      });
-    }
+    if (e.key === 'Escape') close_publisher_more_menus();
   });
   /* publisher tabs */
   $('body').on('click', '.js_publisher-tab', function () {
