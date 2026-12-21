@@ -223,11 +223,36 @@ function parseImageSize(raw) {
     return { width: 1024, height: 1024, sizeParam: '1024x1024', aspect: '1:1' };
 }
 
+function buildWordLimitInstruction(maxWords) {
+    const n = Math.floor(Number(maxWords) || 0);
+    if (n <= 0) return '';
+    return `\n\nImportant: Keep your response strictly within ${n} words (aim for about ${Math.max(10, Math.round(n * 0.9))} words and do not exceed ${n} words).`;
+}
+
+function enforceMaxWords(text, maxWords) {
+    const clean = String(text || '').trim();
+    const limit = Math.floor(Number(maxWords) || 0);
+    if (!clean || limit <= 0) return clean;
+    const words = clean.split(/\s+/);
+    if (words.length <= limit) return clean;
+    const sliced = words.slice(0, limit).join(' ').replace(/[,;:\s]+$/, '');
+    // Prefer ending cleanly at the last sentence boundary if within the last 30% of the slice
+    const lastEnd = Math.max(sliced.lastIndexOf('.'), sliced.lastIndexOf('!'), sliced.lastIndexOf('?'));
+    if (lastEnd > Math.floor(sliced.length * 0.7)) {
+        return sliced.slice(0, lastEnd + 1).trim();
+    }
+    return sliced;
+}
+
 async function callOpenAiCompatText({ url, apiKey, model, prompt, maxWords, isBlog, extraHeaders = {} }) {
-    const maxTokens = Math.max(120, Math.min(1200, Math.round((Number(maxWords) || 120) * 1.8)));
+    const wordLimit = Math.floor(Number(maxWords) || 0);
+    const maxTokens = wordLimit > 0
+        ? Math.max(40, Math.min(2400, Math.round(wordLimit * 2.0) + (isBlog ? 120 : 40)))
+        : (isBlog ? 900 : 350);
     const sysPrompt = isBlog
         ? 'You are Grovia AI, a helpful writing assistant. Respond strictly as JSON with keys "title" and "content". Keep content concise and engaging.'
         : 'You are Grovia AI, a helpful social media writing assistant. Write an engaging social post in plain text matching the user prompt.';
+    const userContent = `${prompt}${buildWordLimitInstruction(wordLimit)}`;
     const resp = await fetch(url, {
         method: 'POST',
         headers: {
@@ -239,7 +264,7 @@ async function callOpenAiCompatText({ url, apiKey, model, prompt, maxWords, isBl
             model,
             messages: [
                 { role: 'system', content: sysPrompt },
-                { role: 'user', content: maxWords ? `${prompt}\n\nTarget length: about ${maxWords} words.` : prompt },
+                { role: 'user', content: userContent },
             ],
             max_tokens: maxTokens,
             temperature: 0.7,
@@ -256,13 +281,13 @@ async function callOpenAiCompatText({ url, apiKey, model, prompt, maxWords, isBl
             const parsed = JSON.parse(raw.replace(/^```json\s*|\s*```$/g, '').trim());
             return {
                 generated_title: String(parsed.title || prompt).trim(),
-                generated_text: String(parsed.content || raw).trim(),
+                generated_text: enforceMaxWords(parsed.content || raw, wordLimit),
             };
         } catch {
-            return { generated_title: prompt.slice(0, 72), generated_text: raw.trim() };
+            return { generated_title: prompt.slice(0, 72), generated_text: enforceMaxWords(raw, wordLimit) };
         }
     }
-    return { generated_text: raw.trim() };
+    return { generated_text: enforceMaxWords(raw, wordLimit) };
 }
 
 async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isBlog }) {
@@ -270,15 +295,16 @@ async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isB
     if (!cfg || !cfg.text || !cfg.apiKey) {
         throw new Error(`AI provider "${providerId}" has no API key configured.`);
     }
+    const wordLimit = Math.floor(Number(maxWords) || 0);
 
     if (cfg.id === 'openai') {
-        return callOpenAiCompatText({ url: 'https://api.openai.com/v1/chat/completions', apiKey: cfg.apiKey, model: cfg.textModel, prompt, maxWords, isBlog });
+        return callOpenAiCompatText({ url: 'https://api.openai.com/v1/chat/completions', apiKey: cfg.apiKey, model: cfg.textModel, prompt, maxWords: wordLimit, isBlog });
     }
     if (cfg.id === 'deepseek') {
-        return callOpenAiCompatText({ url: 'https://api.deepseek.com/chat/completions', apiKey: cfg.apiKey, model: cfg.textModel, prompt, maxWords, isBlog });
+        return callOpenAiCompatText({ url: 'https://api.deepseek.com/chat/completions', apiKey: cfg.apiKey, model: cfg.textModel, prompt, maxWords: wordLimit, isBlog });
     }
     if (cfg.id === 'xai') {
-        return callOpenAiCompatText({ url: 'https://api.x.ai/v1/chat/completions', apiKey: cfg.apiKey, model: cfg.textModel, prompt, maxWords, isBlog });
+        return callOpenAiCompatText({ url: 'https://api.x.ai/v1/chat/completions', apiKey: cfg.apiKey, model: cfg.textModel, prompt, maxWords: wordLimit, isBlog });
     }
     if (cfg.id === 'openrouter') {
         return callOpenAiCompatText({
@@ -286,13 +312,15 @@ async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isB
             apiKey: cfg.apiKey,
             model: cfg.textModel,
             prompt,
-            maxWords,
+            maxWords: wordLimit,
             isBlog,
             extraHeaders: { 'HTTP-Referer': 'https://mygrovia.com', 'X-Title': 'Grovia' },
         });
     }
     if (cfg.id === 'anthropic') {
-        const maxTokens = Math.max(120, Math.min(1200, Math.round((Number(maxWords) || 120) * 1.8)));
+        const maxTokens = wordLimit > 0
+            ? Math.max(40, Math.min(2400, Math.round(wordLimit * 2.0) + (isBlog ? 120 : 40)))
+            : (isBlog ? 900 : 350);
         const resp = await fetch('https://api.anthropic.com/v1/messages', {
             method: 'POST',
             headers: {
@@ -306,7 +334,7 @@ async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isB
                 system: isBlog
                     ? 'You are Grovia AI. Respond strictly as JSON with keys "title" and "content".'
                     : 'You are Grovia AI. Write an engaging social post in plain text.',
-                messages: [{ role: 'user', content: prompt }],
+                messages: [{ role: 'user', content: `${prompt}${buildWordLimitInstruction(wordLimit)}` }],
             }),
         });
         if (!resp.ok) throw new Error(`Anthropic error (${resp.status})`);
@@ -315,12 +343,12 @@ async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isB
         if (isBlog) {
             try {
                 const parsed = JSON.parse(raw.replace(/^```json\s*|\s*```$/g, '').trim());
-                return { generated_title: String(parsed.title || prompt).trim(), generated_text: String(parsed.content || raw).trim() };
+                return { generated_title: String(parsed.title || prompt).trim(), generated_text: enforceMaxWords(parsed.content || raw, wordLimit) };
             } catch {
-                return { generated_title: prompt.slice(0, 72), generated_text: raw.trim() };
+                return { generated_title: prompt.slice(0, 72), generated_text: enforceMaxWords(raw, wordLimit) };
             }
         }
-        return { generated_text: raw.trim() };
+        return { generated_text: enforceMaxWords(raw, wordLimit) };
     }
     if (cfg.id === 'gemini') {
         const modelId = normalizeModelId('gemini', cfg.textModel || 'gemini-2.5-flash');
@@ -328,11 +356,18 @@ async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isB
         const sysPrompt = isBlog
             ? 'Respond strictly as JSON with keys "title" and "content". '
             : 'Write an engaging social media post in plain text. ';
+        const maxOutputTokens = wordLimit > 0
+            ? Math.max(40, Math.min(2400, Math.round(wordLimit * 2.0) + (isBlog ? 120 : 40)))
+            : (isBlog ? 900 : 350);
         const resp = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                contents: [{ parts: [{ text: `${sysPrompt}${prompt}` }] }],
+                contents: [{ parts: [{ text: `${sysPrompt}${prompt}${buildWordLimitInstruction(wordLimit)}` }] }],
+                generationConfig: {
+                    maxOutputTokens,
+                    temperature: 0.7,
+                },
             }),
         });
         if (!resp.ok) {
@@ -350,12 +385,12 @@ async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isB
         if (isBlog) {
             try {
                 const parsed = JSON.parse(raw.replace(/^```json\s*|\s*```$/g, '').trim());
-                return { generated_title: String(parsed.title || prompt).trim(), generated_text: String(parsed.content || raw).trim() };
+                return { generated_title: String(parsed.title || prompt).trim(), generated_text: enforceMaxWords(parsed.content || raw, wordLimit) };
             } catch {
-                return { generated_title: prompt.slice(0, 72), generated_text: raw.trim() };
+                return { generated_title: prompt.slice(0, 72), generated_text: enforceMaxWords(raw, wordLimit) };
             }
         }
-        return { generated_text: raw.trim() };
+        return { generated_text: enforceMaxWords(raw, wordLimit) };
     }
     throw new Error(`Unsupported text provider: ${providerId}`);
 }

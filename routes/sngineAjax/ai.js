@@ -106,7 +106,8 @@ async function generateSandboxImageBase64(prompt, imageSize) {
 }
 
 function generateSandboxPostText(prompt, maxWordsRaw) {
-    const maxWords = Math.max(20, Math.min(400, Number(maxWordsRaw) || 80));
+    const parsed = Math.floor(Number(maxWordsRaw) || 0);
+    const maxWords = parsed > 0 ? Math.max(5, Math.min(800, parsed)) : 80;
     const clean = String(prompt || '').trim();
     const hashtags = clean
         .replace(/[^a-zA-Z0-9\s]/g, '')
@@ -121,7 +122,8 @@ function generateSandboxPostText(prompt, maxWordsRaw) {
 }
 
 function generateSandboxBlog(prompt, maxWordsRaw) {
-    const maxWords = Math.max(60, Math.min(800, Number(maxWordsRaw) || 220));
+    const parsed = Math.floor(Number(maxWordsRaw) || 0);
+    const maxWords = parsed > 0 ? Math.max(10, Math.min(1200, parsed)) : 220;
     const clean = String(prompt || '').trim();
     const title = clean.length > 72 ? `${clean.slice(0, 69).trim()}…` : clean.charAt(0).toUpperCase() + clean.slice(1);
     const body = [
