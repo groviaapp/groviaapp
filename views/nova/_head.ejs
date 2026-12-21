@@ -133,6 +133,53 @@
         width: 3.5rem;
         height: 3.5rem;
       }
+      /* Rich text post typography parity with PHP Nova */
+      .rich-text-container {
+        color: var(--color-base-content, #18181b);
+        font-size: 0.9375rem;
+        line-height: 1.7;
+      }
+      .rich-text-container h1 { font-size: 1.5rem; font-weight: 700; line-height: 1.3; margin: 0.75rem 0 0.5rem; }
+      .rich-text-container h2 { font-size: 1.25rem; font-weight: 700; line-height: 1.35; margin: 0.75rem 0 0.4rem; }
+      .rich-text-container h3 { font-size: 1.1rem; font-weight: 600; line-height: 1.4; margin: 0.65rem 0 0.35rem; }
+      .rich-text-container h4 { font-size: 1rem; font-weight: 600; margin: 0.5rem 0 0.25rem; }
+      .rich-text-container p { margin: 0 0 0.75rem; }
+      .rich-text-container p:last-child { margin-bottom: 0; }
+      .rich-text-container ul { list-style: disc; padding-inline-start: 1.5rem; margin: 0.5rem 0 0.75rem; }
+      .rich-text-container ol { list-style: decimal; padding-inline-start: 1.5rem; margin: 0.5rem 0 0.75rem; }
+      .rich-text-container li { margin-bottom: 0.25rem; }
+      .rich-text-container strong, .rich-text-container b { font-weight: 700; }
+      .rich-text-container em, .rich-text-container i { font-style: italic; }
+      .rich-text-container u { text-decoration: underline; }
+      .rich-text-container blockquote {
+        border-inline-start: 3px solid var(--color-primary, #0f6fec);
+        padding: 0.375rem 0.875rem;
+        margin: 0.75rem 0;
+        opacity: 0.85;
+        background: color-mix(in oklab, var(--color-base-200, #f4f4f5) 60%, transparent);
+        border-radius: 0 0.5rem 0.5rem 0;
+      }
+      .rich-text-container pre {
+        background: var(--color-base-200, #f4f4f5);
+        padding: 0.75rem 1rem;
+        border-radius: 0.625rem;
+        overflow-x: auto;
+        font-size: 0.8125rem;
+        margin: 0.75rem 0;
+      }
+      .rich-text-container code {
+        background: var(--color-base-200, #f4f4f5);
+        padding: 0.1rem 0.35rem;
+        border-radius: 0.3rem;
+        font-size: 0.85em;
+      }
+      .rich-text-container pre code { background: transparent; padding: 0; }
+      .rich-text-container a { color: var(--color-primary, #0f6fec); text-decoration: underline; text-underline-offset: 2px; }
+      .rich-text-container img { max-width: 100%; height: auto; border-radius: 0.75rem; margin: 0.5rem 0; }
+      .rich-text-container hr { border: 0; border-top: 1px solid var(--color-base-300, #e4e4e7); margin: 1rem 0; }
+      .rich-text-container table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.875rem; }
+      .rich-text-container th, .rich-text-container td { border: 1px solid var(--color-base-300, #e4e4e7); padding: 0.45rem 0.65rem; text-align: start; }
+      .rich-text-container th { background: var(--color-base-200, #f4f4f5); font-weight: 600; }
       /* Profile avatar strict rounded squircle containment & story ring */
       .profile-avatar-wrapper > img,
       .profile-avatar-wrapper > .dropdown > .dropdown-toggle,

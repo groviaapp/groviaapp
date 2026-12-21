@@ -36,7 +36,50 @@ const {
     formatCountry,
 } = require('../../services/sngineCoreService');
 const { translateBiDirectional } = require('../../services/translationService');
-const { decodeStickersInHtml } = require('../../services/stickerService');
+const { decodeStickersInHtml, getStickers } = require('../../services/stickerService');
+const sanitizeHtml = require('sanitize-html');
+
+function sanitizeRichTextHtml(raw) {
+    const html = String(raw || '').trim();
+    if (!html) return '';
+    return sanitizeHtml(html, {
+        allowedTags: [
+            'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+            'p', 'br', 'hr', 'div', 'span',
+            'strong', 'b', 'em', 'i', 'u', 's', 'del', 'mark', 'sub', 'sup', 'small',
+            'blockquote', 'pre', 'code',
+            'ul', 'ol', 'li',
+            'a', 'img',
+            'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',
+        ],
+        allowedAttributes: {
+            a: ['href', 'title', 'target', 'rel'],
+            img: ['src', 'alt', 'title', 'width', 'height'],
+            '*': ['style', 'class', 'dir'],
+            td: ['colspan', 'rowspan'],
+            th: ['colspan', 'rowspan'],
+        },
+        allowedSchemes: ['http', 'https', 'mailto'],
+        transformTags: {
+            a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer', target: '_blank' }),
+        },
+    });
+}
+
+function stripHtmlPlain(raw) {
+    return String(raw || '')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/(p|div|li|h[1-6]|blockquote)>/gi, '\n')
+        .replace(/<[^>]+>/g, '')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;/gi, "'")
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+}
 
 function extractHashtags(text) {
     const matches = String(text || '').match(/#([a-zA-Z0-9_]{2,40})/g) || [];
@@ -698,7 +741,10 @@ async function handlePostsAjax(req, res) {
                     }
                 }
                 const pop = await Comment.findById(c._id).populate('authorId', 'firstName lastName username avatarUrl isVerifiedBadge planTier').lean();
-                const commentObj = toSngineComment(pop, viewer._id, req.sngineStickers);
+                const stickers = (Array.isArray(req.sngineStickers) && req.sngineStickers.length > 0)
+                    ? req.sngineStickers
+                    : await getStickers();
+                const commentObj = toSngineComment(pop, viewer._id, stickers);
                 const html = res.renderNovaHtml('__feeds_comment.tpl', { _comment: commentObj, _is_reply: isReply });
                 return res.json({ comment: html, comment_id: String(c._id) });
             }
@@ -1557,31 +1603,45 @@ async function handlePostsAjax(req, res) {
 
             case 'rich_text': {
                 if (body.do === 'publish' && viewer) {
-                    const text = String(body.text || body.message || '').trim();
-                    if (!text) return res.json({ error: true, message: 'Please write your post content.' });
+                    const rawHtml = String(body.text || body.message || '').trim();
+                    const cleanHtml = sanitizeRichTextHtml(rawHtml);
+                    const plain = stripHtmlPlain(cleanHtml);
+                    if (!plain && !cleanHtml.includes('<img')) {
+                        return res.json({ error: true, message: 'Please write your post content.' });
+                    }
+                    const shareTo = String(body.share_to || body.handle || 'me').toLowerCase();
+                    const shareToId = String(body.share_to_id || body.id || '');
                     const created = await Post.create({
                         authorId: viewer._id,
-                        pageId: body.handle === 'page' && isOid(body.id) ? body.id : null,
-                        groupId: body.handle === 'group' && isOid(body.id) ? body.id : null,
-                        eventId: body.handle === 'event' && isOid(body.id) ? body.id : null,
-                        type: 'text',
-                        content: text,
-                        hashtags: extractHashtags(text),
+                        pageId: shareTo === 'page' && isOid(shareToId) ? shareToId : null,
+                        groupId: shareTo === 'group' && isOid(shareToId) ? shareToId : null,
+                        eventId: shareTo === 'event' && isOid(shareToId) ? shareToId : null,
+                        type: 'rich_text',
+                        content: plain,
+                        richTextHtml: cleanHtml,
+                        hashtags: extractHashtags(plain),
                         audience: ['public', 'friends', 'only_me'].includes(body.privacy) ? body.privacy : 'public',
                     });
                     await User.updateOne({ _id: viewer._id }, { $inc: { postsCount: 1 } });
                     return res.json({ callback: `window.location.href = "/posts/${created._id}";`, post_id: String(created._id) });
                 }
                 if (body.do === 'update' && viewer && isOid(body.post_id || body.id)) {
-                    const text = String(body.text || body.message || '').trim();
-                    await Post.updateOne({ _id: body.post_id || body.id, authorId: viewer._id }, { $set: { content: text } });
-                    return res.json({ callback: `window.location.href = "/posts/${body.post_id || body.id}";` });
+                    const targetId = body.post_id || body.id;
+                    const rawHtml = String(body.text || body.message || '').trim();
+                    const cleanHtml = sanitizeRichTextHtml(rawHtml);
+                    const plain = stripHtmlPlain(cleanHtml);
+                    await Post.updateOne(
+                        { _id: targetId, authorId: viewer._id },
+                        { $set: { type: 'rich_text', content: plain, richTextHtml: cleanHtml, hashtags: extractHashtags(plain) } }
+                    );
+                    return res.json({ callback: `window.location.href = "/posts/${targetId}";` });
                 }
                 if (body.do === 'edit' && isOid(body.post_id || body.id)) {
                     const p = await Post.findById(body.post_id || body.id).lean();
+                    const existingHtml = p ? (p.richTextHtml || p.content || '') : '';
                     return res.json({
                         modal: res.renderNovaHtml('ajax.rich_text.editor.tpl', {
-                            post: p ? { post_id: String(p._id), text_plain: p.content } : { post_id: '', text_plain: '' },
+                            post: p ? { post_id: String(p._id), text_plain: p.content || '', rich_text: { text: existingHtml } } : { post_id: '', text_plain: '', rich_text: { text: '' } },
                         }),
                     });
                 }

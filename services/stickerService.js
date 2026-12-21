@@ -88,7 +88,12 @@ function decodeStickersInHtml(rawText, options = {}) {
     if (html.includes(':STK-')) {
         const stickerMap = buildStickerMap(stickers);
         html = html.replace(/:STK-([a-zA-Z0-9_-]+):/g, (full, id) => {
-            const img = stickerMap.get(String(id));
+            const key = String(id);
+            let img = stickerMap.get(key);
+            if (!img && /^\d+$/.test(key)) {
+                const n = Number(key);
+                if (n >= 1 && n <= 20) img = `/nova/images/stickers/${n}.png`;
+            }
             if (!img) return full;
             return `<img class="sticker" src="${escapeHtml(img)}" alt="Sticker" loading="lazy">`;
         });
