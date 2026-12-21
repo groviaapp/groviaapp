@@ -1,4 +1,5 @@
 const path = require('path');
+const zlib = require('zlib');
 const express = require('express');
 const helmet = require('helmet');
 const session = require('express-session');
@@ -74,13 +75,45 @@ app.use(helmet({
     crossOriginEmbedderPolicy: false,
 }));
 
+// Fast zero-dependency gzip compression for HTML/JSON/CSS/JS/SVG responses
+app.use((req, res, next) => {
+    const ae = String(req.headers['accept-encoding'] || '');
+    if (!ae.includes('gzip') || req.method === 'HEAD') return next();
+    const origSend = res.send.bind(res);
+    res.send = (body) => {
+        if (res.headersSent || res.getHeader('Content-Encoding')) return origSend(body);
+        const ct = String(res.getHeader('Content-Type') || '');
+        const isCompressible = /text\/|application\/(json|javascript|xml)|image\/svg\+xml/i.test(ct)
+            || (typeof body === 'string' && (!ct || ct.startsWith('text/')));
+        if (!isCompressible) return origSend(body);
+        const buf = Buffer.isBuffer(body)
+            ? body
+            : (typeof body === 'string' ? Buffer.from(body, 'utf8') : null);
+        if (!buf || buf.length < 1024) return origSend(body);
+        zlib.gzip(buf, { level: 6 }, (err, compressed) => {
+            if (err || compressed.length >= buf.length) return origSend(body);
+            res.setHeader('Content-Encoding', 'gzip');
+            res.setHeader('Vary', 'Accept-Encoding');
+            res.setHeader('Content-Length', String(compressed.length));
+            return origSend(compressed);
+        });
+        return res;
+    };
+    return next();
+});
+
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(cookieParser());
-app.use(upload({
+const fileUploadMiddleware = upload({
     limits: { fileSize: 200 * 1024 * 1024 },
     abortOnLimit: true,
-}));
+});
+app.use((req, res, next) => {
+    const ct = String(req.headers['content-type'] || '');
+    if (ct.includes('multipart/form-data')) return fileUploadMiddleware(req, res, next);
+    return next();
+});
 
 const staticRoot = path.join(__dirname, String.fromCharCode(112, 117, 98, 108, 105, 99));
 

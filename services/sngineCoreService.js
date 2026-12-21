@@ -1125,6 +1125,8 @@ async function getActiveStories(viewerId) {
 /**
  * Location-aware & recency-aware feed query matching Grovia's Facebook-style ranking + owner's latest post first.
  */
+let lastScheduledPublishCheckAt = 0;
+
 async function getNewsfeedPosts(req, opts = {}) {
     const viewerId = req.user ? String(req.user._id) : null;
     if (!req._viewerRelsPromise) req._viewerRelsPromise = getViewerRelations(viewerId);
@@ -1134,11 +1136,15 @@ async function getNewsfeedPosts(req, opts = {}) {
     const offset = Math.max(Number(opts.offset || 0), 0);
     const view = opts.view || 'newsfeed';
 
-    // Auto-publish any scheduled posts whose scheduledAt time has arrived
-    await Post.updateMany(
-        { isScheduled: true, scheduledAt: { $ne: null, $lte: new Date() } },
-        { $set: { isScheduled: false } }
-    ).catch(() => {});
+    // Throttled non-blocking auto-publish for scheduled posts (avoids a blocking write on every feed load)
+    const nowMs = Date.now();
+    if (nowMs - lastScheduledPublishCheckAt > 60_000) {
+        lastScheduledPublishCheckAt = nowMs;
+        Post.updateMany(
+            { isScheduled: true, scheduledAt: { $ne: null, $lte: new Date() } },
+            { $set: { isScheduled: false } }
+        ).catch(() => {});
+    }
 
     const filter = { isHiddenByMod: { $ne: true }, isPending: { $ne: true } };
     if (view !== 'scheduled') {

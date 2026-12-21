@@ -1117,17 +1117,31 @@ function normalizeIncludeName(tplName) {
     return clean;
 }
 
+const IS_PROD_TPL_CACHE = Boolean(process.env.VERCEL || process.env.NODE_ENV === 'production');
+
 function compileNovaTemplate(relFile) {
     const absPath = path.join(NOVA_VIEWS_DIR, relFile);
-    if (!fs.existsSync(absPath)) return null;
-    const stat = fs.statSync(absPath);
     const cached = COMPILED_CACHE.get(absPath);
-    if (cached && cached.mtimeMs === stat.mtimeMs) {
+    if (cached && IS_PROD_TPL_CACHE) {
         return cached.fn;
+    }
+    if (!fs.existsSync(absPath)) {
+        if (IS_PROD_TPL_CACHE) COMPILED_CACHE.set(absPath, { mtimeMs: -1, fn: null });
+        return null;
+    }
+    if (!IS_PROD_TPL_CACHE) {
+        const stat = fs.statSync(absPath);
+        if (cached && cached.mtimeMs === stat.mtimeMs) {
+            return cached.fn;
+        }
+        const src = fs.readFileSync(absPath, 'utf8');
+        const fn = ejs.compile(src, { filename: absPath, async: false });
+        COMPILED_CACHE.set(absPath, { mtimeMs: stat.mtimeMs, fn });
+        return fn;
     }
     const src = fs.readFileSync(absPath, 'utf8');
     const fn = ejs.compile(src, { filename: absPath, async: false });
-    COMPILED_CACHE.set(absPath, { mtimeMs: stat.mtimeMs, fn });
+    COMPILED_CACHE.set(absPath, { mtimeMs: 0, fn });
     return fn;
 }
 
@@ -1565,8 +1579,19 @@ function renderNova(req, res, tplName, extra = {}, statusCode = 200) {
 }
 
 async function sngineContextMiddleware(req, res, next) {
+    // Fast-path for lightweight polling/realtime endpoints that never render Nova templates
+    const reqPath = req.path || '';
+    if (
+        reqPath === '/includes/ajax/data/live.php'
+        || reqPath === '/includes/ajax/chat/live.php'
+        || reqPath === '/pusher/auth'
+    ) {
+        res.renderNova = (tplName, extra = {}, statusCode = 200) => renderNova(req, res, tplName, extra, statusCode);
+        res.renderNovaHtml = (tplName, extra = {}) => renderNovaHtml(req, res, tplName, extra);
+        return next();
+    }
     try {
-        const isAjax = req.path.startsWith('/includes/ajax/');
+        const isAjax = reqPath.startsWith('/includes/ajax/');
         const [langs, stickers, staticPages, cachedAds, cachedGifts, cachedContacts] = await Promise.all([
             getEnabledLanguages(),
             getStickers(),
@@ -1622,36 +1647,40 @@ async function sngineContextMiddleware(req, res, next) {
 
         if (req.user && req.user._id && (!isAjax || req.path.includes('merits'))) {
             const viewerIdStr = String(req.user._id);
-            const startOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
             const maxMerits = Number(req.platformConfig?.sngineOptions?.merits_peroid_max || 5);
-            const [sentMerits, recvMerits, incomingConns, sentConns, notifDocs] = await Promise.all([
-                Merit.countDocuments({ senderId: req.user._id, createdAt: { $gte: startOfMonth } }).catch(() => 0),
-                Merit.countDocuments({ recipientIds: req.user._id }).catch(() => 0),
-                !isAjax
-                    ? Connection.find({ recipientId: req.user._id, status: 'pending' })
-                        .populate('requesterId', 'firstName lastName username avatarUrl isVerifiedBadge planTier role isFounder isTrusted headline designation location country geo.country')
-                        .sort({ createdAt: -1 })
-                        .limit(30)
-                        .lean()
-                        .catch(() => [])
-                    : Promise.resolve([]),
-                !isAjax
-                    ? Connection.find({ requesterId: req.user._id, status: 'pending' })
-                        .populate('recipientId', 'firstName lastName username avatarUrl isVerifiedBadge planTier role isFounder isTrusted headline designation location country geo.country')
-                        .sort({ createdAt: -1 })
-                        .limit(30)
-                        .lean()
-                        .catch(() => [])
-                    : Promise.resolve([]),
-                !isAjax
-                    ? Notification.find({ recipientId: req.user._id })
-                        .populate('latestActorId', 'firstName lastName username avatarUrl')
-                        .sort({ createdAt: -1 })
-                        .limit(25)
-                        .lean()
-                        .catch(() => [])
-                    : Promise.resolve([]),
-            ]);
+            const userCtx = await getCachedCoreData(`ctx:user:${viewerIdStr}:${isAjax ? 'a' : 'p'}`, 20000, async () => {
+                const startOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+                const [sentMerits, recvMerits, incomingConns, sentConns, notifDocs] = await Promise.all([
+                    Merit.countDocuments({ senderId: req.user._id, createdAt: { $gte: startOfMonth } }).catch(() => 0),
+                    Merit.countDocuments({ recipientIds: req.user._id }).catch(() => 0),
+                    !isAjax
+                        ? Connection.find({ recipientId: req.user._id, status: 'pending' })
+                            .populate('requesterId', 'firstName lastName username avatarUrl isVerifiedBadge planTier role isFounder isTrusted headline designation location country geo.country')
+                            .sort({ createdAt: -1 })
+                            .limit(30)
+                            .lean()
+                            .catch(() => [])
+                        : Promise.resolve([]),
+                    !isAjax
+                        ? Connection.find({ requesterId: req.user._id, status: 'pending' })
+                            .populate('recipientId', 'firstName lastName username avatarUrl isVerifiedBadge planTier role isFounder isTrusted headline designation location country geo.country')
+                            .sort({ createdAt: -1 })
+                            .limit(30)
+                            .lean()
+                            .catch(() => [])
+                        : Promise.resolve([]),
+                    !isAjax
+                        ? Notification.find({ recipientId: req.user._id })
+                            .populate('latestActorId', 'firstName lastName username avatarUrl')
+                            .sort({ createdAt: -1 })
+                            .limit(25)
+                            .lean()
+                            .catch(() => [])
+                        : Promise.resolve([]),
+                ]);
+                return { sentMerits, recvMerits, incomingConns, sentConns, notifDocs };
+            });
+            const { sentMerits, recvMerits, incomingConns, sentConns, notifDocs } = userCtx;
             req.sngineMeritsBalance = {
                 max: maxMerits,
                 sent: sentMerits,
