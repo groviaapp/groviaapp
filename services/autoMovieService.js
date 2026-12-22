@@ -115,29 +115,40 @@ async function populateMoviesWithAi({ sng = {}, genre = 'Mixed', count = 5, them
         'Respond strictly with ONLY a raw JSON array (no markdown fences, no commentary). Each element must be an object with keys: title, description (2 engaging sentences), youtube_url, release_year (number), duration_minutes (number), stars (string), genres (array of strings).',
     ].filter(Boolean).join(' ');
 
-    // Pass isBlog: false and maxWords: 0 so JSON arrays are never coerced via String() or truncated mid-object
-    const aiRes = await generateTextWithProvider({ sng, providerId, prompt, maxWords: 0, isBlog: false });
+    // Use dedicated jsonMode so providers return clean un-mutated JSON (Gemini responseMimeType: application/json)
+    const aiRes = await generateTextWithProvider({ sng, providerId, prompt, maxWords: 0, isBlog: false, jsonMode: true });
     const rawCandidate = String(aiRes.generated_text || '')
         .replace(/^```(?:json)?\s*/i, '')
         .replace(/\s*```$/i, '')
         .trim();
     let items = [];
+    const tryParseArray = (str) => {
+        const parsed = JSON.parse(str);
+        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed?.movies)) return parsed.movies;
+        if (Array.isArray(parsed?.items)) return parsed.items;
+        if (Array.isArray(parsed?.content)) return parsed.content;
+        return null;
+    };
     try {
-        const direct = JSON.parse(rawCandidate);
-        if (Array.isArray(direct)) items = direct;
-        else if (Array.isArray(direct?.movies)) items = direct.movies;
-        else if (Array.isArray(direct?.content)) items = direct.content;
+        items = tryParseArray(rawCandidate) || [];
     } catch {
         try {
             const jsonMatch = rawCandidate.match(/\[[\s\S]*\]/);
             if (jsonMatch) items = JSON.parse(jsonMatch[0]);
         } catch {
-            items = [];
+            // Repair truncated JSON array by slicing to the last complete object closing brace
+            const startArr = rawCandidate.indexOf('[');
+            const lastObj = rawCandidate.lastIndexOf('}');
+            if (startArr >= 0 && lastObj > startArr) {
+                try { items = JSON.parse(rawCandidate.slice(startArr, lastObj + 1) + ']'); } catch { items = []; }
+            }
         }
     }
     if (!Array.isArray(items) || !items.length) {
-        console.warn('[AutoMovie] Unparseable AI output sample:', rawCandidate.slice(0, 260));
-        return { error: true, message: 'AI did not return a valid movie list. Please try again.' };
+        const snippet = rawCandidate.slice(0, 140).replace(/\s+/g, ' ');
+        console.warn('[AutoMovie] Unparseable AI output:', rawCandidate.slice(0, 300));
+        return { error: true, message: `AI did not return a valid movie list (${providerId}). Preview: ${snippet || '(empty)'}` };
     }
 
     let added = 0;

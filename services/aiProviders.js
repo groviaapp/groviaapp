@@ -262,15 +262,19 @@ function enforceMaxWords(text, maxWords) {
 
 const NO_HYPHENS_RULE = ' Do not use unnecessary hyphens, em dashes, or en dashes. Write naturally using commas and periods.';
 
-async function callOpenAiCompatText({ url, apiKey, model, prompt, maxWords, isBlog, extraHeaders = {} }) {
-    const wordLimit = Math.floor(Number(maxWords) || 0);
-    const maxTokens = wordLimit > 0
-        ? Math.max(40, Math.min(2400, Math.round(wordLimit * 2.0) + (isBlog ? 120 : 40)))
-        : (isBlog ? 1600 : 2048);
-    const sysPrompt = isBlog
-        ? `You are Grovia AI, a helpful writing assistant. Respond strictly as JSON with keys "title" and "content". Keep content concise and engaging.${NO_HYPHENS_RULE}`
-        : `You are Grovia AI, a helpful social media writing assistant. Write an engaging social post in plain text matching the user prompt.${NO_HYPHENS_RULE}`;
-    const userContent = `${prompt}${buildWordLimitInstruction(wordLimit)}`;
+async function callOpenAiCompatText({ url, apiKey, model, prompt, maxWords, isBlog, jsonMode = false, extraHeaders = {} }) {
+    const wordLimit = jsonMode ? 0 : Math.floor(Number(maxWords) || 0);
+    const maxTokens = jsonMode
+        ? 4096
+        : (wordLimit > 0
+            ? Math.max(40, Math.min(2400, Math.round(wordLimit * 2.0) + (isBlog ? 120 : 40)))
+            : (isBlog ? 1600 : 2048));
+    const sysPrompt = jsonMode
+        ? 'You are a strict JSON API. Return valid JSON only with no markdown fences, no commentary, and no prose.'
+        : (isBlog
+            ? `You are Grovia AI, a helpful writing assistant. Respond strictly as JSON with keys "title" and "content". Keep content concise and engaging.${NO_HYPHENS_RULE}`
+            : `You are Grovia AI, a helpful social media writing assistant. Write an engaging social post in plain text matching the user prompt.${NO_HYPHENS_RULE}`);
+    const userContent = jsonMode ? prompt : `${prompt}${buildWordLimitInstruction(wordLimit)}`;
     const resp = await fetch(url, {
         method: 'POST',
         headers: {
@@ -285,7 +289,7 @@ async function callOpenAiCompatText({ url, apiKey, model, prompt, maxWords, isBl
                 { role: 'user', content: userContent },
             ],
             max_tokens: maxTokens,
-            temperature: 0.7,
+            temperature: jsonMode ? 0.4 : 0.7,
         }),
     });
     if (!resp.ok) {
@@ -294,6 +298,7 @@ async function callOpenAiCompatText({ url, apiKey, model, prompt, maxWords, isBl
     }
     const data = await resp.json();
     const raw = data?.choices?.[0]?.message?.content || '';
+    if (jsonMode) return { generated_text: String(raw || '').trim() };
     if (isBlog) {
         try {
             const parsed = JSON.parse(raw.replace(/^```json\s*|\s*```$/g, '').trim());
@@ -308,21 +313,21 @@ async function callOpenAiCompatText({ url, apiKey, model, prompt, maxWords, isBl
     return { generated_text: enforceMaxWords(raw, wordLimit) };
 }
 
-async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isBlog }) {
+async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isBlog, jsonMode = false }) {
     const cfg = getProviderConfig(sng, providerId || 'openai');
     if (!cfg || !cfg.text || !cfg.apiKey) {
         throw new Error(`AI provider "${providerId}" has no API key configured.`);
     }
-    const wordLimit = Math.floor(Number(maxWords) || 0);
+    const wordLimit = jsonMode ? 0 : Math.floor(Number(maxWords) || 0);
 
     if (cfg.id === 'openai') {
-        return callOpenAiCompatText({ url: 'https://api.openai.com/v1/chat/completions', apiKey: cfg.apiKey, model: cfg.textModel, prompt, maxWords: wordLimit, isBlog });
+        return callOpenAiCompatText({ url: 'https://api.openai.com/v1/chat/completions', apiKey: cfg.apiKey, model: cfg.textModel, prompt, maxWords: wordLimit, isBlog, jsonMode });
     }
     if (cfg.id === 'deepseek') {
-        return callOpenAiCompatText({ url: 'https://api.deepseek.com/chat/completions', apiKey: cfg.apiKey, model: cfg.textModel, prompt, maxWords: wordLimit, isBlog });
+        return callOpenAiCompatText({ url: 'https://api.deepseek.com/chat/completions', apiKey: cfg.apiKey, model: cfg.textModel, prompt, maxWords: wordLimit, isBlog, jsonMode });
     }
     if (cfg.id === 'xai') {
-        return callOpenAiCompatText({ url: 'https://api.x.ai/v1/chat/completions', apiKey: cfg.apiKey, model: cfg.textModel, prompt, maxWords: wordLimit, isBlog });
+        return callOpenAiCompatText({ url: 'https://api.x.ai/v1/chat/completions', apiKey: cfg.apiKey, model: cfg.textModel, prompt, maxWords: wordLimit, isBlog, jsonMode });
     }
     if (cfg.id === 'openrouter') {
         return callOpenAiCompatText({
@@ -332,13 +337,16 @@ async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isB
             prompt,
             maxWords: wordLimit,
             isBlog,
+            jsonMode,
             extraHeaders: { 'HTTP-Referer': 'https://mygrovia.com', 'X-Title': 'Grovia' },
         });
     }
     if (cfg.id === 'anthropic') {
-        const maxTokens = wordLimit > 0
-            ? Math.max(40, Math.min(2400, Math.round(wordLimit * 2.0) + (isBlog ? 120 : 40)))
-            : (isBlog ? 1600 : 2048);
+        const maxTokens = jsonMode
+            ? 4096
+            : (wordLimit > 0
+                ? Math.max(40, Math.min(2400, Math.round(wordLimit * 2.0) + (isBlog ? 120 : 40)))
+                : (isBlog ? 1600 : 2048));
         const resp = await fetch('https://api.anthropic.com/v1/messages', {
             method: 'POST',
             headers: {
@@ -349,15 +357,18 @@ async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isB
             body: JSON.stringify({
                 model: cfg.textModel,
                 max_tokens: maxTokens,
-                system: isBlog
-                    ? `You are Grovia AI. Respond strictly as JSON with keys "title" and "content".${NO_HYPHENS_RULE}`
-                    : `You are Grovia AI. Write an engaging social post in plain text.${NO_HYPHENS_RULE}`,
-                messages: [{ role: 'user', content: `${prompt}${buildWordLimitInstruction(wordLimit)}` }],
+                system: jsonMode
+                    ? 'You are a strict JSON API. Return valid JSON only with no markdown or commentary.'
+                    : (isBlog
+                        ? `You are Grovia AI. Respond strictly as JSON with keys "title" and "content".${NO_HYPHENS_RULE}`
+                        : `You are Grovia AI. Write an engaging social post in plain text.${NO_HYPHENS_RULE}`),
+                messages: [{ role: 'user', content: jsonMode ? prompt : `${prompt}${buildWordLimitInstruction(wordLimit)}` }],
             }),
         });
         if (!resp.ok) throw new Error(`Anthropic error (${resp.status})`);
         const data = await resp.json();
         const raw = data?.content?.[0]?.text || '';
+        if (jsonMode) return { generated_text: String(raw || '').trim() };
         if (isBlog) {
             try {
                 const parsed = JSON.parse(raw.replace(/^```json\s*|\s*```$/g, '').trim());
@@ -371,21 +382,27 @@ async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isB
     if (cfg.id === 'gemini') {
         const modelId = normalizeModelId('gemini', cfg.textModel || 'gemini-2.5-flash');
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
-        const sysPrompt = isBlog
-            ? `Respond strictly as JSON with keys "title" and "content".${NO_HYPHENS_RULE} `
-            : `Write an engaging social media post in plain text.${NO_HYPHENS_RULE} `;
-        const maxOutputTokens = wordLimit > 0
-            ? Math.max(40, Math.min(2400, Math.round(wordLimit * 2.0) + (isBlog ? 120 : 40)))
-            : (isBlog ? 1600 : 2048);
+        const sysPrompt = jsonMode
+            ? 'You are a strict JSON API. Return valid JSON only with no markdown fences or commentary. '
+            : (isBlog
+                ? `Respond strictly as JSON with keys "title" and "content".${NO_HYPHENS_RULE} `
+                : `Write an engaging social media post in plain text.${NO_HYPHENS_RULE} `);
+        const maxOutputTokens = jsonMode
+            ? 4096
+            : (wordLimit > 0
+                ? Math.max(40, Math.min(2400, Math.round(wordLimit * 2.0) + (isBlog ? 120 : 40)))
+                : (isBlog ? 1600 : 2048));
+        const genConfig = {
+            maxOutputTokens,
+            temperature: jsonMode ? 0.4 : 0.7,
+        };
+        if (jsonMode) genConfig.responseMimeType = 'application/json';
         const resp = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                contents: [{ parts: [{ text: `${sysPrompt}${prompt}${buildWordLimitInstruction(wordLimit)}` }] }],
-                generationConfig: {
-                    maxOutputTokens,
-                    temperature: 0.7,
-                },
+                contents: [{ parts: [{ text: jsonMode ? `${sysPrompt}${prompt}` : `${sysPrompt}${prompt}${buildWordLimitInstruction(wordLimit)}` }] }],
+                generationConfig: genConfig,
             }),
         });
         if (!resp.ok) {
@@ -399,7 +416,11 @@ async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isB
             throw new Error(`Gemini error (${resp.status})${detail ? ': ' + detail : ''}`);
         }
         const data = await resp.json();
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        // Skip Gemini thinking parts when extracting text/JSON output
+        const nonThought = parts.filter((p) => p && !p.thought && typeof p.text === 'string').map((p) => p.text).join('');
+        const raw = nonThought || parts[0]?.text || '';
+        if (jsonMode) return { generated_text: String(raw || '').trim() };
         if (isBlog) {
             try {
                 const parsed = JSON.parse(raw.replace(/^```json\s*|\s*```$/g, '').trim());
