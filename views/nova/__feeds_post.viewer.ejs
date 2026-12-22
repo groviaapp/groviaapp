@@ -35,8 +35,22 @@
           <% if (L.post?.["post_author_verified"]) { %>
             <%- _inc("__badge.tpl", { "_badge": ("verified"), "_badge_type": (L.post?.["user_type"]) }) %>
           <% } %>
+          <% if (L.post?.["user_type"] != "page" && (L.post?.["post_author_country_name"] || L.post?.["post_author_country_flag"])) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("country"), "_badge_flag": (L.post?.["post_author_country_flag"]), "_badge_country_name": (L.post?.["post_author_country_name"]), "_badge_size": (16) }) %>
+          <% } %>
+          <% if (L.post?.["post_author_admin"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("admin"), "_badge_size": (16) }) %>
+          <% } else if (L.post?.["post_author_moderator"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("moderator"), "_badge_size": (16) }) %>
+          <% } %>
           <% if (L.post?.["user_subscribed"]) { %>
             <%- _inc("__badge.tpl", { "_badge": ("pro"), "_badge_package": (L.post?.["package_name"]) }) %>
+          <% } %>
+          <% if (L.post?.["post_author_founder"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("founder"), "_badge_size": (16) }) %>
+          <% } %>
+          <% if (L.post?.["post_author_trusted"]) { %>
+            <%- _inc("__badge.tpl", { "_badge": ("trusted"), "_badge_size": (16) }) %>
           <% } %>
           <%- _inc("__follow_author.tpl", { "_post": (L.post), "_variant": ("inline") }) %>
         <% } %>
@@ -60,7 +74,7 @@
   </div>
   <!-- post header -->
 
-  <% if (L._viewer_type == "video" && !is_empty(L.post?.["text"])) { %>
+  <% if ((L._viewer_type == "video" || L._lightbox) && !is_empty(L.post?.["text"])) { %>
     <div class="post-text js_readmore px-4 pb-2 text-start text-[0.9375rem] leading-6 wrap-break-word" dir="auto"><%- (L.post?.["text"]) ?? '' %></div>
   <% } %>
 

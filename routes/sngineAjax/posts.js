@@ -980,7 +980,7 @@ async function handlePostsAjax(req, res) {
             case 'lightbox-video': {
                 const rawId = String(body.post_id || body.id || '');
                 const pid = rawId.split('_')[0];
-                const sngPost = await fetchPopulatedSnginePost(req, pid, viewer);
+                let sngPost = await fetchPopulatedSnginePost(req, pid, viewer);
                 if (action === 'lightbox-video') {
                     if (!sngPost) return res.json({ error: true, message: 'Video post not found.' });
                     const player = res.renderNovaHtml('__video_player.tpl', { post: sngPost });
@@ -990,6 +990,62 @@ async function handlePostsAjax(req, res) {
                         download: (sngPost.video && sngPost.video.source) || `/posts/${sngPost.post_id}`,
                         lightbox,
                     });
+                }
+                // Profile picture lightbox sends user._id as data-id; resolve their profile_picture post or synthesize full user details
+                if (!sngPost && isOid(pid)) {
+                    const uDoc = await User.findById(pid)
+                        .select('firstName lastName username avatarUrl coverUrl bio headline designation location country geo.country isVerifiedBadge emailVerified planTier role isFounder isTrusted lastActiveAt createdAt')
+                        .lean()
+                        .catch(() => null);
+                    if (uDoc) {
+                        const picPost = await Post.findOne({ authorId: uDoc._id, type: 'profile_picture' }).sort({ createdAt: -1 }).select('_id').lean().catch(() => null);
+                        if (picPost) {
+                            sngPost = await fetchPopulatedSnginePost(req, String(picPost._id), viewer);
+                        }
+                        if (!sngPost) {
+                            const { resolveUserBadges } = require('../../services/sngineCoreService');
+                            const ub = resolveUserBadges(uDoc);
+                            const fullName = [uDoc.firstName, uDoc.lastName].filter(Boolean).join(' ') || uDoc.username || 'Member';
+                            const avatar = body.image || uDoc.avatarUrl || '/images/avatar/placeholder.jpg';
+                            const bioText = [uDoc.headline || uDoc.designation, uDoc.bio].filter(Boolean).join(' · ');
+                            sngPost = {
+                                post_id: String(uDoc._id),
+                                user_id: String(uDoc._id),
+                                author_id: String(uDoc._id),
+                                user_type: 'user',
+                                post_type: 'profile_picture',
+                                post_author_name: fullName,
+                                post_author_url: `/${uDoc.username}`,
+                                post_author_picture: avatar,
+                                post_author_verified: ub.isVerified,
+                                post_author_country_name: ub.country.name,
+                                post_author_country_flag: ub.country.flag,
+                                post_author_admin: ub.isAdmin,
+                                post_author_moderator: ub.isModerator,
+                                post_author_founder: ub.isFounder,
+                                post_author_trusted: ub.isTrusted,
+                                user_subscribed: ub.isPro,
+                                package_name: ub.packageName,
+                                post_author_online: Boolean(uDoc.lastActiveAt && (Date.now() - new Date(uDoc.lastActiveAt).getTime()) < 600000),
+                                location: uDoc.location || uDoc.country || (uDoc.geo && uDoc.geo.country) || '',
+                                privacy: 'public',
+                                time: uDoc.createdAt ? new Date(uDoc.createdAt).toISOString() : new Date().toISOString(),
+                                text: bioText,
+                                text_plain: bioText,
+                                photos: [{ photo_id: String(uDoc._id), source: avatar }],
+                                reactions: {},
+                                reactions_total_count: 0,
+                                reactions_total_count_formatted: '0',
+                                i_react: false,
+                                i_reaction: '',
+                                comments: 0,
+                                comments_formatted: '0',
+                                shares: 0,
+                                shares_formatted: '0',
+                                post_comments: [],
+                            };
+                        }
+                    }
                 }
                 const photoObj = (sngPost && sngPost.photos && sngPost.photos[0])
                     ? {

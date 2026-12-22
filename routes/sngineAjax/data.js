@@ -386,18 +386,73 @@ async function handleDataAjax(req, res) {
             case 'live': {
                 if (!viewer) return res.json({ ok: true });
                 await User.updateOne({ _id: viewer._id }, { $set: { lastActiveAt: new Date() } }).catch(() => {});
-                const [unreadNotifs, unreadMsgs, pendingReqs] = await Promise.all([
+                const lastNotifRaw = String(body.last_notification || '').trim();
+                const isLastNotifOid = /^[a-fA-F0-9]{24}$/.test(lastNotifRaw);
+                const newNotifFilter = { recipientId: viewer._id, isRead: false };
+                if (isLastNotifOid) {
+                    const lastDoc = await Notification.findById(lastNotifRaw).select('createdAt').lean().catch(() => null);
+                    if (lastDoc && lastDoc.createdAt) {
+                        newNotifFilter.createdAt = { $gt: lastDoc.createdAt };
+                    }
+                }
+                const [unreadNotifs, unreadMsgs, pendingReqs, latestNotifs] = await Promise.all([
                     Notification.countDocuments({ recipientId: viewer._id, isRead: false }),
                     Message.countDocuments({ senderId: { $ne: viewer._id }, readBy: { $ne: viewer._id } }).catch(() => 0),
                     Connection.countDocuments({ recipientId: viewer._id, status: 'pending' }).catch(() => 0),
+                    isLastNotifOid
+                        ? Notification.find(newNotifFilter)
+                            .populate('latestActorId', 'firstName lastName username avatarUrl')
+                            .sort({ createdAt: -1 })
+                            .limit(10)
+                            .lean()
+                            .catch(() => [])
+                        : Promise.resolve([]),
                 ]);
+                let latestId = lastNotifRaw || '0';
+                if (!isLastNotifOid) {
+                    const newest = await Notification.findOne({ recipientId: viewer._id }).sort({ createdAt: -1 }).select('_id').lean().catch(() => null);
+                    if (newest) latestId = String(newest._id);
+                } else if (latestNotifs.length > 0) {
+                    latestId = String(latestNotifs[0]._id);
+                }
+                const mappedNewNotifs = latestNotifs.map((n) => {
+                    const actor = n.latestActorId;
+                    const actorName = actor ? ([actor.firstName, actor.lastName].filter(Boolean).join(' ') || actor.username || 'Grovia') : 'Grovia';
+                    const pic = actor?.avatarUrl || '/images/pwa/icon-192.png';
+                    const msg = String(n.message || 'New activity on Grovia');
+                    const url = n.actionUrl || '/notifications';
+                    return {
+                        notification_id: String(n._id),
+                        seen: Boolean(n.isRead),
+                        url,
+                        full_url: url,
+                        message: msg,
+                        full_message: msg,
+                        icon: n.type === 'live' ? 'icon-[tabler--broadcast]' : 'icon-[tabler--bell]',
+                        time: n.createdAt ? new Date(n.createdAt).toISOString() : '',
+                        user_fullname: actorName,
+                        user_picture: pic,
+                    };
+                });
+                let notificationsHtml = '';
+                if (mappedNewNotifs.length > 0 && typeof res.renderNovaHtml === 'function') {
+                    notificationsHtml = mappedNewNotifs.map((n) => {
+                        try {
+                            return res.renderNovaHtml('__feeds_notification.tpl', { notification: n });
+                        } catch {
+                            return '';
+                        }
+                    }).join('');
+                }
                 return res.json({
                     notifications_count: unreadNotifs,
+                    notifications: notificationsHtml || undefined,
+                    notifications_json: mappedNewNotifs.length > 0 ? mappedNewNotifs : undefined,
                     conversations_count: Math.min(unreadMsgs, 99),
                     messages_count: Math.min(unreadMsgs, 99),
                     requests_count: pendingReqs,
                     last_request_id: 0,
-                    last_notification_id: 0,
+                    last_notification_id: latestId,
                     last_message_id: 0,
                 });
             }

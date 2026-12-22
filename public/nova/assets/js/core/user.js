@@ -753,30 +753,47 @@ function initialize_uploader() {
 }
 
 
-// browser notification
+// browser notification (desktop + mobile PWA via Service Worker)
 function browser_notification(icon, body, url, tag) {
-  /* check if the browser supports notifications */
   if (!("Notification" in window)) {
     return;
   }
-  /* check whether notification permissions have alredy been granted */
   if (Notification.permission !== "granted") {
-    /* request permission */
     if (browser_notifications_request) {
       Notification.requestPermission();
     }
-  } else {
-    /* send notification */
-    var notification = new Notification(site_title, {
-      icon: icon,
-      body: body,
-      tag: tag
+    return;
+  }
+  var notifOptions = {
+    icon: icon || '/images/pwa/icon-192.png',
+    badge: '/images/pwa/icon-192.png',
+    body: body || '',
+    tag: tag || undefined,
+    data: { url: url || '/notifications' },
+    vibrate: [120, 60, 120]
+  };
+  if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+    navigator.serviceWorker.ready.then(function (reg) {
+      if (reg && typeof reg.showNotification === 'function') {
+        return reg.showNotification(site_title, notifOptions);
+      }
+      var n = new Notification(site_title, notifOptions);
+      n.onclick = function () { window.open(url || '/notifications'); n.close(); };
+    }).catch(function () {
+      try {
+        var n = new Notification(site_title, notifOptions);
+        n.onclick = function () { window.open(url || '/notifications'); n.close(); };
+      } catch (e) {}
     });
+    return;
+  }
+  try {
+    var notification = new Notification(site_title, notifOptions);
     notification.onclick = function () {
-      window.open(url);
+      window.open(url || '/notifications');
       notification.close();
     };
-  }
+  } catch (e) {}
 }
 
 

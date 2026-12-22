@@ -1,5 +1,5 @@
 /* Grovia Service Worker — Offline Shell, Prefetch Warm Cache & Cache-First Static Assets */
-const CACHE_NAME = 'grovia-nova-v7';
+const CACHE_NAME = 'grovia-nova-v8';
 const PREFETCH_CACHE = 'babagang-prefetch-v1';
 const PREFETCH_TTL_MS = 15000;
 const OFFLINE_URL = '/offline';
@@ -41,6 +41,44 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'CLEAR_PREFETCH') {
     event.waitUntil(caches.delete(PREFETCH_CACHE));
   }
+});
+
+// Native Web Push notifications (Android/iOS PWA & Desktop browsers)
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { title: 'Grovia', body: event.data ? event.data.text() : 'You have a new notification' };
+  }
+  const title = payload.title || 'Grovia';
+  const options = {
+    body: payload.body || payload.message || 'You have a new notification on Grovia.',
+    icon: payload.icon || '/images/pwa/icon-192.png',
+    badge: payload.badge || '/images/pwa/icon-192.png',
+    tag: payload.tag || undefined,
+    data: { url: payload.url || '/notifications' },
+    vibrate: [120, 60, 120],
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+// Open/focus the target page when a user taps a native mobile/desktop notification
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || '/notifications';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.focus();
+          if ('navigate' in client) return client.navigate(targetUrl);
+          return;
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+    })
+  );
 });
 
 function isBypassPath(pathname) {
