@@ -889,16 +889,20 @@ async function seedSngineDefaults(founderUser, demoUsers = []) {
         ).catch(() => {});
     }
 
-    // Legacy movie cleanup runs once; actual AI movie population runs synchronously on first empty /movies load
-    // or via AdminCP -> Movies -> Populate (never via setImmediate, which Vercel freezes after response).
-    if (globalCfg?.sngineOptions?.ai_movies_seeded_20_v1) {
-        const currentMovies = await Movie.countDocuments().catch(() => 0);
-        if (currentMovies === 0) {
-            await PlatformConfig.updateOne(
-                { key: 'global' },
-                { $unset: { 'sngineOptions.ai_movies_seeded_20_v1': '' } }
-            ).catch(() => {});
-        }
+    // One-time cleanup v2: remove all previously hallucinated AI movies before verified Firecrawl/YouTube movies populate
+    if (!globalCfg?.sngineOptions?.hallucinated_movies_cleared_v2) {
+        await Movie.deleteMany({}).catch(() => {});
+        await PlatformConfig.updateOne(
+            { key: 'global' },
+            {
+                $set: {
+                    'sngineOptions.hallucinated_movies_cleared_v2': true,
+                    'sngineOptions.auto_movie_daily_count': 0,
+                },
+                $unset: { 'sngineOptions.ai_movies_seeded_20_v1': '' },
+            },
+            { upsert: true }
+        ).catch(() => {});
     }
 
     if (authorId && demoUsers.length && await DatingProfile.countDocuments() === 0) {

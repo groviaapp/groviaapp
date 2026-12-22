@@ -62,8 +62,8 @@
         <div class="flex items-center gap-2">
           <span class="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary"><span class="icon-[tabler--sparkles] size-4" aria-hidden="true"></span></span>
           <div>
-            <h2 class="text-sm font-semibold">Populate Movies with AI (YouTube)</h2>
-            <p class="text-xs text-base-content/60">Automatically discover &amp; add engaging YouTube movies by genre with real thumbnails.</p>
+            <h2 class="text-sm font-semibold">Populate Real Movies with Firecrawl + YouTube + AI</h2>
+            <p class="text-xs text-base-content/60">Discovers real full-length YouTube movies (uses Firecrawl when <code>FIRECRAWL_API_KEY</code> is set), verifies embeddability via YouTube oEmbed, then enriches descriptions with AI.</p>
           </div>
         </div>
         <button type="button" class="btn btn-outline btn-error btn-xs js_ajax-forms-btn" onclick="if(confirm('Remove all movies from the library?')){fetch('/includes/ajax/admin/movies.php?do=clear_all',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'secret='+encodeURIComponent(window.secret||'')}).then(()=>location.reload());}">

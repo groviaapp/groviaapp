@@ -87,6 +87,133 @@ function extractYoutubeId(url) {
     return m ? m[1] : '';
 }
 
+function parseDurationToMinutes(text) {
+    const s = String(text || '').trim();
+    if (!s) return 0;
+    const parts = s.split(':').map((n) => Number(n));
+    if (parts.some((n) => !Number.isFinite(n))) return 0;
+    if (parts.length === 3) return parts[0] * 60 + parts[1] + Math.round(parts[2] / 60);
+    if (parts.length === 2) return parts[0] + Math.round(parts[1] / 60);
+    return 0;
+}
+
+async function searchYoutubeViaFirecrawl(query, apiKey, limit = 15) {
+    if (!apiKey) return [];
+    try {
+        const resp = await fetch('https://api.firecrawl.dev/v1/search', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${apiKey}`,
+            },
+            body: JSON.stringify({
+                query: `${query} site:youtube.com/watch`,
+                limit: Math.min(20, limit * 2),
+            }),
+        });
+        if (!resp.ok) return [];
+        const data = await resp.json();
+        const rows = Array.isArray(data?.data) ? data.data : [];
+        const out = [];
+        for (const r of rows) {
+            const ytId = extractYoutubeId(r.url);
+            if (!ytId) continue;
+            out.push({
+                ytId,
+                title: String(r.title || '').replace(/\s*-\s*YouTube$/i, '').trim(),
+                description: String(r.description || '').trim(),
+                channel: '',
+                duration: 90,
+            });
+        }
+        return out;
+    } catch {
+        return [];
+    }
+}
+
+async function searchYoutubeLive(query, limit = 15) {
+    try {
+        const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+        const resp = await fetch(url, {
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+                'Accept-Language': 'en-US,en;q=0.9',
+            },
+        });
+        if (!resp.ok) return [];
+        const html = await resp.text();
+        const match = html.match(/var ytInitialData = (\{[\s\S]*?\});<\/script>/);
+        if (!match) return [];
+        const data = JSON.parse(match[1]);
+        const sections = data?.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents || [];
+        const out = [];
+        for (const sec of sections) {
+            const items = sec?.itemSectionRenderer?.contents || [];
+            for (const item of items) {
+                const v = item?.videoRenderer;
+                if (!v || !v.videoId || v.videoId.length !== 11) continue;
+                const title = v.title?.runs?.map((r) => r.text).join('') || '';
+                const durText = v.lengthText?.simpleText || '';
+                const duration = parseDurationToMinutes(durText);
+                // Keep real movies / documentaries / full films (skip tiny trailers/clips under 15 mins)
+                if (duration > 0 && duration < 15) continue;
+                if (/\b(trailer|teaser|reaction|review|explained|recap|shorts)\b/i.test(title)) continue;
+                const channel = v.ownerText?.runs?.[0]?.text || '';
+                const desc = v.detailedMetadataSnippets?.[0]?.snippetText?.runs?.map((r) => r.text).join('') || '';
+                out.push({ ytId: v.videoId, title, description: desc, channel, duration: duration || 90 });
+                if (out.length >= limit * 2) break;
+            }
+            if (out.length >= limit * 2) break;
+        }
+        return out;
+    } catch {
+        return [];
+    }
+}
+
+async function verifyYoutubeOembed(ytId) {
+    try {
+        const resp = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${ytId}`)}&format=json`);
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        return {
+            title: String(data.title || '').trim(),
+            author: String(data.author_name || '').trim(),
+            thumbnail: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
+        };
+    } catch {
+        return null;
+    }
+}
+
+async function enrichMoviesWithAi({ sng, verifiedMovies, genre }) {
+    const providerId = String(sng.ai_blogs_provider || sng.ai_posts_provider || 'gemini').toLowerCase();
+    const provCfg = getProviderConfig(sng, providerId);
+    if (!provCfg || !provCfg.apiKey || !verifiedMovies.length) return {};
+    try {
+        const listText = verifiedMovies.map((m, i) => `${i + 1}. id="${m.ytId}" title="${m.title}" channel="${m.channel}"`).join('\n');
+        const prompt = [
+            'Write engaging, clean movie metadata for these ALREADY VERIFIED real YouTube movies.',
+            `Default genre hint: ${genre || 'Drama'}.`,
+            'Return ONLY a raw JSON array matching the exact "id" values below. Each object must have keys: id, clean_title, description (2 engaging sentences, no hyphens or em dashes), genres (array of 1 to 3 short genre names), release_year (number).',
+            listText,
+        ].join('\n');
+        const aiRes = await generateTextWithProvider({ sng, providerId, prompt, maxWords: 0, isBlog: false, jsonMode: true });
+        const raw = String(aiRes.generated_text || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        const parsed = JSON.parse(raw.match(/\[[\s\S]*\]/)?.[0] || raw);
+        const map = {};
+        if (Array.isArray(parsed)) {
+            for (const row of parsed) {
+                if (row && row.id) map[String(row.id)] = row;
+            }
+        }
+        return map;
+    } catch {
+        return {};
+    }
+}
+
 async function populateMoviesWithAi({ sng = {}, genre = 'Mixed', count = 5, theme = '', enforceDailyCap = true }) {
     const quota = await getDailyMovieQuota();
     if (enforceDailyCap && quota.remaining <= 0) {
@@ -101,79 +228,85 @@ async function populateMoviesWithAi({ sng = {}, genre = 'Mixed', count = 5, them
         ? Math.max(1, Math.min(quota.remaining, Number(count || 5)))
         : Math.max(1, Math.min(MAX_DAILY_AI_MOVIES, Number(count || 5)));
 
-    const providerId = String(sng.ai_blogs_provider || sng.ai_posts_provider || 'gemini').toLowerCase();
-    const provCfg = getProviderConfig(sng, providerId);
-    if (!provCfg || !provCfg.apiKey) {
-        return { error: true, message: `Please configure an API key for "${providerId}" in AdminCP → AI Settings first.` };
-    }
+    const searchQueries = genre && genre !== 'Mixed'
+        ? [`${theme ? theme + ' ' : ''}${genre} full movie free english`]
+        : [
+            'full movie action thriller free youtube',
+            'nollywood full movie drama comedy youtube',
+            'award winning documentary full film youtube',
+            'sci fi fantasy full movie youtube',
+        ];
 
-    const prompt = [
-        `Suggest exactly ${cappedCount} real, engaging, publicly watchable movies, full-length films, acclaimed documentaries, Nollywood/African cinema classics, or classic open movies on YouTube.`,
-        genre && genre !== 'Mixed' ? `Primary genre: ${genre}.` : 'Use mixed genres (Action, Comedy, Drama, Sci-Fi, Documentary, Animation, Thriller, Adventure).',
-        theme ? `Extra focus / vibe: ${theme}.` : '',
-        'Every entry MUST have a real, well-known YouTube video URL (https://www.youtube.com/watch?v=VIDEO_ID).',
-        'Respond strictly with ONLY a raw JSON array (no markdown fences, no commentary). Each element must be an object with keys: title, description (2 engaging sentences), youtube_url, release_year (number), duration_minutes (number), stars (string), genres (array of strings).',
-    ].filter(Boolean).join(' ');
+    const firecrawlKey = String(sng.firecrawl_api_key || process.env.FIRECRAWL_API_KEY || '').trim();
+    const candidates = [];
+    const seenIds = new Set();
 
-    // Use dedicated jsonMode so providers return clean un-mutated JSON (Gemini responseMimeType: application/json)
-    const aiRes = await generateTextWithProvider({ sng, providerId, prompt, maxWords: 0, isBlog: false, jsonMode: true });
-    const rawCandidate = String(aiRes.generated_text || '')
-        .replace(/^```(?:json)?\s*/i, '')
-        .replace(/\s*```$/i, '')
-        .trim();
-    let items = [];
-    const tryParseArray = (str) => {
-        const parsed = JSON.parse(str);
-        if (Array.isArray(parsed)) return parsed;
-        if (Array.isArray(parsed?.movies)) return parsed.movies;
-        if (Array.isArray(parsed?.items)) return parsed.items;
-        if (Array.isArray(parsed?.content)) return parsed.content;
-        return null;
-    };
-    try {
-        items = tryParseArray(rawCandidate) || [];
-    } catch {
-        try {
-            const jsonMatch = rawCandidate.match(/\[[\s\S]*\]/);
-            if (jsonMatch) items = JSON.parse(jsonMatch[0]);
-        } catch {
-            // Repair truncated JSON array by slicing to the last complete object closing brace
-            const startArr = rawCandidate.indexOf('[');
-            const lastObj = rawCandidate.lastIndexOf('}');
-            if (startArr >= 0 && lastObj > startArr) {
-                try { items = JSON.parse(rawCandidate.slice(startArr, lastObj + 1) + ']'); } catch { items = []; }
-            }
+    for (const q of searchQueries) {
+        let rows = [];
+        if (firecrawlKey) {
+            rows = await searchYoutubeViaFirecrawl(q, firecrawlKey, cappedCount);
         }
+        if (!rows.length) {
+            rows = await searchYoutubeLive(q, cappedCount);
+        }
+        for (const r of rows) {
+            if (!r.ytId || seenIds.has(r.ytId)) continue;
+            seenIds.add(r.ytId);
+            candidates.push(r);
+        }
+        if (candidates.length >= cappedCount * 3) break;
     }
-    if (!Array.isArray(items) || !items.length) {
-        const snippet = rawCandidate.slice(0, 140).replace(/\s+/g, ' ');
-        console.warn('[AutoMovie] Unparseable AI output:', rawCandidate.slice(0, 300));
-        return { error: true, message: `AI did not return a valid movie list (${providerId}). Preview: ${snippet || '(empty)'}` };
+
+    if (!candidates.length) {
+        return { error: true, message: 'Could not discover live YouTube movies right now. Try adding a Firecrawl API key or try again shortly.' };
     }
+
+    // Verify every single movie is REAL, public, and embeddable via YouTube oEmbed
+    const verified = [];
+    for (const c of candidates) {
+        const embedUrl = `https://www.youtube.com/embed/${c.ytId}`;
+        if (await Movie.exists({ source: embedUrl })) continue;
+        const meta = await verifyYoutubeOembed(c.ytId);
+        if (!meta) continue;
+        verified.push({
+            ytId: c.ytId,
+            embedUrl,
+            title: meta.title || c.title,
+            channel: meta.author || c.channel || 'YouTube Cinema',
+            description: c.description || '',
+            duration: c.duration || 90,
+            thumbnail: meta.thumbnail,
+        });
+        if (verified.length >= cappedCount) break;
+    }
+
+    if (!verified.length) {
+        return { error: true, message: 'No new verified embeddable YouTube movies were found for this query.' };
+    }
+
+    // Optional AI polish for engaging descriptions & clean genres (NEVER invents video URLs!)
+    const aiMetaMap = await enrichMoviesWithAi({ sng, verifiedMovies: verified, genre });
 
     let added = 0;
-    for (const it of items.slice(0, cappedCount)) {
-        const ytId = extractYoutubeId(it.youtube_url || it.source || it.url);
-        if (!ytId) continue;
-        const embedUrl = `https://www.youtube.com/embed/${ytId}`;
-        if (await Movie.exists({ source: embedUrl })) continue;
-        const mTitle = cleanAiHyphens(String(it.title || '').trim());
-        if (!mTitle) continue;
-        const mGenres = Array.isArray(it.genres) && it.genres.length
-            ? it.genres.map((g) => String(g).trim()).filter(Boolean)
+    for (const m of verified) {
+        const ai = aiMetaMap[m.ytId] || {};
+        const cleanTitle = cleanAiHyphens(String(ai.clean_title || m.title || 'Featured Movie').trim()).slice(0, 140);
+        const cleanDesc = cleanAiHyphens(String(ai.description || m.description || `Watch ${cleanTitle} streamed directly from ${m.channel} on Grovia Cinema.`).trim());
+        const genres = Array.isArray(ai.genres) && ai.genres.length
+            ? ai.genres.map((g) => String(g).trim()).filter(Boolean)
             : [genre && genre !== 'Mixed' ? genre : 'Drama'];
         await Movie.create({
-            title: mTitle,
-            slug: mTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `movie-${ytId}`,
-            description: cleanAiHyphens(String(it.description || '').trim()),
-            source: embedUrl,
+            title: cleanTitle,
+            slug: cleanTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || `movie-${m.ytId}`,
+            description: cleanDesc,
+            source: m.embedUrl,
             sourceType: 'youtube',
-            poster: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
-            cover: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
-            stars: cleanAiHyphens(String(it.stars || '').trim()),
-            releaseYear: Number(it.release_year || new Date().getFullYear()),
-            duration: Math.max(10, Math.round(Number(it.duration_minutes || it.duration || 90))),
-            genres: mGenres,
+            poster: m.thumbnail,
+            cover: m.thumbnail,
+            stars: m.channel,
+            releaseYear: Number(ai.release_year || new Date().getFullYear()),
+            duration: Math.max(15, Math.round(Number(m.duration || 90))),
+            genres,
             isPaid: false,
             price: 0,
             views: 0,
@@ -187,16 +320,13 @@ async function populateMoviesWithAi({ sng = {}, genre = 'Mixed', count = 5, them
     const pruned = await pruneOldMovies();
     const updatedQuota = await getDailyMovieQuota();
 
-    if (added === 0) {
-        return { error: true, message: 'No new unique YouTube movies could be added from the AI response.' };
-    }
-
+    const sourceLabel = firecrawlKey ? 'Firecrawl + YouTube oEmbed' : 'Live YouTube + oEmbed';
     return {
         success: true,
         added,
         pruned,
         quota: updatedQuota,
-        message: `Added ${added} new movie${added === 1 ? '' : 's'} (${updatedQuota.used}/${MAX_DAILY_AI_MOVIES} today).`,
+        message: `Added ${added} verified real movie${added === 1 ? '' : 's'} via ${sourceLabel} (${updatedQuota.used}/${MAX_DAILY_AI_MOVIES} today).`,
     };
 }
 
