@@ -153,6 +153,31 @@ async function getEnabledLanguages() {
 }
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
+const STATIC_ASSET_VERSION = String(process.env.VERCEL_GIT_COMMIT_SHA || process.env.RAILWAY_GIT_COMMIT_SHA || '').slice(0, 8) || '510-grovia';
+const resolveCachedIsFile = (f) => {
+    const clean = String(f ?? '').replace(/^undefined/i, '').replace(/^\/+/, '');
+    if (!globalThis.__GROVIA_IS_FILE_CACHE__) globalThis.__GROVIA_IS_FILE_CACHE__ = new Map();
+    const cache = globalThis.__GROVIA_IS_FILE_CACHE__;
+    if (IS_PROD_TPL_CACHE && cache.has(clean)) return cache.get(clean);
+    let exists = false;
+    if (clean.startsWith('content/themes/nova/templates/')) {
+        const rel = clean.slice('content/themes/nova/templates/'.length).replace(/\.tpl$/i, '.ejs');
+        exists = fs.existsSync(path.join(NOVA_VIEWS_DIR, rel));
+    } else if (clean.startsWith('content/themes/nova/')) {
+        const rel = clean.slice('content/themes/nova/'.length);
+        exists = fs.existsSync(path.join(NOVA_PUBLIC_DIR, rel));
+    } else if (clean.startsWith('includes/assets/')) {
+        const rel = clean.slice('includes/assets/'.length);
+        exists = fs.existsSync(path.join(NOVA_PUBLIC_DIR, 'assets', rel));
+    } else if (clean.startsWith('node_modules/')) {
+        const rel = clean.slice('node_modules/'.length);
+        exists = fs.existsSync(path.join(NOVA_PUBLIC_DIR, 'vendor', rel));
+    } else {
+        exists = fs.existsSync(path.join(PROJECT_ROOT, 'public', clean));
+    }
+    if (IS_PROD_TPL_CACHE) cache.set(clean, exists);
+    return exists;
+};
 const NOVA_VIEWS_DIR = path.join(PROJECT_ROOT, 'views', 'nova');
 const NOVA_PUBLIC_DIR = path.join(PROJECT_ROOT, 'public', 'nova');
 const COMPILED_CACHE = new Map();
@@ -1294,27 +1319,8 @@ function buildSngineContext(req, res, extra = {}) {
             case 'string_format': return sprintf(args[0] || '%s', val);
             case 'cat': return String(val ?? '') + String(args[0] ?? '');
             case 'html_entity_decode': return htmlEntityDecode(val);
-            case 'filemtime': return String(Math.floor(Date.now() / 60000));
-            case 'is_file': {
-                const clean = String(val ?? '').replace(/^undefined/i, '').replace(/^\/+/, '');
-                if (clean.startsWith('content/themes/nova/templates/')) {
-                    const rel = clean.slice('content/themes/nova/templates/'.length).replace(/\.tpl$/i, '.ejs');
-                    return fs.existsSync(path.join(NOVA_VIEWS_DIR, rel));
-                }
-                if (clean.startsWith('content/themes/nova/')) {
-                    const rel = clean.slice('content/themes/nova/'.length);
-                    return fs.existsSync(path.join(NOVA_PUBLIC_DIR, rel));
-                }
-                if (clean.startsWith('includes/assets/')) {
-                    const rel = clean.slice('includes/assets/'.length);
-                    return fs.existsSync(path.join(NOVA_PUBLIC_DIR, 'assets', rel));
-                }
-                if (clean.startsWith('node_modules/')) {
-                    const rel = clean.slice('node_modules/'.length);
-                    return fs.existsSync(path.join(NOVA_PUBLIC_DIR, 'vendor', rel));
-                }
-                return fs.existsSync(path.join(PROJECT_ROOT, 'public', clean));
-            }
+            case 'filemtime': return STATIC_ASSET_VERSION;
+            case 'is_file': return resolveCachedIsFile(val);
             case 'bottom_bar_items': return navHelpers.bottom_bar_items(val, Boolean(args[0]));
             case 'sidebar_items': return navHelpers.sidebar_items(val, args[0], Boolean(args[1]));
             case 'explore_items': return navHelpers.explore_items(val, args[0], Boolean(args[1]));
@@ -1462,31 +1468,8 @@ function buildSngineContext(req, res, extra = {}) {
         json_encode: (v) => JSON.stringify(v ?? null),
         urlencode: (v) => encodeURIComponent(String(v ?? '')),
         is_array: (v) => Array.isArray(v) || (Boolean(v) && typeof v === 'object'),
-        is_file: (f) => {
-            const clean = String(f ?? '').replace(/^undefined/i, '').replace(/^\/+/, '');
-            if (!globalThis.__GROVIA_IS_FILE_CACHE__) globalThis.__GROVIA_IS_FILE_CACHE__ = new Map();
-            const cache = globalThis.__GROVIA_IS_FILE_CACHE__;
-            if (IS_PROD_TPL_CACHE && cache.has(clean)) return cache.get(clean);
-            let exists = false;
-            if (clean.startsWith('content/themes/nova/templates/')) {
-                const rel = clean.slice('content/themes/nova/templates/'.length).replace(/\.tpl$/i, '.ejs');
-                exists = fs.existsSync(path.join(NOVA_VIEWS_DIR, rel));
-            } else if (clean.startsWith('content/themes/nova/')) {
-                const rel = clean.slice('content/themes/nova/'.length);
-                exists = fs.existsSync(path.join(NOVA_PUBLIC_DIR, rel));
-            } else if (clean.startsWith('includes/assets/')) {
-                const rel = clean.slice('includes/assets/'.length);
-                exists = fs.existsSync(path.join(NOVA_PUBLIC_DIR, 'assets', rel));
-            } else if (clean.startsWith('node_modules/')) {
-                const rel = clean.slice('node_modules/'.length);
-                exists = fs.existsSync(path.join(NOVA_PUBLIC_DIR, 'vendor', rel));
-            } else {
-                exists = fs.existsSync(path.join(PROJECT_ROOT, 'public', clean));
-            }
-            if (IS_PROD_TPL_CACHE) cache.set(clean, exists);
-            return exists;
-        },
-        filemtime: () => String(Math.floor(Date.now() / 60000)),
+        is_file: resolveCachedIsFile,
+        filemtime: () => STATIC_ASSET_VERSION,
         date: (fmt, ts) => formatDatePhp(ts ? new Date(ts * 1000) : new Date(), fmt),
         str_replace: (search, replace, subject) => String(subject ?? '').split(String(search ?? '')).join(String(replace ?? '')),
         str_contains: (hay, needle) => String(hay ?? '').includes(String(needle ?? '')),
@@ -1589,6 +1572,8 @@ async function sngineContextMiddleware(req, res, next) {
         reqPath === '/includes/ajax/data/live.php'
         || reqPath === '/includes/ajax/chat/live.php'
         || reqPath === '/pusher/auth'
+        || reqPath.startsWith('/media/')
+        || reqPath.startsWith('/api/')
     ) {
         res.renderNova = (tplName, extra = {}, statusCode = 200) => renderNova(req, res, tplName, extra, statusCode);
         res.renderNovaHtml = (tplName, extra = {}) => renderNovaHtml(req, res, tplName, extra);

@@ -294,20 +294,26 @@ function initialize() {
     _this.data('readmore-init', true);
     /* clamp to lines */
     var lines = parseInt(_this.attr('data-lines'), 10) || parseInt(read_more_lines, 10) || 5;
-    element.style.setProperty('--read-more-lines', lines);
-    _this.addClass('line-clamp-(--read-more-lines)');
-    /* hide the next line peeking into the bottom padding */
-    if (parseFloat(_this.css('padding-bottom')) > 0) {
-      element.style.clipPath = 'inset(0 0 ' + _this.css('padding-bottom') + ' 0)';
+    var isRichText = _this.hasClass('rich-text-container') || _this.attr('data-rich-text') === 'true';
+    var clampClass = isRichText ? 'rich-text-clamped' : 'line-clamp-(--read-more-lines)';
+    if (isRichText) {
+      element.style.setProperty('--rich-text-max-height', (lines * 1.7) + 'em');
+    } else {
+      element.style.setProperty('--read-more-lines', lines);
+      /* hide the next line peeking into the bottom padding */
+      if (parseFloat(_this.css('padding-bottom')) > 0) {
+        element.style.clipPath = 'inset(0 0 ' + _this.css('padding-bottom') + ' 0)';
+      }
     }
+    _this.addClass(clampClass);
     /* add toggle */
-    var toggle = $('<div class="js_readmore-toggle-wrapper hidden"><button type="button" class="js_readmore-toggle cursor-pointer rounded-field text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-expanded="false">' + __['Read more'] + '</button></div>');
+    var toggle = $('<div class="js_readmore-toggle-wrapper hidden' + (isRichText ? ' mt-2' : '') + '"><button type="button" class="js_readmore-toggle cursor-pointer rounded-field text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-expanded="false">' + __['Read more'] + '</button></div>');
     toggle.css({ 'padding-inline-start': _this.css('padding-inline-start'), 'padding-inline-end': _this.css('padding-inline-end'), 'padding-bottom': _this.css('padding-bottom') });
     _this.after(toggle);
     /* show toggle only when the text is truncated */
     var check = function () {
-      if (_this.hasClass('line-clamp-(--read-more-lines)')) {
-        toggle.toggleClass('hidden', element.scrollHeight - element.clientHeight <= 1);
+      if (_this.hasClass(clampClass)) {
+        toggle.toggleClass('hidden', element.scrollHeight - element.clientHeight <= 2);
       }
     };
     check();
@@ -1942,14 +1948,16 @@ $(function () {
   $('body').on('click', '.js_readmore-toggle', function () {
     var _this = $(this);
     var text = _this.parent().prev('.js_readmore');
+    var isRichText = text.hasClass('rich-text-container') || text.attr('data-rich-text') === 'true';
+    var clampClass = isRichText ? 'rich-text-clamped' : 'line-clamp-(--read-more-lines)';
     if (_this.attr('aria-expanded') === 'true') {
-      text.addClass('line-clamp-(--read-more-lines)');
+      text.addClass(clampClass);
       _this.attr('aria-expanded', 'false').text(__['Read more']);
       if (text[0].getBoundingClientRect().top < 0) {
         text[0].scrollIntoView({ block: 'nearest' });
       }
     } else {
-      text.removeClass('line-clamp-(--read-more-lines)');
+      text.removeClass(clampClass);
       _this.attr('aria-expanded', 'true').text(__['Read less']);
     }
   });

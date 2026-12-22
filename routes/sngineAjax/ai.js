@@ -4,6 +4,7 @@ const sharp = require('sharp');
 const { UserSocialMeta } = require('../../models');
 const {
     getProviderConfig,
+    cleanAiHyphens,
     generateTextWithProvider,
     generateImageWithProvider,
 } = require('../../services/aiProviders');
@@ -116,9 +117,10 @@ function generateSandboxPostText(prompt, maxWordsRaw) {
         .slice(0, 2)
         .map((w) => `#${w[0].toUpperCase()}${w.slice(1).toLowerCase()}`)
         .join(' ');
-    const draft = `${clean}\n\nThoughts worth sharing with the community today — what's your take on this? Drop your perspective in the comments and let's learn from one another.\n\n#Grovia ${hashtags}`.trim();
-    const words = draft.split(/\s+/);
-    return words.length > maxWords ? words.slice(0, maxWords).join(' ') : draft;
+    const draft = `${clean}\n\nThoughts worth sharing with the community today. What is your take on this? Drop your perspective in the comments and let us learn from one another.\n\n#Grovia ${hashtags}`.trim();
+    const cleaned = cleanAiHyphens(draft);
+    const words = cleaned.split(/\s+/);
+    return words.length > maxWords ? words.slice(0, maxWords).join(' ') : cleaned;
 }
 
 function generateSandboxBlog(prompt, maxWordsRaw) {
@@ -290,12 +292,14 @@ async function handleAiAjax(req, res) {
             const provCfg = getProviderConfig(sng, imageProviderId);
             const useLive = aiMode === 'live' && Boolean(provCfg && provCfg.image && provCfg.apiKey);
             let generatedImage = '';
+            let mimeType = 'image/png';
             if (useLive) {
-                try {
-                    generatedImage = await generateImageWithProvider({ sng, providerId: imageProviderId, prompt, imageSize });
-                } catch (liveErr) {
-                    console.warn(`[Grovia AI Image ${imageProviderId} fallback]`, liveErr?.message || liveErr);
-                    generatedImage = await generateSandboxImageBase64(prompt, imageSize);
+                const imgRes = await generateImageWithProvider({ sng, providerId: imageProviderId, prompt, imageSize });
+                if (imgRes && typeof imgRes === 'object') {
+                    generatedImage = imgRes.b64 || '';
+                    mimeType = imgRes.mimeType || 'image/png';
+                } else {
+                    generatedImage = String(imgRes || '');
                 }
             } else {
                 generatedImage = await generateSandboxImageBase64(prompt, imageSize);
@@ -303,6 +307,7 @@ async function handleAiAjax(req, res) {
             return res.json({
                 success: true,
                 generated_image: generatedImage,
+                mime_type: mimeType,
                 ai_credits: credits,
                 images_balance: Math.floor(credits / imageCost),
                 provider: imageProviderId,

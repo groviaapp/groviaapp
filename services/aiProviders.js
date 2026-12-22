@@ -223,6 +223,22 @@ function parseImageSize(raw) {
     return { width: 1024, height: 1024, sizeParam: '1024x1024', aspect: '1:1' };
 }
 
+function cleanAiHyphens(text) {
+    let s = String(text || '');
+    if (!s) return s;
+    // Replace em-dashes and en-dashes used as separators in prose with commas
+    s = s.replace(/\s*[—–]\s*/g, ', ');
+    // Replace spaced hyphens in mid-sentence prose (preserve newlines and leading list bullets)
+    s = s.replace(/([^\n\s])[ \t]+-[ \t]+(?=\S)/g, '$1, ');
+    // Normalize accidental double punctuation or space before punctuation
+    s = s.replace(/,\s*,+/g, ',');
+    s = s.replace(/([.!?])\s*,+/g, '$1');
+    s = s.replace(/,\s*([.!?])/g, '$1');
+    s = s.replace(/[ \t]+([,.;!?])/g, '$1');
+    s = s.replace(/[ \t]{2,}/g, ' ');
+    return s.trim();
+}
+
 function buildWordLimitInstruction(maxWords) {
     const n = Math.floor(Number(maxWords) || 0);
     if (n <= 0) return '';
@@ -230,7 +246,7 @@ function buildWordLimitInstruction(maxWords) {
 }
 
 function enforceMaxWords(text, maxWords) {
-    const clean = String(text || '').trim();
+    const clean = cleanAiHyphens(text);
     const limit = Math.floor(Number(maxWords) || 0);
     if (!clean || limit <= 0) return clean;
     const words = clean.split(/\s+/);
@@ -244,14 +260,16 @@ function enforceMaxWords(text, maxWords) {
     return sliced;
 }
 
+const NO_HYPHENS_RULE = ' Do not use unnecessary hyphens, em dashes, or en dashes. Write naturally using commas and periods.';
+
 async function callOpenAiCompatText({ url, apiKey, model, prompt, maxWords, isBlog, extraHeaders = {} }) {
     const wordLimit = Math.floor(Number(maxWords) || 0);
     const maxTokens = wordLimit > 0
         ? Math.max(40, Math.min(2400, Math.round(wordLimit * 2.0) + (isBlog ? 120 : 40)))
         : (isBlog ? 900 : 350);
     const sysPrompt = isBlog
-        ? 'You are Grovia AI, a helpful writing assistant. Respond strictly as JSON with keys "title" and "content". Keep content concise and engaging.'
-        : 'You are Grovia AI, a helpful social media writing assistant. Write an engaging social post in plain text matching the user prompt.';
+        ? `You are Grovia AI, a helpful writing assistant. Respond strictly as JSON with keys "title" and "content". Keep content concise and engaging.${NO_HYPHENS_RULE}`
+        : `You are Grovia AI, a helpful social media writing assistant. Write an engaging social post in plain text matching the user prompt.${NO_HYPHENS_RULE}`;
     const userContent = `${prompt}${buildWordLimitInstruction(wordLimit)}`;
     const resp = await fetch(url, {
         method: 'POST',
@@ -332,8 +350,8 @@ async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isB
                 model: cfg.textModel,
                 max_tokens: maxTokens,
                 system: isBlog
-                    ? 'You are Grovia AI. Respond strictly as JSON with keys "title" and "content".'
-                    : 'You are Grovia AI. Write an engaging social post in plain text.',
+                    ? `You are Grovia AI. Respond strictly as JSON with keys "title" and "content".${NO_HYPHENS_RULE}`
+                    : `You are Grovia AI. Write an engaging social post in plain text.${NO_HYPHENS_RULE}`,
                 messages: [{ role: 'user', content: `${prompt}${buildWordLimitInstruction(wordLimit)}` }],
             }),
         });
@@ -354,8 +372,8 @@ async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isB
         const modelId = normalizeModelId('gemini', cfg.textModel || 'gemini-2.5-flash');
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
         const sysPrompt = isBlog
-            ? 'Respond strictly as JSON with keys "title" and "content". '
-            : 'Write an engaging social media post in plain text. ';
+            ? `Respond strictly as JSON with keys "title" and "content".${NO_HYPHENS_RULE} `
+            : `Write an engaging social media post in plain text.${NO_HYPHENS_RULE} `;
         const maxOutputTokens = wordLimit > 0
             ? Math.max(40, Math.min(2400, Math.round(wordLimit * 2.0) + (isBlog ? 120 : 40)))
             : (isBlog ? 900 : 350);
@@ -456,7 +474,7 @@ async function generateImageWithProvider({ sng, providerId, prompt, imageSize })
             const parts = data?.candidates?.[0]?.content?.parts || [];
             const imgPart = parts.find((p) => p?.inlineData?.data);
             if (!imgPart) throw new Error('Gemini returned no image bytes.');
-            return imgPart.inlineData.data;
+            return { b64: imgPart.inlineData.data, mimeType: imgPart.inlineData.mimeType || 'image/png' };
         }
         // Imagen models use :predict endpoint
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(imgModel)}:predict?key=${encodeURIComponent(cfg.apiKey)}`;
@@ -564,6 +582,7 @@ module.exports = {
     normalizeModelId,
     getProviderConfig,
     buildAiProvidersTemplateData,
+    cleanAiHyphens,
     generateTextWithProvider,
     generateImageWithProvider,
     fetchAiProviderModels,

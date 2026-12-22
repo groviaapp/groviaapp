@@ -2437,7 +2437,8 @@ $(function () {
         /* update images balance */
         $('.js_ai-images-balance').text(response.images_balance);
         /* update generated image */
-        var imageSrc = 'data:image/png;base64,' + response.generated_image;
+        var mimeType = response.mime_type || 'image/png';
+        var imageSrc = 'data:' + mimeType + ';base64,' + response.generated_image;
         form.find('.js_ai-generated-image').attr('src', imageSrc);
         /* show generated image */
         form.attr('data-generated', 'true');
