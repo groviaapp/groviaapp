@@ -43,8 +43,22 @@
         <div class="flex flex-wrap items-center gap-2">
           <span class="flex items-center gap-1.5 rounded-2xl bg-base-100/60 px-3 py-1.5 text-xs font-medium backdrop-blur-md sm:text-sm">
             <span class="icon-[tabler--users] size-3.5" aria-hidden="true"></span>
-            <%- (L.game?.["players_text"]) ?? '' %> <%- (__("Players")) ?? '' %>
+            <span id="game-players-count" data-game-id="<%- (L.game?.["game_id"]) ?? '' %>"><%- (L.game?.["players_text"]) ?? '' %></span> <%- (__("Players")) ?? '' %>
           </span>
+          <script>
+            (function () {
+              var el = document.getElementById('game-players-count');
+              if (!el || !el.dataset.gameId) return;
+              var gid = encodeURIComponent(el.dataset.gameId);
+              setInterval(function () {
+                if (document.visibilityState !== 'visible') return;
+                fetch('/api/games/' + gid + '/players')
+                  .then(function (r) { return r.ok ? r.json() : null; })
+                  .then(function (d) { if (d && d.ok && typeof d.players === 'number') el.textContent = String(d.players); })
+                  .catch(function () {});
+              }, 15000);
+            })();
+          </script>
         </div>
         <h1 class="max-w-2xl text-2xl font-bold tracking-tight break-words sm:text-3xl xl:text-4xl" id="game-title"><%- (L.game?.["title"]) ?? '' %></h1>
         <a class="group/play mt-1 inline-flex w-fit items-center gap-3.5 rounded-full text-base-content! focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary" href="#game-player">

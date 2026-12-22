@@ -231,13 +231,52 @@ async function saveAdminSettings(req) {
     return { success: true, message: 'Settings have been updated successfully.' };
 }
 
+async function deleteUserWithCascade(targetId, actorUser) {
+    if (!isOid(targetId)) return { error: true, message: 'Invalid user ID.' };
+    const target = await User.findById(targetId).select('_id role isFounder username').lean();
+    if (!target) return { error: true, message: 'User not found.' };
+    if (actorUser && String(target._id) === String(actorUser._id)) {
+        return { error: true, message: 'You cannot delete your own admin account.' };
+    }
+    if (target.isFounder || target.role === 'super_admin') {
+        const superCount = await User.countDocuments({ $or: [{ isFounder: true }, { role: 'super_admin' }] });
+        if (superCount <= 1) {
+            return { error: true, message: 'Cannot delete the only founder/super-admin account.' };
+        }
+    }
+    const {
+        Connection, Follow, Notification, SavedPost, HiddenPost, Reaction, DatingProfile, SessionActivity, UserSocialMeta,
+    } = require('../../models');
+    await Promise.all([
+        Post.deleteMany({ authorId: target._id }).catch(() => {}),
+        Comment.deleteMany({ authorId: target._id }).catch(() => {}),
+        Story.deleteMany({ authorId: target._id }).catch(() => {}),
+        BlogPost.deleteMany({ authorId: target._id }).catch(() => {}),
+        Connection.deleteMany({ $or: [{ requesterId: target._id }, { recipientId: target._id }] }).catch(() => {}),
+        Follow.deleteMany({ $or: [{ followerId: target._id }, { followingId: target._id }] }).catch(() => {}),
+        Notification.deleteMany({ $or: [{ recipientId: target._id }, { latestActorId: target._id }] }).catch(() => {}),
+        SavedPost.deleteMany({ userId: target._id }).catch(() => {}),
+        HiddenPost.deleteMany({ userId: target._id }).catch(() => {}),
+        Reaction.deleteMany({ userId: target._id }).catch(() => {}),
+        DatingProfile.deleteMany({ userId: target._id }).catch(() => {}),
+        SessionActivity.deleteMany({ userId: target._id }).catch(() => {}),
+        UserSocialMeta.deleteMany({ userId: target._id }).catch(() => {}),
+        Game.updateMany({ 'players.userId': target._id }, { $pull: { players: { userId: target._id } } }).catch(() => {}),
+    ]);
+    await User.deleteOne({ _id: target._id });
+    return { success: true, message: 'User and associated data deleted.' };
+}
+
 async function handleDeleteNode(req) {
     const handle = String(req.body.handle || req.query.handle || '');
     const id = String(req.body.id || req.query.id || '');
     if (!id) return { error: true, message: 'Missing item ID.' };
 
+    if (handle === 'user') {
+        return deleteUserWithCascade(id, req.user);
+    }
+
     const deleteMap = {
-        user: () => User.deleteOne({ _id: id, isFounder: { $ne: true } }),
         user_profile: () => User.updateOne({ _id: id }, { $set: { bio: '', website: '', hometown: '', designation: '', workplaces: [], educations: [] } }),
         user_posts: () => Post.deleteMany({ authorId: id }),
         page_posts: () => Post.deleteMany({ pageId: id }),
@@ -955,72 +994,17 @@ async function handleAdminAjax(req, res) {
 
             case 'movies': {
                 if (doAction === 'ai_populate') {
-                    const { generateTextWithProvider, getProviderConfig, cleanAiHyphens } = require('../../services/aiProviders');
+                    const { populateMoviesWithAi } = require('../../services/autoMovieService');
                     const sng = req.platformConfig?.sngineOptions || {};
-                    const providerId = String(sng.ai_blogs_provider || sng.ai_posts_provider || 'gemini').toLowerCase();
-                    const cfgProv = getProviderConfig(sng, providerId);
-                    if (!cfgProv || !cfgProv.apiKey) {
-                        return res.json({ error: true, message: `Please configure an API key for "${providerId}" in AdminCP → AI Settings first.` });
-                    }
-                    const genre = String(req.body.genre || 'Action').trim() || 'Action';
-                    const count = Math.max(1, Math.min(25, Number(req.body.count || 20)));
-                    const theme = String(req.body.theme || '').trim();
-                    const prompt = [
-                        `Suggest exactly ${count} real, engaging, publicly watchable movies, full-length films, acclaimed documentaries, or classic open movies on YouTube.`,
-                        `Primary genre: ${genre}.`,
-                        theme ? `Extra focus / vibe: ${theme}.` : '',
-                        `Every entry MUST have a real, well-known YouTube video URL (https://www.youtube.com/watch?v=VIDEO_ID).`,
-                        `Respond strictly as a JSON array inside {"title":"movies","content":"<JSON array>"} where each item has keys: title, description (2 engaging sentences, no hyphens or em dashes), youtube_url, release_year (number), duration_minutes (number), stars (string), genres (array of strings).`,
-                    ].filter(Boolean).join(' ');
-                    const aiRes = await generateTextWithProvider({ sng, providerId, prompt, maxWords: Math.max(400, count * 140), isBlog: true });
-                    let items = [];
-                    const rawCandidate = String(aiRes.generated_text || '').trim();
-                    try {
-                        const jsonMatch = rawCandidate.match(/\[[\s\S]*\]/);
-                        items = JSON.parse(jsonMatch ? jsonMatch[0] : rawCandidate);
-                    } catch {
-                        items = [];
-                    }
-                    if (!Array.isArray(items) || items.length === 0) {
-                        return res.json({ error: true, message: 'AI did not return a valid movie list. Please try again with a different prompt.' });
-                    }
-                    const extractYtId = (url) => {
-                        const s = String(url || '').trim();
-                        const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-                        return m ? m[1] : '';
-                    };
-                    let added = 0;
-                    for (const it of items.slice(0, count)) {
-                        const ytId = extractYtId(it.youtube_url || it.source || it.url);
-                        if (!ytId) continue;
-                        const embedUrl = `https://www.youtube.com/embed/${ytId}`;
-                        const exists = await Movie.exists({ source: embedUrl });
-                        if (exists) continue;
-                        const mTitle = cleanAiHyphens(String(it.title || '').trim());
-                        if (!mTitle) continue;
-                        const mGenres = Array.isArray(it.genres) && it.genres.length ? it.genres.map((g) => String(g).trim()).filter(Boolean) : [genre];
-                        await Movie.create({
-                            title: mTitle,
-                            slug: mTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `movie-${ytId}`,
-                            description: cleanAiHyphens(String(it.description || '').trim()),
-                            source: embedUrl,
-                            sourceType: 'youtube',
-                            poster: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
-                            cover: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
-                            stars: cleanAiHyphens(String(it.stars || '').trim()),
-                            releaseYear: Number(it.release_year || new Date().getFullYear()),
-                            duration: Math.max(10, Math.round(Number(it.duration_minutes || it.duration || 90))),
-                            genres: mGenres,
-                            isPaid: false,
-                            price: 0,
-                            views: 0,
-                        });
-                        added += 1;
-                    }
-                    if (added === 0) {
-                        return res.json({ error: true, message: 'No new unique YouTube movies could be added from the AI response. Try a different genre or theme.' });
-                    }
-                    return res.json({ callback: 'window.location.reload();', message: `Added ${added} new movie${added === 1 ? '' : 's'} from YouTube!` });
+                    const pop = await populateMoviesWithAi({
+                        sng,
+                        genre: String(req.body.genre || 'Action').trim() || 'Action',
+                        count: Number(req.body.count || 10),
+                        theme: String(req.body.theme || '').trim(),
+                        enforceDailyCap: true,
+                    });
+                    if (pop.error) return res.json({ error: true, message: pop.message });
+                    return res.json({ callback: 'window.location.reload();', message: pop.message });
                 }
                 if (doAction === 'clear_all') {
                     await Movie.deleteMany({});

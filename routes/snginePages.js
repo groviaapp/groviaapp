@@ -2204,7 +2204,7 @@ async function handleGamesPage(req, res, next) {
         }));
         const genreByName = new Map(genres.map((g) => [g.genre_name.toLowerCase(), g]));
         const mapGame = (g) => {
-            const pCount = Math.max(12, (g.players || []).length * 17 + 24);
+            const pCount = (Array.isArray(g.players) ? g.players.length : 0) + Math.max(0, Number(g.guestPlays || 0));
             return {
                 game_id: String(g._id),
                 title: g.title,
@@ -2227,10 +2227,19 @@ async function handleGamesPage(req, res, next) {
             const doc = isOid(paramId) ? await Game.findById(paramId) : await Game.findOne({ slug: paramId });
             if (!doc) return res.status(404).renderNova('404.tpl', { page: '404', page_title: 'Game Not Found — Grovia' }, 404);
             if (req.user) {
-                const already = (doc.players || []).some((p) => String(p.userId) === String(req.user._id));
-                if (!already) {
+                const existing = (doc.players || []).find((p) => String(p.userId) === String(req.user._id));
+                if (!existing) {
+                    await Game.updateOne({ _id: doc._id, 'players.userId': { $ne: req.user._id } }, { $push: { players: { userId: req.user._id, lastPlayedAt: new Date() } } }).catch(() => {});
                     doc.players.push({ userId: req.user._id, lastPlayedAt: new Date() });
-                    await doc.save().catch(() => {});
+                } else {
+                    await Game.updateOne({ _id: doc._id, 'players.userId': req.user._id }, { $set: { 'players.$.lastPlayedAt': new Date() } }).catch(() => {});
+                }
+            } else {
+                const gCookie = `grv_gp_${String(doc._id).slice(-8)}`;
+                if (!req.cookies || !req.cookies[gCookie]) {
+                    await Game.updateOne({ _id: doc._id }, { $inc: { guestPlays: 1 } }).catch(() => {});
+                    doc.guestPlays = Number(doc.guestPlays || 0) + 1;
+                    res.cookie(gCookie, '1', { maxAge: 24 * 60 * 60 * 1000, httpOnly: true, sameSite: 'lax' });
                 }
             }
             const game = mapGame(doc.toObject());

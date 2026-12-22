@@ -313,7 +313,9 @@ function initialize() {
     /* show toggle only when the text is truncated */
     var check = function () {
       if (_this.hasClass(clampClass)) {
-        toggle.toggleClass('hidden', element.scrollHeight - element.clientHeight <= 2);
+        var fits = element.scrollHeight - element.clientHeight <= 2;
+        toggle.toggleClass('hidden', fits);
+        if (isRichText) _this.toggleClass('rich-text-fits', fits);
       }
     };
     check();

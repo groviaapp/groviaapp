@@ -12,6 +12,7 @@ const gameSchema = new Schema({
         userId: { type: Schema.Types.ObjectId, ref: 'User' },
         lastPlayedAt: { type: Date, default: Date.now },
     }],
+    guestPlays: { type: Number, default: 0, min: 0 },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Game', gameSchema);

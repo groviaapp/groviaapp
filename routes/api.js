@@ -3056,7 +3056,24 @@ router.post('/ads/reply-privately', requireAuth, async (req, res) => {
     }
 });
 
-// Vercel Cron / External Scheduler Cleanup Trigger (orphan media & expired 24h stories)
+// Realtime game player count endpoint (public, lightweight)
+router.get('/games/:id/players', async (req, res) => {
+    try {
+        const { Game } = require('../models');
+        const id = String(req.params.id || '').trim();
+        const isOid = /^[a-fA-F0-9]{24}$/.test(id);
+        const doc = isOid
+            ? await Game.findById(id).select('players guestPlays').lean()
+            : await Game.findOne({ slug: id }).select('players guestPlays').lean();
+        if (!doc) return res.status(404).json({ ok: false, players: 0 });
+        const players = (Array.isArray(doc.players) ? doc.players.length : 0) + Math.max(0, Number(doc.guestPlays || 0));
+        return res.json({ ok: true, players });
+    } catch {
+        return res.json({ ok: false, players: 0 });
+    }
+});
+
+// Vercel Cron / External Scheduler Cleanup Trigger (orphan media, expired 24h stories, daily AI blog & movies)
 router.get('/cron/cleanup', async (req, res) => {
     const cronSecret = process.env.CRON_SECRET || '';
     if (cronSecret && req.headers.authorization !== `Bearer ${cronSecret}`) {
@@ -3064,9 +3081,13 @@ router.get('/cron/cleanup', async (req, res) => {
     }
     const { runMaintenanceTick } = require('../jobs/cleanupJobs');
     const { runAutoBlogSlot } = require('../services/autoBlogService');
+    const { runDailyAutoMovies } = require('../services/autoMovieService');
     await runMaintenanceTick();
-    const autoBlog = await runAutoBlogSlot({ force: false }).catch((err) => ({ error: true, message: err.message }));
-    return res.json({ ok: true, autoBlog, ranAt: new Date().toISOString() });
+    const [autoBlog, autoMovies] = await Promise.all([
+        runAutoBlogSlot({ force: false }).catch((err) => ({ error: true, message: err.message })),
+        runDailyAutoMovies().catch((err) => ({ error: true, message: err.message })),
+    ]);
+    return res.json({ ok: true, autoBlog, autoMovies, ranAt: new Date().toISOString() });
 });
 
 module.exports = router;
