@@ -963,7 +963,7 @@ async function handleAdminAjax(req, res) {
                         return res.json({ error: true, message: `Please configure an API key for "${providerId}" in AdminCP → AI Settings first.` });
                     }
                     const genre = String(req.body.genre || 'Action').trim() || 'Action';
-                    const count = Math.max(1, Math.min(10, Number(req.body.count || 5)));
+                    const count = Math.max(1, Math.min(25, Number(req.body.count || 20)));
                     const theme = String(req.body.theme || '').trim();
                     const prompt = [
                         `Suggest exactly ${count} real, engaging, publicly watchable movies, full-length films, acclaimed documentaries, or classic open movies on YouTube.`,

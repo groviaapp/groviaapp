@@ -889,6 +889,71 @@ async function seedSngineDefaults(founderUser, demoUsers = []) {
         ).catch(() => {});
     }
 
+    // One-time non-blocking AI movie population (20 diverse YouTube movies across genres) once deployed with AI key configured
+    if (!globalCfg?.sngineOptions?.ai_movies_seeded_20_v1) {
+        setImmediate(async () => {
+            try {
+                const existingCount = await Movie.countDocuments();
+                if (existingCount >= 10) {
+                    await PlatformConfig.updateOne({ key: 'global' }, { $set: { 'sngineOptions.ai_movies_seeded_20_v1': true } });
+                    return;
+                }
+                const freshCfg = await PlatformConfig.findOne({ key: 'global' }).lean();
+                const sng = freshCfg?.sngineOptions || {};
+                const { generateTextWithProvider, getProviderConfig, cleanAiHyphens } = require('./aiProviders');
+                const providerId = String(sng.ai_blogs_provider || sng.ai_posts_provider || 'gemini').toLowerCase();
+                const provCfg = getProviderConfig(sng, providerId);
+                if (!provCfg || !provCfg.apiKey) return;
+                const claimed = await PlatformConfig.findOneAndUpdate(
+                    { key: 'global', 'sngineOptions.ai_movies_seeded_20_v1': { $ne: true } },
+                    { $set: { 'sngineOptions.ai_movies_seeded_20_v1': true } },
+                    { new: true }
+                ).lean();
+                if (!claimed) return;
+                const prompt = [
+                    'Suggest exactly 20 real, engaging, publicly watchable full-length movies, acclaimed documentaries, Nollywood/African cinema classics, or classic open movies on YouTube across mixed genres (Action, Comedy, Drama, Sci-Fi, Documentary, Animation, Thriller, Adventure).',
+                    'Every entry MUST have a real, well-known YouTube video URL (https://www.youtube.com/watch?v=VIDEO_ID).',
+                    'Respond strictly as a JSON array inside {"title":"movies","content":"<JSON array>"} where each item has keys: title, description (2 engaging sentences, no hyphens or em dashes), youtube_url, release_year (number), duration_minutes (number), stars (string), genres (array of strings).',
+                ].join(' ');
+                const aiRes = await generateTextWithProvider({ sng, providerId, prompt, maxWords: 2200, isBlog: true });
+                const rawCandidate = String(aiRes.generated_text || '').trim();
+                const jsonMatch = rawCandidate.match(/\[[\s\S]*\]/);
+                const items = JSON.parse(jsonMatch ? jsonMatch[0] : rawCandidate);
+                if (!Array.isArray(items)) return;
+                const extractYtId = (url) => {
+                    const m = String(url || '').trim().match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                    return m ? m[1] : '';
+                };
+                for (const it of items.slice(0, 20)) {
+                    const ytId = extractYtId(it.youtube_url || it.source || it.url);
+                    if (!ytId) continue;
+                    const embedUrl = `https://www.youtube.com/embed/${ytId}`;
+                    if (await Movie.exists({ source: embedUrl })) continue;
+                    const mTitle = cleanAiHyphens(String(it.title || '').trim());
+                    if (!mTitle) continue;
+                    await Movie.create({
+                        title: mTitle,
+                        slug: mTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `movie-${ytId}`,
+                        description: cleanAiHyphens(String(it.description || '').trim()),
+                        source: embedUrl,
+                        sourceType: 'youtube',
+                        poster: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
+                        cover: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
+                        stars: cleanAiHyphens(String(it.stars || '').trim()),
+                        releaseYear: Number(it.release_year || new Date().getFullYear()),
+                        duration: Math.max(10, Math.round(Number(it.duration_minutes || it.duration || 90))),
+                        genres: Array.isArray(it.genres) && it.genres.length ? it.genres.map((g) => String(g).trim()).filter(Boolean) : ['Drama'],
+                        isPaid: false,
+                        price: 0,
+                        views: 0,
+                    }).catch(() => {});
+                }
+            } catch (err) {
+                console.warn('[Seed] AI movie auto-populate warning:', err?.message || err);
+            }
+        });
+    }
+
     if (authorId && demoUsers.length && await DatingProfile.countDocuments() === 0) {
         const datingRows = [founderUser, ...demoUsers].filter(Boolean).map((u) => ({
             userId: u._id,
