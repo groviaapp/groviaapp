@@ -112,19 +112,31 @@ async function populateMoviesWithAi({ sng = {}, genre = 'Mixed', count = 5, them
         genre && genre !== 'Mixed' ? `Primary genre: ${genre}.` : 'Use mixed genres (Action, Comedy, Drama, Sci-Fi, Documentary, Animation, Thriller, Adventure).',
         theme ? `Extra focus / vibe: ${theme}.` : '',
         'Every entry MUST have a real, well-known YouTube video URL (https://www.youtube.com/watch?v=VIDEO_ID).',
-        'Respond strictly as a JSON array inside {"title":"movies","content":"<JSON array>"} where each item has keys: title, description (2 engaging sentences, no hyphens or em dashes), youtube_url, release_year (number), duration_minutes (number), stars (string), genres (array of strings).',
+        'Respond strictly with ONLY a raw JSON array (no markdown fences, no commentary). Each element must be an object with keys: title, description (2 engaging sentences), youtube_url, release_year (number), duration_minutes (number), stars (string), genres (array of strings).',
     ].filter(Boolean).join(' ');
 
-    const aiRes = await generateTextWithProvider({ sng, providerId, prompt, maxWords: Math.max(400, cappedCount * 140), isBlog: true });
-    const rawCandidate = String(aiRes.generated_text || '').trim();
+    // Pass isBlog: false and maxWords: 0 so JSON arrays are never coerced via String() or truncated mid-object
+    const aiRes = await generateTextWithProvider({ sng, providerId, prompt, maxWords: 0, isBlog: false });
+    const rawCandidate = String(aiRes.generated_text || '')
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
     let items = [];
     try {
-        const jsonMatch = rawCandidate.match(/\[[\s\S]*\]/);
-        items = JSON.parse(jsonMatch ? jsonMatch[0] : rawCandidate);
+        const direct = JSON.parse(rawCandidate);
+        if (Array.isArray(direct)) items = direct;
+        else if (Array.isArray(direct?.movies)) items = direct.movies;
+        else if (Array.isArray(direct?.content)) items = direct.content;
     } catch {
-        items = [];
+        try {
+            const jsonMatch = rawCandidate.match(/\[[\s\S]*\]/);
+            if (jsonMatch) items = JSON.parse(jsonMatch[0]);
+        } catch {
+            items = [];
+        }
     }
     if (!Array.isArray(items) || !items.length) {
+        console.warn('[AutoMovie] Unparseable AI output sample:', rawCandidate.slice(0, 260));
         return { error: true, message: 'AI did not return a valid movie list. Please try again.' };
     }
 

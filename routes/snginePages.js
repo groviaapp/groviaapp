@@ -2075,11 +2075,32 @@ async function handleMoviesPage(req, res, next, forceSingle = false) {
             filter.$or = [{ title: re }, { description: re }, { stars: re }];
         }
         const sortSpec = sortFilter === 'recent' ? { createdAt: -1 } : { views: -1, createdAt: -1 };
-        const [docs, trendingDocs, allYearsDocs] = await Promise.all([
+        let [docs, trendingDocs, allYearsDocs] = await Promise.all([
             Movie.find(filter).sort(sortSpec).limit(60).lean(),
             Movie.find().sort({ views: -1, createdAt: -1 }).limit(12).lean(),
             Movie.distinct('releaseYear'),
         ]);
+        // If library is completely empty, synchronously populate up to 10 AI movies so Vercel finishes inside the request
+        if (docs.length === 0 && Object.keys(filter).length === 0 && !q) {
+            try {
+                const { populateMoviesWithAi } = require('../services/autoMovieService');
+                const pop = await populateMoviesWithAi({
+                    sng: req.platformConfig?.sngineOptions || {},
+                    genre: 'Mixed',
+                    count: 10,
+                    enforceDailyCap: true,
+                });
+                if (pop && pop.added > 0) {
+                    [docs, trendingDocs, allYearsDocs] = await Promise.all([
+                        Movie.find(filter).sort(sortSpec).limit(60).lean(),
+                        Movie.find().sort({ views: -1, createdAt: -1 }).limit(12).lean(),
+                        Movie.distinct('releaseYear'),
+                    ]);
+                }
+            } catch (err) {
+                console.warn('[Movies] First-load AI populate warning:', err?.message || err);
+            }
+        }
         const mapped = docs.map(mapMovie);
         const trendingMapped = trendingDocs.map(mapMovie);
         const isHome = !isGenreView && !queryGenre && !q && !sortFilter && !priceFilter && !yearFilter;

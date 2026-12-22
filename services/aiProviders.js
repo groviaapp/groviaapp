@@ -266,7 +266,7 @@ async function callOpenAiCompatText({ url, apiKey, model, prompt, maxWords, isBl
     const wordLimit = Math.floor(Number(maxWords) || 0);
     const maxTokens = wordLimit > 0
         ? Math.max(40, Math.min(2400, Math.round(wordLimit * 2.0) + (isBlog ? 120 : 40)))
-        : (isBlog ? 900 : 350);
+        : (isBlog ? 1600 : 2048);
     const sysPrompt = isBlog
         ? `You are Grovia AI, a helpful writing assistant. Respond strictly as JSON with keys "title" and "content". Keep content concise and engaging.${NO_HYPHENS_RULE}`
         : `You are Grovia AI, a helpful social media writing assistant. Write an engaging social post in plain text matching the user prompt.${NO_HYPHENS_RULE}`;
@@ -338,7 +338,7 @@ async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isB
     if (cfg.id === 'anthropic') {
         const maxTokens = wordLimit > 0
             ? Math.max(40, Math.min(2400, Math.round(wordLimit * 2.0) + (isBlog ? 120 : 40)))
-            : (isBlog ? 900 : 350);
+            : (isBlog ? 1600 : 2048);
         const resp = await fetch('https://api.anthropic.com/v1/messages', {
             method: 'POST',
             headers: {
@@ -376,7 +376,7 @@ async function generateTextWithProvider({ sng, providerId, prompt, maxWords, isB
             : `Write an engaging social media post in plain text.${NO_HYPHENS_RULE} `;
         const maxOutputTokens = wordLimit > 0
             ? Math.max(40, Math.min(2400, Math.round(wordLimit * 2.0) + (isBlog ? 120 : 40)))
-            : (isBlog ? 900 : 350);
+            : (isBlog ? 1600 : 2048);
         const resp = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
