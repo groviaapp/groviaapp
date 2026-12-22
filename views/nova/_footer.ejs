@@ -102,7 +102,7 @@
   <%- _inc("_footer.bottom_bar.tpl", {}) %>
 <% } %>
 
-<!-- Instant Navigation: Speculation Rules + hover/touchstart prefetch fallback -->
+<!-- Instant Navigation: Conservative Speculation Rules + desktop-only hover prefetch -->
 <script type="speculationrules">
 {
   "prefetch": [{
@@ -117,13 +117,16 @@
         { "not": { "href_matches": "/wallet*" } }
       ]
     },
-    "eagerness": "moderate"
+    "eagerness": "conservative"
   }]
 }
 </script>
 <script>
 (function(){
   if (!document.head || !window.location) return;
+  // Never mutate DOM on touchstart — doing so on mobile Safari/Chrome can drop the first tap/click.
+  if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) return;
+  if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
   var prefetched = new Set();
   var timer = null;
   var blockedRe = /\/(logout|signout|api\/|includes\/|admincp\/|modcp\/|wallet|delete)/i;
@@ -147,11 +150,6 @@
     link.href = href;
     document.head.appendChild(link);
   }
-  document.addEventListener('touchstart', function(e) {
-    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-    var href = shouldPrefetch(a);
-    if (href) prefetch(href);
-  }, { passive: true });
   document.addEventListener('mouseover', function(e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     var href = shouldPrefetch(a);
