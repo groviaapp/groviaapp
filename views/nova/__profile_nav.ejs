@@ -38,7 +38,7 @@
   <% } %>
 <% __append = __capPrev_2; L.profile_more_navigation = __capBuf_2; if (L.smarty) { L.smarty.capture = L.smarty.capture || {}; L.smarty.capture["profile_more_navigation"] = __capBuf_2; } %>
 <% L._profile_more_active = (in_array(L.view, ["blogs", "listings", "pages", "groups", "events"])); %>
-<nav class="flex min-w-0 items-center gap-2 rounded-3xl bg-base-100 p-2 sm:gap-3 sm:p-3" aria-label='<%- (__("Profile")) ?? '' %>'>
+<nav class="sticky top-14 z-20 flex min-w-0 items-center gap-2 rounded-none border-y border-base-300 bg-base-100/95 p-1.5 backdrop-blur-md sm:static sm:gap-3 sm:rounded-3xl sm:border-0 sm:bg-base-100 sm:p-3 sm:backdrop-blur-none" aria-label='<%- (__("Profile")) ?? '' %>'>
   <div class="relative min-w-0 flex-1">
     <div class="overflow-x-auto overscroll-x-contain scroll-smooth snap-x snap-proximity scroll-px-1 motion-reduce:scroll-auto [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden!">
       <ul class="m-0 flex w-max min-w-full list-none items-center gap-1.5 py-1 ps-1 pe-6">

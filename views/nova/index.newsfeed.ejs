@@ -221,9 +221,41 @@
             <div class="js_stories-strip -my-1 flex touch-pan-x <% if (L.system?.["stories_design"] == "cards") { %>gap-2<% } else { %>gap-1<% } %> overflow-x-auto py-1 overscroll-x-contain scroll-smooth [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden!">
 
               <% if (L.system?.["stories_design"] == "cards") { %>
+                <!-- Chatter-style circular story rings on mobile -->
+                <% if (L.user?._data?.["can_add_stories"]) { %>
+                  <div class="w-[4.5rem] shrink-0 md:hidden">
+                    <div class="flex flex-col items-center gap-1.5">
+                      <button type="button" class="js_story-create relative flex size-[62px] items-center justify-center rounded-full border-2 border-primary/35 bg-base-200/70 p-0.5 transition active:scale-95" aria-label='<%- (__("Create story")) ?? '' %>'>
+                        <img class="size-full rounded-full object-cover" src="<%- (L.user?._data?.["user_picture"]) ?? '' %>" alt="">
+                        <span class="absolute -bottom-0.5 -end-0.5 flex size-5.5 items-center justify-center rounded-full border-2 border-base-100 bg-primary text-primary-content"><span class="icon-[tabler--plus] size-3.5" aria-hidden="true"></span></span>
+                      </button>
+                      <span class="w-full truncate text-center text-[11px] font-medium"><%- (__("Your story")) ?? '' %></span>
+                    </div>
+                  </div>
+                <% } %>
+                <% if (L.stories?.["mine"]) { %>
+                  <div class="js_story-slide w-[4.5rem] shrink-0 md:hidden">
+                    <div class="flex flex-col items-center gap-1.5">
+                      <button type="button" class="js_story-open relative block size-[62px] rounded-full bg-linear-to-tr from-primary via-sky-500 to-accent p-[2.5px] transition active:scale-95" data-user-id="<%- (L.user?._data?.["user_id"]) ?? '' %>" aria-label='<%- (__("Your story")) ?? '' %>'>
+                        <img class="size-full rounded-full border-2 border-base-100 object-cover" src="<%- (L.stories?.["mine"]?.["user_picture"]) ?? '' %>" alt="">
+                      </button>
+                      <span class="w-full truncate text-center text-[11px] font-medium"><%- (__("Your story")) ?? '' %></span>
+                    </div>
+                  </div>
+                <% } %>
+                <% { const __entries_6m = _each(L.stories?.["users"]); if (__entries_6m.length > 0) { for (let __idx_6m = 0; __idx_6m < __entries_6m.length; __idx_6m++) { const [, __v_6m] = __entries_6m[__idx_6m]; L._story = __v_6m; %>
+                  <div class="js_story-slide w-[4.5rem] shrink-0 md:hidden">
+                    <div class="flex flex-col items-center gap-1.5">
+                      <button type="button" class="js_story-open relative block size-[62px] rounded-full bg-linear-to-tr from-primary via-sky-500 to-accent p-[2.5px] transition active:scale-95 data-[seen=true]:from-base-content/20 data-[seen=true]:via-base-content/20 data-[seen=true]:to-base-content/20" data-user-id="<%- (L._story?.["user_id"]) ?? '' %>" data-seen="<% if (L._story?.["seen"]) { %>true<% } else { %>false<% } %>" aria-label="<%- (L._story?.["user_fullname"]) ?? '' %>">
+                        <img class="size-full rounded-full border-2 border-base-100 object-cover" src="<%- (L._story?.["user_picture"]) ?? '' %>" alt="">
+                      </button>
+                      <span class="w-full truncate text-center text-[11px] font-medium"><%- (L._story?.["user_fullname"]) ?? '' %></span>
+                    </div>
+                  </div>
+                <% } } } %>
 
                 <% if (L.user?._data?.["can_add_stories"]) { %>
-                  <div class="w-28 shrink-0 sm:w-32">
+                  <div class="hidden w-28 shrink-0 sm:w-32 md:block">
                     <button type="button" class="js_story-create group/add relative flex aspect-[9/14] w-full flex-col overflow-hidden rounded-2xl border border-base-content/10 bg-base-100 text-center transition active:scale-[0.98]" aria-label='<%- (__("Create story")) ?? '' %>'>
                       <img class="min-h-0 w-full flex-1 object-cover" src="<%- (L.user?._data?.["user_picture"]) ?? '' %>" alt="">
                       <span class="relative flex h-14 shrink-0 items-end justify-center pb-2 text-xs font-semibold text-base-content">
@@ -236,7 +268,7 @@
                   </div>
                 <% } %>
                 <% if (L.stories?.["mine"]) { %>
-                  <div class="js_story-slide relative w-28 shrink-0 sm:w-32">
+                  <div class="js_story-slide relative hidden w-28 shrink-0 sm:w-32 md:block">
                     <button type="button" class="js_story-open relative block aspect-[9/14] w-full overflow-hidden rounded-2xl text-start transition active:scale-[0.98] <% if (L.stories?.["mine"]?.["preview"]) { %>bg-base-300<% } else if (L._story_backgrounds?.[L.stories?.["mine"]?.["background"]]) { %><%- (L._story_backgrounds?.[L.stories?.["mine"]?.["background"]]) ?? '' %><% } else { %>bg-linear-to-br from-primary to-accent<% } %>" data-user-id="<%- (L.user?._data?.["user_id"]) ?? '' %>" aria-label='<%- (__("Your story")) ?? '' %>'>
                       <% if (L.stories?.["mine"]?.["preview"]) { %>
                         <img class="absolute inset-0 size-full object-cover" src="<%- (L.stories?.["mine"]?.["preview"]) ?? '' %>" alt="" loading="lazy">
@@ -259,7 +291,7 @@
                 <% } %>
 
                 <% { const __entries_6 = _each(L.stories?.["users"]); if (__entries_6.length > 0) { for (let __idx_6 = 0; __idx_6 < __entries_6.length; __idx_6++) { const [__k_6, __v_6] = __entries_6[__idx_6]; L._story = __v_6;  L.__loop__story = { index: __idx_6, iteration: __idx_6 + 1, first: __idx_6 === 0, last: __idx_6 === __entries_6.length - 1, total: __entries_6.length, key: __k_6 }; %>
-                  <div class="js_story-slide w-28 shrink-0 sm:w-32">
+                  <div class="js_story-slide hidden w-28 shrink-0 sm:w-32 md:block">
                     <button type="button" class="js_story-open group/card relative block aspect-[9/14] w-full overflow-hidden rounded-2xl text-start transition active:scale-[0.98] <% if (L._story?.["preview"]) { %>bg-base-300<% } else if (L._story_backgrounds?.[L._story?.["background"]]) { %><%- (L._story_backgrounds?.[L._story?.["background"]]) ?? '' %><% } else { %>bg-linear-to-br from-primary to-accent<% } %>" data-user-id="<%- (L._story?.["user_id"]) ?? '' %>" data-seen="<% if (L._story?.["seen"]) { %>true<% } else { %>false<% } %>" aria-label="<%- (L._story?.["user_fullname"]) ?? '' %>">
                       <% if (L._story?.["preview"]) { %>
                         <img class="absolute inset-0 size-full object-cover transition duration-300 group-hover/card:scale-105 group-data-[seen=true]/card:opacity-75" src="<%- (L._story?.["preview"]) ?? '' %>" alt="" loading="lazy">

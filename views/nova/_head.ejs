@@ -214,6 +214,125 @@
       .profile-story-ring[data-seen="true"] {
         background: rgba(120, 125, 135, 0.45) !important;
       }
+      /* ===== Chatter-Inspired Mobile UI (strictly < 768px; desktop untouched) ===== */
+      @media (max-width: 767px) {
+        :root {
+          --grovia-mobile-nav-h: 62px;
+        }
+        .site-topbar > div {
+          height: 3.5rem !important;
+          padding-inline: 0.75rem !important;
+        }
+        /* Edge-to-edge feed canvas & hairline-divided post cards */
+        body .js_posts_stream > ul {
+          gap: 0 !important;
+        }
+        body .js_posts_stream article.post {
+          border-radius: 0 !important;
+          border-left: 0 !important;
+          border-right: 0 !important;
+          border-top: 0 !important;
+          border-bottom: 6px solid color-mix(in oklab, var(--color-base-300, #e4e4e7) 65%, transparent) !important;
+          box-shadow: none !important;
+        }
+        body .js_posts_stream .post-media {
+          border-radius: 0.875rem;
+        }
+        body .js_posts_stream .post-avatar-picture {
+          border-radius: 0.95rem !important;
+        }
+        /* Give mobile content clean bottom clearance above docked 5-tab bar */
+        body:not(.page-reels) main,
+        body:not(.page-reels) #site-main {
+          padding-bottom: calc(var(--grovia-mobile-nav-h) + env(safe-area-inset-bottom, 0px) + 0.75rem);
+        }
+        /* Full-width docked bottom nav (light & dark theme aware) */
+        .grovia-mobile-nav {
+          position: fixed;
+          inset-inline: 0;
+          bottom: 0;
+          z-index: 40;
+          background: color-mix(in oklab, var(--color-base-100, #ffffff) 96%, transparent);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          border-top: 1px solid var(--color-base-300, #e4e4e7);
+          padding-bottom: env(safe-area-inset-bottom, 0px);
+          box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+        }
+        /* Circular floating Compose FAB */
+        .grovia-mobile-fab {
+          position: fixed;
+          inset-inline-end: 1rem;
+          bottom: calc(var(--grovia-mobile-nav-h) + env(safe-area-inset-bottom, 0px) + 0.875rem);
+          z-index: 39;
+          width: 3.5rem;
+          height: 3.5rem;
+          border-radius: 9999px;
+          background: var(--color-primary, #0f6fec);
+          color: var(--color-primary-content, #ffffff);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 10px 26px color-mix(in oklab, var(--color-primary, #0f6fec) 42%, transparent);
+          border: 0;
+          cursor: pointer;
+          transition: transform 0.14s ease, opacity 0.2s ease;
+        }
+        .grovia-mobile-fab:active {
+          transform: scale(0.92);
+        }
+        /* Bottom Sheet for Create actions */
+        .grovia-sheet-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 60;
+          background: rgba(0, 0, 0, 0.45);
+          backdrop-filter: blur(2px);
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.2s ease;
+        }
+        .grovia-sheet-backdrop.open {
+          opacity: 1;
+          pointer-events: auto;
+        }
+        .grovia-sheet {
+          position: fixed;
+          inset-inline: 0;
+          bottom: 0;
+          z-index: 61;
+          max-height: 82dvh;
+          overflow-y: auto;
+          background: var(--color-base-100, #ffffff);
+          color: var(--color-base-content, #18181b);
+          border-top-left-radius: 1.75rem;
+          border-top-right-radius: 1.75rem;
+          border-top: 1px solid var(--color-base-300, #e4e4e7);
+          padding: 0.5rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+          transform: translateY(105%);
+          transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+          box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.18);
+        }
+        .grovia-sheet.open {
+          transform: translateY(0);
+        }
+        /* Clean circle story strip avatars on mobile */
+        .js_stories-strip > div {
+          width: 4.5rem !important;
+          flex-shrink: 0;
+        }
+        /* Edge-to-edge mobile feed wrapper */
+        .grovia-mobile-bleed {
+          margin-inline: -0.75rem;
+        }
+      }
+      @media (min-width: 768px) {
+        .grovia-mobile-fab,
+        .grovia-sheet-backdrop,
+        .grovia-sheet {
+          display: none !important;
+        }
+      }
       /* Preserve native position:sticky across all desktop/tablet sidebars & never hide #site-sidebar when modals open */
       html {
         overflow-x: clip;

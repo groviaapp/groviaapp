@@ -3,7 +3,7 @@
 
 <!-- page content -->
 <div class="sg-offcanvas group/offcanvas flex h-full min-h-0 flex-1 flex-col overflow-hidden <% if (L.view == "message" && L.sub_view == "all") { %>active<% } %>">
-  <div class="card flex h-full min-h-0 flex-1 flex-row overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-none md:rounded-3xl">
+  <div class="card flex h-full min-h-0 flex-1 flex-row overflow-hidden rounded-none border-0 bg-base-100 shadow-none md:rounded-3xl md:border md:border-base-300">
 
     <!-- threads -->
     <div class="sg-offcanvas-sidebar hidden h-full min-h-0 w-full shrink-0 flex-col border-e border-base-300 max-lg:group-[.active]/offcanvas:flex lg:flex lg:w-80 xl:w-88">
@@ -18,14 +18,14 @@
           <span class="icon-[tabler--search] my-auto me-2 size-4 shrink-0 text-base-content/50" aria-hidden="true"></span>
           <input type="search" class="js_chat-threads-search grow" placeholder='<%- (__("Search")) ?? '' %>' aria-label='<%- (__("Search")) ?? '' %>' autocomplete="off">
         </label>
-        <div class="flex flex-wrap gap-1.5" role="group" aria-label='<%- (__("Messages")) ?? '' %>'>
-          <button type="button" class="js_chat-threads-filter heroui button button--tertiary button--sm h-7 rounded-full border-0 bg-base-200 px-3 text-base-content/70 shadow-none hover:bg-base-300 aria-pressed:bg-primary aria-pressed:text-primary-content" data-filter="all" aria-pressed="true">
+        <div class="grid grid-cols-3 gap-1 rounded-2xl bg-base-200/80 p-1 sm:flex sm:flex-wrap sm:gap-1.5 sm:rounded-none sm:bg-transparent sm:p-0" role="group" aria-label='<%- (__("Messages")) ?? '' %>'>
+          <button type="button" class="js_chat-threads-filter heroui button button--tertiary button--sm h-8 rounded-xl border-0 bg-transparent px-3 text-base-content/70 shadow-none hover:bg-base-300 aria-pressed:bg-base-100 aria-pressed:text-base-content aria-pressed:shadow-xs sm:h-7 sm:rounded-full sm:bg-base-200 sm:aria-pressed:bg-primary sm:aria-pressed:text-primary-content" data-filter="all" aria-pressed="true">
             <span class="icon-[tabler--inbox] size-3.5" aria-hidden="true"></span><%- (__("All")) ?? '' %>
           </button>
-          <button type="button" class="js_chat-threads-filter heroui button button--tertiary button--sm h-7 rounded-full border-0 bg-base-200 px-3 text-base-content/70 shadow-none hover:bg-base-300 aria-pressed:bg-primary aria-pressed:text-primary-content" data-filter="unread" aria-pressed="false">
+          <button type="button" class="js_chat-threads-filter heroui button button--tertiary button--sm h-8 rounded-xl border-0 bg-transparent px-3 text-base-content/70 shadow-none hover:bg-base-300 aria-pressed:bg-base-100 aria-pressed:text-base-content aria-pressed:shadow-xs sm:h-7 sm:rounded-full sm:bg-base-200 sm:aria-pressed:bg-primary sm:aria-pressed:text-primary-content" data-filter="unread" aria-pressed="false">
             <span class="icon-[tabler--mail] size-3.5" aria-hidden="true"></span><%- (__("Unread")) ?? '' %>
           </button>
-          <button type="button" class="js_chat-threads-filter heroui button button--tertiary button--sm h-7 rounded-full border-0 bg-base-200 px-3 text-base-content/70 shadow-none hover:bg-base-300 aria-pressed:bg-primary aria-pressed:text-primary-content" data-filter="groups" aria-pressed="false">
+          <button type="button" class="js_chat-threads-filter heroui button button--tertiary button--sm h-8 rounded-xl border-0 bg-transparent px-3 text-base-content/70 shadow-none hover:bg-base-300 aria-pressed:bg-base-100 aria-pressed:text-base-content aria-pressed:shadow-xs sm:h-7 sm:rounded-full sm:bg-base-200 sm:aria-pressed:bg-primary sm:aria-pressed:text-primary-content" data-filter="groups" aria-pressed="false">
             <span class="icon-[tabler--users-group] size-3.5" aria-hidden="true"></span><%- (__("Groups")) ?? '' %>
           </button>
         </div>

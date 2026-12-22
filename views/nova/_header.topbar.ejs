@@ -4,15 +4,15 @@
   <div class="mx-auto flex h-16 w-full min-w-0 flex-1 items-center gap-3 px-4 sm:px-6 lg:gap-6<% if (!L.system?.["fluid_design"]) { %> max-w-7xl<% } %>">
 
     <!-- logo -->
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>" class="flex min-w-0 shrink-0 items-center gap-3 text-[color:var(--site-topbar-text,var(--color-base-content))]! lg:w-64" aria-label="<%- (__(L.system?.["system_title"])) ?? '' %>">
+    <a href="<%- (L.system?.["system_url"]) ?? '' %>" class="flex min-w-0 shrink-0 items-center gap-2.5 text-[color:var(--site-topbar-text,var(--color-base-content))]! lg:w-64" aria-label="<%- (__(L.system?.["system_title"])) ?? '' %>">
       <% if (L.system?.["system_logo"]) { %>
-        <img class="max-h-9 max-w-36 object-contain <% if (L.system?.["system_logo_dark"]) { %>dark:hidden<% } %>" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["system_logo"])) %>" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
+        <img class="max-h-8 sm:max-h-9 max-w-32 sm:max-w-36 object-contain <% if (L.system?.["system_logo_dark"]) { %>dark:hidden<% } %>" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["system_logo"])) %>" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
         <% if (L.system?.["system_logo_dark"]) { %>
-          <img class="hidden max-h-9 max-w-36 object-contain dark:block" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["system_logo_dark"])) %>" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
+          <img class="hidden max-h-8 sm:max-h-9 max-w-32 sm:max-w-36 object-contain dark:block" src="<%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["system_logo_dark"])) %>" alt="<%- (__(L.system?.["system_title"])) ?? '' %>">
         <% } %>
       <% } else { %>
-        <img class="size-9 shrink-0 rounded-field object-contain" src="<% if (L.system?.["system_favicon_default"] || !L.system?.["system_favicon"]) { %>/images/favicon.svg<% } else { %><%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["system_favicon"])) %><% } %>" alt="">
-        <span class="hidden truncate text-xl font-bold tracking-tight sm:block" title="<%- (__(L.system?.["system_title"])) ?? '' %>"><%- (__(L.system?.["system_title"])) ?? '' %></span>
+        <img class="size-8 sm:size-9 shrink-0 rounded-field object-contain" src="<% if (L.system?.["system_favicon_default"] || !L.system?.["system_favicon"]) { %>/images/favicon.svg<% } else { %><%- _mediaUrl(L.system?.["system_uploads"], (L.system?.["system_favicon"])) %><% } %>" alt="">
+        <span class="truncate text-lg sm:text-xl font-bold tracking-tight" title="<%- (__(L.system?.["system_title"])) ?? '' %>"><%- (__(L.system?.["system_title"])) ?? '' %></span>
       <% } %>
     </a>
     <!-- logo -->
