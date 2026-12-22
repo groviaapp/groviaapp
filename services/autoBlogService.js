@@ -158,14 +158,18 @@ async function runAutoBlogSlot({ force = false } = {}) {
             publishedAt: new Date(),
         });
 
-        await Post.create({
-            authorId: admin._id,
-            type: 'article',
-            content: `${blog.title}\n${blog.excerpt}`.trim(),
-            geo: admin.geo || {},
-            audience: 'public',
-            listingRef: { kind: 'article', refId: blog._id },
-        }).catch(() => {});
+        // Keep the main Newsfeed social and user-driven: only publish auto-blogs to /blogs.
+        // If Admin explicitly enables auto_blog_share_to_feed, share at most 1 morning highlight per day.
+        if (sng.auto_blog_share_to_feed === true && slot.time === DAILY_SLOTS[0].time) {
+            await Post.create({
+                authorId: admin._id,
+                type: 'article',
+                content: `${blog.title}\n${blog.excerpt}`.trim(),
+                geo: admin.geo || {},
+                audience: 'public',
+                listingRef: { kind: 'article', refId: blog._id },
+            }).catch(() => {});
+        }
 
         return { ok: true, blogId: String(blog._id), title: blog.title, slot: slot.slotKey, category: slot.category };
     } catch (err) {
