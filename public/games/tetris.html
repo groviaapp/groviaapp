@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tetris Blocks Pro — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#070b14,#132247);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px}
+  .top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:800}
+  .pill{background:rgba(255,255,255,.1);padding:4px 10px;border-radius:999px}
+  canvas{background:#0a1020;border:2px solid rgba(56,189,248,.35);border-radius:10px;max-height:66vh;width:auto}
+  .ctrls{display:flex;gap:8px}
+  .ctrls button,.btn{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:800;cursor:pointer}
+  .btn{background:#0f6fec;padding:5px 12px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="pill">Score: <span id="sc">0</span></div><div class="pill">Lines: <span id="ln">0</span></div><button class="btn" id="rst">Play</button></div>
+  <canvas id="c" width="240" height="480"></canvas>
+  <div class="ctrls">
+    <button id="l">◀</button><button id="rot">↻</button><button id="d">▼</button><button id="r">▶</button>
+  </div>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),COLS=10,ROWS=20,SZ=24;
+const SHAPES=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]]];
+const COLS_C=['#38bdf8','#facc15','#a855f7','#0f6fec','#f97316','#ef4444','#10b981'];
+let board,cur,score=0,lines=0,tmr,running=false;
+function newPiece(){const i=Math.floor(Math.random()*SHAPES.length);return{m:SHAPES[i].map(r=>[...r]),c:COLS_C[i],x:3,y:0};}
+function hit(px,py,m){for(let r=0;r<m.length;r++)for(let c=0;c<m[r].length;c++)if(m[r][c]){const nx=px+c,ny=py+r;if(nx<0||nx>=COLS||ny>=ROWS||(ny>=0&&board[ny][nx]))return true;}return false;}
+function rotate(){const m=cur.m[0].map((_,i)=>cur.m.map(r=>r[i]).reverse());if(!hit(cur.x,cur.y,m))cur.m=m;draw();}
+function lock(){
+  cur.m.forEach((row,r)=>row.forEach((v,c)=>{if(v&&cur.y+r>=0)board[cur.y+r][cur.x+c]=cur.c;}));
+  for(let r=ROWS-1;r>=0;r--)if(board[r].every(Boolean)){board.splice(r,1);board.unshift(Array(COLS).fill(''));lines++;score+=100;r++;}
+  document.getElementById('sc').textContent=score;document.getElementById('ln').textContent=lines;
+  cur=newPiece();if(hit(cur.x,cur.y,cur.m)){running=false;clearInterval(tmr);}
+}
+function step(){if(!running)return;if(!hit(cur.x,cur.y+1,cur.m))cur.y++;else lock();draw();}
+function move(dx){if(!running)return;if(!hit(cur.x+dx,cur.y,cur.m)){cur.x+=dx;draw();}}
+function draw(){
+  ctx.fillStyle='#0a1020';ctx.fillRect(0,0,cv.width,cv.height);
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(board[r][c]){ctx.fillStyle=board[r][c];ctx.fillRect(c*SZ+1,r*SZ+1,SZ-2,SZ-2);}
+  if(cur){ctx.fillStyle=cur.c;cur.m.forEach((row,r)=>row.forEach((v,c)=>{if(v)ctx.fillRect((cur.x+c)*SZ+1,(cur.y+r)*SZ+1,SZ-2,SZ-2);}));}
+}
+function start(){board=Array.from({length:ROWS},()=>Array(COLS).fill(''));score=0;lines=0;document.getElementById('sc').textContent=0;document.getElementById('ln').textContent=0;cur=newPiece();running=true;clearInterval(tmr);tmr=setInterval(step,460);draw();}
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);if(e.key==='ArrowDown')step();if(e.key==='ArrowUp'||e.key===' ')rotate();});
+document.getElementById('l').onclick=()=>move(-1);document.getElementById('r').onclick=()=>move(1);document.getElementById('d').onclick=step;document.getElementById('rot').onclick=rotate;document.getElementById('rst').onclick=start;
+start();
+</script>
+</body>
+</html>

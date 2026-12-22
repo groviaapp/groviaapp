@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Simon Sequence — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#070b14,#16203a);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:400px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:14px}
+  .top{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800}
+  .pill{background:rgba(255,255,255,.1);padding:5px 12px;border-radius:999px}
+  .pads{width:min(82vw,300px);aspect-ratio:1/1;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .pad{border:0;border-radius:24px;cursor:pointer;opacity:.7;transition:opacity .12s,transform .1s,box-shadow .12s}
+  .pad.lit{opacity:1;transform:scale(1.04);box-shadow:0 0 28px currentColor}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:999px;padding:10px 24px;font-size:14px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="pill">Level: <span id="lv">0</span></div><div class="pill">Best: <span id="bs">0</span></div></div>
+  <div class="pads">
+    <button class="pad" data-i="0" style="background:#10b981;color:#10b981"></button>
+    <button class="pad" data-i="1" style="background:#ef4444;color:#ef4444"></button>
+    <button class="pad" data-i="2" style="background:#eab308;color:#eab308"></button>
+    <button class="pad" data-i="3" style="background:#0f6fec;color:#0f6fec"></button>
+  </div>
+  <div id="msg" style="font-size:13px;color:#cbd5e1;font-weight:700">Watch &amp; repeat the glowing sequence!</div>
+  <button class="btn" id="btn">Start Game</button>
+</div>
+<script>
+const FREQ=[261.6,329.6,392.0,523.2],pads=[...document.querySelectorAll('.pad')];
+let seq=[],inp=[],locked=true,best=Number(localStorage.getItem('grv_simon_best')||0),actx;
+document.getElementById('bs').textContent=best;
+function beep(i){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=FREQ[i];o.connect(g);g.connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.25);o.stop(actx.currentTime+0.26);}catch{}}
+function flash(i){pads[i].classList.add('lit');beep(i);setTimeout(()=>pads[i].classList.remove('lit'),300);}
+function playSeq(){locked=true;inp=[];seq.forEach((v,k)=>setTimeout(()=>flash(v),k*520+250));setTimeout(()=>{locked=false;document.getElementById('msg').textContent='Your turn!';},seq.length*520+260);}
+function nextRound(){seq.push(Math.floor(Math.random()*4));document.getElementById('lv').textContent=seq.length;if(seq.length>best){best=seq.length;localStorage.setItem('grv_simon_best',best);document.getElementById('bs').textContent=best;}document.getElementById('msg').textContent='Watch carefully...';playSeq();}
+pads.forEach(p=>p.onclick=()=>{
+  if(locked)return;const i=Number(p.dataset.i);flash(i);inp.push(i);
+  if(inp[inp.length-1]!==seq[inp.length-1]){locked=true;document.getElementById('msg').textContent='Wrong pattern! Reached level '+seq.length;return;}
+  if(inp.length===seq.length){locked=true;setTimeout(nextRound,550);}
+});
+document.getElementById('btn').onclick=()=>{seq=[];nextRound();};
+</script>
+</body>
+</html>

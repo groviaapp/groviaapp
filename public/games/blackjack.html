@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Blackjack 21 Trainer — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:radial-gradient(circle at top,#065f46,#06201a);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:480px;padding:14px;display:flex;flex-direction:column;gap:14px;text-align:center}
+  .top{display:flex;justify-content:space-between;font-size:13px;font-weight:800}
+  .pill{background:rgba(0,0,0,.35);padding:6px 12px;border-radius:999px}
+  .hand{display:flex;justify-content:center;gap:8px;min-height:86px;flex-wrap:wrap}
+  .card{width:58px;height:82px;border-radius:10px;background:#fff;color:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:18px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+  .card.red{color:#dc2626}.card.back{background:linear-gradient(135deg,#0f6fec,#1e3a8a);color:#fff}
+  .btns{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:800;cursor:pointer}
+  .btn:disabled{opacity:.4;cursor:default}.btn.alt{background:#ff442a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="pill">Virtual Points: <span id="pts">1000</span></div><div class="pill" id="msg">Practice 21 Strategy</div></div>
+  <div><div style="font-size:12px;opacity:.8;margin-bottom:6px">Dealer (<span id="dv">?</span>)</div><div class="hand" id="dh"></div></div>
+  <div><div style="font-size:12px;opacity:.8;margin-bottom:6px">You (<span id="pv">0</span>)</div><div class="hand" id="ph"></div></div>
+  <div class="btns">
+    <button class="btn" id="dealBtn">Deal (50 pts)</button>
+    <button class="btn" id="hitBtn" disabled>Hit</button>
+    <button class="btn alt" id="standBtn" disabled>Stand</button>
+  </div>
+</div>
+<script>
+const SUITS=['♠','♥','♦','♣'],RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+let deck=[],ph=[],dh=[],pts=1000,inRound=false;
+const buildDeck=()=>{deck=[];for(const s of SUITS)for(const r of RANKS)deck.push({r,s});deck.sort(()=>Math.random()-.5);};
+const val=h=>{let sum=0,aces=0;for(const c of h){if(c.r==='A'){sum+=11;aces++;}else if(['J','Q','K'].includes(c.r))sum+=10;else sum+=Number(c.r);}while(sum>21&&aces){sum-=10;aces--;}return sum;};
+const renderCard=(c,hide=false)=>{if(hide)return'<div class="card back">?</div>';const red=c.s==='♥'||c.s==='♦';return`<div class="card${red?' red':''}">${c.r}<span>${c.s}</span></div>`;};
+function render(){
+  document.getElementById('pts').textContent=pts;
+  document.getElementById('dh').innerHTML=dh.map((c,i)=>renderCard(c,inRound&&i===1)).join('');
+  document.getElementById('ph').innerHTML=ph.map(c=>renderCard(c)).join('');
+  document.getElementById('pv').textContent=val(ph);
+  document.getElementById('dv').textContent=inRound?'?':val(dh);
+  document.getElementById('hitBtn').disabled=!inRound;document.getElementById('standBtn').disabled=!inRound;document.getElementById('dealBtn').disabled=inRound;
+}
+function finish(msg,delta){inRound=false;pts+=delta;if(pts<=0)pts=1000;document.getElementById('msg').textContent=msg;render();}
+document.getElementById('dealBtn').onclick=()=>{buildDeck();ph=[deck.pop(),deck.pop()];dh=[deck.pop(),deck.pop()];inRound=true;document.getElementById('msg').textContent='Hit or Stand?';render();if(val(ph)===21)finish('Blackjack! +75',75);};
+document.getElementById('hitBtn').onclick=()=>{ph.push(deck.pop());if(val(ph)>21)finish('Bust! -50',-50);else render();};
+document.getElementById('standBtn').onclick=()=>{while(val(dh)<17)dh.push(deck.pop());const p=val(ph),d=val(dh);if(d>21||p>d)finish('You Win! +50',50);else if(p<d)finish('Dealer Wins! -50',-50);else finish('Push (Tie)',0);};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Space Defender — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:#050814;color:#fff}
+  canvas{display:block;width:100vw;height:100vh;touch-action:none}
+  .hud{position:fixed;top:12px;inset-inline:14px;display:flex;justify-content:space-between;pointer-events:none;font-size:13px;font-weight:800}
+  .pill{background:rgba(15,23,42,.7);padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.15)}
+  .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,8,20,.78);backdrop-filter:blur(4px);text-align:center}
+  .ov.hide{display:none}.btn{background:#0f6fec;color:#fff;border:0;border-radius:999px;padding:11px 26px;font-size:14px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="hud"><div class="pill">Score: <span id="sc">0</span></div><div class="pill">Wave: <span id="wv">1</span></div></div>
+<canvas id="c"></canvas>
+<div class="ov" id="ov"><h1 id="ovT" style="font-size:32px;font-weight:900">Space Defender</h1><p style="font-size:13px;color:#cbd5e1">Move mouse or drag to steer • Auto-fire enabled</p><button class="btn" id="btn">Launch Mission</button></div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),ov=document.getElementById('ov');
+let W=0,H=0,ship,bullets,enemies,score,wave,frame,running=false,raf;
+function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}window.addEventListener('resize',resize);resize();
+function spawnWave(){enemies=[];const cols=W<500?5:8,rows=Math.min(4,1+wave);for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)enemies.push({x:60+c*((W-120)/Math.max(1,cols-1)),y:60+r*42,r:14,vx:1.2+wave*0.25});}
+function start(){ship={x:W/2,y:H-54};bullets=[];score=0;wave=1;frame=0;document.getElementById('sc').textContent=0;document.getElementById('wv').textContent=1;spawnWave();ov.classList.add('hide');running=true;loop();}
+function loop(){
+  if(!running)return;frame++;
+  ctx.fillStyle='#050814';ctx.fillRect(0,0,W,H);
+  if(frame%12===0)bullets.push({x:ship.x,y:ship.y-18});
+  bullets.forEach((b,i)=>{b.y-=9;ctx.fillStyle='#38bdf8';ctx.fillRect(b.x-2,b.y,4,12);if(b.y<0)bullets.splice(i,1);});
+  let drop=false;enemies.forEach(e=>{e.x+=e.vx;if(e.x<24||e.x>W-24)drop=true;});
+  if(drop)enemies.forEach(e=>{e.vx*=-1;e.y+=18;});
+  for(let i=enemies.length-1;i>=0;i--){
+    const e=enemies[i];
+    if(e.y>H-66){running=false;cancelAnimationFrame(raf);document.getElementById('ovT').textContent='Mission Over · '+score;ov.classList.remove('hide');return;}
+    for(let j=bullets.length-1;j>=0;j--){const b=bullets[j];if(Math.hypot(b.x-e.x,b.y-e.y)<e.r+6){enemies.splice(i,1);bullets.splice(j,1);score+=10;document.getElementById('sc').textContent=score;break;}}
+  }
+  enemies.forEach(e=>{ctx.fillStyle='#ff442a';ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill();});
+  if(!enemies.length){wave++;document.getElementById('wv').textContent=wave;spawnWave();}
+  ctx.fillStyle='#0f6fec';ctx.beginPath();ctx.moveTo(ship.x,ship.y-18);ctx.lineTo(ship.x-16,ship.y+14);ctx.lineTo(ship.x+16,ship.y+14);ctx.closePath();ctx.fill();
+  raf=requestAnimationFrame(loop);
+}
+cv.addEventListener('pointermove',e=>{if(ship)ship.x=Math.max(20,Math.min(W-20,e.clientX));});
+document.getElementById('btn').onclick=start;
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Connect Four Pro — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#0b1120,#1e3a8a);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:480px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .top{width:100%;display:flex;justify-content:space-between;align-items:center}
+  .st{font-size:14px;font-weight:700;background:rgba(255,255,255,.1);padding:6px 14px;border-radius:999px}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:9px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer}
+  .btn.alt{background:rgba(255,255,255,.12)}
+  .bd{width:min(94vw,430px);background:#1d4ed8;padding:10px;border-radius:18px;display:grid;grid-template-columns:repeat(7,1fr);gap:7px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+  .cell{aspect-ratio:1/1;border-radius:50%;background:#0b1120;cursor:pointer;transition:transform .12s,background .18s}
+  .cell.r{background:radial-gradient(circle at 30% 30%,#fb7185,#e11d48)}.cell.y{background:radial-gradient(circle at 30% 30%,#fde047,#eab308)}
+  .cell.win{box-shadow:0 0 0 4px #fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="st" id="st">Your Turn (Yellow)</div>
+    <div style="display:flex;gap:6px"><button class="btn alt" id="modeBtn">vs AI</button><button class="btn" id="rst">New</button></div>
+  </div>
+  <div class="bd" id="bd"></div>
+</div>
+<script>
+const R=6,C=7;let g,turn,over,vsAI=true,winCells=[];
+function init(){g=Array.from({length:R},()=>Array(C).fill(''));turn='y';over=false;winCells=[];document.getElementById('st').textContent='Yellow to move';render();}
+function dropRow(c){for(let r=R-1;r>=0;r--)if(!g[r][c])return r;return -1;}
+function checkWin(who){
+  const dirs=[[0,1],[1,0],[1,1],[1,-1]];
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(g[r][c]===who)for(const[dr,dc]of dirs){
+    const line=[[r,c]];for(let k=1;k<4;k++){const nr=r+dr*k,nc=c+dc*k;if(nr<0||nr>=R||nc<0||nc>=C||g[nr][nc]!==who)break;line.push([nr,nc]);}
+    if(line.length===4)return line;
+  }
+  return null;
+}
+function play(c){
+  if(over)return;const r=dropRow(c);if(r<0)return;g[r][c]=turn;
+  const w=checkWin(turn);
+  if(w){over=true;winCells=w;document.getElementById('st').textContent=(turn==='y'?'Yellow':'Red')+' Wins!';render();return;}
+  if(g[0].every(Boolean)){over=true;document.getElementById('st').textContent='Draw!';render();return;}
+  turn=turn==='y'?'r':'y';document.getElementById('st').textContent=(turn==='y'?'Yellow':'Red')+' to move';render();
+  if(vsAI&&turn==='r')setTimeout(aiMove,260);
+}
+function aiMove(){
+  const valid=[...Array(C).keys()].filter(c=>dropRow(c)>=0);if(!valid.length)return;
+  for(const who of['r','y'])for(const c of valid){const r=dropRow(c);g[r][c]=who;const w=checkWin(who);g[r][c]='';if(w)return play(c);}
+  const pref=[3,2,4,1,5,0,6].filter(c=>valid.includes(c));play(pref[Math.floor(Math.random()*Math.min(3,pref.length))]);
+}
+function render(){
+  const bd=document.getElementById('bd');bd.innerHTML='';
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+    const d=document.createElement('div');d.className='cell'+(g[r][c]?' '+g[r][c]:'')+(winCells.some(([wr,wc])=>wr===r&&wc===c)?' win':'');
+    d.onclick=()=>{if(!vsAI||turn==='y')play(c);};bd.appendChild(d);
+  }
+}
+document.getElementById('rst').onclick=init;
+document.getElementById('modeBtn').onclick=e=>{vsAI=!vsAI;e.target.textContent=vsAI?'vs AI':'2 Players';init();};
+init();
+</script>
+</body>
+</html>

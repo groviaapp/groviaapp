@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Solitaire Classic — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(150deg,#064e3b,#042f2e);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:520px;padding:12px;display:flex;flex-direction:column;gap:12px}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:9px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+  .row{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+  .pile{width:54px;height:76px;border-radius:10px;border:2px dashed rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;cursor:pointer;background:rgba(0,0,0,.18)}
+  .pile.card{background:#fff;color:#0f172a;border:0;box-shadow:0 4px 10px rgba(0,0,0,.4)}.pile.red{color:#dc2626}.pile.sel{outline:3px solid #facc15}
+  .pile.back{background:linear-gradient(135deg,#0f6fec,#1e3a8a);border:2px solid #93c5fd;color:#fff}
+  .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .col{min-height:110px;background:rgba(0,0,0,.16);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:4px;align-items:center}
+  .mini{width:100%;padding:6px;border-radius:7px;background:#fff;color:#0f172a;font-size:13px;font-weight:800;text-align:center;cursor:pointer}.mini.red{color:#dc2626}.mini.sel{outline:3px solid #facc15}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span>Ace-to-King Solitaire</span><span id="sc">0 / 52</span><button class="btn" id="rst">New Deal</button></div>
+  <div class="row">
+    <div style="display:flex;gap:8px"><div class="pile back" id="stock">Deck</div><div class="pile" id="waste"></div></div>
+    <div style="display:flex;gap:6px" id="found"></div>
+  </div>
+  <div class="cols" id="cols"></div>
+</div>
+<script>
+const SUITS=['♠','♥','♦','♣'];let stock,waste,found,cols,sel;
+function init(){
+  const deck=[];SUITS.forEach((s,si)=>{for(let r=1;r<=13;r++)deck.push({s,si,r});});deck.sort(()=>Math.random()-.5);
+  cols=[[],[],[],[]];for(let i=0;i<24;i++)cols[i%4].push(deck.pop());
+  stock=deck;waste=[];found=[0,0,0,0];sel=null;render();
+}
+const lbl=c=>({1:'A',11:'J',12:'Q',13:'K'}[c.r]||c.r)+c.s;
+function tryFoundation(c,srcFn){if(found[c.si]===c.r-1){found[c.si]=c.r;srcFn();sel=null;render();return true;}return false;}
+function render(){
+  const stEl=document.getElementById('stock');stEl.textContent=stock.length||'↺';
+  stEl.onclick=()=>{if(stock.length)waste.push(stock.pop());else{stock=waste.reverse();waste=[];}sel=null;render();};
+  const wEl=document.getElementById('waste');const topW=waste[waste.length-1];
+  wEl.className='pile'+(topW?' card'+(topW.si===1||topW.si===2?' red':''):'');wEl.textContent=topW?lbl(topW):'';
+  wEl.onclick=()=>{if(topW&&tryFoundation(topW,()=>waste.pop()))return;sel=topW?'waste':null;render();};
+  const fEl=document.getElementById('found');fEl.innerHTML='';
+  SUITS.forEach((s,si)=>{const d=document.createElement('div');d.className='pile'+(found[si]?' card'+(si===1||si===2?' red':''):'');d.textContent=found[si]?(({1:'A',11:'J',12:'Q',13:'K'}[found[si]]||found[si])+s):s;fEl.appendChild(d);});
+  const cEl=document.getElementById('cols');cEl.innerHTML='';
+  cols.forEach((col,ci)=>{
+    const d=document.createElement('div');d.className='col';
+    col.forEach((c,ri)=>{const m=document.createElement('div');m.className='mini'+(c.si===1||c.si===2?' red':'');m.textContent=lbl(c);m.onclick=()=>{if(ri===col.length-1){tryFoundation(c,()=>col.pop());}};d.appendChild(m);});
+    cEl.appendChild(d);
+  });
+  document.getElementById('sc').textContent=found.reduce((a,b)=>a+b,0)+' / 52';
+}
+document.getElementById('rst').onclick=init;
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Checkers Pro — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#09111f,#1e293b);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:480px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .st{font-size:13px;font-weight:700;background:rgba(255,255,255,.08);padding:6px 12px;border-radius:999px}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:9px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+  .btn.alt{background:rgba(255,255,255,.12)}
+  .bd{width:min(94vw,420px);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.16)}
+  .sq{display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+  .sq.l{background:#e2e8f0}.sq.d{background:#1e3a5f}
+  .sq.mv::after{content:"";width:32%;height:32%;border-radius:50%;background:rgba(56,189,248,.85)}
+  .pc{width:78%;height:78%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+  .pc.w{background:radial-gradient(circle at 30% 30%,#38bdf8,#0f6fec);color:#fff;border:2px solid #bae6fd}
+  .pc.b{background:radial-gradient(circle at 30% 30%,#fb7185,#dc2626);color:#fff;border:2px solid #fecdd3}
+  .pc.sel{box-shadow:0 0 0 3px #facc15}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="st" id="st">Blue to move</div>
+    <div style="display:flex;gap:6px"><button class="btn alt" id="modeBtn">vs AI</button><button class="btn" id="rst">New</button></div>
+  </div>
+  <div class="bd" id="bd"></div>
+</div>
+<script>
+let board,turn,sel,moves,vsAI=true,over=false;
+function init(){
+  board=Array.from({length:8},()=>Array(8).fill(''));
+  for(let r=0;r<3;r++)for(let c=0;c<8;c++)if((r+c)%2)board[r][c]='b';
+  for(let r=5;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2)board[r][c]='w';
+  turn='w';sel=null;moves=[];over=false;document.getElementById('st').textContent='Blue to move';render();
+}
+function pieceMoves(r,c){
+  const p=board[r][c];if(!p)return[];const col=p[0],king=p.length===2,dirs=king?[[-1,-1],[-1,1],[1,-1],[1,1]]:(col==='w'?[[-1,-1],[-1,1]]:[[1,-1],[1,1]]);
+  const norm=[],caps=[];
+  for(const[dr,dc]of dirs){
+    const nr=r+dr,nc=c+dc;if(nr<0||nr>7||nc<0||nc>7)continue;
+    if(!board[nr][nc])norm.push({r:nr,c:nc});
+    else if(board[nr][nc][0]!==col){const jr=nr+dr,jc=nc+dc;if(jr>=0&&jr<8&&jc>=0&&jc<8&&!board[jr][jc])caps.push({r:jr,c:jc,cr:nr,cc:nc});}
+  }
+  return caps.length?caps:norm;
+}
+function allMoves(col){
+  const caps=[],norm=[];
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(board[r][c]&&board[r][c][0]===col){
+    for(const m of pieceMoves(r,c)){const item={fr:r,fc:c,...m};if(m.cr!==undefined)caps.push(item);else norm.push(item);}
+  }
+  return caps.length?caps:norm;
+}
+function apply(m){
+  board[m.r][m.c]=board[m.fr][m.fc];board[m.fr][m.fc]='';
+  if(m.cr!==undefined)board[m.cr][m.cc]='';
+  if(board[m.r][m.c]==='w'&&m.r===0)board[m.r][m.c]='wK';
+  if(board[m.r][m.c]==='b'&&m.r===7)board[m.r][m.c]='bK';
+  turn=turn==='w'?'b':'w';sel=null;moves=[];
+  const rem=allMoves(turn);
+  if(!rem.length){over=true;document.getElementById('st').textContent=turn==='w'?'Red Wins!':'Blue Wins!';}
+  else document.getElementById('st').textContent=(turn==='w'?'Blue':'Red')+' to move';
+  render();
+  if(!over&&vsAI&&turn==='b')setTimeout(()=>{const list=allMoves('b');if(list.length){const best=list.find(x=>x.cr!==undefined)||list[Math.floor(Math.random()*list.length)];apply(best);}},320);
+}
+function render(){
+  const bd=document.getElementById('bd');bd.innerHTML='';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const sq=document.createElement('div');sq.className='sq '+((r+c)%2?'d':'l');
+    const mv=moves.find(m=>m.r===r&&m.c===c);if(mv)sq.classList.add('mv');
+    if(board[r][c]){const pc=document.createElement('div');pc.className='pc '+board[r][c][0]+(sel&&sel[0]===r&&sel[1]===c?' sel':'');pc.textContent=board[r][c].length===2?'♛':'';sq.appendChild(pc);}
+    sq.onclick=()=>{
+      if(over||(vsAI&&turn==='b'))return;
+      if(mv){apply({fr:sel[0],fc:sel[1],...mv});return;}
+      const all=allMoves(turn);
+      if(board[r][c]&&board[r][c][0]===turn){sel=[r,c];moves=all.filter(m=>m.fr===r&&m.fc===c);}else{sel=null;moves=[];}
+      render();
+    };
+    bd.appendChild(sq);
+  }
+}
+document.getElementById('rst').onclick=init;
+document.getElementById('modeBtn').onclick=e=>{vsAI=!vsAI;e.target.textContent=vsAI?'vs AI':'2 Players';init();};
+init();
+</script>
+</body>
+</html>

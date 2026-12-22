@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Battleship Command — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(150deg,#081426,#0c2c4d);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:460px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .top{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+  .pill{background:rgba(255,255,255,.1);padding:5px 12px;border-radius:999px}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:9px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+  .bd{width:min(92vw,370px);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+  .sq{background:#0f3a60;border:1px solid rgba(56,189,248,.25);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900}
+  .sq.hit{background:#dc2626;border-color:#fca5a5}.sq.miss{background:#1e293b;color:#64748b}
+  .info{font-size:12px;color:#cbd5e1;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="pill">Shots: <span id="sh">0</span></div>
+    <div class="pill">Ships Left: <span id="sl">4</span></div>
+    <button class="btn" id="rst">New Fleet</button>
+  </div>
+  <div class="bd" id="bd"></div>
+  <div class="info" id="msg">Tap grid cells to sink the 4 hidden vessels (4, 3, 2, 2).</div>
+</div>
+<script>
+const N=8,SIZES=[4,3,2,2];let grid,hit,shots,hitsLeft,over;
+function init(){
+  grid=Array.from({length:N},()=>Array(N).fill(0));hit=Array.from({length:N},()=>Array(N).fill(0));shots=0;hitsLeft=SIZES.reduce((a,b)=>a+b,0);over=false;
+  for(const sz of SIZES){let ok=false;while(!ok){const h=Math.random()>.5,r=Math.floor(Math.random()*(h?N:N-sz)),c=Math.floor(Math.random()*(h?N-sz:N));let clear=true;for(let k=0;k<sz;k++)if(grid[r+(h?0:k)][c+(h?k:0)])clear=false;if(clear){for(let k=0;k<sz;k++)grid[r+(h?0:k)][c+(h?k:0)]=1;ok=true;}}}
+  document.getElementById('msg').textContent='Tap cells to find and sink all hidden ships!';render();
+}
+function fire(r,c){
+  if(over||hit[r][c])return;shots++;
+  if(grid[r][c]){hit[r][c]=2;hitsLeft--;document.getElementById('msg').textContent=hitsLeft===0?'Victory! Fleet destroyed in '+shots+' shots!':'Direct HIT!';if(hitsLeft===0)over=true;}
+  else{hit[r][c]=1;document.getElementById('msg').textContent='Miss. Keep scanning...';}
+  render();
+}
+function render(){
+  const bd=document.getElementById('bd');bd.innerHTML='';
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    const d=document.createElement('div');d.className='sq'+(hit[r][c]===2?' hit':hit[r][c]===1?' miss':'');
+    d.textContent=hit[r][c]===2?'✹':hit[r][c]===1?'•':'';
+    d.onclick=()=>fire(r,c);bd.appendChild(d);
+  }
+  document.getElementById('sh').textContent=shots;
+  document.getElementById('sl').textContent=hitsLeft+' pts';
+}
+document.getElementById('rst').onclick=init;
+init();
+</script>
+</body>
+</html>

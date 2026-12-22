@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Reversi Othello — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#06201a,#0f2933);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:460px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;font-weight:700}
+  .pill{background:rgba(255,255,255,.1);padding:5px 12px;border-radius:999px}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:9px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+  .bd{width:min(94vw,410px);aspect-ratio:1/1;background:#047857;padding:6px;border-radius:14px;display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+  .sq{background:#059669;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+  .sq.hint::after{content:"";width:24%;height:24%;border-radius:50%;background:rgba(255,255,255,.45)}
+  .dc{width:80%;height:80%;border-radius:50%;box-shadow:0 3px 6px rgba(0,0,0,.4)}
+  .dc.b{background:#0f172a}.dc.w{background:#f8fafc}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="pill">● <span id="cb">2</span> | ○ <span id="cw">2</span></div>
+    <div class="pill" id="st">Black to move</div>
+    <button class="btn" id="rst">New</button>
+  </div>
+  <div class="bd" id="bd"></div>
+</div>
+<script>
+const DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+let b,turn,over;
+function init(){b=Array.from({length:8},()=>Array(8).fill(''));b[3][3]='w';b[4][4]='w';b[3][4]='b';b[4][3]='b';turn='b';over=false;render();}
+function flips(r,c,col){
+  if(b[r][c])return[];const opp=col==='b'?'w':'b',all=[];
+  for(const[dr,dc]of DIRS){let nr=r+dr,nc=c+dc,tmp=[];while(nr>=0&&nr<8&&nc>=0&&nc<8&&b[nr][nc]===opp){tmp.push([nr,nc]);nr+=dr;nc+=dc;}if(tmp.length&&nr>=0&&nr<8&&nc>=0&&nc<8&&b[nr][nc]===col)all.push(...tmp);}
+  return all;
+}
+function valid(col){const res=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const f=flips(r,c,col);if(f.length)res.push({r,c,f});}return res;}
+function play(r,c){
+  const f=flips(r,c,turn);if(!f.length||over)return;
+  b[r][c]=turn;for(const[fr,fc]of f)b[fr][fc]=turn;
+  turn=turn==='b'?'w':'b';
+  if(!valid(turn).length){turn=turn==='b'?'w':'b';if(!valid(turn).length)over=true;}
+  render();
+  if(!over&&turn==='w')setTimeout(ai,300);
+}
+function ai(){
+  const list=valid('w');if(!list.length)return;
+  const corner=(m)=>(m.r===0||m.r===7)&&(m.c===0||m.c===7)?100:0;
+  list.sort((a,b)=>(b.f.length+corner(b))-(a.f.length+corner(a)));
+  play(list[0].r,list[0].c);
+}
+function render(){
+  let cb=0,cw=0;const vs=valid(turn),bd=document.getElementById('bd');bd.innerHTML='';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    if(b[r][c]==='b')cb++;if(b[r][c]==='w')cw++;
+    const sq=document.createElement('div');sq.className='sq'+(turn==='b'&&vs.some(m=>m.r===r&&m.c===c)?' hint':'');
+    if(b[r][c]){const d=document.createElement('div');d.className='dc '+b[r][c];sq.appendChild(d);}
+    sq.onclick=()=>{if(turn==='b')play(r,c);};bd.appendChild(sq);
+  }
+  document.getElementById('cb').textContent=cb;document.getElementById('cw').textContent=cw;
+  document.getElementById('st').textContent=over?(cb>cw?'You Win!':cw>cb?'AI Wins!':'Draw!'):(turn==='b'?'Your Turn (Black)':'AI thinking...');
+}
+document.getElementById('rst').onclick=init;
+init();
+</script>
+</body>
+</html>

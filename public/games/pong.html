@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pong Pro AI — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:#070b14;color:#fff}
+  canvas{display:block;width:100vw;height:100vh;touch-action:none}
+  .hud{position:fixed;top:14px;inset-inline:0;display:flex;justify-content:center;gap:28px;font-size:28px;font-weight:900;pointer-events:none;opacity:.85}
+  .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(7,11,20,.75);backdrop-filter:blur(4px)}
+  .ov.hide{display:none}.btn{background:#0f6fec;color:#fff;border:0;border-radius:999px;padding:11px 26px;font-size:14px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="hud"><span id="sp">0</span><span id="sa">0</span></div>
+<canvas id="c"></canvas>
+<div class="ov" id="ov"><h1 id="ovT" style="font-size:32px;font-weight:900">Pong Pro AI</h1><p style="font-size:13px;color:#cbd5e1">First to 7 wins • Move mouse or drag vertically</p><button class="btn" id="btn">Start Match</button></div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),ov=document.getElementById('ov');
+let W=0,H=0,py,ay,ball,sp=0,sa=0,running=false,raf;
+function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;py=H/2-45;ay=H/2-45;}window.addEventListener('resize',resize);resize();
+function serve(dir=1){ball={x:W/2,y:H/2,vx:dir*5.5,vy:(Math.random()-.5)*6,r:9};}
+function start(){sp=0;sa=0;document.getElementById('sp').textContent=0;document.getElementById('sa').textContent=0;serve(1);ov.classList.add('hide');running=true;loop();}
+function loop(){
+  if(!running)return;
+  const ph=88,pw=12;
+  ball.x+=ball.vx;ball.y+=ball.vy;
+  if(ball.y-ball.r<0||ball.y+ball.r>H)ball.vy*=-1;
+  ay+=((ball.y-(ay+ph/2))*0.09);ay=Math.max(0,Math.min(H-ph,ay));
+  if(ball.x-ball.r<24+pw&&ball.y>py&&ball.y<py+ph&&ball.vx<0){ball.vx=-ball.vx*1.04;ball.vy=((ball.y-(py+ph/2))/(ph/2))*6.5;}
+  if(ball.x+ball.r>W-24-pw&&ball.y>ay&&ball.y<ay+ph&&ball.vx>0){ball.vx=-ball.vx*1.04;ball.vy=((ball.y-(ay+ph/2))/(ph/2))*6.5;}
+  if(ball.x<0){sa++;document.getElementById('sa').textContent=sa;if(sa>=7){running=false;cancelAnimationFrame(raf);document.getElementById('ovT').textContent='AI Wins '+sa+'-'+sp;ov.classList.remove('hide');return;}serve(1);}
+  if(ball.x>W){sp++;document.getElementById('sp').textContent=sp;if(sp>=7){running=false;cancelAnimationFrame(raf);document.getElementById('ovT').textContent='You Win '+sp+'-'+sa;ov.classList.remove('hide');return;}serve(-1);}
+  ctx.fillStyle='#070b14';ctx.fillRect(0,0,W,H);
+  ctx.setLineDash([8,10]);ctx.strokeStyle='rgba(255,255,255,.15)';ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#38bdf8';ctx.fillRect(24,py,pw,ph);
+  ctx.fillStyle='#ff442a';ctx.fillRect(W-24-pw,ay,pw,ph);
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();
+  raf=requestAnimationFrame(loop);
+}
+cv.addEventListener('pointermove',e=>{py=Math.max(0,Math.min(H-88,e.clientY-44));});
+document.getElementById('btn').onclick=start;
+</script>
+</body>
+</html>

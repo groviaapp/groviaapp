@@ -523,13 +523,20 @@ function formatBlogAsSnginePost(b, viewerId = null, isAdmin = false) {
     const bodyHtml = b.bodyHtml || b.body || b.excerpt || '';
     const snippet = b.excerpt || String(bodyHtml).replace(/<[^>]*>/g, '').trim().slice(0, 180);
     const cover = b.coverUrl || '/images/post/16by9/big/03.jpg';
+    const realViews = Math.max(0, Number(b.viewsCount || b.views || 0));
+    const tagsList = Array.isArray(b.tags) ? b.tags.map((t) => String(t).trim()).filter(Boolean) : [];
+    const authorIdStr = b.authorId && b.authorId._id ? String(b.authorId._id) : String(b.authorId || '');
+    const canManage = Boolean(isAdmin || (viewerId && authorIdStr && String(viewerId) === authorIdStr));
     return buildAuthorBase(b.authorId, b._id, b.createdAt, {
         post_type: 'article',
         text: snippet,
         text_plain: snippet,
-        views: Number(b.viewsCount || 12),
-        views_count: Number(b.viewsCount || 12),
-        views_formatted: fmtNumShort(b.viewsCount || 12),
+        views: realViews,
+        views_count: realViews,
+        views_formatted: fmtNumShort(realViews),
+        comments_disabled: false,
+        can_edit_post: canManage,
+        manage_post: canManage,
         blog: {
             article_id: String(b._id),
             title: b.title || 'Article',
@@ -537,12 +544,14 @@ function formatBlogAsSnginePost(b, viewerId = null, isAdmin = false) {
             cover,
             parsed_cover: cover,
             text: bodyHtml,
+            parsed_text: bodyHtml,
             text_snippet: snippet,
             category_id: catSlug,
             category_url: catSlug,
             category_name: cat,
-            tags: Array.isArray(b.tags) ? b.tags : [],
-            views: Number(b.viewsCount || 12),
+            tags: tagsList,
+            parsed_tags: tagsList.length ? tagsList : null,
+            views: realViews,
         },
     }, viewerId, isAdmin);
 }

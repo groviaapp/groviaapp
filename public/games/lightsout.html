@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lights Out Matrix — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#070b14,#1e1b4b);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:420px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .top{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+  .pill{background:rgba(255,255,255,.1);padding:6px 12px;border-radius:999px}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:9px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer}
+  .bd{width:min(88vw,340px);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .c{border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0f172a;cursor:pointer;transition:background .15s,box-shadow .15s}
+  .c.on{background:#38bdf8;box-shadow:0 0 18px rgba(56,189,248,.65);border-color:#bae6fd}
+  .msg{font-size:13px;color:#cbd5e1;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="pill">Moves: <span id="mv">0</span></div>
+    <div class="pill">Best: <span id="bs">-</span></div>
+    <button class="btn" id="rst">Shuffle</button>
+  </div>
+  <div class="bd" id="bd"></div>
+  <div class="msg" id="msg">Turn every glowing tile OFF. Tapping toggles neighbors!</div>
+</div>
+<script>
+const N=5;let g,moves=0,best=Number(localStorage.getItem('grv_lights_best')||0);
+document.getElementById('bs').textContent=best||'-';
+function tog(r,c){for(const[dr,dc]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const nr=r+dr,nc=c+dc;if(nr>=0&&nc>=0&&nr<N&&nc<N)g[nr][nc]^=1;}}
+function init(){g=Array.from({length:N},()=>Array(N).fill(0));for(let i=0;i<10;i++)tog(Math.floor(Math.random()*N),Math.floor(Math.random()*N));if(g.every(r=>r.every(v=>!v)))tog(2,2);moves=0;document.getElementById('mv').textContent=0;document.getElementById('msg').textContent='Turn every glowing tile OFF.';render();}
+function render(){
+  const bd=document.getElementById('bd');bd.innerHTML='';
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    const b=document.createElement('button');b.className='c'+(g[r][c]?' on':'');
+    b.onclick=()=>{tog(r,c);moves++;document.getElementById('mv').textContent=moves;render();if(g.every(row=>row.every(v=>!v))){if(!best||moves<best){best=moves;localStorage.setItem('grv_lights_best',best);document.getElementById('bs').textContent=best;}document.getElementById('msg').textContent='Solved in '+moves+' moves!';}};
+    bd.appendChild(b);
+  }
+}
+document.getElementById('rst').onclick=init;
+init();
+</script>
+</body>
+</html>

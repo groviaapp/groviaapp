@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sliding 15-Puzzle — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#09111f,#1e3a5f);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:420px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .top{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+  .pill{background:rgba(255,255,255,.1);padding:6px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:9px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer}
+  .bd{width:min(88vw,340px);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:rgba(15,23,42,.85);padding:10px;border-radius:16px}
+  .t{border-radius:12px;border:0;background:linear-gradient(135deg,#0f6fec,#2563eb);color:#fff;font-size:24px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+  .t.empty{background:transparent;box-shadow:none;cursor:default}.t.ok{background:linear-gradient(135deg,#10b981,#059669)}
+  .msg{font-size:13px;color:#34d399;font-weight:700;min-height:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="pill">Moves: <span id="mv">0</span></div>
+    <div class="pill">⏱ <span id="tm">0</span>s</div>
+    <button class="btn" id="rst">Shuffle</button>
+  </div>
+  <div class="bd" id="bd"></div>
+  <div class="msg" id="msg"></div>
+</div>
+<script>
+let arr,moves=0,sec=0,tmr;
+function neighbors(z){const r=Math.floor(z/4),c=z%4,out=[];if(r>0)out.push(z-4);if(r<3)out.push(z+4);if(c>0)out.push(z-1);if(c<3)out.push(z+1);return out;}
+function init(){
+  arr=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0];
+  let z=15;for(let i=0;i<140;i++){const nb=neighbors(z),pick=nb[Math.floor(Math.random()*nb.length)];[arr[z],arr[pick]]=[arr[pick],arr[z]];z=pick;}
+  moves=0;sec=0;document.getElementById('mv').textContent=0;document.getElementById('tm').textContent=0;document.getElementById('msg').textContent='';
+  clearInterval(tmr);tmr=setInterval(()=>{sec++;document.getElementById('tm').textContent=sec;},1000);render();
+}
+function render(){
+  const bd=document.getElementById('bd');bd.innerHTML='';
+  arr.forEach((v,i)=>{
+    const b=document.createElement('button');b.className='t'+(v===0?' empty':(v===i+1?' ok':''));b.textContent=v||'';
+    if(v){b.onclick=()=>{const z=arr.indexOf(0);if(neighbors(z).includes(i)){[arr[z],arr[i]]=[arr[i],arr[z]];moves++;document.getElementById('mv').textContent=moves;render();if(arr.slice(0,15).every((x,k)=>x===k+1)){clearInterval(tmr);document.getElementById('msg').textContent='Solved in '+moves+' moves & '+sec+'s!';}}};}
+    bd.appendChild(b);
+  });
+}
+document.getElementById('rst').onclick=init;
+init();
+</script>
+</body>
+</html>

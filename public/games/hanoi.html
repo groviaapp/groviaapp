@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tower of Hanoi — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#0b1120,#1e293b);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:520px;padding:12px;display:flex;flex-direction:column;gap:12px;align-items:center}
+  .top{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+  .pill{background:rgba(255,255,255,.1);padding:5px 12px;border-radius:999px}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:9px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+  .stage{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;height:210px;align-items:end;padding:12px;background:rgba(15,23,42,.7);border-radius:16px;border:1px solid rgba(255,255,255,.12)}
+  .peg{height:100%;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;gap:3px;position:relative;cursor:pointer;border-radius:10px;padding-bottom:6px}
+  .peg::before{content:"";position:absolute;bottom:6px;width:6px;height:82%;background:#475569;border-radius:4px;z-index:0}
+  .peg.sel{background:rgba(15,111,236,.18);outline:2px solid #38bdf8}
+  .disk{height:22px;border-radius:999px;z-index:1;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+  .msg{font-size:13px;color:#34d399;font-weight:700;min-height:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="pill">Moves: <span id="mv">0</span> / <span id="opt">15</span></div>
+    <select id="lv" class="btn" style="background:#1e293b"><option value="3">3 Disks</option><option value="4" selected>4 Disks</option><option value="5">5 Disks</option></select>
+    <button class="btn" id="rst">Reset</button>
+  </div>
+  <div class="stage" id="st"></div>
+  <div class="msg" id="msg">Move all disks to the right peg. Larger cannot sit on smaller.</div>
+</div>
+<script>
+const DC=['#38bdf8','#0f6fec','#a855f7','#f97316','#ff442a'];
+let pegs,n=4,sel=null,moves=0;
+function init(){n=Number(document.getElementById('lv').value);pegs=[[],[],[]];for(let i=n;i>=1;i--)pegs[0].push(i);sel=null;moves=0;document.getElementById('mv').textContent=0;document.getElementById('opt').textContent=(1<<n)-1;document.getElementById('msg').textContent='Tap source peg, then destination peg.';render();}
+function tap(i){
+  if(sel===null){if(pegs[i].length)sel=i;}
+  else if(sel===i)sel=null;
+  else{
+    const a=pegs[sel],b=pegs[i],disk=a[a.length-1];
+    if(!b.length||b[b.length-1]>disk){b.push(a.pop());moves++;document.getElementById('mv').textContent=moves;if(pegs[2].length===n)document.getElementById('msg').textContent='Solved in '+moves+' moves!';}
+    sel=null;
+  }
+  render();
+}
+function render(){
+  const st=document.getElementById('st');st.innerHTML='';
+  pegs.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='peg'+(sel===i?' sel':'');
+    p.forEach(sz=>{const dk=document.createElement('div');dk.className='disk';dk.style.width=(28+sz*14)+'%';dk.style.background=DC[(sz-1)%DC.length];d.appendChild(dk);});
+    d.onclick=()=>tap(i);st.appendChild(d);
+  });
+}
+document.getElementById('rst').onclick=init;document.getElementById('lv').onchange=init;
+init();
+</script>
+</body>
+</html>

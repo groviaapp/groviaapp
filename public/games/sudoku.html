@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sudoku Master — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#0b1120,#1e293b);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:440px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .top{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700}
+  .pill{background:rgba(255,255,255,.1);padding:5px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:9px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+  .bd{width:min(94vw,378px);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(9,1fr);background:#0f172a;border:2px solid #94a3b8;border-radius:8px;overflow:hidden}
+  .c{display:flex;align-items:center;justify-content:center;font-size:clamp(14px,4vw,20px);font-weight:700;border-right:1px solid rgba(148,163,184,.25);border-bottom:1px solid rgba(148,163,184,.25);cursor:pointer;color:#38bdf8}
+  .c.fixed{color:#f8fafc;font-weight:900;background:rgba(255,255,255,.04)}.c.sel{background:#0f6fec!important;color:#fff!important}.c.err{background:rgba(239,68,68,.35)!important;color:#fecaca!important}
+  .c.br{border-right:2px solid #94a3b8}.c.bb{border-bottom:2px solid #94a3b8}
+  .pad{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;width:min(94vw,378px)}
+  .pad button{background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:8px;padding:9px 0;font-size:14px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="pill">⏱ <span id="tm">0</span>s</div>
+    <div class="pill">Errors: <span id="er">0</span></div>
+    <button class="btn" id="rst">New Puzzle</button>
+  </div>
+  <div class="bd" id="bd"></div>
+  <div class="pad" id="pad"></div>
+</div>
+<script>
+const BASE=[[5,3,4,6,7,8,9,1,2],[6,7,2,1,9,5,3,4,8],[1,9,8,3,4,2,5,6,7],[8,5,9,7,6,1,4,2,3],[4,2,6,8,5,3,7,9,1],[7,1,3,9,2,4,8,5,6],[9,6,1,5,3,7,2,8,4],[2,8,7,4,1,9,6,3,5],[3,4,5,2,8,6,1,7,9]];
+let sol,grid,fixed,sel=null,errs=0,sec=0,tmr;
+function makePuzzle(){
+  const perm=[1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5);
+  sol=BASE.map(r=>r.map(v=>perm[v-1]));
+  grid=sol.map(r=>[...r]);fixed=Array.from({length:9},()=>Array(9).fill(true));
+  let rem=38;while(rem>0){const r=Math.floor(Math.random()*9),c=Math.floor(Math.random()*9);if(grid[r][c]){grid[r][c]=0;fixed[r][c]=false;rem--;}}
+  sel=null;errs=0;sec=0;document.getElementById('er').textContent=0;document.getElementById('tm').textContent=0;
+  clearInterval(tmr);tmr=setInterval(()=>{sec++;document.getElementById('tm').textContent=sec;},1000);
+  render();
+}
+function enter(num){
+  if(!sel||fixed[sel[0]][sel[1]])return;const[r,c]=sel;grid[r][c]=num;
+  if(num&&num!==sol[r][c]){errs++;document.getElementById('er').textContent=errs;}
+  render();
+  if(grid.every((row,i)=>row.every((v,j)=>v===sol[i][j]))){clearInterval(tmr);setTimeout(()=>alert('Solved in '+sec+'s with '+errs+' errors!'),100);}
+}
+function render(){
+  const bd=document.getElementById('bd');bd.innerHTML='';
+  for(let r=0;r<9;r++)for(let c=0;c<9;c++){
+    const d=document.createElement('div');
+    d.className='c'+(fixed[r][c]?' fixed':'')+(sel&&sel[0]===r&&sel[1]===c?' sel':'')+(grid[r][c]&&grid[r][c]!==sol[r][c]?' err':'')+((c===2||c===5)?' br':'')+((r===2||r===5)?' bb':'');
+    d.textContent=grid[r][c]||'';d.onclick=()=>{sel=[r,c];render();};bd.appendChild(d);
+  }
+}
+const pad=document.getElementById('pad');
+for(let i=1;i<=9;i++){const b=document.createElement('button');b.textContent=i;b.onclick=()=>enter(i);pad.appendChild(b);}
+const clr=document.createElement('button');clr.textContent='⌫';clr.onclick=()=>enter(0);pad.appendChild(clr);
+window.addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='9')enter(Number(e.key));if(e.key==='Backspace'||e.key==='Delete')enter(0);});
+document.getElementById('rst').onclick=makePuzzle;
+makePuzzle();
+</script>
+</body>
+</html>

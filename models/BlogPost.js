@@ -11,6 +11,7 @@ const blogPostSchema = new Schema({
     excerpt: { type: String, default: '', maxlength: 500 },
     bodyHtml: { type: String, required: true },
     readMinutes: { type: Number, default: 5 },
+    viewsCount: { type: Number, default: 0, min: 0 },
     isPaid: { type: Boolean, default: false },
     price: { type: Number, default: 0 },
     paidText: { type: String, default: '' },

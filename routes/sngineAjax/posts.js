@@ -738,6 +738,20 @@ async function handlePostsAjax(req, res) {
                             message: `${viewer.firstName} commented on your post`,
                             actionUrl: `/posts/${targetId}`,
                         }).catch(() => {});
+                    } else if (!postUpdated) {
+                        const blogDoc = await BlogPost.findById(targetId).select('authorId slug title').lean().catch(() => null);
+                        if (blogDoc && String(blogDoc.authorId) !== String(viewer._id)) {
+                            await Notification.create({
+                                recipientId: blogDoc.authorId,
+                                latestActorId: viewer._id,
+                                actorIds: [viewer._id],
+                                type: 'comment',
+                                targetType: 'post',
+                                targetId,
+                                message: `${viewer.firstName} commented on your blog article`,
+                                actionUrl: `/blogs/${blogDoc._id}/${blogDoc.slug}`,
+                            }).catch(() => {});
+                        }
                     }
                 }
                 const pop = await Comment.findById(c._id).populate('authorId', 'firstName lastName username avatarUrl isVerifiedBadge planTier').lean();

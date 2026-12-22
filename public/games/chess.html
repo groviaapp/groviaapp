@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Chess Master AI — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#0b1120,#172554);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:500px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+  .status{font-size:13px;font-weight:700;background:rgba(255,255,255,.08);padding:5px 12px;border-radius:999px}
+  .btns{display:flex;gap:6px}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:9px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+  .btn.alt{background:rgba(255,255,255,.12)}
+  .board{width:min(94vw,430px);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.16);box-shadow:0 16px 40px rgba(0,0,0,.45)}
+  .sq{display:flex;align-items:center;justify-content:center;font-size:clamp(24px,6.8vw,38px);cursor:pointer;position:relative}
+  .sq.l{background:#cbd5e1;color:#0f172a}.sq.d{background:#334155;color:#0f172a}
+  .sq.sel{box-shadow:inset 0 0 0 3px #facc15;background:#60a5fa!important}
+  .sq.mv::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(15,111,236,.75);position:absolute}
+  .sq.cap::after{content:"";width:86%;height:86%;border-radius:50%;border:3px solid rgba(239,68,68,.85);position:absolute}
+  .pw{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75)}.pb{color:#0f172a;text-shadow:0 1px 1px rgba(255,255,255,.35)}
+  .capbar{font-size:14px;min-height:18px;color:#cbd5e1;width:100%;display:flex;justify-content:space-between;padding:0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="status" id="st">White to move</div>
+    <div class="btns">
+      <button class="btn alt" id="modeBtn">vs AI</button>
+      <button class="btn" id="rst">New</button>
+    </div>
+  </div>
+  <div class="capbar"><span id="capW"></span><span id="capB"></span></div>
+  <div class="board" id="bd"></div>
+</div>
+<script>
+const GLYPH={wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'};
+const VAL={P:1,N:3,B:3,R:5,Q:9,K:100};
+let board,turn,sel,moves,vsAI=true,over=false,capW=[],capB=[];
+function init(){
+  board=[
+    ['bR','bN','bB','bQ','bK','bB','bN','bR'],
+    ['bP','bP','bP','bP','bP','bP','bP','bP'],
+    ['','','','','','','',''],['','','','','','','',''],
+    ['','','','','','','',''],['','','','','','','',''],
+    ['wP','wP','wP','wP','wP','wP','wP','wP'],
+    ['wR','wN','wB','wQ','wK','wB','wN','wR']
+  ];
+  turn='w';sel=null;moves=[];over=false;capW=[];capB=[];
+  setSt('White to move');render();
+}
+function setSt(t){document.getElementById('st').textContent=t;}
+function inB(r,c){return r>=0&&r<8&&c>=0&&c<8;}
+function getPseudo(b,r,c){
+  const p=b[r][c];if(!p)return[];const col=p[0],tp=p[1],res=[];
+  const push=(nr,nc)=>{if(!inB(nr,nc))return false;const t=b[nr][nc];if(!t){res.push([nr,nc]);return true;}if(t[0]!==col){res.push([nr,nc]);}return false;};
+  if(tp==='P'){
+    const dir=col==='w'?-1:1,start=col==='w'?6:1;
+    if(inB(r+dir,c)&&!b[r+dir][c]){res.push([r+dir,c]);if(r===start&&!b[r+2*dir][c])res.push([r+2*dir,c]);}
+    for(const dc of[-1,1]){const nr=r+dir,nc=c+dc;if(inB(nr,nc)&&b[nr][nc]&&b[nr][nc][0]!==col)res.push([nr,nc]);}
+  }else if(tp==='N'){for(const[dr,dc]of[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])push(r+dr,c+dc);}
+  else if(tp==='K'){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(dr||dc)push(r+dr,c+dc);}
+  else{
+    const dirs=[];if(tp==='B'||tp==='Q')dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);if(tp==='R'||tp==='Q')dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+    for(const[dr,dc]of dirs){let nr=r+dr,nc=c+dc;while(push(nr,nc)){nr+=dr;nc+=dc;}}
+  }
+  return res;
+}
+function isAttacked(b,tr,tc,byCol){
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){if(b[r][c]&&b[r][c][0]===byCol){if(getPseudo(b,r,c).some(([mr,mc])=>mr===tr&&mc===tc))return true;}}
+  return false;
+}
+function findKing(b,col){for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]===col+'K')return[r,c];return null;}
+function legalMoves(b,r,c){
+  const p=b[r][c];if(!p)return[];const col=p[0],opp=col==='w'?'b':'w';
+  return getPseudo(b,r,c).filter(([nr,nc])=>{
+    const nb=b.map(row=>[...row]);nb[nr][nc]=nb[r][c];nb[r][c]='';
+    const k=findKing(nb,col);return k&&!isAttacked(nb,k[0],k[1],opp);
+  });
+}
+function allLegal(b,col){const out=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]&&b[r][c][0]===col)for(const m of legalMoves(b,r,c))out.push([r,c,m[0],m[1]]);return out;}
+function doMove(r,c,nr,nc){
+  const cap=board[nr][nc];if(cap)(turn==='w'?capW:capB).push(GLYPH[cap]);
+  board[nr][nc]=board[r][c];board[r][c]='';
+  if(board[nr][nc][1]==='P'&&(nr===0||nr===7))board[nr][nc]=turn+'Q';
+  turn=turn==='w'?'b':'w';sel=null;moves=[];
+  const nextAll=allLegal(board,turn),k=findKing(board,turn),inChk=k&&isAttacked(board,k[0],k[1],turn==='w'?'b':'w');
+  if(!nextAll.length){over=true;setSt(inChk?(turn==='w'?'Checkmate! Black Wins':'Checkmate! White Wins'):'Stalemate!');}
+  else setSt((turn==='w'?'White':'Black')+' to move'+(inChk?' (Check!)':''));
+  render();
+  if(!over&&vsAI&&turn==='b')setTimeout(aiMove,280);
+}
+function evalBoard(b){let s=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(!p)continue;const v=VAL[p[1]]+(p[1]==='P'?(p[0]==='b'?r*0.08:(7-r)*0.08):0);s+=p[0]==='b'?v:-v;}return s;}
+function aiMove(){
+  const list=allLegal(board,'b');if(!list.length)return;
+  let best=-9999,pick=list[0];
+  for(const m of list){
+    const nb=board.map(row=>[...row]);nb[m[2]][m[3]]=nb[m[0]][m[1]];nb[m[0]][m[1]]='';
+    if(nb[m[2]][m[3]]==='bP'&&m[2]===7)nb[m[2]][m[3]]='bQ';
+    const sc=evalBoard(nb)+Math.random()*0.25;
+    if(sc>best){best=sc;pick=m;}
+  }
+  doMove(pick[0],pick[1],pick[2],pick[3]);
+}
+function render(){
+  const el=document.getElementById('bd');el.innerHTML='';
+  document.getElementById('capW').textContent=capW.join('');document.getElementById('capB').textContent=capB.join('');
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const d=document.createElement('div');d.className='sq '+((r+c)%2?'d':'l');
+    if(sel&&sel[0]===r&&sel[1]===c)d.classList.add('sel');
+    if(moves.some(([mr,mc])=>mr===r&&mc===c))d.classList.add(board[r][c]?'cap':'mv');
+    if(board[r][c]){const sp=document.createElement('span');sp.className=board[r][c][0]==='w'?'pw':'pb';sp.textContent=GLYPH[board[r][c]];d.appendChild(sp);}
+    d.onclick=()=>{
+      if(over||(vsAI&&turn==='b'))return;
+      if(sel&&moves.some(([mr,mc])=>mr===r&&mc===c)){doMove(sel[0],sel[1],r,c);return;}
+      if(board[r][c]&&board[r][c][0]===turn){sel=[r,c];moves=legalMoves(board,r,c);}else{sel=null;moves=[];}
+      render();
+    };
+    el.appendChild(d);
+  }
+}
+document.getElementById('rst').onclick=init;
+document.getElementById('modeBtn').onclick=e=>{vsAI=!vsAI;e.target.textContent=vsAI?'vs AI':'2 Players';init();};
+init();
+</script>
+</body>
+</html>

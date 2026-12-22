@@ -2531,12 +2531,28 @@ async function renderBlogsPage(req, res, next, forcedView = '') {
 
         if (view === 'blog') {
             const lookupId = req.params.id || req.params.slug;
-            const raw = (isOid(lookupId) ? await BlogPost.findById(lookupId).populate('authorId', 'firstName lastName username avatarUrl isVerifiedBadge planTier').lean() : null)
-                || await BlogPost.findOne({ slug: req.params.slug || lookupId }).populate('authorId', 'firstName lastName username avatarUrl isVerifiedBadge planTier').lean();
-            if (!raw) return res.status(404).renderNova('404.tpl', { page: '404', page_title: 'Article Not Found — Grovia' }, 404);
-            const blog = formatBlogAsSnginePost(raw);
-            const commentsRaw = await Comment.find({ targetId: raw._id }).populate('authorId', 'firstName lastName username avatarUrl isVerifiedBadge planTier').sort({ createdAt: -1 }).limit(30).lean();
-            blog.post_comments = commentsRaw.map((c) => toSngineComment(c, req.user ? String(req.user._id) : null));
+            const found = (isOid(lookupId) ? await BlogPost.findById(lookupId).select('_id').lean() : null)
+                || await BlogPost.findOne({ slug: req.params.slug || lookupId }).select('_id').lean();
+            if (!found) return res.status(404).renderNova('404.tpl', { page: '404', page_title: 'Article Not Found — Grovia' }, 404);
+            // Atomically increment real blog view count
+            const raw = await BlogPost.findByIdAndUpdate(
+                found._id,
+                { $inc: { viewsCount: 1 } },
+                { new: true }
+            ).populate('authorId', 'firstName lastName username avatarUrl isVerifiedBadge planTier').lean();
+            const viewerId = req.user ? String(req.user._id) : null;
+            const isAdmin = Boolean(req.user && ['admin', 'super_admin', 'moderator'].includes(req.user.role));
+            const blog = formatBlogAsSnginePost(raw, viewerId, isAdmin);
+            // Include comments attached directly to the blog article or its linked feed post
+            const linkedPost = await Post.findOne({ 'listingRef.kind': 'article', 'listingRef.refId': raw._id }).select('_id').lean();
+            const commentTargets = linkedPost ? [raw._id, linkedPost._id] : [raw._id];
+            const commentsRaw = await Comment.find({ targetId: { $in: commentTargets }, parentCommentId: null })
+                .populate('authorId', 'firstName lastName username avatarUrl isVerifiedBadge planTier')
+                .sort({ createdAt: -1 })
+                .limit(40)
+                .lean();
+            const stickers = Array.isArray(req.sngineStickers) ? req.sngineStickers : [];
+            blog.post_comments = commentsRaw.map((c) => toSngineComment(c, viewerId, stickers));
             blog.comments = blog.post_comments.length;
             blog.comments_count = blog.post_comments.length;
             blog.comments_formatted = fmtNumShort(blog.post_comments.length);
@@ -2547,7 +2563,7 @@ async function renderBlogsPage(req, res, next, forcedView = '') {
                 blog,
                 post: blog,
                 reading_time: raw.readMinutes || 5,
-                latest_blogs: latestDocs.map(formatBlogAsSnginePost),
+                latest_blogs: latestDocs.map((d) => formatBlogAsSnginePost(d, viewerId, isAdmin)),
                 blogs_categories: blogCats,
                 categories: blogCats,
                 page_title: `${raw.title} — Grovia Blogs`,
