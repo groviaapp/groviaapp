@@ -379,16 +379,7 @@ function buildNavigationHelpers(system, user, __) {
             .map((k) => String(k).trim())
             .filter((k) => k && reg[k]);
         if (!keys.length) {
-            const mediaSlot = (!system.reels_enabled && system.watch_enabled) ? 'watch' : 'reels';
-            keys = loggedIn
-                ? ['home', 'people', mediaSlot, system.chat_enabled ? 'messages' : 'games', 'menu']
-                : ['home', 'people', mediaSlot, system.movies_enabled ? 'movies' : 'games', 'menu'];
-        }
-        // If user is on the old default containing 'add', migrate cleanly to Chatter-style FAB + 5-tab bar
-        if (keys.includes('add')) {
-            keys = loggedIn
-                ? ['home', 'people', (!system.reels_enabled && system.watch_enabled) ? 'watch' : 'reels', system.chat_enabled ? 'messages' : 'games', 'menu']
-                : ['home', 'people', (!system.reels_enabled && system.watch_enabled) ? 'watch' : 'reels', system.movies_enabled ? 'movies' : 'games', 'menu'];
+            keys = ['home', (!system.reels_enabled && system.watch_enabled) ? 'watch' : 'reels', 'add', 'people', 'menu'];
         }
         if (!keys.includes('menu')) keys.push('menu');
         const shown = {};

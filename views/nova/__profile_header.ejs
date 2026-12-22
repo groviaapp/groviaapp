@@ -1,7 +1,7 @@
 <!-- profile header -->
-<section class="rounded-none bg-base-100 pb-4 sm:rounded-3xl sm:pb-6" aria-labelledby="profile-name">
+<section class="rounded-3xl bg-base-100 pb-4 sm:pb-6" aria-labelledby="profile-name">
   <!-- profile-cover -->
-  <div class="profile-cover-wrapper group/cover relative aspect-[16/6] overflow-hidden rounded-t-none bg-linear-to-br from-primary/35 via-primary/10 to-base-200 sm:aspect-[18/5] sm:rounded-t-3xl [&>img]:absolute [&>img]:start-0 [&>img]:top-0 [&>img]:w-full [&>.js\_position-cover-cropped]:h-full [&>.js\_position-cover-cropped]:object-cover [&>.js\_position-cover-full]:h-auto [&>.js\_position-cover-full]:cursor-move [&>.js\_position-cover-full]:touch-none [&>.js\_position-cover-full]:select-none">
+  <div class="profile-cover-wrapper group/cover relative aspect-[3/1] overflow-hidden rounded-t-3xl bg-linear-to-br from-primary/35 via-primary/10 to-base-200 sm:aspect-[18/5] [&>img]:absolute [&>img]:start-0 [&>img]:top-0 [&>img]:w-full [&>.js\_position-cover-cropped]:h-full [&>.js\_position-cover-cropped]:object-cover [&>.js\_position-cover-full]:h-auto [&>.js\_position-cover-full]:cursor-move [&>.js\_position-cover-full]:touch-none [&>.js\_position-cover-full]:select-none">
     <% if (L.profile?.["user_cover_id"]) { %>
       <!-- full-cover -->
       <img alt="" class="js_position-cover-full hidden" src="<%- (L.profile?.["user_cover_full"]) ?? '' %>">
@@ -74,7 +74,7 @@
 
   <div class="grid min-w-0 gap-6 px-4 sm:px-6 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-8 xl:grid-cols-[13rem_minmax(0,1fr)]">
     <!-- profile-avatar -->
-    <div class="profile-avatar-wrapper group/avatar relative z-10 -mt-10 size-24 shrink-0 rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[2rem] bg-base-200 ring-4 ring-base-100 sm:-mt-16 sm:size-40 sm:rounded-3xl sm:ring-8 sm:supports-[corner-shape:squircle]:rounded-[3rem] xl:-mt-20 xl:size-52 [&>img]:size-full [&>img]:rounded-[inherit] [&>img]:corner-squircle [&>img]:object-cover" <% if (L.profile?.["stories"]?.["active"]) { %>data-user-id="<%- (L.profile?.["user_id"]) ?? '' %>" data-seen="<%- L.profile?.["stories"]?.["seen"] ? 'true' : 'false' %>"<% } %>>
+    <div class="profile-avatar-wrapper group/avatar relative z-10 -mt-12 size-32 shrink-0 rounded-3xl corner-squircle supports-[corner-shape:squircle]:rounded-[3rem] bg-base-200 ring-8 ring-base-100 sm:-mt-16 sm:size-40 xl:-mt-20 xl:size-52 [&>img]:size-full [&>img]:rounded-[inherit] [&>img]:corner-squircle [&>img]:object-cover" <% if (L.profile?.["stories"]?.["active"]) { %>data-user-id="<%- (L.profile?.["user_id"]) ?? '' %>" data-seen="<%- L.profile?.["stories"]?.["seen"] ? 'true' : 'false' %>"<% } %>>
       <% if (L.profile?.["stories"]?.["active"]) { %>
         <span class="js_story-ring profile-story-ring absolute -inset-1.5 -z-10 rounded-[inherit] corner-squircle bg-linear-to-tr <% if (L.profile?.["stories"]?.["seen"]) { %>from-base-content/25 to-base-content/25<% } else { %>from-amber-400 via-rose-500 to-fuchsia-600<% } %>" data-user-id="<%- (L.profile?.["user_id"]) ?? '' %>" data-seen="<%- L.profile?.["stories"]?.["seen"] ? 'true' : 'false' %>" aria-hidden="true"></span>
         <div class="dropdown absolute inset-0 rounded-[inherit] corner-squircle [--placement:bottom-start] [--strategy:fixed]">

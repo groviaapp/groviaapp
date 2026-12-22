@@ -1,232 +1,90 @@
-<%
-  const _hideBottomNav = (L.page == "reels") || (L.page == "messages" && L.view == "message" && L.sub_view != "all");
-  const _hideFab = !L.user?._logged_in || (L.page == "reels") || (L.page == "messages") || (L.page == "live" && L.view == "create") || (L.page == "blogs" && (L.view == "new" || L.view == "edit"));
-  const _unreadMsgs = Number(L.user?._data?.["user_live_messages_counter"] || 0);
-  const _bottomItems = _mod(L.system?.["bottom_bar"], "bottom_bar_items") || {};
-%>
-<% if (!_hideBottomNav) { %>
-  <nav class="js_site-bottom-bar grovia-mobile-nav h-[var(--grovia-mobile-nav-h,62px)] transition-transform duration-300 data-[hidden=true]:translate-y-[120%] md:hidden" aria-label="<%- (__("Mobile navigation")) ?? '' %>">
-    <div class="flex h-full items-stretch px-1">
-      <% { const __entries_1 = _each(_bottomItems); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._item = __v_1; L._key = __k_1; %>
-        <% if (L._key == "menu") { %>
+<div class="js_site-bottom-bar fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[35] h-14 rounded-full border border-base-300 bg-base-100 transition-transform duration-300 data-[hidden=true]:translate-y-[200%] md:hidden<% if (L.page == "reels") { %> hidden<% } %>">
+  <div class="h-full px-2">
+    <div class="flex h-full items-stretch">
+      <% { const __entries_1 = _each(_mod(L.system?.["bottom_bar"], "bottom_bar_items")); if (__entries_1.length > 0) { for (let __idx_1 = 0; __idx_1 < __entries_1.length; __idx_1++) { const [__k_1, __v_1] = __entries_1[__idx_1]; L._item = __v_1; L._key = __k_1; L.__loop__item = { index: __idx_1, iteration: __idx_1 + 1, first: __idx_1 === 0, last: __idx_1 === __entries_1.length - 1, total: __entries_1.length, key: __k_1 }; %>
+        <% if (L._key == "add") { %>
+          <div class="min-w-0 flex-1">
+            <div class="dropdown flex h-full [--adaptive:none] [--placement:top]">
+              <button type="button" class="dropdown-toggle flex h-full w-full min-w-0 items-center justify-center text-base-content!" aria-haspopup="menu" aria-expanded="false" aria-label="<%- (__("Add")) ?? '' %>">
+                <span class="inline-flex h-10 w-12 items-center justify-center rounded-full bg-primary! text-primary-content!"><span class="icon-[tabler--plus] size-5.5" aria-hidden="true"></span></span>
+              </button>
+              <div class="dropdown-menu dropdown-open:opacity-100 hidden inset-x-0 bottom-[calc(100%+0.5rem)] max-h-90 overflow-y-auto rounded-3xl border border-base-content/15 p-0 shadow-lg shadow-black/10 dark:shadow-black/25" role="menu">
+                <div class="flex flex-wrap gap-2.5 p-4">
+                  <div class="js_modal flex min-w-30 flex-1 basis-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl bg-base-200 p-3 text-center text-[0.8125rem] text-base-content! hover:bg-[color-mix(in_oklab,var(--color-primary)_8%,var(--color-base-200))]" data-static="true" data-size="publisher" data-url="posts/publisher.php">
+                    <span class="icon-[tabler--pencil] size-6 text-primary" aria-hidden="true"></span>
+                    <div><%- (__("Post")) ?? '' %></div>
+                  </div>
+                  <% if (L.system?.["live_enabled"]) { %>
+                    <a class="flex min-w-30 flex-1 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl bg-base-200 p-3 text-center text-[0.8125rem] text-base-content! hover:bg-[color-mix(in_oklab,var(--color-primary)_8%,var(--color-base-200))]" href="<%- (L.system?.["system_url"]) ?? '' %>/live/create">
+                      <span class="icon-[tabler--broadcast] size-6 text-error" aria-hidden="true"></span>
+                      <div><%- (__("Live")) ?? '' %></div>
+                    </a>
+                  <% } %>
+                  <% if (L.system?.["stories_enabled"]) { %>
+                    <div class="js_story-create flex min-w-30 flex-1 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl bg-base-200 p-3 text-center text-[0.8125rem] text-base-content! hover:bg-[color-mix(in_oklab,var(--color-primary)_8%,var(--color-base-200))]">
+                      <span class="icon-[tabler--clock] size-6 text-accent" aria-hidden="true"></span>
+                      <div><%- (__("Story")) ?? '' %></div>
+                    </div>
+                  <% } %>
+                  <% if (L.system?.["blogs_enabled"]) { %>
+                    <a class="flex min-w-30 flex-1 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl bg-base-200 p-3 text-center text-[0.8125rem] text-base-content! hover:bg-[color-mix(in_oklab,var(--color-primary)_8%,var(--color-base-200))]" href="<%- (L.system?.["system_url"]) ?? '' %>/blogs/new">
+                      <span class="icon-[tabler--article] size-6 text-info" aria-hidden="true"></span>
+                      <div><%- (__("Blog")) ?? '' %> <% if (L.system?.["paid_blogs_enabled"]) { %><span class="badge badge-sm badge-soft badge-error"><%- (__("Paid")) ?? '' %></span><% } %></div>
+                    </a>
+                  <% } %>
+                  <% if (L.system?.["market_enabled"]) { %>
+                    <div class="js_modal flex min-w-30 flex-1 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl bg-base-200 p-3 text-center text-[0.8125rem] text-base-content! hover:bg-[color-mix(in_oklab,var(--color-primary)_8%,var(--color-base-200))]" data-url="posts/product.php?do=create">
+                      <span class="icon-[tabler--building-store] size-6 text-success" aria-hidden="true"></span>
+                      <div><%- (__("Product")) ?? '' %> <% if (L.system?.["paid_products_enabled"]) { %><span class="badge badge-sm badge-soft badge-error"><%- (__("Paid")) ?? '' %></span><% } %></div>
+                    </div>
+                  <% } %>
+                  <% if (L.system?.["funding_enabled"]) { %>
+                    <div class="js_modal flex min-w-30 flex-1 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl bg-base-200 p-3 text-center text-[0.8125rem] text-base-content! hover:bg-[color-mix(in_oklab,var(--color-primary)_8%,var(--color-base-200))]" data-url="posts/funding.php?do=create">
+                      <span class="icon-[tabler--coin] size-6 text-warning" aria-hidden="true"></span>
+                      <div><%- (__("Funding")) ?? '' %> <% if (L.system?.["paid_funding_enabled"]) { %><span class="badge badge-sm badge-soft badge-error"><%- (__("Paid")) ?? '' %></span><% } %></div>
+                    </div>
+                  <% } %>
+                  <% if (L.system?.["ads_enabled"]) { %>
+                    <a class="flex min-w-30 flex-1 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl bg-base-200 p-3 text-center text-[0.8125rem] text-base-content! hover:bg-[color-mix(in_oklab,var(--color-primary)_8%,var(--color-base-200))]" href="<%- (L.system?.["system_url"]) ?? '' %>/ads/new">
+                      <span class="icon-[tabler--speakerphone] size-6 text-accent" aria-hidden="true"></span>
+                      <div><%- (__("Ads")) ?? '' %></div>
+                    </a>
+                  <% } %>
+                  <% if (L.system?.["pages_enabled"]) { %>
+                    <div class="js_modal flex min-w-30 flex-1 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl bg-base-200 p-3 text-center text-[0.8125rem] text-base-content! hover:bg-[color-mix(in_oklab,var(--color-primary)_8%,var(--color-base-200))]" data-url="modules/add.php?type=page">
+                      <span class="icon-[tabler--flag] size-6 text-primary" aria-hidden="true"></span>
+                      <div><%- (__("Page")) ?? '' %></div>
+                    </div>
+                  <% } %>
+                  <% if (L.system?.["groups_enabled"]) { %>
+                    <div class="js_modal flex min-w-30 flex-1 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl bg-base-200 p-3 text-center text-[0.8125rem] text-base-content! hover:bg-[color-mix(in_oklab,var(--color-primary)_8%,var(--color-base-200))]" data-url="modules/add.php?type=group">
+                      <span class="icon-[tabler--users-group] size-6 text-info" aria-hidden="true"></span>
+                      <div><%- (__("Group")) ?? '' %></div>
+                    </div>
+                  <% } %>
+                  <% if (L.system?.["events_enabled"]) { %>
+                    <div class="js_modal flex min-w-30 flex-1 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl bg-base-200 p-3 text-center text-[0.8125rem] text-base-content! hover:bg-[color-mix(in_oklab,var(--color-primary)_8%,var(--color-base-200))]" data-url="modules/add.php?type=event">
+                      <span class="icon-[tabler--calendar-event] size-6 text-success" aria-hidden="true"></span>
+                      <div><%- (__("Event")) ?? '' %></div>
+                    </div>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% } else if (L._key == "menu") { %>
           <div class="relative min-w-0 flex-1">
-            <button type="button" onclick="window.__groviaOpenSheet && window.__groviaOpenSheet('grovia-menu-sheet')" class="flex h-full w-full flex-col items-center justify-center gap-0.5 text-base-content/75 transition-colors active:scale-95" aria-label="<%- (__("Menu")) ?? '' %>">
-              <% if (L.user?._logged_in) { %>
-                <img class="size-6 rounded-full object-cover ring-1 ring-base-300" src="<%- (L.user?._data?.["user_picture"]) ?? '' %>" alt="">
-              <% } else { %>
-                <span class="inline-flex h-7 w-11 items-center justify-center rounded-full"><span class="icon-[tabler--menu-2] size-5.5" aria-hidden="true"></span></span>
-              <% } %>
-              <span class="text-[10px] font-semibold leading-none"><%- (__("Menu")) ?? '' %></span>
-            </button>
+            <%- _inc("_user_menu.tpl", { "_as_widget": (true) }) %>
           </div>
         <% } else { %>
-          <% L._active = (L.page == L._item?.["page"] && (!L._item?.["views"] || in_array(L.view, L._item?.["views"]))); %>
+          <% L._active = ((L.page == L._item?.["page"] && (!L._item?.["views"] || in_array(L.view, L._item?.["views"])))); %>
           <div class="relative min-w-0 flex-1">
-            <a class="flex h-full flex-col items-center justify-center gap-0.5 transition-colors active:scale-95 <% if (L._active) { %>text-primary!<% } else { %>text-base-content/65!<% } %>" href="<%- (L._item?.["url"]) ?? '' %>" aria-label="<%- (L._item?.["label"]) ?? '' %>">
-              <span class="relative inline-flex h-7 w-11 items-center justify-center rounded-full<% if (L._active) { %> bg-primary/12<% } %>">
-                <span class="<%- (L._item?.["icon"]) ?? '' %> size-5.5" aria-hidden="true"></span>
-                <% if (L._key == "messages" && _unreadMsgs > 0) { %>
-                  <span class="absolute end-1.5 top-0.5 flex size-2.5 rounded-full bg-error ring-2 ring-base-100" aria-hidden="true"></span>
-                <% } %>
-              </span>
-              <span class="truncate max-w-full px-1 text-[10px] <% if (L._active) { %>font-bold<% } else { %>font-medium<% } %> leading-none"><%- (L._item?.["label"]) ?? '' %></span>
+            <a class="flex h-full items-center justify-center <% if (L._active) { %>font-semibold text-primary<% } else { %>text-base-content!<% } %>" href="<%- (L._item?.["url"]) ?? '' %>" aria-label="<%- (L._item?.["label"]) ?? '' %>">
+              <span class="inline-flex h-10 w-12 items-center justify-center rounded-full<% if (L._active) { %> bg-primary/12<% } %>"><span class="<%- (L._item?.["icon"]) ?? '' %> size-5.5" aria-hidden="true"></span></span>
             </a>
           </div>
         <% } %>
       <% } } } %>
     </div>
-  </nav>
-<% } %>
-
-<% if (!_hideFab) { %>
-  <button type="button" class="grovia-mobile-fab md:hidden" onclick="window.__groviaOpenSheet && window.__groviaOpenSheet('grovia-create-sheet')" aria-label="<%- (__("Create")) ?? '' %>">
-    <span class="icon-[tabler--plus] size-6.5" aria-hidden="true"></span>
-  </button>
-<% } %>
-
-<!-- Mobile Bottom Sheet Backdrop -->
-<div id="grovia-sheet-backdrop" class="grovia-sheet-backdrop md:hidden" onclick="window.__groviaCloseSheets && window.__groviaCloseSheets()" aria-hidden="true"></div>
-
-<!-- Mobile Create Bottom Sheet (Chatter-style rounded sheet, preserves ALL Grovia create actions) -->
-<% if (L.user?._logged_in) { %>
-  <div id="grovia-create-sheet" class="grovia-sheet md:hidden" role="dialog" aria-modal="true" aria-label="<%- (__("Create")) ?? '' %>">
-    <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-base-content/20" aria-hidden="true"></div>
-    <div class="mb-3 flex items-center justify-between px-1">
-      <h2 class="text-lg font-bold"><%- (__("Create")) ?? '' %></h2>
-      <button type="button" class="flex size-8 items-center justify-center rounded-full bg-base-200 text-base-content/70" onclick="window.__groviaCloseSheets()" aria-label="<%- (__("Close")) ?? '' %>">
-        <span class="icon-[tabler--x] size-4.5" aria-hidden="true"></span>
-      </button>
-    </div>
-    <div class="grid grid-cols-3 gap-2.5">
-      <button type="button" class="js_modal flex flex-col items-center gap-1.5 rounded-2xl bg-base-200/80 p-3 text-center text-xs font-semibold text-base-content active:scale-95" onclick="window.__groviaCloseSheets()" data-static="true" data-size="publisher" data-url="posts/publisher.php">
-        <span class="flex size-10 items-center justify-center rounded-2xl bg-primary/12 text-primary"><span class="icon-[tabler--pencil] size-5.5" aria-hidden="true"></span></span>
-        <%- (__("Post")) ?? '' %>
-      </button>
-      <% if (L.system?.["stories_enabled"]) { %>
-        <button type="button" class="js_story-create flex flex-col items-center gap-1.5 rounded-2xl bg-base-200/80 p-3 text-center text-xs font-semibold text-base-content active:scale-95" onclick="window.__groviaCloseSheets()">
-          <span class="flex size-10 items-center justify-center rounded-2xl bg-accent/12 text-accent"><span class="icon-[tabler--clock] size-5.5" aria-hidden="true"></span></span>
-          <%- (__("Story")) ?? '' %>
-        </button>
-      <% } %>
-      <% if (L.system?.["live_enabled"]) { %>
-        <a class="flex flex-col items-center gap-1.5 rounded-2xl bg-base-200/80 p-3 text-center text-xs font-semibold text-base-content! active:scale-95" href="<%- (L.system?.["system_url"]) ?? '' %>/live/create">
-          <span class="flex size-10 items-center justify-center rounded-2xl bg-error/12 text-error"><span class="icon-[tabler--broadcast] size-5.5" aria-hidden="true"></span></span>
-          <%- (__("Live")) ?? '' %>
-        </a>
-      <% } %>
-      <% if (L.system?.["blogs_enabled"]) { %>
-        <a class="flex flex-col items-center gap-1.5 rounded-2xl bg-base-200/80 p-3 text-center text-xs font-semibold text-base-content! active:scale-95" href="<%- (L.system?.["system_url"]) ?? '' %>/blogs/new">
-          <span class="flex size-10 items-center justify-center rounded-2xl bg-info/12 text-info"><span class="icon-[tabler--article] size-5.5" aria-hidden="true"></span></span>
-          <%- (__("Blog")) ?? '' %>
-        </a>
-      <% } %>
-      <% if (L.system?.["market_enabled"]) { %>
-        <button type="button" class="js_modal flex flex-col items-center gap-1.5 rounded-2xl bg-base-200/80 p-3 text-center text-xs font-semibold text-base-content active:scale-95" onclick="window.__groviaCloseSheets()" data-url="posts/product.php?do=create">
-          <span class="flex size-10 items-center justify-center rounded-2xl bg-success/12 text-success"><span class="icon-[tabler--building-store] size-5.5" aria-hidden="true"></span></span>
-          <%- (__("Product")) ?? '' %>
-        </button>
-      <% } %>
-      <% if (L.system?.["funding_enabled"]) { %>
-        <button type="button" class="js_modal flex flex-col items-center gap-1.5 rounded-2xl bg-base-200/80 p-3 text-center text-xs font-semibold text-base-content active:scale-95" onclick="window.__groviaCloseSheets()" data-url="posts/funding.php?do=create">
-          <span class="flex size-10 items-center justify-center rounded-2xl bg-warning/15 text-warning"><span class="icon-[tabler--coin] size-5.5" aria-hidden="true"></span></span>
-          <%- (__("Funding")) ?? '' %>
-        </button>
-      <% } %>
-      <% if (L.system?.["pages_enabled"]) { %>
-        <button type="button" class="js_modal flex flex-col items-center gap-1.5 rounded-2xl bg-base-200/80 p-3 text-center text-xs font-semibold text-base-content active:scale-95" onclick="window.__groviaCloseSheets()" data-url="modules/add.php?type=page">
-          <span class="flex size-10 items-center justify-center rounded-2xl bg-primary/12 text-primary"><span class="icon-[tabler--flag] size-5.5" aria-hidden="true"></span></span>
-          <%- (__("Page")) ?? '' %>
-        </button>
-      <% } %>
-      <% if (L.system?.["groups_enabled"]) { %>
-        <button type="button" class="js_modal flex flex-col items-center gap-1.5 rounded-2xl bg-base-200/80 p-3 text-center text-xs font-semibold text-base-content active:scale-95" onclick="window.__groviaCloseSheets()" data-url="modules/add.php?type=group">
-          <span class="flex size-10 items-center justify-center rounded-2xl bg-info/12 text-info"><span class="icon-[tabler--users-group] size-5.5" aria-hidden="true"></span></span>
-          <%- (__("Group")) ?? '' %>
-        </button>
-      <% } %>
-      <% if (L.system?.["events_enabled"]) { %>
-        <button type="button" class="js_modal flex flex-col items-center gap-1.5 rounded-2xl bg-base-200/80 p-3 text-center text-xs font-semibold text-base-content active:scale-95" onclick="window.__groviaCloseSheets()" data-url="modules/add.php?type=event">
-          <span class="flex size-10 items-center justify-center rounded-2xl bg-success/12 text-success"><span class="icon-[tabler--calendar-event] size-5.5" aria-hidden="true"></span></span>
-          <%- (__("Event")) ?? '' %>
-        </button>
-      <% } %>
-      <% if (L.system?.["ads_enabled"]) { %>
-        <a class="flex flex-col items-center gap-1.5 rounded-2xl bg-base-200/80 p-3 text-center text-xs font-semibold text-base-content! active:scale-95" href="<%- (L.system?.["system_url"]) ?? '' %>/ads/new">
-          <span class="flex size-10 items-center justify-center rounded-2xl bg-accent/12 text-accent"><span class="icon-[tabler--speakerphone] size-5.5" aria-hidden="true"></span></span>
-          <%- (__("Ad")) ?? '' %>
-        </a>
-      <% } %>
-    </div>
   </div>
-<% } %>
-
-<!-- Mobile Menu & Full Modules Sheet (best UX: Profile + Account + ALL Grovia modules in 1 tap) -->
-<div id="grovia-menu-sheet" class="grovia-sheet md:hidden" role="dialog" aria-modal="true" aria-label="<%- (__("Menu")) ?? '' %>">
-  <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-base-content/20" aria-hidden="true"></div>
-  <% if (L.user?._logged_in) { %>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/<%- (L.user?._data?.["user_name"]) ?? '' %>" class="mb-3 flex items-center gap-3 rounded-2xl bg-base-200/80 p-3 text-base-content!">
-      <img class="size-12 rounded-2xl object-cover" src="<%- (L.user?._data?.["user_picture"]) ?? '' %>" alt="">
-      <div class="min-w-0 flex-1">
-        <div class="truncate text-sm font-bold"><%- (L.user?._data?.["user_fullname"]) ?? '' %></div>
-        <div class="truncate text-xs text-base-content/60">@<%- (L.user?._data?.["user_name"]) ?? '' %> · <%- (__("View Profile")) ?? '' %></div>
-      </div>
-      <span class="icon-[tabler--chevron-right] size-5 text-base-content/45 rtl:rotate-180" aria-hidden="true"></span>
-    </a>
-    <div class="mb-3 grid grid-cols-2 gap-2">
-      <% if (L.system?.["wallet_enabled"]) { %>
-        <a href="<%- (L.system?.["system_url"]) ?? '' %>/wallet" class="flex items-center gap-2 rounded-2xl border border-base-300 px-3 py-2.5 text-xs font-semibold text-base-content!">
-          <span class="icon-[tabler--wallet] size-4.5 text-primary" aria-hidden="true"></span>
-          <span class="truncate"><%- (__("Wallet")) ?? '' %></span>
-          <span class="ms-auto font-bold tabular-nums"><%- (print_money(L.user?._data?.["user_wallet_balance"])) ?? '' %></span>
-        </a>
-      <% } %>
-      <a href="<%- (L.system?.["system_url"]) ?? '' %>/settings" class="flex items-center gap-2 rounded-2xl border border-base-300 px-3 py-2.5 text-xs font-semibold text-base-content!">
-        <span class="icon-[tabler--settings] size-4.5 text-base-content/70" aria-hidden="true"></span>
-        <span><%- (__("Settings")) ?? '' %></span>
-      </a>
-      <% if (L.user?._is_admin) { %>
-        <a href="<%- (L.system?.["system_url"]) ?? '' %>/admincp" class="flex items-center gap-2 rounded-2xl border border-primary/25 bg-primary/5 px-3 py-2.5 text-xs font-semibold text-primary!">
-          <span class="icon-[tabler--shield-lock] size-4.5" aria-hidden="true"></span>
-          <span><%- (__("Admin Panel")) ?? '' %></span>
-        </a>
-      <% } %>
-      <% if (L.system?.["packages_enabled"] && !L.user?._data?.["user_subscribed"]) { %>
-        <a href="<%- (L.system?.["system_url"]) ?? '' %>/packages" class="flex items-center gap-2 rounded-2xl border border-accent/25 bg-accent/5 px-3 py-2.5 text-xs font-semibold text-accent!">
-          <span class="icon-[tabler--crown] size-4.5" aria-hidden="true"></span>
-          <span><%- (__("Upgrade Pro")) ?? '' %></span>
-        </a>
-      <% } %>
-    </div>
-  <% } else { %>
-    <div class="mb-3 flex flex-col gap-2 rounded-2xl bg-base-200/80 p-3.5 text-center">
-      <div class="text-sm font-bold"><%- (__("Welcome to Grovia")) ?? '' %></div>
-      <div class="text-xs text-base-content/60"><%- (__("Sign in to post, chat, react, and connect.")) ?? '' %></div>
-      <div class="mt-1 flex gap-2">
-        <a href="<%- (L.system?.["system_url"]) ?? '' %>/signin" class="button button--tertiary flex-1 rounded-xl text-base-content!"><%- (__("Sign In")) ?? '' %></a>
-        <a href="<%- (L.system?.["system_url"]) ?? '' %>/signup" class="button button--primary flex-1 rounded-xl text-(--button-fg)!"><%- (__("Sign Up")) ?? '' %></a>
-      </div>
-    </div>
-  <% } %>
-
-  <div class="mb-2 px-1 text-[11px] font-bold uppercase tracking-wider text-base-content/45"><%- (__("Explore Grovia")) ?? '' %></div>
-  <div class="grid grid-cols-3 gap-2">
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/groups" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--users-group] size-5 text-info" aria-hidden="true"></span><%- (__("Groups")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/pages" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--flag] size-5 text-primary" aria-hidden="true"></span><%- (__("Pages")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/events" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--calendar-event] size-5 text-success" aria-hidden="true"></span><%- (__("Events")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/watch" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--player-play] size-5 text-error" aria-hidden="true"></span><%- (__("Watch")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/live" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--broadcast] size-5 text-error" aria-hidden="true"></span><%- (__("Live")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/movies" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--device-tv] size-5 text-accent" aria-hidden="true"></span><%- (__("Movies")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/games" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--device-gamepad-2] size-5 text-primary" aria-hidden="true"></span><%- (__("Games")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/blogs" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--article] size-5 text-info" aria-hidden="true"></span><%- (__("Blogs")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/market" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--building-store] size-5 text-success" aria-hidden="true"></span><%- (__("Market")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/jobs" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--briefcase] size-5 text-primary" aria-hidden="true"></span><%- (__("Jobs")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/courses" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--school] size-5 text-warning" aria-hidden="true"></span><%- (__("Courses")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/forums" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--messages] size-5 text-info" aria-hidden="true"></span><%- (__("Forums")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/funding" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--coin] size-5 text-warning" aria-hidden="true"></span><%- (__("Funding")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/offers" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--discount] size-5 text-error" aria-hidden="true"></span><%- (__("Offers")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/merits" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--award] size-5 text-accent" aria-hidden="true"></span><%- (__("Merits")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/dating" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--heart] size-5 text-error" aria-hidden="true"></span><%- (__("Dating")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/saved" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--bookmark] size-5 text-base-content/75" aria-hidden="true"></span><%- (__("Saved")) ?? '' %></a>
-    <a href="<%- (L.system?.["system_url"]) ?? '' %>/directory" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--list-details] size-5 text-base-content/75" aria-hidden="true"></span><%- (__("Directory")) ?? '' %></a>
-    <% if (L.user?._logged_in) { %>
-      <a href="<%- (L.system?.["system_url"]) ?? '' %>/memories" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--history] size-5 text-info" aria-hidden="true"></span><%- (__("Memories")) ?? '' %></a>
-      <a href="<%- (L.system?.["system_url"]) ?? '' %>/birthdays" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--cake] size-5 text-accent" aria-hidden="true"></span><%- (__("Birthdays")) ?? '' %></a>
-      <a href="<%- (L.system?.["system_url"]) ?? '' %>/developers" class="flex flex-col items-center gap-1 rounded-2xl bg-base-200/60 p-2.5 text-center text-[11px] font-semibold text-base-content!"><span class="icon-[tabler--code] size-5 text-base-content/75" aria-hidden="true"></span><%- (__("Developers")) ?? '' %></a>
-    <% } %>
-  </div>
-
-  <% if (L.user?._logged_in) { %>
-    <div class="mt-3 flex gap-2 border-t border-base-300 pt-3">
-      <a href="<%- (L.system?.["system_url"]) ?? '' %>/support" class="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-base-200/70 py-2.5 text-xs font-semibold text-base-content!">
-        <span class="icon-[tabler--lifebuoy] size-4" aria-hidden="true"></span><%- (__("Support")) ?? '' %>
-      </a>
-      <a href="<%- (L.system?.["system_url"]) ?? '' %>/signout" class="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-error/10 py-2.5 text-xs font-semibold text-error!">
-        <span class="icon-[tabler--logout] size-4" aria-hidden="true"></span><%- (__("Log Out")) ?? '' %>
-      </a>
-    </div>
-  <% } %>
 </div>
-
-<script>
-(function(){
-  if (window.__groviaSheetsInit) return;
-  window.__groviaSheetsInit = true;
-  var backdrop = document.getElementById('grovia-sheet-backdrop');
-  window.__groviaOpenSheet = function(id) {
-    var sheet = document.getElementById(id);
-    if (!sheet) return;
-    document.querySelectorAll('.grovia-sheet.open').forEach(function(el) { el.classList.remove('open'); });
-    if (backdrop) backdrop.classList.add('open');
-    sheet.classList.add('open');
-    document.body.style.overflow = 'hidden';
-  };
-  window.__groviaCloseSheets = function() {
-    document.querySelectorAll('.grovia-sheet.open').forEach(function(el) { el.classList.remove('open'); });
-    if (backdrop) backdrop.classList.remove('open');
-    document.body.style.overflow = '';
-  };
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') window.__groviaCloseSheets();
-  });
-})();
-</script>
