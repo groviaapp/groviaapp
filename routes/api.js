@@ -3063,8 +3063,10 @@ router.get('/cron/cleanup', async (req, res) => {
         return res.status(401).json({ ok: false, error: 'Unauthorized cron trigger.' });
     }
     const { runMaintenanceTick } = require('../jobs/cleanupJobs');
+    const { runAutoBlogSlot } = require('../services/autoBlogService');
     await runMaintenanceTick();
-    return res.json({ ok: true, ranAt: new Date().toISOString() });
+    const autoBlog = await runAutoBlogSlot({ force: false }).catch((err) => ({ error: true, message: err.message }));
+    return res.json({ ok: true, autoBlog, ranAt: new Date().toISOString() });
 });
 
 module.exports = router;

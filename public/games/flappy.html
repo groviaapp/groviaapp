@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Flappy Sky — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:#0b1224}
+  canvas{display:block;width:100vw;height:100vh;touch-action:none}
+  .hud{position:fixed;top:14px;inset-inline:0;display:flex;justify-content:center;gap:12px;pointer-events:none;z-index:2}
+  .pill{background:rgba(11,18,36,.6);backdrop-filter:blur(6px);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 16px;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+  .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(11,18,36,.45);backdrop-filter:blur(3px);color:#fff;text-align:center;z-index:3}
+  .ov.hide{display:none}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:999px;padding:12px 28px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(15,111,236,.45)}
+</style>
+</head>
+<body>
+<div class="hud"><div class="pill">Score: <span id="score">0</span></div><div class="pill">Best: <span id="best">0</span></div></div>
+<canvas id="c"></canvas>
+<div class="ov" id="ov">
+  <h1 id="ovT" style="font-size:clamp(28px,6vw,44px);font-weight:900">Flappy Sky</h1>
+  <p id="ovS" style="font-size:14px;color:#e2e8f0">Tap, click, or press Space to fly</p>
+  <button class="btn" id="btn">Start Flying</button>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),ov=document.getElementById('ov'),ovT=document.getElementById('ovT'),ovS=document.getElementById('ovS'),scEl=document.getElementById('score'),bsEl=document.getElementById('best');
+let W=0,H=0,bird,pipes,score,best=Number(localStorage.getItem('grv_flappy_best')||0),running=false,frame=0,raf;
+bsEl.textContent=best;
+function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}
+window.addEventListener('resize',resize);resize();
+function reset(){bird={x:Math.max(80,W*.26),y:H*.46,vy:0,r:16};pipes=[];score=0;frame=0;scEl.textContent=0;ov.classList.add('hide');running=true;loop();}
+function flap(){if(!running)return;bird.vy=-7.6;}
+function spawnPipe(){const gap=Math.max(135,Math.min(185,H*.29));const top=Math.max(50,Math.random()*(H-gap-120)+40);pipes.push({x:W+40,w:64,top,gap,passed:false});}
+function drawBg(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0f6fec');g.addColorStop(0.65,'#38bdf8');g.addColorStop(1,'#e0f2fe');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ctx.fillStyle='rgba(255,255,255,.22)';for(let i=0;i<4;i++){const cx=((frame*0.6+i*290)%(W+220))-110;ctx.beginPath();ctx.arc(cx,H*(.18+(i%2)*.14),34,0,Math.PI*2);ctx.arc(cx+32,H*(.18+(i%2)*.14)-8,40,0,Math.PI*2);ctx.arc(cx+66,H*(.18+(i%2)*.14),30,0,Math.PI*2);ctx.fill();}
+ctx.fillStyle='#0f172a';ctx.fillRect(0,H-24,W,24);}
+function die(){running=false;cancelAnimationFrame(raf);ovT.textContent='Crash!';ovS.textContent='Score: '+score+' · Best: '+best;ov.classList.remove('hide');}
+function loop(){
+  if(!running)return;frame++;
+  if(frame%95===0)spawnPipe();
+  bird.vy+=0.38;bird.y+=bird.vy;
+  if(bird.y+bird.r>H-24||bird.y-bird.r<0)return die();
+  drawBg();
+  for(let i=pipes.length-1;i>=0;i--){
+    const p=pipes[i];p.x-=3.2;
+    ctx.fillStyle='#10b981';ctx.fillRect(p.x,0,p.w,p.top);ctx.fillRect(p.x,p.top+p.gap,p.w,H-24-p.top-p.gap);
+    ctx.fillStyle='#059669';ctx.fillRect(p.x-4,p.top-18,p.w+8,18);ctx.fillRect(p.x-4,p.top+p.gap,p.w+8,18);
+    if(!p.passed&&p.x+p.w<bird.x){p.passed=true;score++;scEl.textContent=score;if(score>best){best=score;bsEl.textContent=best;localStorage.setItem('grv_flappy_best',best);}}
+    if(bird.x+bird.r>p.x&&bird.x-bird.r<p.x+p.w&&(bird.y-bird.r<p.top||bird.y+bird.r>p.top+p.gap))return die();
+    if(p.x+p.w<-20)pipes.splice(i,1);
+  }
+  ctx.save();ctx.translate(bird.x,bird.y);ctx.rotate(Math.max(-.45,Math.min(.65,bird.vy*.05)));
+  ctx.fillStyle='#ff442a';ctx.beginPath();ctx.arc(0,0,bird.r,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(6,-5,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#0f172a';ctx.beginPath();ctx.arc(8,-5,2.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.moveTo(12,-2);ctx.lineTo(24,2);ctx.lineTo(12,6);ctx.closePath();ctx.fill();
+  ctx.restore();
+  raf=requestAnimationFrame(loop);
+}
+drawBg();
+document.getElementById('btn').onclick=reset;
+window.addEventListener('keydown',e=>{if(e.code==='Space'||e.key==='ArrowUp'){e.preventDefault();if(!running)reset();else flap();}});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();flap();});
+</script>
+</body>
+</html>

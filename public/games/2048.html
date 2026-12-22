@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>2048 Classic — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#0b1120,#111d38);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:440px;height:100%;max-height:100vh;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .brand{display:flex;flex-direction:column}
+  .brand h1{font-size:clamp(22px,5vw,30px);font-weight:800;letter-spacing:-0.02em;line-height:1}
+  .brand span{font-size:11px;color:#94a3b8;margin-top:2px}
+  .scores{display:flex;gap:6px;align-items:center}
+  .pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:5px 10px;text-align:center;min-width:58px}
+  .pill .lbl{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;font-weight:700}
+  .pill .val{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;transition:transform .12s,background .15s}
+  .btn:hover{background:#2563eb}.btn:active{transform:scale(.96)}
+  .board-box{position:relative;width:100%;aspect-ratio:1/1;max-height:calc(100vh - 96px);margin:0 auto;background:rgba(15,23,42,.9);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:10px;touch-action:none}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:8px;width:100%;height:100%}
+  .cell{background:rgba(255,255,255,.06);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(18px,5.5vw,30px);transition:transform .1s ease,background .12s ease}
+  .t2{background:#e2e8f0;color:#0f172a}.t4{background:#cbd5e1;color:#0f172a}.t8{background:#fb923c;color:#fff}
+  .t16{background:#f97316;color:#fff}.t32{background:#ef4444;color:#fff}.t64{background:#dc2626;color:#fff}
+  .t128{background:#facc15;color:#0f172a;font-size:clamp(16px,4.6vw,26px)}.t256{background:#eab308;color:#0f172a;font-size:clamp(16px,4.6vw,26px)}
+  .t512{background:#38bdf8;color:#0f172a;font-size:clamp(16px,4.6vw,26px)}.t1024{background:#0f6fec;color:#fff;font-size:clamp(14px,3.8vw,22px)}
+  .t2048{background:linear-gradient(135deg,#0f6fec,#ec4899);color:#fff;font-size:clamp(14px,3.8vw,22px);box-shadow:0 0 18px rgba(15,111,236,.55)}
+  .tbig{background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;font-size:clamp(13px,3.4vw,20px)}
+  .overlay{position:absolute;inset:0;background:rgba(11,17,32,.84);backdrop-filter:blur(4px);border-radius:16px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px}
+  .overlay.show{display:flex}
+  .overlay h2{font-size:26px;font-weight:800}
+  .hint{text-align:center;font-size:11px;color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><h1>2048</h1><span>Merge tiles to 2048</span></div>
+    <div class="scores">
+      <div class="pill"><div class="lbl">Score</div><div class="val" id="score">0</div></div>
+      <div class="pill"><div class="lbl">Best</div><div class="val" id="best">0</div></div>
+      <button class="btn" id="newBtn">New</button>
+    </div>
+  </div>
+  <div class="board-box" id="boardBox">
+    <div class="grid" id="grid"></div>
+    <div class="overlay" id="overlay">
+      <h2 id="ovTitle">Game Over</h2>
+      <div id="ovMsg" style="color:#cbd5e1;font-size:14px"></div>
+      <button class="btn" id="retryBtn">Play Again</button>
+    </div>
+  </div>
+  <div class="hint">Arrow keys / WASD on desktop &bull; Swipe on mobile</div>
+</div>
+<script>
+const gridEl=document.getElementById('grid'),scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),ov=document.getElementById('overlay'),ovT=document.getElementById('ovTitle'),ovM=document.getElementById('ovMsg');
+let board=[],score=0,best=Number(localStorage.getItem('grv_2048_best')||0),won=false;
+bestEl.textContent=best;
+function init(){board=Array.from({length:4},()=>[0,0,0,0]);score=0;won=false;ov.classList.remove('show');addTile();addTile();render();}
+function addTile(){const empty=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!board[r][c])empty.push([r,c]);if(!empty.length)return;const[r,c]=empty[Math.floor(Math.random()*empty.length)];board[r][c]=Math.random()<.9?2:4;}
+function render(){gridEl.innerHTML='';for(let r=0;r<4;r++)for(let c=0;c<4;c++){const v=board[r][c],d=document.createElement('div');d.className='cell'+(v?' '+(v>2048?'tbig':'t'+v):'');d.textContent=v||'';gridEl.appendChild(d);}scoreEl.textContent=score;if(score>best){best=score;bestEl.textContent=best;localStorage.setItem('grv_2048_best',best);}}
+function slide(row){let a=row.filter(Boolean);for(let i=0;i<a.length-1;i++){if(a[i]===a[i+1]){a[i]*=2;score+=a[i];if(a[i]===2048&&!won){won=true;}a.splice(i+1,1);}}while(a.length<4)a.push(0);return a;}
+function move(dir){let changed=false;const before=JSON.stringify(board);
+if(dir==='left'){for(let r=0;r<4;r++)board[r]=slide(board[r]);}
+else if(dir==='right'){for(let r=0;r<4;r++)board[r]=slide([...board[r]].reverse()).reverse();}
+else if(dir==='up'){for(let c=0;c<4;c++){const col=slide([board[0][c],board[1][c],board[2][c],board[3][c]]);for(let r=0;r<4;r++)board[r][c]=col[r];}}
+else if(dir==='down'){for(let c=0;c<4;c++){const col=slide([board[3][c],board[2][c],board[1][c],board[0][c]]).reverse();for(let r=0;r<4;r++)board[r][c]=col[r];}}
+changed=before!==JSON.stringify(board);
+if(changed){addTile();render();if(isOver()){ovT.textContent=won?'You Hit 2048!':'Game Over';ovM.textContent='Final score: '+score;ov.classList.add('show');}}}
+function isOver(){for(let r=0;r<4;r++)for(let c=0;c<4;c++){if(!board[r][c])return false;if(c<3&&board[r][c]===board[r][c+1])return false;if(r<3&&board[r][c]===board[r+1][c])return false;}return true;}
+window.addEventListener('keydown',e=>{const m={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};if(m[e.key]){e.preventDefault();move(m[e.key]);}});
+let sx=0,sy=0;const bb=document.getElementById('boardBox');
+bb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+bb.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;if(Math.abs(dx)>Math.abs(dy))move(dx>0?'right':'left');else move(dy>0?'down':'up');},{passive:true});
+document.getElementById('newBtn').onclick=init;document.getElementById('retryBtn').onclick=init;
+init();
+</script>
+</body>
+</html>

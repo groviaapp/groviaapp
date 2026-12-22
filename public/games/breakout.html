@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Brick Breaker — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,#090d1c,#14213d);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  canvas{display:block;width:100vw;height:100vh;touch-action:none}
+  .hud{position:fixed;top:10px;inset-inline:14px;display:flex;justify-content:space-between;pointer-events:none;font-size:13px;font-weight:800;z-index:2}
+  .pill{background:rgba(15,23,42,.65);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:5px 12px;font-variant-numeric:tabular-nums}
+  .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(9,13,28,.75);backdrop-filter:blur(4px);text-align:center;z-index:3}
+  .ov.hide{display:none}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:999px;padding:11px 24px;font-size:14px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="hud"><div class="pill">Score: <span id="sc">0</span></div><div class="pill">Lv <span id="lv">1</span> &bull; ♥ <span id="li">3</span></div></div>
+<canvas id="c"></canvas>
+<div class="ov" id="ov">
+  <h1 id="ovT" style="font-size:clamp(26px,5vw,38px);font-weight:900">Brick Breaker</h1>
+  <p id="ovS" style="font-size:14px;color:#cbd5e1">Drag, move mouse, or use Arrow keys</p>
+  <button class="btn" id="btn">Play Now</button>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),ov=document.getElementById('ov'),ovT=document.getElementById('ovT'),ovS=document.getElementById('ovS'),scEl=document.getElementById('sc'),lvEl=document.getElementById('lv'),liEl=document.getElementById('li');
+const COLORS=['#ff442a','#f97316','#facc15','#10b981','#38bdf8','#8b5cf6'];
+let W=0,H=0,paddle,ball,bricks,score=0,lives=3,level=1,running=false,keys={},raf;
+function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;if(paddle)paddle.y=H-36;}
+window.addEventListener('resize',resize);resize();
+function buildBricks(){bricks=[];const cols=W<520?6:9,rows=Math.min(6,3+level),gap=8,pad=20,bw=(W-pad*2-gap*(cols-1))/cols,bh=Math.max(18,Math.min(26,H*.045));
+for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)bricks.push({x:pad+c*(bw+gap),y:58+r*(bh+gap),w:bw,h:bh,color:COLORS[r%COLORS.length],alive:true});}
+function resetBall(){ball={x:W/2,y:H-60,vx:3.8*(Math.random()>.5?1:-1),vy:-4.4-level*.4,r:8};}
+function start(full=true){if(full){score=0;lives=3;level=1;}paddle={w:Math.max(84,Math.min(132,W*.22)),h:14,x:W/2-55,y:H-36};buildBricks();resetBall();scEl.textContent=score;lvEl.textContent=level;liEl.textContent=lives;ov.classList.add('hide');running=true;loop();}
+function loop(){
+  if(!running)return;
+  if(keys.ArrowLeft||keys.a)paddle.x-=8;if(keys.ArrowRight||keys.d)paddle.x+=8;
+  paddle.x=Math.max(0,Math.min(W-paddle.w,paddle.x));
+  ball.x+=ball.vx;ball.y+=ball.vy;
+  if(ball.x-ball.r<0||ball.x+ball.r>W)ball.vx*=-1;
+  if(ball.y-ball.r<0)ball.vy*=-1;
+  if(ball.y+ball.r>=paddle.y&&ball.y-ball.r<=paddle.y+paddle.h&&ball.x>=paddle.x&&ball.x<=paddle.x+paddle.w&&ball.vy>0){
+    const hit=(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2);ball.vx=hit*6.2;ball.vy=-Math.abs(ball.vy);
+  }
+  if(ball.y-ball.r>H){lives--;liEl.textContent=lives;if(lives<=0){running=false;cancelAnimationFrame(raf);ovT.textContent='Game Over';ovS.textContent='Final Score: '+score;ov.classList.remove('hide');return;}resetBall();}
+  let left=0;
+  for(const b of bricks){if(!b.alive)continue;left++;if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){b.alive=false;ball.vy*=-1;score+=10;scEl.textContent=score;left--;}}
+  if(left===0){level++;lvEl.textContent=level;buildBricks();resetBall();}
+  ctx.fillStyle='#0a1020';ctx.fillRect(0,0,W,H);
+  for(const b of bricks){if(!b.alive)continue;ctx.fillStyle=b.color;ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,6);ctx.fill();}
+  ctx.fillStyle='#0f6fec';ctx.beginPath();ctx.roundRect(paddle.x,paddle.y,paddle.w,paddle.h,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();
+  raf=requestAnimationFrame(loop);
+}
+window.addEventListener('keydown',e=>{keys[e.key]=true;});window.addEventListener('keyup',e=>{keys[e.key]=false;});
+cv.addEventListener('pointermove',e=>{if(!paddle)return;paddle.x=Math.max(0,Math.min(W-paddle.w,e.clientX-paddle.w/2));});
+document.getElementById('btn').onclick=()=>start(true);
+ctx.fillStyle='#0a1020';ctx.fillRect(0,0,W,H);
+</script>
+</body>
+</html>

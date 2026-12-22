@@ -584,7 +584,7 @@ function buildSystemObject(req, cfg = {}, enabledLanguages = null) {
     const socialCfg = resolveSocialLinksConfig(sng);
     const isNewsfeedPublic = sng.newsfeed_public !== undefined
         ? Boolean(sng.newsfeed_public)
-        : !Boolean(cfg.showLandingPage);
+        : true;
     const defaultClickCost = currencyCode === 'USD' ? 0.05 : 5;
     const defaultViewCost = currencyCode === 'USD' ? 0.01 : 1;
     const resolvedClickCost = Number(sng.ads_cost_click) > 0 ? Number(sng.ads_cost_click) : defaultClickCost;
@@ -856,8 +856,8 @@ function buildSystemObject(req, cfg = {}, enabledLanguages = null) {
         dating_worldwide: true,
         dating_priority_message_price: 500,
         system_distance: 'km',
-        paid_blogs_enabled: true,
-        paid_blogs_cost: 0,
+        paid_blogs_enabled: Boolean(sng.paid_blogs_enabled),
+        paid_blogs_cost: Number(sng.paid_blogs_cost) > 0 ? Number(sng.paid_blogs_cost) : (currencyCode === 'USD' ? 2 : 500),
         email_verified_badge_enabled: true,
         support_center_enabled: true,
         developers_apps_enabled: true,

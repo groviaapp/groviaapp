@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Snake Neon — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:radial-gradient(circle at top,#132247,#070b14);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:520px;height:100%;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+  .top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .title{font-weight:800;font-size:clamp(18px,4vw,24px);letter-spacing:-0.02em}
+  .stats{display:flex;gap:6px;align-items:center}
+  .pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:4px 10px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+  .stage{position:relative;width:100%;flex:1;min-height:0;max-height:70vh;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+  canvas{width:100%;height:100%;max-width:100%;max-height:100%;background:#0a1020;border:1px solid rgba(15,111,236,.35);border-radius:14px;touch-action:none;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+  .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(7,11,20,.78);backdrop-filter:blur(4px);border-radius:14px;text-align:center;padding:16px}
+  .ov.hide{display:none}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer}
+  .dpad{display:none;gap:6px;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,42px)}
+  .dpad button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:10px;font-size:16px;font-weight:700}
+  @media (pointer:coarse),(max-width:640px){.dpad{display:grid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="title">Snake Neon</div>
+    <div class="stats">
+      <div class="pill">Score: <span id="score">0</span></div>
+      <div class="pill">Best: <span id="best">0</span></div>
+    </div>
+  </div>
+  <div class="stage">
+    <canvas id="c" width="480" height="480"></canvas>
+    <div class="ov" id="ov">
+      <h2 id="ovTitle" style="font-size:24px;font-weight:800">Snake Neon</h2>
+      <p id="ovSub" style="font-size:13px;color:#94a3b8">Eat glowing orbs &amp; grow longer!</p>
+      <button class="btn" id="startBtn">Play Now</button>
+    </div>
+  </div>
+  <div class="dpad">
+    <div></div><button data-d="up">▲</button><div></div>
+    <button data-d="left">◀</button><button data-d="down">▼</button><button data-d="right">▶</button>
+  </div>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),ov=document.getElementById('ov'),ovT=document.getElementById('ovTitle'),ovS=document.getElementById('ovSub'),scEl=document.getElementById('score'),bsEl=document.getElementById('best');
+const N=20,SZ=cv.width/N;
+let snake,dir,nextDir,food,score,best=Number(localStorage.getItem('grv_snake_best')||0),timer=null,running=false;
+bsEl.textContent=best;
+function spawnFood(){do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};}while(snake.some(s=>s.x===food.x&&s.y===food.y));}
+function start(){snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};nextDir={x:1,y:0};score=0;scEl.textContent=0;spawnFood();ov.classList.add('hide');running=true;clearInterval(timer);timer=setInterval(tick,115);draw();}
+function tick(){
+  dir=nextDir;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some(s=>s.x===head.x&&s.y===head.y)){running=false;clearInterval(timer);ovT.textContent='Game Over';ovS.textContent='Score: '+score+' · Best: '+best;ov.classList.remove('hide');return;}
+  snake.unshift(head);
+  if(head.x===food.x&&head.y===food.y){score+=10;scEl.textContent=score;if(score>best){best=score;bsEl.textContent=best;localStorage.setItem('grv_snake_best',best);}spawnFood();if(score%50===0){clearInterval(timer);timer=setInterval(tick,Math.max(60,115-Math.floor(score/50)*10));}}
+  else snake.pop();
+  draw();
+}
+function draw(){
+  ctx.fillStyle='#0a1020';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.strokeStyle='rgba(255,255,255,.04)';for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*SZ,0);ctx.lineTo(i*SZ,cv.height);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*SZ);ctx.lineTo(cv.width,i*SZ);ctx.stroke();}
+  ctx.fillStyle='#ff442a';ctx.beginPath();ctx.arc((food.x+.5)*SZ,(food.y+.5)*SZ,SZ*.38,0,Math.PI*2);ctx.fill();
+  snake.forEach((s,i)=>{ctx.fillStyle=i===0?'#38bdf8':'#0f6fec';ctx.beginPath();ctx.roundRect(s.x*SZ+1.5,s.y*SZ+1.5,SZ-3,SZ-3,5);ctx.fill();});
+}
+function setDir(name){if(!running)return;const map={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};const d=map[name];if(d&&(d.x!==-dir.x||d.y!==-dir.y))nextDir=d;}
+window.addEventListener('keydown',e=>{const m={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};if(m[e.key]){e.preventDefault();setDir(m[e.key]);}});
+document.querySelectorAll('.dpad button').forEach(b=>b.addEventListener('click',()=>setDir(b.dataset.d)));
+let sx=0,sy=0;cv.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+cv.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;if(Math.abs(dx)>Math.abs(dy))setDir(dx>0?'right':'left');else setDir(dy>0?'down':'up');},{passive:true});
+document.getElementById('startBtn').onclick=start;
+draw();
+</script>
+</body>
+</html>

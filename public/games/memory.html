@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Memory Match — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(150deg,#0b1120,#1a1f4b);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:460px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  h1{font-size:clamp(20px,5vw,26px);font-weight:800}
+  .stats{display:flex;gap:6px;font-size:12px;font-weight:700}
+  .pill{background:rgba(255,255,255,.08);padding:5px 10px;border-radius:10px;font-variant-numeric:tabular-nums}
+  .grid{width:100%;max-width:360px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .card{aspect-ratio:1/1;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:#1e293b;font-size:clamp(24px,7vw,34px);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .16s,background .2s}
+  .card.open{background:#0f6fec;transform:scale(1.03)}
+  .card.done{background:#10b981;border-color:#34d399;cursor:default}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:10px;padding:9px 20px;font-size:13px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Memory Match</h1>
+    <div class="stats">
+      <div class="pill">Moves: <span id="mv">0</span></div>
+      <div class="pill"><span id="tm">0</span>s</div>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div id="msg" style="font-size:13px;color:#34d399;font-weight:700;min-height:18px"></div>
+  <button class="btn" id="rst">Restart</button>
+</div>
+<script>
+const ICONS=['🚀','🎧','⚽','🔥','🎯','🌟','🎮','💎'];
+const g=document.getElementById('grid'),mvEl=document.getElementById('mv'),tmEl=document.getElementById('tm'),msg=document.getElementById('msg');
+let deck=[],open=[],matched=0,moves=0,sec=0,lock=false,timer=null;
+function start(){
+  deck=[...ICONS,...ICONS].sort(()=>Math.random()-.5);open=[];matched=0;moves=0;sec=0;lock=false;
+  mvEl.textContent=0;tmEl.textContent=0;msg.textContent='';clearInterval(timer);
+  timer=setInterval(()=>{sec++;tmEl.textContent=sec;},1000);
+  g.innerHTML='';
+  deck.forEach((em,idx)=>{const c=document.createElement('button');c.className='card';c.textContent='?';c.dataset.i=idx;c.onclick=()=>flip(c,em);g.appendChild(c);});
+}
+function flip(c,em){
+  if(lock||c.classList.contains('open')||c.classList.contains('done'))return;
+  c.classList.add('open');c.textContent=em;open.push({c,em});
+  if(open.length===2){
+    moves++;mvEl.textContent=moves;lock=true;
+    const[a,b]=open;
+    if(a.em===b.em){a.c.classList.add('done');b.c.classList.add('done');open=[];lock=false;matched+=2;if(matched===deck.length){clearInterval(timer);msg.textContent='Cleared in '+moves+' moves & '+sec+'s!';}}
+    else setTimeout(()=>{a.c.classList.remove('open');b.c.classList.remove('open');a.c.textContent='?';b.c.textContent='?';open=[];lock=false;},620);
+  }
+}
+document.getElementById('rst').onclick=start;
+start();
+</script>
+</body>
+</html>

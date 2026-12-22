@@ -626,96 +626,107 @@ async function seedSngineDefaults(founderUser, demoUsers = []) {
         ).catch(() => {});
     }
 
-    // Note: Sngine PHP 5.1 install.php ships games_genres only (zero pre-seeded games).
-    // Admins can add games anytime from AdminCP -> Games -> Add New Game.
+    // Self-hosted responsive HTML5 games (zero external iframe blocking; mobile touch + desktop controls)
+    const GROVIA_HTML5_GAMES = [
+        {
+            title: '2048 Classic',
+            slug: '2048-classic',
+            description: 'Slide and merge matching numbered tiles to reach 2048. Swipe on mobile or use Arrow / WASD keys on desktop. Tracks your best score automatically.',
+            source: '/games/2048.html',
+            thumbnail: '/images/games/2048.svg',
+            genres: ['Puzzle', 'Strategy'],
+        },
+        {
+            title: 'Snake Neon',
+            slug: 'snake-neon',
+            description: 'Fast-paced neon arcade snake with speed scaling, swipe and on-screen D-pad controls for mobile, and Arrow / WASD keys for desktop.',
+            source: '/games/snake.html',
+            thumbnail: '/images/games/snake.svg',
+            genres: ['Arcade', 'Action'],
+        },
+        {
+            title: 'Flappy Sky',
+            slug: 'flappy-sky',
+            description: 'Tap, click, or press Space to guide your flyer through endless sky pipes and beat your personal best.',
+            source: '/games/flappy.html',
+            thumbnail: '/images/games/flappy.svg',
+            genres: ['Arcade', 'Casual'],
+        },
+        {
+            title: 'Brick Breaker',
+            slug: 'brick-breaker',
+            description: 'Smash colorful neon brick walls across escalating levels. Drag on mobile or use mouse / Arrow keys on desktop.',
+            source: '/games/breakout.html',
+            thumbnail: '/images/games/breakout.svg',
+            genres: ['Arcade', 'Action'],
+        },
+        {
+            title: 'Tic-Tac-Toe AI',
+            slug: 'tic-tac-toe-ai',
+            description: 'Challenge a smart AI opponent or play locally with a friend in classic 2-player pass-and-play mode.',
+            source: '/games/tictactoe.html',
+            thumbnail: '/images/games/tictactoe.svg',
+            genres: ['Board', 'Strategy'],
+        },
+        {
+            title: 'Memory Match',
+            slug: 'memory-match',
+            description: 'Test your focus and speed by flipping and matching all pairs in the fewest moves and shortest time.',
+            source: '/games/memory.html',
+            thumbnail: '/images/games/memory.svg',
+            genres: ['Puzzle', 'Casual'],
+        },
+        {
+            title: 'Word Scramble',
+            slug: 'word-scramble',
+            description: 'Unscramble career, campus, tech, finance, and African city words to build your streak and sharpen vocabulary.',
+            source: '/games/wordscramble.html',
+            thumbnail: '/images/games/wordscramble.svg',
+            genres: ['Word', 'Education', 'Trivia'],
+        },
+        {
+            title: 'Quick Math Rush',
+            slug: 'quick-math-rush',
+            description: 'Beat the 60-second clock in a fast mental arithmetic sprint designed for students and sharp professionals.',
+            source: '/games/mathrush.html',
+            thumbnail: '/images/games/mathrush.svg',
+            genres: ['Education', 'Logic'],
+        },
+        {
+            title: 'Minesweeper Pro',
+            slug: 'minesweeper-pro',
+            description: 'Classic logic puzzle with mobile Flag Mode toggle and desktop right-click support. Clear every safe tile.',
+            source: '/games/minesweeper.html',
+            thumbnail: '/images/games/minesweeper.svg',
+            genres: ['Logic', 'Strategy', 'Puzzle'],
+        },
+        {
+            title: 'Typing Speed Pro',
+            slug: 'typing-speed-pro',
+            description: 'Practice career and productivity sentences while tracking live WPM, accuracy percentage, and your best score.',
+            source: '/games/typing.html',
+            thumbnail: '/images/games/typing.svg',
+            genres: ['Education', 'Productivity'],
+        },
+    ];
+    for (const g of GROVIA_HTML5_GAMES) {
+        await Game.updateOne(
+            { slug: g.slug },
+            { $setOnInsert: g },
+            { upsert: true }
+        ).catch(() => {});
+    }
 
-    if (await Movie.countDocuments() === 0) {
-        await Movie.insertMany([
-            {
-                title: 'Building Africa’s Tech Future (Documentary)',
-                slug: 'building-africas-tech-future',
-                description: 'An inside look at student engineers, founders, and designers building resilient digital infrastructure across Lagos, Nairobi, and Accra.',
-                source: 'https://www.youtube.com/embed/aqz-KE-bpKQ',
-                sourceType: 'youtube',
-                poster: '/images/events/02.jpg',
-                cover: '/images/post/16by9/big/01.jpg',
-                genres: ['Documentary', 'Tech & Innovation'],
-                stars: 'Lagos Builders Collective, Nairobi Founders',
-                releaseYear: 2026,
-                duration: 112,
-                views: 1318,
-            },
-            {
-                title: 'Big Buck Bunny (Open Cinema HD)',
-                slug: 'big-buck-bunny',
-                description: 'Beloved open-source animated comedy short film from the Blender Foundation, playable natively inside Grovia Cinema.',
-                source: 'https://www.youtube.com/embed/YE7VzlLtp-4',
-                sourceType: 'youtube',
-                poster: '/images/events/03.jpg',
-                cover: '/images/post/16by9/big/02.jpg',
-                genres: ['Comedy', 'Animation'],
-                stars: 'Blender Studio',
-                releaseYear: 2025,
-                duration: 98,
-                views: 2540,
-            },
-            {
-                title: 'Sintel — Fantasy Short Film',
-                slug: 'sintel-fantasy-short',
-                description: 'An acclaimed independent fantasy adventure short exploring loyalty, resilience, and courage.',
-                source: 'https://www.youtube.com/embed/eRsGyueVLvQ',
-                sourceType: 'youtube',
-                poster: '/images/events/04.jpg',
-                cover: '/images/post/16by9/big/03.jpg',
-                genres: ['Drama', 'Action', 'Fantasy'],
-                stars: 'Halina Reijn, Thom Hoffman',
-                releaseYear: 2025,
-                duration: 105,
-                views: 1812,
-            },
-            {
-                title: 'Tears of Steel — Sci-Fi Showcase',
-                slug: 'tears-of-steel',
-                description: 'Live-action and VFX sci-fi short set in a futuristic metropolis where young engineers race to save humanity.',
-                source: 'https://www.youtube.com/embed/R6MlUcmOul8',
-                sourceType: 'youtube',
-                poster: '/images/post/3by2/02.jpg',
-                cover: '/images/post/3by2/01.jpg',
-                genres: ['Sci-Fi', 'Action'],
-                stars: 'Derek de Lint, Sergio Hasselbaink',
-                releaseYear: 2025,
-                duration: 118,
-                views: 989,
-            },
-            {
-                title: 'Cosmos Laundromat — First Cycle',
-                slug: 'cosmos-laundromat',
-                description: 'On a desolate island, an imaginative journey sparks a whimsical adventure across alternate worlds.',
-                source: 'https://www.youtube.com/embed/Y-rmzh0PI3c',
-                sourceType: 'youtube',
-                poster: '/images/events/01.jpg',
-                cover: '/images/post/3by2/02.jpg',
-                genres: ['Adventure', 'Comedy', 'Sci-Fi'],
-                stars: 'Pierre Bokma, Reinout Scholten van Aschat',
-                releaseYear: 2024,
-                duration: 94,
-                views: 1120,
-            },
-            {
-                title: 'Spring — Animated Fantasy',
-                slug: 'spring-animated-fantasy',
-                description: 'The poetic story of a shepherd girl and her loyal companion confronting ancient spirits to bring back the change of seasons.',
-                source: 'https://www.youtube.com/embed/WhWc3b3KhnY',
-                sourceType: 'youtube',
-                poster: '/images/post/3by2/01.jpg',
-                cover: '/images/events/01.jpg',
-                genres: ['Fantasy', 'Animation', 'Drama'],
-                stars: 'Blender Open Movies',
-                releaseYear: 2026,
-                duration: 87,
-                views: 1640,
-            },
-        ]);
+    // One-time cleanup: remove all legacy seeded movies so AdminCP -> Movies -> AI Populate can curate fresh YouTube movies
+    const { PlatformConfig } = require('../models');
+    const globalCfg = await PlatformConfig.findOne({ key: 'global' }).lean().catch(() => null);
+    if (!globalCfg?.sngineOptions?.legacy_movies_cleared_v1) {
+        await Movie.deleteMany({}).catch(() => {});
+        await PlatformConfig.updateOne(
+            { key: 'global' },
+            { $set: { 'sngineOptions.legacy_movies_cleared_v1': true } },
+            { upsert: true }
+        ).catch(() => {});
     }
 
     if (authorId && demoUsers.length && await DatingProfile.countDocuments() === 0) {

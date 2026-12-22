@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Word Scramble — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#0b1120,#1e293b);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:460px;padding:16px;display:flex;flex-direction:column;gap:14px;text-align:center}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+  .pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:6px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
+  .card{background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:22px 16px;display:flex;flex-direction:column;gap:14px}
+  .cat{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#38bdf8;font-weight:800}
+  .word{font-size:clamp(26px,7vw,38px);font-weight:900;letter-spacing:.22em;color:#fff;word-break:break-word}
+  .hint{font-size:13px;color:#94a3b8;min-height:18px}
+  input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:16px;font-weight:700;text-align:center;text-transform:uppercase;outline:none}
+  input:focus{border-color:#0f6fec}
+  .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer}
+  .btn.alt{background:rgba(255,255,255,.1);color:#e2e8f0}
+  .msg{min-height:20px;font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="pill">Score: <span id="sc">0</span></div>
+    <div class="pill">Streak: <span id="st">0</span>🔥</div>
+    <div class="pill">Best: <span id="bs">0</span></div>
+  </div>
+  <div class="card">
+    <div class="cat" id="cat">CATEGORY</div>
+    <div class="word" id="word">-----</div>
+    <div class="hint" id="hint"></div>
+    <input id="inp" placeholder="TYPE ANSWER" autocomplete="off" autocapitalize="characters">
+    <div class="msg" id="msg"></div>
+    <div class="btns">
+      <button class="btn" id="chk">Submit</button>
+      <button class="btn alt" id="hnt">Hint</button>
+      <button class="btn alt" id="skp">Skip</button>
+    </div>
+  </div>
+</div>
+<script>
+const WORDS=[
+  ['CAREER','RESUME','Your work history document'],['CAREER','MENTOR','Experienced guide for growth'],['CAREER','STARTUP','Early stage innovative company'],['TECH','PYTHON','Popular coding language'],
+  ['TECH','CLOUD','Remote servers on the internet'],['TECH','DESIGN','Crafting user experience'],['FINANCE','BUDGET','Plan for income and expenses'],['FINANCE','SAVINGS','Money kept for future goals'],
+  ['CAMPUS','THESIS','Major research paper'],['CAMPUS','LECTURE','Class talk by a professor'],['CAMPUS','LIBRARY','Quiet place to study books'],['AFRICA','LAGOS','Bustling Nigerian tech hub'],
+  ['AFRICA','NAIROBI','Silicon Savannah capital'],['AFRICA','ACCRA','Vibrant coastal capital of Ghana'],['SKILLS','FOCUS','Deep uninterrupted attention'],['SKILLS','HABIT','Daily repeated routine']
+];
+let cur,sc=0,st=0,bs=Number(localStorage.getItem('grv_scramble_best')||0);
+const scEl=document.getElementById('sc'),stEl=document.getElementById('st'),bsEl=document.getElementById('bs'),catEl=document.getElementById('cat'),wEl=document.getElementById('word'),hEl=document.getElementById('hint'),mEl=document.getElementById('msg'),inp=document.getElementById('inp');
+bsEl.textContent=bs;
+function scramble(s){let a=s.split('');for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}const out=a.join('');return out===s?scramble(s):out;}
+function next(){cur=WORDS[Math.floor(Math.random()*WORDS.length)];catEl.textContent=cur[0];wEl.textContent=scramble(cur[1]);hEl.textContent='';mEl.textContent='';inp.value='';inp.focus();}
+function check(){
+  const val=inp.value.trim().toUpperCase();if(!val)return;
+  if(val===cur[1]){sc+=10+st*2;st++;if(sc>bs){bs=sc;localStorage.setItem('grv_scramble_best',bs);}scEl.textContent=sc;stEl.textContent=st;bsEl.textContent=bs;mEl.style.color='#34d399';mEl.textContent='Correct! +10';setTimeout(next,700);}
+  else{st=0;stEl.textContent=0;mEl.style.color='#f87171';mEl.textContent='Try again!';}
+}
+document.getElementById('chk').onclick=check;
+document.getElementById('hnt').onclick=()=>{hEl.textContent='Hint: '+cur[2];};
+document.getElementById('skp').onclick=()=>{st=0;stEl.textContent=0;next();};
+inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+next();
+</script>
+</body>
+</html>

@@ -56,6 +56,53 @@
       </article>
     </div>
 
+    <!-- AI Movie Populator from YouTube -->
+    <section class="card min-w-0 border border-primary/25 bg-base-100 p-5 shadow-none">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary"><span class="icon-[tabler--sparkles] size-4" aria-hidden="true"></span></span>
+          <div>
+            <h2 class="text-sm font-semibold">Populate Movies with AI (YouTube)</h2>
+            <p class="text-xs text-base-content/60">Automatically discover &amp; add engaging YouTube movies by genre with real thumbnails.</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline btn-error btn-xs js_ajax-forms-btn" onclick="if(confirm('Remove all movies from the library?')){fetch('/includes/ajax/admin/movies.php?do=clear_all',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'secret='+encodeURIComponent(window.secret||'')}).then(()=>location.reload());}">
+          <span class="icon-[tabler--trash] size-3.5" aria-hidden="true"></span>Clear All Movies
+        </button>
+      </div>
+      <form class="js_ajax-forms grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end" data-url="admin/movies.php?do=ai_populate">
+        <div class="sm:col-span-3">
+          <label class="label-text mb-1 block text-xs" for="ai-movie-genre">Genre</label>
+          <select class="select w-full select-sm" name="genre" id="ai-movie-genre">
+            <option value="Action">Action</option>
+            <option value="Comedy">Comedy</option>
+            <option value="Drama">Drama</option>
+            <option value="Sci-Fi">Sci-Fi</option>
+            <option value="Documentary">Documentary</option>
+            <option value="Animation">Animation</option>
+            <option value="Thriller">Thriller</option>
+            <option value="Romance">Romance</option>
+            <option value="Adventure">Adventure</option>
+            <option value="Horror">Horror</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="label-text mb-1 block text-xs" for="ai-movie-count">Count</label>
+          <input type="number" class="input w-full input-sm" name="count" id="ai-movie-count" min="1" max="10" value="5">
+        </div>
+        <div class="sm:col-span-5">
+          <label class="label-text mb-1 block text-xs" for="ai-movie-theme">Optional Theme / Vibe</label>
+          <input type="text" class="input w-full input-sm" name="theme" id="ai-movie-theme" placeholder="e.g. Nollywood classics, African tech docs, family animation">
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" class="btn btn-primary btn-sm w-full">
+            <span class="icon-[tabler--sparkles] size-4" aria-hidden="true"></span>Populate
+          </button>
+        </div>
+        <div class="alert alert-soft alert-error alert-danger hidden sm:col-span-12"></div>
+      </form>
+    </section>
+
     <% if (L.rows) { %>
       <section class="card admin-list-table-card min-w-0 overflow-visible border border-base-300 bg-base-100 shadow-none js_admin-bulk" aria-label="<%- (__("Movies")) ?? '' %>" data-handle="movies">
         <%- _inc("__admin.bulk_actions.tpl", { "_handle": ("movies") }) %>

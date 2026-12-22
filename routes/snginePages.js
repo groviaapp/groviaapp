@@ -204,10 +204,7 @@ async function renderNewsfeedView(req, res, next, viewName = '') {
         const previewLanding = req.query && typeof req.query.landing === 'string' && validLandings.includes(req.query.landing.toLowerCase())
             ? req.query.landing.toLowerCase()
             : '';
-        const shouldShowLanding = Boolean(
-            (!viewName && req.path === '/')
-            && (previewLanding || (!req.user && (cfg.showLandingPage || cfg.sngineOptions?.newsfeed_public === false)))
-        );
+        const shouldShowLanding = Boolean(!viewName && req.path === '/' && previewLanding);
         if (shouldShowLanding) {
             const landingSlug = previewLanding || (validLandings.includes(String(cfg.sngineOptions?.landing || '').toLowerCase()) ? String(cfg.sngineOptions.landing).toLowerCase() : 'nova');
             const { countries, genders } = await loadCountriesAndGenders();
@@ -2509,6 +2506,8 @@ router.get(['/dating', '/dating/:view'], requireAuth, async (req, res, next) => 
 
 async function renderBlogsPage(req, res, next, forcedView = '') {
     try {
+        // Non-blocking zero-extra-cron AI blog slot trigger (max 8x/day WAT, safe for Vercel Hobby tier)
+        try { require('../services/autoBlogService').triggerAutoBlogIfDue(); } catch {}
         const [{ countries }, blogCats] = await Promise.all([
             loadCountriesAndGenders(),
             loadDomainCategories('blogs'),

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Typing Speed Pro — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(150deg,#09111f,#16203a);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:560px;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;gap:6px;flex-wrap:wrap}
+  .pill{background:rgba(255,255,255,.08);padding:6px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
+  .quote{background:rgba(15,23,42,.86);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px;font-size:clamp(15px,3.2vw,18px);line-height:1.65;color:#94a3b8}
+  .quote span.ok{color:#34d399}.quote span.bad{color:#f87171;text-decoration:underline}
+  textarea{width:100%;height:96px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;padding:12px;font-size:15px;font-family:inherit;outline:none;resize:none}
+  textarea:focus{border-color:#0f6fec}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;align-self:flex-start}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="pill">WPM: <span id="wpm">0</span></div>
+    <div class="pill">Accuracy: <span id="acc">100</span>%</div>
+    <div class="pill">Best: <span id="bs">0</span> WPM</div>
+  </div>
+  <div class="quote" id="quote"></div>
+  <textarea id="inp" placeholder="Start typing the sentence above..."></textarea>
+  <button class="btn" id="rst">Next Prompt</button>
+</div>
+<script>
+const PROMPTS=[
+  "Consistency beats talent when you show up daily to build your skills and ship meaningful work.",
+  "Strong communication and clear writing open doors for remote opportunities across the globe.",
+  "Start small, measure real progress, save consistently, and keep learning from curious peers.",
+  "Great product design makes complex problems feel calm, simple, and effortless for everyone."
+];
+const qEl=document.getElementById('quote'),inp=document.getElementById('inp'),wEl=document.getElementById('wpm'),aEl=document.getElementById('acc'),bEl=document.getElementById('bs');
+let target='',startAt=0,best=Number(localStorage.getItem('grv_typing_best')||0);
+bEl.textContent=best;
+function load(){target=PROMPTS[Math.floor(Math.random()*PROMPTS.length)];startAt=0;inp.value='';wEl.textContent=0;aEl.textContent=100;render('');inp.focus();}
+function render(typed){
+  qEl.innerHTML=target.split('').map((ch,i)=>{if(i>=typed.length)return ch;return `<span class="${typed[i]===ch?'ok':'bad'}">${ch}</span>`;}).join('');
+}
+inp.addEventListener('input',()=>{
+  const v=inp.value;if(!startAt&&v.length>0)startAt=Date.now();
+  render(v);
+  let correct=0;for(let i=0;i<v.length;i++)if(v[i]===target[i])correct++;
+  const acc=v.length?Math.round((correct/v.length)*100):100;aEl.textContent=acc;
+  const mins=Math.max(0.02,(Date.now()-startAt)/60000);
+  const wpm=Math.round((v.trim().split(/\s+/).filter(Boolean).length)/mins);
+  wEl.textContent=wpm;
+  if(v===target&&wpm>best){best=wpm;bEl.textContent=best;localStorage.setItem('grv_typing_best',best);}
+});
+document.getElementById('rst').onclick=load;
+load();
+</script>
+</body>
+</html>

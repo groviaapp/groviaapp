@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tic-Tac-Toe AI — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#0b1120,#162447);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:420px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:12px}
+  h1{font-size:clamp(22px,5vw,28px);font-weight:800;letter-spacing:-0.02em}
+  .modes{display:flex;gap:6px;background:rgba(255,255,255,.07);padding:4px;border-radius:12px}
+  .modes button{background:transparent;color:#cbd5e1;border:0;border-radius:9px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer}
+  .modes button.active{background:#0f6fec;color:#fff}
+  .status{font-size:14px;font-weight:700;color:#e2e8f0;min-height:20px}
+  .board{width:min(82vw,310px);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10px}
+  .cell{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;font-size:clamp(36px,11vw,54px);font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .1s,background .15s}
+  .cell:active{transform:scale(.95)}.cell.X{color:#38bdf8}.cell.O{color:#ff442a}.cell.win{background:rgba(16,185,129,.22);border-color:#10b981}
+  .scores{display:flex;gap:10px;font-size:12px;font-weight:700}
+  .pill{background:rgba(255,255,255,.08);padding:5px 12px;border-radius:999px}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:10px;padding:9px 20px;font-size:13px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tic-Tac-Toe</h1>
+  <div class="modes">
+    <button id="mAI" class="active">vs Smart AI</button>
+    <button id="m2P">2 Players</button>
+  </div>
+  <div class="status" id="st">Your turn (X)</div>
+  <div class="board" id="board"></div>
+  <div class="scores">
+    <div class="pill" style="color:#38bdf8">X: <span id="sx">0</span></div>
+    <div class="pill">Draw: <span id="sd">0</span></div>
+    <div class="pill" style="color:#ff442a">O: <span id="so">0</span></div>
+  </div>
+  <button class="btn" id="rst">New Round</button>
+</div>
+<script>
+const WINS=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const bd=document.getElementById('board'),st=document.getElementById('st');
+let cells=Array(9).fill(''),turn='X',over=false,vsAI=true,winLine=[],sc={X:0,O:0,D:0};
+function check(b){for(const w of WINS){const[a,c,d]=w;if(b[a]&&b[a]===b[c]&&b[a]===b[d])return {who:b[a],line:w};}return b.includes('')?null:{who:'D',line:[]};}
+function bestMove(){
+  const empty=cells.map((v,i)=>v?null:i).filter(v=>v!==null);
+  for(const i of empty){cells[i]='O';if(check(cells)?.who==='O'){cells[i]='';return i;}cells[i]='';}
+  for(const i of empty){cells[i]='X';if(check(cells)?.who==='X'){cells[i]='';return i;}cells[i]='';}
+  if(cells[4]==='')return 4;
+  return empty[Math.floor(Math.random()*empty.length)];
+}
+function play(i){
+  if(over||cells[i])return;
+  cells[i]=turn;
+  const r=check(cells);
+  if(r){over=true;winLine=r.line;sc[r.who]++;document.getElementById('sx').textContent=sc.X;document.getElementById('so').textContent=sc.O;document.getElementById('sd').textContent=sc.D;st.textContent=r.who==='D'?'It is a Draw!':r.who+' Wins!';render();return;}
+  turn=turn==='X'?'O':'X';st.textContent=vsAI&&turn==='O'?'AI thinking...':turn+"'s turn";render();
+  if(vsAI&&turn==='O'){setTimeout(()=>{const m=bestMove();if(m!==undefined)play(m);},280);}
+}
+function render(){bd.innerHTML='';cells.forEach((v,i)=>{const d=document.createElement('button');d.className='cell'+(v?' '+v:'')+(winLine.includes(i)?' win':'');d.textContent=v;d.onclick=()=>play(i);bd.appendChild(d);});}
+function reset(){cells=Array(9).fill('');turn='X';over=false;winLine=[];st.textContent='Your turn (X)';render();}
+document.getElementById('rst').onclick=reset;
+document.getElementById('mAI').onclick=e=>{vsAI=true;e.target.classList.add('active');document.getElementById('m2P').classList.remove('active');reset();};
+document.getElementById('m2P').onclick=e=>{vsAI=false;e.target.classList.add('active');document.getElementById('mAI').classList.remove('active');reset();};
+reset();
+</script>
+</body>
+</html>

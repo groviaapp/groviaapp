@@ -954,6 +954,78 @@ async function handleAdminAjax(req, res) {
             }
 
             case 'movies': {
+                if (doAction === 'ai_populate') {
+                    const { generateTextWithProvider, getProviderConfig, cleanAiHyphens } = require('../../services/aiProviders');
+                    const sng = req.platformConfig?.sngineOptions || {};
+                    const providerId = String(sng.ai_blogs_provider || sng.ai_posts_provider || 'gemini').toLowerCase();
+                    const cfgProv = getProviderConfig(sng, providerId);
+                    if (!cfgProv || !cfgProv.apiKey) {
+                        return res.json({ error: true, message: `Please configure an API key for "${providerId}" in AdminCP → AI Settings first.` });
+                    }
+                    const genre = String(req.body.genre || 'Action').trim() || 'Action';
+                    const count = Math.max(1, Math.min(10, Number(req.body.count || 5)));
+                    const theme = String(req.body.theme || '').trim();
+                    const prompt = [
+                        `Suggest exactly ${count} real, engaging, publicly watchable movies, full-length films, acclaimed documentaries, or classic open movies on YouTube.`,
+                        `Primary genre: ${genre}.`,
+                        theme ? `Extra focus / vibe: ${theme}.` : '',
+                        `Every entry MUST have a real, well-known YouTube video URL (https://www.youtube.com/watch?v=VIDEO_ID).`,
+                        `Respond strictly as a JSON array inside {"title":"movies","content":"<JSON array>"} where each item has keys: title, description (2 engaging sentences, no hyphens or em dashes), youtube_url, release_year (number), duration_minutes (number), stars (string), genres (array of strings).`,
+                    ].filter(Boolean).join(' ');
+                    const aiRes = await generateTextWithProvider({ sng, providerId, prompt, maxWords: Math.max(400, count * 140), isBlog: true });
+                    let items = [];
+                    const rawCandidate = String(aiRes.generated_text || '').trim();
+                    try {
+                        const jsonMatch = rawCandidate.match(/\[[\s\S]*\]/);
+                        items = JSON.parse(jsonMatch ? jsonMatch[0] : rawCandidate);
+                    } catch {
+                        items = [];
+                    }
+                    if (!Array.isArray(items) || items.length === 0) {
+                        return res.json({ error: true, message: 'AI did not return a valid movie list. Please try again with a different prompt.' });
+                    }
+                    const extractYtId = (url) => {
+                        const s = String(url || '').trim();
+                        const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                        return m ? m[1] : '';
+                    };
+                    let added = 0;
+                    for (const it of items.slice(0, count)) {
+                        const ytId = extractYtId(it.youtube_url || it.source || it.url);
+                        if (!ytId) continue;
+                        const embedUrl = `https://www.youtube.com/embed/${ytId}`;
+                        const exists = await Movie.exists({ source: embedUrl });
+                        if (exists) continue;
+                        const mTitle = cleanAiHyphens(String(it.title || '').trim());
+                        if (!mTitle) continue;
+                        const mGenres = Array.isArray(it.genres) && it.genres.length ? it.genres.map((g) => String(g).trim()).filter(Boolean) : [genre];
+                        await Movie.create({
+                            title: mTitle,
+                            slug: mTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `movie-${ytId}`,
+                            description: cleanAiHyphens(String(it.description || '').trim()),
+                            source: embedUrl,
+                            sourceType: 'youtube',
+                            poster: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
+                            cover: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
+                            stars: cleanAiHyphens(String(it.stars || '').trim()),
+                            releaseYear: Number(it.release_year || new Date().getFullYear()),
+                            duration: Math.max(10, Math.round(Number(it.duration_minutes || it.duration || 90))),
+                            genres: mGenres,
+                            isPaid: false,
+                            price: 0,
+                            views: 0,
+                        });
+                        added += 1;
+                    }
+                    if (added === 0) {
+                        return res.json({ error: true, message: 'No new unique YouTube movies could be added from the AI response. Try a different genre or theme.' });
+                    }
+                    return res.json({ callback: 'window.location.reload();', message: `Added ${added} new movie${added === 1 ? '' : 's'} from YouTube!` });
+                }
+                if (doAction === 'clear_all') {
+                    await Movie.deleteMany({});
+                    return res.json({ callback: 'window.location.reload();' });
+                }
                 if (doAction === 'add_genre' || doAction === 'edit_genre') {
                     const name = String(req.body.genre_name || '').trim();
                     if (!name) return res.json({ error: true, message: 'Genre name is required.' });

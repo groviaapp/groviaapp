@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Quick Math Rush — Grovia Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(145deg,#071326,#0f2942);color:#f8fafc;display:flex;align-items:center;justify-content:center}
+  .wrap{width:100%;max-width:440px;padding:16px;display:flex;flex-direction:column;gap:14px;text-align:center}
+  .top{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+  .pill{background:rgba(255,255,255,.08);padding:6px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
+  .box{background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:24px 16px;display:flex;flex-direction:column;gap:16px}
+  .eq{font-size:clamp(32px,9vw,48px);font-weight:900;letter-spacing:.04em}
+  .opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .opt{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:14px;padding:16px;font-size:22px;font-weight:800;cursor:pointer;transition:transform .1s,background .15s}
+  .opt:active{transform:scale(.96)}.opt.ok{background:#10b981;border-color:#34d399}.opt.bad{background:#ef4444;border-color:#f87171}
+  .btn{background:#0f6fec;color:#fff;border:0;border-radius:12px;padding:12px 24px;font-size:14px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="pill">⏱ <span id="tm">60</span>s</div>
+    <div class="pill">Score: <span id="sc">0</span></div>
+    <div class="pill">Best: <span id="bs">0</span></div>
+  </div>
+  <div class="box" id="game">
+    <div class="eq" id="eq">Ready?</div>
+    <div class="opts" id="opts"></div>
+    <button class="btn" id="startBtn">Start 60s Sprint</button>
+  </div>
+</div>
+<script>
+const tmEl=document.getElementById('tm'),scEl=document.getElementById('sc'),bsEl=document.getElementById('bs'),eqEl=document.getElementById('eq'),optsEl=document.getElementById('opts'),startBtn=document.getElementById('startBtn');
+let sc=0,t=60,ans=0,timer=null,active=false,bs=Number(localStorage.getItem('grv_math_best')||0);
+bsEl.textContent=bs;
+function nextQ(){
+  const ops=['+','-','×'];const op=ops[Math.floor(Math.random()*ops.length)];
+  let a,b;if(op==='×'){a=Math.floor(Math.random()*11)+2;b=Math.floor(Math.random()*11)+2;ans=a*b;}
+  else if(op==='-'){a=Math.floor(Math.random()*40)+15;b=Math.floor(Math.random()*a)+1;ans=a-b;}
+  else{a=Math.floor(Math.random()*35)+5;b=Math.floor(Math.random()*35)+5;ans=a+b;}
+  eqEl.textContent=`${a} ${op} ${b}`;
+  const set=new Set([ans]);while(set.size<4){const delta=(Math.floor(Math.random()*9)+1)*(Math.random()>.5?1:-1);const v=ans+delta;if(v>=0)set.add(v);}
+  const arr=[...set].sort(()=>Math.random()-.5);
+  optsEl.innerHTML='';
+  arr.forEach(v=>{const btn=document.createElement('button');btn.className='opt';btn.textContent=v;btn.onclick=()=>{
+    if(!active)return;
+    if(v===ans){btn.classList.add('ok');sc+=10;scEl.textContent=sc;if(sc>bs){bs=sc;bsEl.textContent=bs;localStorage.setItem('grv_math_best',bs);}setTimeout(nextQ,120);}
+    else{btn.classList.add('bad');t=Math.max(0,t-3);tmEl.textContent=t;}
+  };optsEl.appendChild(btn);});
+}
+function start(){
+  sc=0;t=60;active=true;scEl.textContent=0;tmEl.textContent=60;startBtn.style.display='none';nextQ();clearInterval(timer);
+  timer=setInterval(()=>{t--;tmEl.textContent=t;if(t<=0){active=false;clearInterval(timer);eqEl.textContent='Score: '+sc;optsEl.innerHTML='';startBtn.textContent='Play Again';startBtn.style.display='inline-block';}},1000);
+}
+startBtn.onclick=start;
+</script>
+</body>
+</html>

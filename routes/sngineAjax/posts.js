@@ -1669,6 +1669,10 @@ async function handlePostsAjax(req, res) {
                         excerpt: htmlBody.replace(/<[^>]+>/g, '').slice(0, 180),
                         category,
                         tags,
+                        isPaid: body.paid_post === 'on' || body.paid_post === 'true' || Number(body.post_price || 0) > 0,
+                        price: Math.max(0, Number(body.post_price || 0)),
+                        paidText: String(body.paid_text || '').trim(),
+                        forSubscriptions: body.subscribers_only === 'on' || body.subscribers_only === 'true',
                     };
                     if (body.cover) updateData.coverUrl = String(body.cover);
                     const updated = await BlogPost.findOneAndUpdate(
@@ -1695,6 +1699,21 @@ async function handlePostsAjax(req, res) {
                 const tags = Array.isArray(tagsRaw)
                     ? tagsRaw.map((t) => (typeof t === 'string' ? t : t.value)).filter(Boolean)
                     : String(body.tags || '').split(',').map((s) => s.trim()).filter(Boolean);
+                const sngBlogCfg = req.platformConfig?.sngineOptions || {};
+                const blogFee = sngBlogCfg.paid_blogs_enabled ? Math.max(0, Number(sngBlogCfg.paid_blogs_cost || 0)) : 0;
+                if (blogFee > 0 && !['admin', 'super_admin'].includes(viewer.role)) {
+                    const debited = await User.findOneAndUpdate(
+                        { _id: viewer._id, walletBalance: { $gte: blogFee } },
+                        { $inc: { walletBalance: -blogFee } },
+                        { new: true }
+                    );
+                    if (!debited) {
+                        return res.json({ error: true, message: `Insufficient wallet balance. Publishing a blog requires ${blogFee}.` });
+                    }
+                }
+                const bIsPaid = body.paid_post === 'on' || body.paid_post === 'true' || Number(body.post_price || 0) > 0;
+                const bPrice = bIsPaid ? Math.max(0, Number(body.post_price || 0)) : 0;
+                const bForSubs = body.subscribers_only === 'on' || body.subscribers_only === 'true';
                 const b = await BlogPost.create({
                     authorId: viewer._id,
                     title,
@@ -1704,6 +1723,11 @@ async function handlePostsAjax(req, res) {
                     category,
                     tags,
                     coverUrl: String(body.cover || '/images/post/3by2/01.jpg'),
+                    isPaid: bIsPaid,
+                    price: bPrice,
+                    paidText: String(body.paid_text || '').trim(),
+                    forSubscriptions: bForSubs,
+                    readMinutes: Math.max(2, Math.round(htmlBody.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length / 200)),
                 });
                 const publishTo = String(body.publish_to || 'timeline').toLowerCase();
                 const feedPostData = {

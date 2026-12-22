@@ -81,8 +81,8 @@
       </button>
     </div>
     <div class="overflow-hidden rounded-2xl corner-squircle supports-[corner-shape:squircle]:rounded-[2rem] bg-black">
-      <div class="aspect-video [&>iframe]:size-full">
-        <iframe src="<%- (L.game?.["source"]) ?? '' %>" id="game-area" title="<%- (L.game?.["title"]) ?? '' %>" frameborder="0" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
+      <div class="aspect-[4/5] sm:aspect-video w-full [&>iframe]:size-full">
+        <iframe src="<%- (L.game?.["source"]) ?? '' %>" id="game-area" title="<%- (L.game?.["title"]) ?? '' %>" frameborder="0" allow="fullscreen; autoplay; gamepad" allowfullscreen loading="lazy"></iframe>
       </div>
     </div>
   </section>
